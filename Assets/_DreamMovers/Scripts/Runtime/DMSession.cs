@@ -73,6 +73,7 @@ namespace DreamMovers
             hooked = null;
             closing = false;
             runner = null;
+            LastLeaveReason = null;
             ConnectTimeoutSeconds = MenuConnectTimeoutSeconds;
             sceneLoad = null;
             leaving = false;
@@ -159,6 +160,7 @@ namespace DreamMovers
             Names.Clear();
             Approved.Clear();
             WasConnected = false;
+            LastLeaveReason = null;
             var transport = net.GetComponent<UnityTransport>();
             bool started;
             if (role == DMSessionRole.Host)
@@ -457,7 +459,17 @@ namespace DreamMovers
             int inRoom = net != null ? net.ConnectedClientsIds.Count + Approved.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
             bool roundRunning = DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
             string reason = string.Empty;
-            bool approved = isHost || Evaluate(join, Application.version, inRoom, MaxPlayers, roundRunning, AllowJoinDuringRound, out reason);
+            bool approved;
+            if (closing)
+            {
+                // Knocked in the seconds the host spends telling everyone the room is closing.
+                approved = false;
+                reason = "방이 닫히는 중입니다";
+            }
+            else
+            {
+                approved = isHost || Evaluate(join, Application.version, inRoom, MaxPlayers, roundRunning, AllowJoinDuringRound, out reason);
+            }
             response.Approved = approved;
             response.Reason = approved ? string.Empty : reason;
             // Dolls are spawned by the game mode, not as automatic player objects.

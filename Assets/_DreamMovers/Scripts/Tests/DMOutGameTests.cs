@@ -121,12 +121,40 @@ namespace DreamMovers.Tests
             DMControls.Rebindable forward = DMControls.Rebindables().Find(k => k.Action == DMControls.Move && k.Label.EndsWith("앞"));
             // Jump is changed to W, which Move forward uses.
             DMControls.Jump.ApplyBindingOverride(jump.BindingIndex, "<Keyboard>/w");
-            string swapped = DMSettingsScreen.SwapDuplicate(jump, "<Keyboard>/space");
-            Assert.AreEqual(forward.Label, swapped);
+            string note = DMSettingsScreen.ResolveDuplicate(jump, "<Keyboard>/space");
+            StringAssert.Contains(forward.Label, note);
             Assert.AreEqual("<Keyboard>/space", DMControls.Move.bindings[forward.BindingIndex].effectivePath, "forward takes jump's old key");
             Assert.AreEqual("<Keyboard>/w", DMControls.Jump.bindings[jump.BindingIndex].effectivePath);
-            Assert.IsNull(DMSettingsScreen.SwapDuplicate(jump, "<Keyboard>/w"), "no clash, nothing swapped");
+            Assert.IsNull(DMSettingsScreen.ResolveDuplicate(jump, "<Keyboard>/w"), "no clash, nothing swapped");
             DMControls.Map.RemoveAllBindingOverrides();
+        }
+
+        [Test]
+        public void TheLeftButtonNeverLeavesGrab()
+        {
+            DMControls.Map.RemoveAllBindingOverrides();
+            DMControls.Rebindable grab = DMControls.Rebindables().Find(k => k.Action == DMControls.Grab);
+            // Grab is changed to E, which Interact uses: a swap would give Interact the left button, so it is undone.
+            DMControls.Grab.ApplyBindingOverride(grab.BindingIndex, "<Keyboard>/e");
+            string note = DMSettingsScreen.ResolveDuplicate(grab, "<Mouse>/leftButton");
+            StringAssert.Contains("잡기 전용", note);
+            Assert.AreEqual("<Mouse>/leftButton", DMControls.Grab.bindings[grab.BindingIndex].effectivePath, "grab keeps the left button");
+            Assert.AreEqual("<Keyboard>/e", DMControls.Interact.bindings[0].effectivePath, "interact keeps E");
+            // To a free key it moves fine.
+            DMControls.Grab.ApplyBindingOverride(grab.BindingIndex, "<Keyboard>/f");
+            Assert.IsNull(DMSettingsScreen.ResolveDuplicate(grab, "<Mouse>/leftButton"));
+            DMControls.Map.RemoveAllBindingOverrides();
+        }
+
+        [Test]
+        public void LoadingScreenNeverHidesAFailedRound()
+        {
+            Assert.IsTrue(DMOutGameUI.WaitingForMap(null, false, false), "no game state yet");
+            Assert.IsTrue(DMOutGameUI.WaitingForMap(DMRoundState.Preparing, true, false));
+            Assert.IsTrue(DMOutGameUI.WaitingForMap(DMRoundState.Playing, false, false), "joined mid-round, map still building");
+            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Playing, true, false));
+            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Aborted, false, false), "generation failed: the HUD says so");
+            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Playing, false, true), "this PC's build failed: sent back instead");
         }
 
         [Test]
@@ -156,6 +184,24 @@ namespace DreamMovers.Tests
             Assert.IsFalse(DMSession.Evaluate(request, "0.1", 2, 4, true, false, out reason));
             StringAssert.Contains("진행 중", reason);
             Assert.IsFalse(DMSession.Evaluate(DMSession.ReadPayload(null), "0.1", 1, 4, false, true, out reason), "no payload");
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator AFailedMapShowsTheReasonNotEndlessLoading()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync("Assets/_DreamMovers/Scenes/ProcGen.unity", LoadSceneMode.Single);
+            yield return null;
+            // The generator's own test kit that cannot fit the start and hub rooms: generation fails on purpose.
+            DMGameMode.Instance.Generator.ApplyTestKit("impossible");
+            Assert.IsTrue(NetworkManager.Singleton.StartHost(), "host started");
+            yield return WaitFor(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Aborted, 30f);
+            Assert.AreEqual(DMRoundState.Aborted, DMGameState.Instance.RoundState, "round aborted");
+            yield return null;
+            yield return null;
+            Assert.IsFalse(DMOutGameUI.Instance.LoadingVisible, "no endless loading screen over the abort message");
+            Assert.IsFalse(DMOutGameUI.CoversScreen, "the HUD can draw why");
         }
 
         static IEnumerator WaitFor(System.Func<bool> condition, float timeout)
@@ -233,7 +279,7 @@ namespace DreamMovers.Tests
                 DMOutGameUI.Instance.Show(DMOutGameScreen.JoinRoom);
                 DMSession.Join("127.0.0.1");
                 yield return WaitFor(() => DMSession.IsConnecting, 20f);
-                Assert.IsTrue(DMSession.IsConnecting || SceneManager.GetActiveScene().name == DMSession.MenuScene, "knocking");
+                Assert.IsTrue(DMSession.IsConnecting, "knocking on the host's door");
                 yield return WaitFor(() => SceneManager.GetActiveScene().name == DMSession.MenuScene && DMOutGameUI.Instance != null && DMOutGameUI.Instance.PopupOpen, DMSession.ConnectTimeoutSeconds + 15f);
                 Assert.AreEqual(DMSession.MenuScene, SceneManager.GetActiveScene().name, "failed join returns to the menu");
                 Assert.IsTrue(DMOutGameUI.Instance.PopupOpen, "with a pop-up");

@@ -24,6 +24,9 @@ namespace DreamMovers
 
         bool IsReady => serverReady || (builtBuild >= 0 && generator.IsGenerated);
 
+        /// <summary>Client: this machine tried to build the server's seed and got no map (the build runs at once).</summary>
+        public static bool Failed => instance != null && !instance.serverReady && instance.builtBuild >= 0 && !instance.generator.IsGenerated;
+
         void Awake()
         {
             instance = this;

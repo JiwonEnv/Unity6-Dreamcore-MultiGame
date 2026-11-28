@@ -56,6 +56,8 @@ namespace DreamMovers
         public string lastAddress = "127.0.0.1";
 
         static DMSettings current;
+        /// <summary>The display last asked of the window, so other options never resize it again.</summary>
+        static (int Width, int Height, FullScreenMode Mode)? appliedDisplay;
 
         /// <summary>Tests point this at a temporary file so they never touch the player's settings.</summary>
         public static string PathOverride { get; set; }
@@ -212,14 +214,17 @@ namespace DreamMovers
                 {
                     QualitySettings.SetQualityLevel(qualityLevel, true);
                 }
-                if (displaySaved)
+                if (displaySaved && resolutionWidth > 0 && resolutionHeight > 0)
                 {
-                    // Only the window mode chosen so far: keep the current size.
-                    int width = resolutionWidth > 0 ? resolutionWidth : Screen.width;
-                    int height = resolutionHeight > 0 ? resolutionHeight : Screen.height;
-                    if (Screen.width != width || Screen.height != height || Screen.fullScreenMode != windowMode)
+                    (int, int, FullScreenMode) wanted = (resolutionWidth, resolutionHeight, windowMode);
+                    // Once per choice: the OS may give a window a little less than asked (title bar), which is fine.
+                    if (appliedDisplay != wanted)
                     {
-                        Screen.SetResolution(width, height, windowMode);
+                        appliedDisplay = wanted;
+                        if (Screen.width != resolutionWidth || Screen.height != resolutionHeight || Screen.fullScreenMode != windowMode)
+                        {
+                            Screen.SetResolution(resolutionWidth, resolutionHeight, windowMode);
+                        }
                     }
                 }
             }
@@ -230,6 +235,7 @@ namespace DreamMovers
         static void ApplyAtStartup()
         {
             current = null;
+            appliedDisplay = null;
             Current.Apply();
         }
     }

@@ -29,6 +29,8 @@ namespace DreamMovers
         int rebindEndedFrame = -10;
         /// <summary>Something changed since the last save (saved on close, and on scene change or quit if still open).</summary>
         bool dirty;
+        /// <summary>The screen is going away: a key change it cancels must not turn the controls back on.</summary>
+        bool disposing;
         Label rebindStatus;
         ScrollView bindingList;
 
@@ -71,7 +73,7 @@ namespace DreamMovers
             }
 
             resolution = Bind<DropdownField, string>("resolution", OnResolution);
-            windowMode = Bind<DropdownField, string>("window-mode", _ => { Settings.windowMode = WindowModes[Mathf.Max(0, windowMode.index)].Mode; Settings.displaySaved = true; Changed(); });
+            windowMode = Bind<DropdownField, string>("window-mode", _ => OnWindowMode());
             quality = Bind<DropdownField, string>("quality", _ => { Settings.qualityLevel = quality.index; Changed(); });
             vSync = Bind<Toggle, bool>("vsync", v => { Settings.vSync = v; Changed(); });
             frameLimit = Bind<DropdownField, string>("frame-limit", _ => { Settings.frameLimit = DMSettings.FrameLimits[Mathf.Max(0, frameLimit.index)]; Changed(); });
@@ -205,6 +207,19 @@ namespace DreamMovers
             field.SetValueWithoutNotify(choices.Count > 0 ? choices[Mathf.Clamp(index, 0, choices.Count - 1)] : string.Empty);
         }
 
+        void OnWindowMode()
+        {
+            Settings.windowMode = WindowModes[Mathf.Max(0, windowMode.index)].Mode;
+            if (Settings.resolutionWidth <= 0 || Settings.resolutionHeight <= 0)
+            {
+                // A fixed size to aim at; the live window size changes once the mode does (title bar, task bar).
+                Settings.resolutionWidth = Screen.width;
+                Settings.resolutionHeight = Screen.height;
+            }
+            Settings.displaySaved = true;
+            Changed();
+        }
+
         void OnResolution(string _)
         {
             if (resolution.index < 0 || resolution.index >= resolutions.Count)
@@ -292,6 +307,10 @@ namespace DreamMovers
                 .WithControlsExcluding("<Mouse>/delta")
                 .WithControlsExcluding("<Mouse>/scroll")
                 .WithControlsExcluding("<Pointer>/position")
+                // Synthetic copies of the left button would slip past the rule below and the duplicate check.
+                .WithControlsExcluding("<Mouse>/press")
+                .WithControlsExcluding("<Mouse>/clickCount")
+                .WithControlsExcluding("<Pointer>/press")
                 .OnMatchWaitForAnother(0.1f)
                 .OnComplete(_ => EndRebind(wasEnabled, key, oldPath))
                 .OnCancel(_ => EndRebind(wasEnabled, key, null));
@@ -309,25 +328,33 @@ namespace DreamMovers
             rebinding = null;
             rebindEndedFrame = Time.frameCount;
             root.SetEnabled(true);
-            string swapped = oldPath != null ? SwapDuplicate(key, oldPath) : null;
+            string note = oldPath != null ? ResolveDuplicate(key, oldPath) : null;
             Settings.bindingOverrides = DMControls.SaveOverrides();
             dirty = true;
-            if (reenable)
+            // Only while a doll is reading them (it may have been replaced during the change) and the screen stays.
+            if (reenable && !disposing && DMDoll.Local != null)
             {
                 DMControls.Map.Enable();
             }
-            RefreshBindings();
-            if (swapped != null && rebindStatus != null)
+            if (disposing)
             {
-                rebindStatus.text = $"같은 키를 쓰던 '{swapped}'에는 원래 키({InputControlPath.ToHumanReadableString(oldPath, InputControlPath.HumanReadableStringOptions.OmitDevice)})를 넣었습니다";
+                return;
+            }
+            RefreshBindings();
+            if (note != null && rebindStatus != null)
+            {
+                rebindStatus.text = note;
             }
         }
 
+        const string LeftButton = "<Mouse>/leftButton";
+
         /// <summary>
-        /// One key, one job: if another action already used the new key, it takes over this action's old key.
-        /// Returns that action's label, or null when there was no clash.
+        /// One key, one job: if another action already used the new key, it takes over this action's old key. The left
+        /// button only ever belongs to Grab, so a swap that would hand it to something else undoes the change instead.
+        /// Returns a line for the player, or null when there was no clash.
         /// </summary>
-        public static string SwapDuplicate(DMControls.Rebindable changed, string oldPath)
+        public static string ResolveDuplicate(DMControls.Rebindable changed, string oldPath)
         {
             string newPath = changed.Action.bindings[changed.BindingIndex].effectivePath;
             if (string.IsNullOrEmpty(newPath) || newPath == oldPath)
@@ -340,11 +367,18 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                if (other.Action.bindings[other.BindingIndex].effectivePath == newPath)
+                if (other.Action.bindings[other.BindingIndex].effectivePath != newPath)
                 {
-                    other.Action.ApplyBindingOverride(other.BindingIndex, oldPath);
-                    return other.Label;
+                    continue;
                 }
+                if (oldPath == LeftButton && other.Action != DMControls.Grab)
+                {
+                    changed.Action.ApplyBindingOverride(changed.BindingIndex, oldPath);
+                    return $"'{other.Label}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요";
+                }
+                other.Action.ApplyBindingOverride(other.BindingIndex, oldPath);
+                string oldName = InputControlPath.ToHumanReadableString(oldPath, InputControlPath.HumanReadableStringOptions.OmitDevice);
+                return $"같은 키를 쓰던 '{other.Label}'에는 원래 키({oldName})를 넣었습니다";
             }
             return null;
         }
@@ -367,6 +401,7 @@ namespace DreamMovers
         /// <summary>The scene is going away (room dropped, game quitting): keep what was changed.</summary>
         public void Dispose()
         {
+            disposing = true;
             CancelRebind();
             rebinding?.Dispose();
             rebinding = null;

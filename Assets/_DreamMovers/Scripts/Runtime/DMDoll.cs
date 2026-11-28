@@ -255,7 +255,8 @@ namespace DreamMovers
                 // The release of a held grab never arrives once input stops (pause menu, alt-tab): let go here.
                 bool cutOff = inputWasLive;
                 inputWasLive = false;
-                return cutOff ? new DMDollInput { GrabReleased = true } : default;
+                // Posture stays as it was (a menu must not stand the doll up and give it away).
+                return new DMDollInput { GrabReleased = cutOff, Crouch = crouched.Value };
             }
             inputWasLive = true;
             return new DMDollInput

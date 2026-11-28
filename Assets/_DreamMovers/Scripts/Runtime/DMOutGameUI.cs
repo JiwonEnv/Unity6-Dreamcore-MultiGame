@@ -524,6 +524,10 @@ namespace DreamMovers
                 Show(titleShown ? DMOutGameScreen.Menu : DMOutGameScreen.Title);
             }
 
+            if (DMSession.IsListening && DMLevelSync.Failed)
+            {
+                DMSession.Leave("이 PC에서 꿈(맵)을 만들지 못했습니다. 다시 참가해 주세요");
+            }
             UpdateLoading();
             if (current == DMOutGameScreen.Pause)
             {
@@ -571,7 +575,7 @@ namespace DreamMovers
                 detail = $"{DMSession.Address} · {Mathf.FloorToInt(DMSession.ConnectingSeconds)}초";
                 canCancel = true;
             }
-            else if (DMSession.IsListening && (state == null || state.RoundState == DMRoundState.Preparing || !DMLevelSync.Ready))
+            else if (DMSession.IsListening && WaitingForMap(state != null ? state.RoundState : (DMRoundState?)null, DMLevelSync.Ready, DMLevelSync.Failed))
             {
                 // Preparing on the host, or this machine still building the map (joined mid-round, slow PC).
                 text = "꿈을 짓는 중…";
@@ -591,6 +595,23 @@ namespace DreamMovers
                 loadingDetail.text = detail ?? string.Empty;
                 SetVisible(loadingCancel, canCancel);
             }
+        }
+
+        /// <summary>
+        /// The loading screen covers the game while the round is being prepared or this machine is still building the
+        /// map. Never for an aborted round (the HUD says why) or a build that already failed (the player is sent back).
+        /// </summary>
+        public static bool WaitingForMap(DMRoundState? round, bool mapReady, bool mapFailed)
+        {
+            if (round == null)
+            {
+                return true;
+            }
+            if (round == DMRoundState.Aborted || mapFailed)
+            {
+                return false;
+            }
+            return round == DMRoundState.Preparing || !mapReady;
         }
 
         void HandleKeys()
