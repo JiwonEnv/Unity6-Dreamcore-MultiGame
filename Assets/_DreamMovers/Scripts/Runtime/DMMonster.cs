@@ -84,7 +84,7 @@ namespace DreamMovers
             if (IsServer)
             {
                 agent.enabled = true;
-                agent.Warp(transform.position);
+                PutOnNavMesh();
             }
             OnMonsterStateChanged();
         }
@@ -109,6 +109,24 @@ namespace DreamMovers
             {
                 ServerThink(Time.deltaTime);
             }
+        }
+
+        /// <summary>
+        /// Server: stand the agent on the navmesh at its spawn point, or the nearest walkable spot. A monster that ends up
+        /// off the mesh would stand still forever (it only thinks on the mesh), so say so loudly.
+        /// </summary>
+        void PutOnNavMesh()
+        {
+            if (agent.Warp(transform.position) && agent.isOnNavMesh)
+            {
+                return;
+            }
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas) && agent.Warp(hit.position))
+            {
+                Debug.LogWarning($"[DreamMovers] {name}: spawn point {transform.position} is off the navmesh, moved {Vector3.Distance(hit.position, transform.position):0.00} m to {hit.position}");
+                return;
+            }
+            Debug.LogError($"[DreamMovers] {name}: no navmesh within 3 m of {transform.position}; it cannot move");
         }
 
         /// <summary>Server only, every frame.</summary>
@@ -188,9 +206,9 @@ namespace DreamMovers
             }
             // Reaching down from above: a wall or the top of a desk the doll crawled under is in the way.
             Vector3 from = transform.position + Vector3.up * (Height * 0.95f);
-            doll.GetExposedPoints(exposed);
+            doll.GetExposedPoints(exposed, false);
             // The middle of the body, or any part sticking out from under cover.
-            exposed[0] = doll.Center;
+            exposed.Insert(0, doll.Center);
             foreach (Vector3 point in exposed)
             {
                 if (!DMPhysics.StaticLinecast(from, point, transform, doll.transform))
@@ -204,8 +222,10 @@ namespace DreamMovers
         /// <summary>Downs the first doll Can Catch allows.</summary>
         protected DMDoll TryCatch()
         {
-            foreach (DMDoll doll in DMDoll.All.ToArray())
+            // Backwards and stop at the first: Down may take the doll out of the list.
+            for (int i = DMDoll.All.Count - 1; i >= 0; --i)
             {
+                DMDoll doll = DMDoll.All[i];
                 if (CanCatch(doll))
                 {
                     doll.Down();

@@ -78,6 +78,12 @@ namespace DreamMovers
         Vector3 lastServerPosition;
         float serverSpeed;
         float footstepTimer;
+        /// <summary>Owner: when the controller last stood on something (brief step-down gaps are not a fall).</summary>
+        float lastOnGroundTime;
+        /// <summary>A gap shorter than this between floor contacts (stairs, slopes) is not a jump or a fall.</summary>
+        const float AirborneAfterSeconds = 0.15f;
+        /// <summary>The server sees a jump this big in one frame only from a teleport (wardrobe exit, respawn), not from running.</summary>
+        const float TeleportJumpMeters = 1.5f;
 
         /// <summary>Tests drive the doll through this instead of the devices when it is set (owner only).</summary>
         public DMDollInput? ScriptedInput { get; set; }
@@ -365,9 +371,15 @@ namespace DreamMovers
                 velocity.y += Physics.gravity.y * Time.deltaTime;
             }
             controller.Move(velocity * Time.deltaTime);
-            if (grounded.Value != controller.isGrounded)
+            if (controller.isGrounded)
             {
-                grounded.Value = controller.isGrounded;
+                lastOnGroundTime = Time.time;
+            }
+            // isGrounded flickers on step-downs and slopes; a landing noise needs a real moment in the air.
+            bool settledOnGround = controller.isGrounded || Time.time - lastOnGroundTime < AirborneAfterSeconds;
+            if (grounded.Value != settledOnGround)
+            {
+                grounded.Value = settledOnGround;
             }
         }
 
@@ -435,6 +447,12 @@ namespace DreamMovers
             Vector3 delta = position - lastServerPosition;
             lastServerPosition = position;
             delta.y = 0f;
+            if (delta.magnitude > TeleportJumpMeters)
+            {
+                // Teleported (out of a wardrobe, revived): not footsteps.
+                serverSpeed = 0f;
+                return;
+            }
             float measured = Time.deltaTime > 0f ? delta.magnitude / Time.deltaTime : 0f;
             // Smoothed: owner updates arrive in steps, not every frame.
             serverSpeed = Mathf.Lerp(serverSpeed, measured, 1f - Mathf.Exp(-Time.deltaTime * 8f));
@@ -531,10 +549,16 @@ namespace DreamMovers
         /// nothing static within 60 cm above it. A doll fully under a desk gives only its eyes; one sticking out past
         /// the edge also gives the part that sticks out.
         /// </summary>
-        public void GetExposedPoints(List<Vector3> points)
+        public void GetExposedPoints(List<Vector3> points, bool includeEyes = true)
         {
             points.Clear();
-            points.Add(EyePosition);
+            // The eyes count only when nothing is above them, like the body points: a crouched doll fully under a desk
+            // has its eyes below the tablecloth, which a candle far away would otherwise see under the hem.
+            Vector3 eye = EyePosition;
+            if (includeEyes && !DMPhysics.StaticLinecast(eye, eye + Vector3.up * 0.6f, transform))
+            {
+                points.Add(eye);
+            }
             Vector3 center = Center;
             // Three quarters of the radius: a doll whose side pokes out a few centimeters still counts as under cover.
             float radius = Radius * 0.75f;

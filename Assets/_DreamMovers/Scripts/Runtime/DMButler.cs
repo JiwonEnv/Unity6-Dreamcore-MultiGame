@@ -34,9 +34,8 @@ namespace DreamMovers
         [SerializeField] float searchSeconds = 3f;
         [Tooltip("A search whose goal cannot be reached in this long ends anyway, back to patrol.")]
         [SerializeField] float maxSearchSeconds = 12f;
-        [Tooltip("After giving up on a doll it could see but not reach (under furniture, behind a barrier), the butler " +
-            "leaves a doll that stays at that spot alone for this long. Moving away from the spot ends it at once.")]
-        [SerializeField] float unreachableIgnoreSeconds = 10f;
+        [Tooltip("Degrees per second it turns at the end of a search, sweeping the candle around the spot.")]
+        [SerializeField] float searchTurnSpeed = 90f;
         [Tooltip("World patrol loop; set by the game mode on generated maps.")]
         [SerializeField] List<Vector3> patrolPoints = new List<Vector3>();
 
@@ -54,8 +53,14 @@ namespace DreamMovers
         float lastRepathTime;
         /// <summary>When the butler started standing still in a chase without being able to catch (0 = moving or catching).</summary>
         float chaseStallSince;
+        /// <summary>
+        /// A spot it gave up on because it could see a doll there but not reach it (under furniture, behind a barrier).
+        /// Dolls on that spot are left alone until nobody is there any more, so it does not loop chase, bell, give up.
+        /// </summary>
         Vector3 unreachableSpot;
-        float ignoreUnreachableUntil;
+        bool hasUnreachableSpot;
+        /// <summary>When the search walk reached its goal (0 = still walking); the look-around runs from then.</summary>
+        float searchArrivedAt;
         float lastTraceTime;
         bool trace;
 
@@ -130,17 +135,33 @@ namespace DreamMovers
         }
 
         /// <summary>In the candlelight cone, within Sight Range, and not blocked (walls, furniture, carried antiques).</summary>
-        public bool CanSee(DMDoll doll) => CanSee(doll, out _, out _);
+        public bool CanSee(DMDoll doll) => CanSee(doll, out _, out _, false);
 
-        public bool CanSee(DMDoll doll, out float distance, out string why)
+        public bool CanSee(DMDoll doll, out float distance, out string why) => CanSee(doll, out distance, out why, true);
+
+        /// <summary>explain: build the reason text (traces and tests only; it allocates).</summary>
+        bool CanSee(DMDoll doll, out float distance, out string why, bool explain)
         {
             distance = 0f;
+            why = null;
             if (doll == null || doll.IsDowned || doll.IsHiding)
             {
-                why = "no doll, down or in a wardrobe";
+                if (explain)
+                {
+                    why = "no doll, down or in a wardrobe";
+                }
                 return false; // a closed wardrobe blocks the candlelight
             }
             Vector3 eye = candlelight.transform.position;
+            // Cheap first: a doll well beyond the candle's reach needs no body points or rays.
+            if ((doll.Center - eye).sqrMagnitude > (sightRange + 1f) * (sightRange + 1f))
+            {
+                if (explain)
+                {
+                    why = $"out of range {(doll.Center - eye).magnitude:0.0}";
+                }
+                return false;
+            }
             Vector3 forward = candlelight.transform.forward;
             float maxCos = Mathf.Cos(sightHalfAngle * Mathf.Deg2Rad);
             // The eyes, and any part of the body that is not under something (a doll half under a desk shows the other half).
@@ -152,25 +173,40 @@ namespace DreamMovers
                 float d = toTarget.magnitude;
                 if (d > sightRange)
                 {
-                    last = $"out of range {d:0.0}";
+                    if (explain)
+                    {
+                        last = $"out of range {d:0.0}";
+                    }
                     continue;
                 }
                 float cos = Vector3.Dot(toTarget / Mathf.Max(d, 0.01f), forward);
                 if (cos < maxCos)
                 {
-                    last = $"outside the cone ({Mathf.Acos(cos) * Mathf.Rad2Deg:0} deg off the light axis)";
+                    if (explain)
+                    {
+                        last = $"outside the cone ({Mathf.Acos(cos) * Mathf.Rad2Deg:0} deg off the light axis)";
+                    }
                     continue;
                 }
                 if (DMPhysics.Linecast(eye, point, transform, out RaycastHit hit) && !hit.collider.transform.IsChildOf(doll.transform))
                 {
-                    last = $"blocked by {hit.collider.name} at {hit.point}";
+                    if (explain)
+                    {
+                        last = $"blocked by {hit.collider.name} at {hit.point}";
+                    }
                     continue; // behind a wall, furniture or a carried antique
                 }
                 distance = d;
-                why = $"visible: candle {eye} -> {point} ({points.Count - 1} of 8 points exposed)";
+                if (explain)
+                {
+                    why = $"visible: candle {eye} -> {point} ({points.Count} points exposed)";
+                }
                 return true;
             }
-            why = $"{last} ({points.Count - 1} of 8 body points exposed)";
+            if (explain)
+            {
+                why = points.Count == 0 ? "fully under cover (no exposed point)" : $"{last} ({points.Count} points exposed)";
+            }
             return false;
         }
 
@@ -178,23 +214,34 @@ namespace DreamMovers
         {
             DMDoll best = null;
             distance = float.MaxValue;
-            bool ignoring = Time.time < ignoreUnreachableUntil;
+            bool anyoneOnSpot = false;
             foreach (DMDoll doll in DMDoll.All)
             {
-                // Still at the spot it just gave up on: it already knows it cannot get there.
-                Vector3 flat = doll.transform.position - unreachableSpot;
-                flat.y = 0f;
-                if (ignoring && flat.magnitude < 1f)
+                // Still at the spot it gave up on: it already knows it cannot get there.
+                if (hasUnreachableSpot && IsOnUnreachableSpot(doll))
                 {
+                    anyoneOnSpot = true;
                     continue;
                 }
-                if (CanSee(doll, out float d, out _) && d < distance)
+                if (CanSee(doll, out float d, out _, false) && d < distance)
                 {
                     best = doll;
                     distance = d;
                 }
             }
+            if (hasUnreachableSpot && !anyoneOnSpot)
+            {
+                // Everyone left the spot: back to normal.
+                hasUnreachableSpot = false;
+            }
             return best;
+        }
+
+        bool IsOnUnreachableSpot(DMDoll doll)
+        {
+            Vector3 flat = doll.transform.position - unreachableSpot;
+            flat.y = 0f;
+            return flat.magnitude < 1f;
         }
 
         void RingBell()
@@ -209,8 +256,9 @@ namespace DreamMovers
             if (unreachable)
             {
                 unreachableSpot = lastKnownLocation;
-                ignoreUnreachableUntil = Time.time + unreachableIgnoreSeconds;
+                hasUnreachableSpot = true;
             }
+            searchArrivedAt = 0f;
             Debug.Log($"[DreamMovers] {name}: {(unreachable ? "cannot reach the doll" : "lost sight of the doll")}, searching around {lastKnownLocation}");
             chaseStallSince = 0f;
             SetState(DMMonsterState.Search);
@@ -281,8 +329,17 @@ namespace DreamMovers
 
                     if (State == DMMonsterState.Search)
                     {
+                        if (IsMoveDone())
+                        {
+                            // At the spot: turn the candle around it for Search Seconds, then give up.
+                            if (searchArrivedAt == 0f)
+                            {
+                                searchArrivedAt = now;
+                            }
+                            transform.Rotate(0f, searchTurnSpeed * deltaTime, 0f, Space.World);
+                        }
                         // Done looking around, or the goal turned out to be out of reach: never wait on it forever.
-                        if ((IsMoveDone() && StateAge > searchSeconds) || StateAge > maxSearchSeconds)
+                        if ((searchArrivedAt > 0f && now - searchArrivedAt > searchSeconds) || StateAge > maxSearchSeconds)
                         {
                             ResumePatrol();
                         }
