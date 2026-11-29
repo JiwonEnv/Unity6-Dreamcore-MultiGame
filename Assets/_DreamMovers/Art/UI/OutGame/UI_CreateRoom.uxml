@@ -2,11 +2,10 @@
     <Style src="UI_OutGame.uss" />
     <ui:VisualElement name="create-room-screen" class="screen screen--solid">
         <ui:VisualElement class="panel">
-            <ui:Label text="방 만들기" class="heading" />
+            <ui:Label text="친구와 하기" class="heading" />
             <ui:DropdownField name="max-players" label="최대 인원" class="field" />
-            <ui:DropdownField name="visibility" label="공개 범위" class="field" />
-            <ui:Label text="공개 범위는 접속 방식(참가 코드 · Steam 초대)이 정해지면 적용됩니다. 지금은 주소를 아는 사람이 참가합니다." class="hint" />
-            <ui:Label name="my-address" text="내 주소" class="body" />
+            <ui:DropdownField name="visibility" label="누가 들어올 수 있나" class="field" />
+            <ui:Label text="친구만: Steam 친구가 친구 목록에서 &quot;게임 참가&quot;로 들어옵니다. 초대만: 내가 초대한 친구만 들어옵니다. 방을 만든 뒤 Esc 메뉴의 &quot;친구 초대&quot;나 Shift+Tab으로 초대하세요." class="hint" />
             <ui:VisualElement class="row">
                 <ui:Button name="back" text="뒤로" class="button--small" />
                 <ui:Button name="create" text="만들기" class="button--small" />

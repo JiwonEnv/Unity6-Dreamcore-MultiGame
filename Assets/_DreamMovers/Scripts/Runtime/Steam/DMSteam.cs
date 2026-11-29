@@ -61,6 +61,7 @@ namespace DreamMovers
                 pump = new GameObject("DM Steam").AddComponent<Pump>();
                 UnityEngine.Object.DontDestroyOnLoad(pump.gameObject);
             }
+            DMSteamLobby.HookSteam();
             return true;
         }
 

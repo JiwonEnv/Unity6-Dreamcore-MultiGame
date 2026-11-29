@@ -10,6 +10,7 @@
             <ui:Label name="keys" class="body" />
             <ui:Label text="방에 있는 사람" class="body" style="-unity-font-style: bold; margin-top: 12px;" />
             <ui:Label name="players" class="body" />
+            <ui:Button name="invite" text="친구 초대" class="button" />
             <ui:Button name="leave" text="방 나가기" class="button" />
         </ui:VisualElement>
     </ui:VisualElement>

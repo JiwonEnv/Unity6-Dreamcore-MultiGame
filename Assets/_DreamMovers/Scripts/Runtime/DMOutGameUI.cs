@@ -55,11 +55,10 @@ namespace DreamMovers
         Action onPopupOk;
         Action onPopupCancel;
         TextField nicknameField;
-        TextField addressField;
         DropdownField maxPlayersField;
         DropdownField visibilityField;
-        Label myAddress;
         Label pauseKeys;
+        Button inviteButton;
         Label pausePlayers;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
@@ -95,10 +94,12 @@ namespace DreamMovers
         void Awake()
         {
             Instance = this;
+            DMSteamLobby.JoinRequestedWhileInRoom += AskLeaveForFriend;
         }
 
         void OnDestroy()
         {
+            DMSteamLobby.JoinRequestedWhileInRoom -= AskLeaveForFriend;
             settingsView?.Dispose();
             if (Instance == this)
             {
@@ -173,7 +174,8 @@ namespace DreamMovers
                 nicknameField.maxLength = DMSettings.MaxNicknameLength;
                 nicknameField.RegisterCallback<FocusOutEvent>(_ => SaveNickname());
             }
-            OnClick(menu, "create-room", () => Show(DMOutGameScreen.CreateRoom));
+            OnClick(menu, "solo", PlaySolo);
+            OnClick(menu, "create-room", OpenCreateRoom);
             OnClick(menu, "join-room", () => Show(DMOutGameScreen.JoinRoom));
             OnClick(menu, "settings", () => OpenSettings(DMOutGameScreen.Menu));
             OnClick(menu, "credits", () => Show(DMOutGameScreen.Credits));
@@ -183,23 +185,22 @@ namespace DreamMovers
             maxPlayersField = create?.Q<DropdownField>("max-players");
             if (maxPlayersField != null)
             {
-                maxPlayersField.choices = Enumerable.Range(1, DMSession.MaxRoomSize).Select(n => n == 1 ? "1명 (혼자)" : $"{n}명").ToList();
-                maxPlayersField.index = DMSession.MaxRoomSize - 1;
+                // Two or more: playing alone is its own button.
+                maxPlayersField.choices = Enumerable.Range(2, DMSession.MaxRoomSize - 1).Select(n => $"{n}명").ToList();
+                maxPlayersField.index = maxPlayersField.choices.Count - 1;
             }
             visibilityField = create?.Q<DropdownField>("visibility");
             if (visibilityField != null)
             {
-                visibilityField.choices = new List<string> { "공개", "친구만" };
+                visibilityField.choices = new List<string> { "친구만", "초대만" };
                 visibilityField.index = 0;
             }
-            myAddress = create?.Q<Label>("my-address");
             OnClick(create, "back", () => Show(DMOutGameScreen.Menu));
             OnClick(create, "create", CreateRoom);
 
             // Join room
-            addressField = join?.Q<TextField>("address");
             OnClick(join, "back", () => Show(DMOutGameScreen.Menu));
-            OnClick(join, "join", JoinRoom);
+            OnClick(join, "open-friends", OpenSteamFriends);
 
             OnClick(credits, "back", () => Show(DMOutGameScreen.Menu));
 
@@ -209,6 +210,8 @@ namespace DreamMovers
             OnClick(pause, "resume", Resume);
             OnClick(pause, "settings", () => OpenSettings(DMOutGameScreen.Pause));
             OnClick(pause, "show-keys", ToggleKeyList);
+            OnClick(pause, "invite", DMSteamLobby.OpenInvite);
+            inviteButton = pause?.Q<Button>("invite");
             OnClick(pause, "leave", AskLeave);
 
             // Settings
@@ -322,23 +325,14 @@ namespace DreamMovers
                         nicknameField.SetValueWithoutNotify(DMSettings.Current.EnsureNickname());
                     }
                     break;
-                case DMOutGameScreen.CreateRoom:
-                    if (myAddress != null)
-                    {
-                        List<string> addresses = DMSession.LocalAddresses();
-                        string mine = addresses.Count > 0 ? string.Join(", ", addresses) : "찾지 못함";
-                        myAddress.text = $"내 주소: {mine} (포트 {DMSession.Port})\n같은 PC에서 참가: 127.0.0.1";
-                    }
-                    break;
-                case DMOutGameScreen.JoinRoom:
-                    addressField?.SetValueWithoutNotify(DMSettings.Current.lastAddress);
-                    break;
                 case DMOutGameScreen.Pause:
                     if (pauseKeys != null)
                     {
                         pauseKeys.text = DMControls.Summary();
                         SetVisible(pauseKeys, false);
                     }
+                    // Only rooms with a Steam lobby can invite (not solo, not dev rooms by address).
+                    SetVisible(inviteButton, DMSteamLobby.CanInvite);
                     RefreshPlayers();
                     break;
             }
@@ -402,21 +396,64 @@ namespace DreamMovers
             nicknameField.SetValueWithoutNotify(name);
         }
 
-        public void CreateRoom()
+        /// <summary>Play alone: no Steam needed, nobody can join.</summary>
+        public void PlaySolo()
         {
             SaveNickname();
-            int players = maxPlayersField != null && maxPlayersField.index >= 0 ? maxPlayersField.index + 1 : DMSession.MaxRoomSize;
-            bool friendsOnly = visibilityField != null && visibilityField.index == 1;
             Show(DMOutGameScreen.None);
-            DMSession.Host(players, friendsOnly);
+            DMSession.HostSolo();
         }
 
-        public void JoinRoom()
+        void OpenCreateRoom()
         {
+            if (NeedSteam())
+            {
+                Show(DMOutGameScreen.CreateRoom);
+            }
+        }
+
+        /// <summary>Make a room for friends over Steam (its Steam lobby follows once the room is up).</summary>
+        public void CreateRoom()
+        {
+            if (!NeedSteam())
+            {
+                return;
+            }
             SaveNickname();
-            string address = addressField != null ? addressField.value : DMSettings.Current.lastAddress;
+            int players = maxPlayersField != null && maxPlayersField.index >= 0 ? maxPlayersField.index + 2 : DMSession.MaxRoomSize;
+            bool inviteOnly = visibilityField != null && visibilityField.index == 1;
             Show(DMOutGameScreen.None);
-            DMSession.Join(address);
+            DMSession.HostWithFriends(players, inviteOnly);
+        }
+
+        void OpenSteamFriends()
+        {
+            if (NeedSteam())
+            {
+                DMSteamLobby.OpenFriends();
+            }
+        }
+
+        /// <summary>Playing with friends goes through Steam: say so when it is not running.</summary>
+        bool NeedSteam()
+        {
+            if (DMSteam.TryStart())
+            {
+                return true;
+            }
+            ShowPopup("Steam 필요", $"{DMSteam.LastError}. 친구와 하려면 Steam을 켜고 로그인해 주세요. 혼자 하기는 Steam 없이 할 수 있습니다.", "확인", null);
+            return false;
+        }
+
+        /// <summary>Steam asked to join a friend while this machine is in a room: leave it first, if the player agrees.</summary>
+        void AskLeaveForFriend()
+        {
+            NetworkManager net = NetworkManager.Singleton;
+            bool hostWithPlayers = net != null && net.IsServer && net.ConnectedClientsIds.Count > 1;
+            string message = hostWithPlayers
+                ? "친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?"
+                : "지금 게임을 나가고 친구의 방에 참가할까요?";
+            ShowPopup("친구 방 참가", message, "참가", () => DMSession.Leave(), "취소", DMSteamLobby.CancelPendingJoin);
         }
 
         void OpenSettings(DMOutGameScreen returnTo)
@@ -512,7 +549,14 @@ namespace DreamMovers
         void Update()
         {
             DMSession.Tick();
+            DMSteamLobby.TickPendingJoin();
             bool inRoom = DMSession.InRoom;
+            if (!inRoom && !PopupOpen && !DMSession.IsLoadingScene && !string.IsNullOrEmpty(DMSession.MenuMessage))
+            {
+                // Said while the menu was already up (a Steam join that failed); leaving a room shows it in Start.
+                ShowPopup("알림", DMSession.MenuMessage, "확인", null);
+                DMSession.MenuMessage = null;
+            }
 
             // Menus close once a room is asked for; the pause menu only exists in a room.
             if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings)
@@ -532,6 +576,7 @@ namespace DreamMovers
             if (current == DMOutGameScreen.Pause)
             {
                 RefreshPlayers();
+                SetVisible(inviteButton, DMSteamLobby.CanInvite);
             }
             HandleKeys();
 
@@ -568,6 +613,11 @@ namespace DreamMovers
             else if (DMSession.IsLoadingScene)
             {
                 text = "불러오는 중…";
+            }
+            else if (DMSteamLobby.IsJoining)
+            {
+                text = "친구의 방을 찾는 중…";
+                detail = "Steam";
             }
             else if (DMSession.IsConnecting)
             {

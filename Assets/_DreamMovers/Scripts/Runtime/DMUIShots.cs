@@ -46,8 +46,16 @@ namespace DreamMovers
             yield return Capture("07_popup");
             ui.ClosePopup(false);
 
-            ui.Show(DMOutGameScreen.CreateRoom);
-            ui.CreateRoom();
+            // A room with friends needs Steam; without it the shots go on alone (no invite button then).
+            if (DMSteam.TryStart())
+            {
+                ui.Show(DMOutGameScreen.CreateRoom);
+                ui.CreateRoom();
+            }
+            else
+            {
+                ui.PlaySolo();
+            }
             yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible && DMSession.IsListening);
             yield return Capture("08_loading");
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing);

@@ -2,8 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -54,7 +52,12 @@ namespace DreamMovers
         /// <summary>What the menus may show about the host being joined: the IP in dev runs, nothing private over Steam.</summary>
         public static string HostLabel => Connection == DMConnection.Steam ? "Steam" : Address;
         public static int MaxPlayers { get; private set; } = MaxRoomSize;
-        public static bool FriendsOnly { get; private set; }
+        /// <summary>Only invited friends may join (otherwise any Steam friend can press "Join Game").</summary>
+        public static bool InviteOnly { get; private set; }
+        /// <summary>Playing alone: the room listens on this PC only and takes nobody else.</summary>
+        public static bool IsSolo { get; private set; }
+        /// <summary>A Steam join waits this long for the host (the relay can take a few seconds to set up).</summary>
+        public const float SteamConnectTimeoutSeconds = 20f;
         /// <summary>The room accepts players while a round runs (they start at the entrance). Off = only between rounds.</summary>
         public static bool AllowJoinDuringRound { get; set; } = true;
         /// <summary>This client got into the room at least once (decides what a drop means).</summary>
@@ -89,7 +92,8 @@ namespace DreamMovers
             MenuMessage = null;
             AllowJoinDuringRound = true;
             MaxPlayers = MaxRoomSize;
-            FriendsOnly = false;
+            InviteOnly = false;
+            IsSolo = false;
             Connection = DMConnection.Address;
             SteamHost = 0;
         }
@@ -106,19 +110,50 @@ namespace DreamMovers
         /// <summary>Asked for a room or in one: the menus stay closed.</summary>
         public static bool InRoom => Pending != DMSessionRole.None || IsListening || IsLoadingScene || closing;
 
-        public static void Host(int maxPlayers, bool friendsOnly)
+        /// <summary>Play alone: no Steam needed, nobody can join.</summary>
+        public static void HostSolo()
         {
-            MaxPlayers = Mathf.Clamp(maxPlayers, 1, MaxRoomSize);
-            FriendsOnly = friendsOnly;
-            // The menu still hosts by address until the Steam lobby screens replace it.
+            MaxPlayers = 1;
+            IsSolo = true;
+            InviteOnly = false;
             Connection = DMConnection.Address;
             Pending = DMSessionRole.Host;
             EnterGameScene();
         }
 
+        /// <summary>A room for friends over Steam; its Steam lobby is made once the room is up.</summary>
+        public static void HostWithFriends(int maxPlayers, bool inviteOnly)
+        {
+            MaxPlayers = Mathf.Clamp(maxPlayers, 2, MaxRoomSize);
+            IsSolo = false;
+            InviteOnly = inviteOnly;
+            Connection = DMConnection.Steam;
+            Pending = DMSessionRole.Host;
+            EnterGameScene();
+        }
+
+        /// <summary>Connect to a friend's room over Steam (after joining its lobby, <see cref="DMSteamLobby"/>).</summary>
+        public static void JoinFriend(ulong hostSteamId)
+        {
+            SteamHost = hostSteamId;
+            IsSolo = false;
+            Connection = DMConnection.Steam;
+            ConnectTimeoutSeconds = SteamConnectTimeoutSeconds;
+            Pending = DMSessionRole.Client;
+            EnterGameScene();
+        }
+
+        /// <summary>Show a message on the menu (now if it is up, otherwise when it comes back).</summary>
+        public static void ShowMenuMessage(string message)
+        {
+            MenuMessage = message;
+        }
+
+        /// <summary>Join by IP address. Development and tests only: players join friends through Steam.</summary>
         public static void Join(string address)
         {
             Address = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
+            IsSolo = false;
             Connection = DMConnection.Address;
             ConnectTimeoutSeconds = MenuConnectTimeoutSeconds;
             DMSettings settings = DMSettings.Current;
@@ -195,7 +230,8 @@ namespace DreamMovers
             net.NetworkConfig.NetworkTransport = transport;
             if (role == DMSessionRole.Host)
             {
-                transport.SetConnectionData("127.0.0.1", Port, "0.0.0.0");
+                // Alone: listen on this PC only, so nobody on the network can even knock.
+                transport.SetConnectionData("127.0.0.1", Port, IsSolo ? "127.0.0.1" : "0.0.0.0");
                 return net.StartHost();
             }
             transport.SetConnectionData(Address, Port);
@@ -220,6 +256,7 @@ namespace DreamMovers
                 if (hosted)
                 {
                     Debug.Log($"[DreamMovers] hosting over Steam as {DMSteam.MySteamId}");
+                    DMSteamLobby.CreateForRoom(MaxPlayers, InviteOnly);
                 }
                 return hosted;
             }
@@ -236,6 +273,7 @@ namespace DreamMovers
         {
             bool steam = DMArgs.Has("dmsteam");
             Connection = steam ? DMConnection.Steam : DMConnection.Address;
+            IsSolo = false;
             if (DMArgs.Has("dmhost"))
             {
                 MaxPlayers = MaxRoomSize;
@@ -286,6 +324,7 @@ namespace DreamMovers
             }
             leaving = true;
             Pending = DMSessionRole.None;
+            DMSteamLobby.LeaveRoom();
             if (!string.IsNullOrEmpty(message))
             {
                 MenuMessage = message;
@@ -554,26 +593,5 @@ namespace DreamMovers
 
         /// <summary>Server: the nickname a player sent when joining.</summary>
         public static string NameFor(ulong clientId) => Names.TryGetValue(clientId, out string name) ? name : DefaultName(clientId);
-
-        /// <summary>This PC's IPv4 addresses on the local network, for the room screen ("friends join with this").</summary>
-        public static List<string> LocalAddresses()
-        {
-            var addresses = new List<string>();
-            try
-            {
-                foreach (IPAddress address in Dns.GetHostAddresses(Dns.GetHostName()))
-                {
-                    if (address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(address))
-                    {
-                        addresses.Add(address.ToString());
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[DreamMovers] local address lookup failed: {e.Message}");
-            }
-            return addresses;
-        }
     }
 }

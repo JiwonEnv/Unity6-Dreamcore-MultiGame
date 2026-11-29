@@ -2,12 +2,11 @@
     <Style src="UI_OutGame.uss" />
     <ui:VisualElement name="join-room-screen" class="screen screen--solid">
         <ui:VisualElement class="panel">
-            <ui:Label text="방 참가" class="heading" />
-            <ui:TextField name="address" label="방장 주소" class="field" />
-            <ui:Label text="방장의 방 만들기 화면에 나오는 주소를 넣으세요. 같은 PC에서 해 보려면 127.0.0.1" class="hint" />
+            <ui:Label text="친구 방 참가" class="heading" />
+            <ui:Label text="Steam 친구 목록에서 친구 이름을 누르고 &quot;게임 참가&quot;를 고르거나, 친구가 보낸 초대를 수락하세요. 게임이 꺼져 있어도 초대를 수락하면 게임이 켜지며 들어갑니다." class="hint" />
             <ui:VisualElement class="row">
                 <ui:Button name="back" text="뒤로" class="button--small" />
-                <ui:Button name="join" text="참가" class="button--small" />
+                <ui:Button name="open-friends" text="Steam 친구 목록" class="button--small" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

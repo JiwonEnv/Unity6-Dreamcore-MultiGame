@@ -245,11 +245,15 @@ namespace DreamMovers.Tests
                 Assert.AreEqual(DMOutGameScreen.Menu, ui.Current);
                 Assert.IsTrue(File.Exists(settingsPath), "closing settings saves");
 
-                // Create a room: the game scene loads and this machine hosts.
-                ui.Show(DMOutGameScreen.CreateRoom);
-                ui.CreateRoom();
+                // Play alone: the game scene loads and this machine hosts a room nobody else can join.
+                // (Rooms with friends go through Steam, which batch runs do not start.)
+                ui.PlaySolo();
                 yield return WaitFor(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer, 30f);
-                Assert.IsTrue(NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer, "hosting after create room");
+                Assert.IsTrue(NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer, "hosting after play alone");
+                Assert.IsTrue(DMSession.IsSolo, "solo room");
+                Assert.AreEqual(1, DMSession.MaxPlayers, "room for one");
+                Assert.AreEqual(DMConnection.Address, DMSession.Connection, "no Steam needed alone");
+                Assert.AreEqual("127.0.0.1", NetworkManager.Singleton.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData.ServerListenAddress, "listens on this PC only");
                 Assert.AreEqual(DMSession.GameScene, SceneManager.GetActiveScene().name);
                 ui = DMOutGameUI.Instance;
                 Assert.IsNotNull(ui, "game scene has the out-game UI");
