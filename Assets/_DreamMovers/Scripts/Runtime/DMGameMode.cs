@@ -51,6 +51,7 @@ namespace DreamMovers
         bool started;
         Coroutine prepare;
         Coroutine check;
+        Coroutine returning;
 
         public int MapValue => mapValue;
         /// <summary>Generated maps: antiques that should be in the map, and how many spawn spots were already blocked.</summary>
@@ -220,6 +221,27 @@ namespace DreamMovers
         {
             Debug.LogError($"[DreamMovers] round aborted: {reason}");
             State.AbortRound(reason);
+            // No round to play: show why for a moment, then everyone goes back to the waiting room (and the Steam
+            // lobby says so, so friends waiting there come in).
+            ReturnToWaitingRoomSoon();
+        }
+
+        void ReturnToWaitingRoomSoon()
+        {
+            if (returning == null)
+            {
+                returning = StartCoroutine(ReturnAfterSummary());
+            }
+        }
+
+        IEnumerator ReturnAfterSummary()
+        {
+            yield return new WaitForSeconds(summarySeconds);
+            // Refused while another scene change is under way (that one leaves this scene anyway): otherwise try again.
+            while (Net != null && Net.IsServer && !DMRoomFlow.IsChangingScene && !DMRoomFlow.ReturnToWaitingRoom())
+            {
+                yield return new WaitForSeconds(1f);
+            }
         }
 
         // ---- Content ----
@@ -455,8 +477,7 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                yield return new WaitForSeconds(summarySeconds);
-                DMRoomFlow.ReturnToWaitingRoom();
+                ReturnToWaitingRoomSoon();
                 yield break;
             }
         }

@@ -186,7 +186,7 @@ namespace DreamMovers
                     break;
                 case DMRoundState.Aborted:
                     Text("꿈을 만들지 못했습니다", new Vector2(centerX, y), Warning, 36);
-                    Text("라운드를 시작하지 않습니다. 로그를 확인하세요", new Vector2(centerX, y + 44f), Paper, 16);
+                    Text("잠시 후 대기실로 돌아갑니다", new Vector2(centerX, y + 44f), Paper, 18);
                     break;
                 case DMRoundState.Success:
                 case DMRoundState.Failed:
