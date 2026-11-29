@@ -30,6 +30,14 @@ namespace DreamMovers
         static bool hooked;
         /// <summary>Waiting in the lobby for the host to come back to the waiting room: the host to connect to then.</summary>
         static ulong waitingForHost;
+        /// <summary>While waiting: the lobby says the host is back in the waiting room (the menu connects on its next frame).</summary>
+        static bool hostIsBack;
+        /// <summary>A lobby Steam offered while this machine was in a room: joined only if the player says yes.</summary>
+        static ulong askedJoin;
+        /// <summary>Host: a lobby member not in the room yet holds a dream back this long at most (one stuck friend must not block it).</summary>
+        const float ComingInTimeoutSeconds = 30f;
+        static float comingInSince = -1f;
+        static int comingInMembers;
 
         /// <summary>The lobby this machine is in, if any.</summary>
         public static Lobby? Current => current;
@@ -58,6 +66,10 @@ namespace DreamMovers
             PendingJoin = 0;
             IsJoining = false;
             waitingForHost = 0;
+            hostIsBack = false;
+            askedJoin = 0;
+            comingInSince = -1f;
+            comingInMembers = 0;
             JoinRequestedWhileInRoom = null;
         }
 
@@ -98,22 +110,53 @@ namespace DreamMovers
             {
                 return;
             }
-            PendingJoin = lobbyId;
+            if (IsJoining)
+            {
+                // Already on the way into a friend's room: the player can accept the other invite once there.
+                Debug.Log($"[DreamMovers] Steam asked to join lobby {lobbyId} while joining another: ignored");
+                return;
+            }
             Debug.Log($"[DreamMovers] Steam asked to join lobby {lobbyId}");
             if (DMSession.InRoom)
             {
+                // Nothing happens unless the player agrees: a question that goes unanswered (closed, covered, or lost
+                // with a scene change) must never pull them into that lobby later.
+                askedJoin = lobbyId;
                 JoinRequestedWhileInRoom?.Invoke();
+                return;
             }
+            PendingJoin = lobbyId;
+        }
+
+        /// <summary>The player agreed to leave their room for the friend's: joined once back in the menu.</summary>
+        public static void AcceptAskedJoin()
+        {
+            if (askedJoin == 0)
+            {
+                return;
+            }
+            PendingJoin = askedJoin;
+            askedJoin = 0;
+            DMSession.Leave();
         }
 
         /// <summary>The player chose not to leave their room for the friend's.</summary>
-        public static void CancelPendingJoin() => PendingJoin = 0;
+        public static void CancelAskedJoin() => askedJoin = 0;
 
         /// <summary>
         /// Called every frame from the menu: once out of any room, join the lobby Steam asked for, then connect the room.
         /// </summary>
         public static void TickPendingJoin()
         {
+            if (IsWaitingForRoom && hostIsBack && PendingJoin == 0 && !DMSession.InRoom && !DMSession.IsLoadingScene)
+            {
+                ulong host = waitingForHost;
+                waitingForHost = 0;
+                hostIsBack = false;
+                Debug.Log("[DreamMovers] friends are back in the waiting room: joining");
+                DMSession.JoinFriend(host);
+                return;
+            }
             if (PendingJoin == 0 || IsJoining || DMSession.InRoom || DMSession.IsLoadingScene || !DMSteam.IsReady)
             {
                 return;
@@ -162,6 +205,7 @@ namespace DreamMovers
                 {
                     // The friends are in a dream: keep the seat in the lobby and go in when they are back.
                     waitingForHost = host;
+                    hostIsBack = false;
                     Debug.Log($"[DreamMovers] friends are in a dream: waiting in Steam lobby {lobbyId}");
                     return;
                 }
@@ -227,16 +271,56 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>
+        /// Host, in the waiting room: someone is in the Steam lobby but not in the room yet (connecting through the relay,
+        /// or coming back from waiting out a dream). A dream should not start under them; after
+        /// <see cref="ComingInTimeoutSeconds"/> without anyone new arriving the room stops waiting.
+        /// </summary>
+        public static bool HasMembersComingIn(int playersInRoom)
+        {
+            if (!DMRoomFlow.InWaitingRoom || !current.HasValue || !DMSteam.IsReady || !current.Value.IsOwnedBy(SteamClient.SteamId))
+            {
+                comingInSince = -1f;
+                return false;
+            }
+            int members = current.Value.MemberCount;
+            if (members <= playersInRoom)
+            {
+                comingInSince = -1f;
+                return false;
+            }
+            if (comingInSince < 0f || members != comingInMembers)
+            {
+                comingInSince = Time.realtimeSinceStartup;
+                comingInMembers = members;
+            }
+            return Time.realtimeSinceStartup - comingInSince < ComingInTimeoutSeconds;
+        }
+
+        /// <summary>
+        /// Player: the host refused us because a dream had started meanwhile. Keep the lobby seat and wait for the
+        /// waiting room again instead of leaving. False when there is no lobby to wait in.
+        /// </summary>
+        public static bool WaitAgainFor(ulong host)
+        {
+            if (!current.HasValue || host == 0 || !DMSteam.IsReady)
+            {
+                return false;
+            }
+            waitingForHost = host;
+            // Only a change of the lobby's data says the host is back: what it reads now may be from before the dream.
+            hostIsBack = false;
+            Debug.Log("[DreamMovers] a dream started first: waiting in the Steam lobby again");
+            return true;
+        }
+
         static void OnLobbyDataChanged(Lobby lobby)
         {
-            if (!IsWaitingForRoom || !current.HasValue || current.Value.Id != lobby.Id || lobby.GetData(PhaseKey) == PhasePlaying)
+            if (!IsWaitingForRoom || !current.HasValue || current.Value.Id != lobby.Id)
             {
                 return;
             }
-            ulong host = waitingForHost;
-            waitingForHost = 0;
-            Debug.Log("[DreamMovers] friends are back in the waiting room: joining");
-            DMSession.JoinFriend(host);
+            hostIsBack = lobby.GetData(PhaseKey) != PhasePlaying;
         }
 
         static void OnLobbyMemberLeave(Lobby lobby, Friend member)
@@ -272,6 +356,7 @@ namespace DreamMovers
         {
             roomToken++;
             waitingForHost = 0;
+            hostIsBack = false;
             if (current.HasValue)
             {
                 current.Value.Leave();

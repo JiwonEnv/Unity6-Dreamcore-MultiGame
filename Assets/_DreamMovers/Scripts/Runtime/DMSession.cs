@@ -33,6 +33,8 @@ namespace DreamMovers
         /// <summary>Longest a closing host waits for its players to receive "the room was closed".</summary>
         const float CloseRoomTimeoutSeconds = 6f;
         const string HostClosedRoom = "방장이 방을 닫았습니다";
+        /// <summary>The host's refusal while a dream runs (a Steam player who hears it goes back to waiting in the lobby).</summary>
+        public const string RoundRunningRefusal = "판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요";
 
         static readonly Dictionary<ulong, string> Names = new Dictionary<ulong, string>();
         /// <summary>Server: let in but not connected yet (Netcode adds them a frame later), so they count toward the room size.</summary>
@@ -178,8 +180,26 @@ namespace DreamMovers
             sceneLoad = SceneManager.LoadSceneAsync(RoomScene, LoadSceneMode.Single);
         }
 
-        /// <summary>Host: someone was let in and has not finished coming in yet (a dream must not start under them).</summary>
-        public static bool HasPendingJoins => Approved.Count > 0;
+        /// <summary>
+        /// Host: someone is still coming in (a dream must not start under them): knocking, let in but not connected, or
+        /// in the room's Steam lobby but not in the room yet.
+        /// </summary>
+        public static bool HasPendingJoins
+        {
+            get
+            {
+                if (Approved.Count > 0)
+                {
+                    return true;
+                }
+                NetworkManager net = Net;
+                if (net == null || !net.IsServer)
+                {
+                    return false;
+                }
+                return net.PendingClients.Count > 0 || DMSteamLobby.HasMembersComingIn(net.ConnectedClientsIds.Count);
+            }
+        }
 
         /// <summary>
         /// The game scene is up: start what the menu asked for. Dev and test runs can ask from the command line
@@ -324,7 +344,10 @@ namespace DreamMovers
         }
 
         /// <summary>Leave the room (or stop knocking) and go back to the menu. The host closes the room for everyone.</summary>
-        public static void Leave(string message = null)
+        public static void Leave(string message = null) => Leave(message, false);
+
+        /// <param name="keepLobby">Stay in the room's Steam lobby (a player waiting there for the next waiting room).</param>
+        static void Leave(string message, bool keepLobby)
         {
             if (leaving)
             {
@@ -332,7 +355,10 @@ namespace DreamMovers
             }
             leaving = true;
             Pending = DMSessionRole.None;
-            DMSteamLobby.LeaveRoom();
+            if (!keepLobby)
+            {
+                DMSteamLobby.LeaveRoom();
+            }
             if (!string.IsNullOrEmpty(message))
             {
                 MenuMessage = message;
@@ -481,6 +507,12 @@ namespace DreamMovers
                 return;
             }
             // A client only hears about itself: refused, dropped, or the host left.
+            if (Connection == DMConnection.Steam && !WasConnected && net.DisconnectReason == RoundRunningRefusal && DMSteamLobby.WaitAgainFor(SteamHost))
+            {
+                // A dream started while we were connecting: back to waiting in the lobby, no message needed.
+                Leave(null, true);
+                return;
+            }
             Leave(ReasonForPlayer(net.DisconnectReason, WasConnected, Connection == DMConnection.Steam ? null : Address));
         }
 
@@ -556,7 +588,7 @@ namespace DreamMovers
             }
             if (roundRunning && !allowDuringRound)
             {
-                reason = "판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요";
+                reason = RoundRunningRefusal;
                 return false;
             }
             reason = string.Empty;

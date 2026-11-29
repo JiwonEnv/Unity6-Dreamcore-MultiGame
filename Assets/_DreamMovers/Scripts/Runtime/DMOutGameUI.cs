@@ -453,7 +453,7 @@ namespace DreamMovers
             string message = hostWithPlayers
                 ? "친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?"
                 : "지금 게임을 나가고 친구의 방에 참가할까요?";
-            ShowPopup("친구 방 참가", message, "참가", () => DMSession.Leave(), "취소", DMSteamLobby.CancelPendingJoin);
+            ShowPopup("친구 방 참가", message, "참가", DMSteamLobby.AcceptAskedJoin, "취소", DMSteamLobby.CancelAskedJoin);
         }
 
         void OpenSettings(DMOutGameScreen returnTo)
