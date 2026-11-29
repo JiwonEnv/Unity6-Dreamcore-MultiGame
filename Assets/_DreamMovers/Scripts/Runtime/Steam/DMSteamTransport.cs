@@ -52,7 +52,16 @@ namespace DreamMovers
             {
                 return false;
             }
-            socketManager = SteamNetworkingSockets.CreateRelaySocket<SocketManager>();
+            try
+            {
+                socketManager = SteamNetworkingSockets.CreateRelaySocket<SocketManager>();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[{nameof(DMSteamTransport)}] could not open the relay socket: {e.Message}");
+                socketManager = null;
+                return false;
+            }
             socketManager.Interface = this;
             return true;
         }
@@ -63,7 +72,17 @@ namespace DreamMovers
             {
                 return false;
             }
-            connectionManager = SteamNetworkingSockets.ConnectRelay<ConnectionManager>(TargetSteamId);
+            try
+            {
+                connectionManager = SteamNetworkingSockets.ConnectRelay<ConnectionManager>(TargetSteamId);
+            }
+            catch (Exception e)
+            {
+                // Steam refuses some targets outright (for one, this machine's own account).
+                Debug.LogWarning($"[{nameof(DMSteamTransport)}] could not connect to {TargetSteamId}: {e.Message}");
+                connectionManager = null;
+                return false;
+            }
             connectionManager.Interface = this;
             return true;
         }
