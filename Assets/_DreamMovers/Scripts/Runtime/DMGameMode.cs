@@ -10,9 +10,9 @@ namespace DreamMovers
     /// <summary>
     /// One dream run, server only: the target is a share of everything on the map that grows with the player count,
     /// the timer is the dream's stability. Banking the target wins, running out of stability (or everyone caught)
-    /// fails; the round restarts on its own after a short summary, on a new map.
+    /// fails; after a short summary everyone goes back to the waiting room (<see cref="DMRoomFlow"/>).
     /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the monsters and
-    /// starts the timer. Ported from the UE5 ADMGameMode; a restart rebuilds in place instead of reloading the level.
+    /// starts the timer. Ported from the UE5 ADMGameMode.
     /// </summary>
     public class DMGameMode : MonoBehaviour
     {
@@ -120,7 +120,21 @@ namespace DreamMovers
                 return;
             }
             started = true;
-            Instantiate(gameStatePrefab).Spawn();
+            StartCoroutine(StartWhenEveryoneIsHere());
+        }
+
+        IEnumerator StartWhenEveryoneIsHere()
+        {
+            // Sent here from the waiting room: build only once every player has this scene, so their dolls land on it.
+            while (DMRoomFlow.IsChangingScene)
+            {
+                yield return null;
+            }
+            if (State == null)
+            {
+                // This scene was played directly (editor, tests): the room's state starts here and stays for the session.
+                Instantiate(gameStatePrefab).Spawn();
+            }
 
             if (generator == null)
             {
@@ -128,7 +142,7 @@ namespace DreamMovers
                 SpawnMissingDolls();
                 mapValue = DMValuable.All.Sum(v => v.CurrentValue);
                 BeginRound();
-                return;
+                yield break;
             }
             generator.IsAuthority = true;
             generator.Generated += OnGenerated;
@@ -442,7 +456,7 @@ namespace DreamMovers
                     continue;
                 }
                 yield return new WaitForSeconds(summarySeconds);
-                RestartRound();
+                DMRoomFlow.ReturnToWaitingRoom();
                 yield break;
             }
         }
@@ -455,40 +469,6 @@ namespace DreamMovers
                 return false;
             }
             return Net.ConnectedClientsIds.All(id => DMDoll.ForClient(id) == null);
-        }
-
-        /// <summary>Clears every spawned thing and builds a new map (the same seed when -plgseed fixes it).</summary>
-        public void RestartRound()
-        {
-            if (prepare != null)
-            {
-                StopCoroutine(prepare);
-            }
-            foreach (NetworkObject spawned in Net.SpawnManager.SpawnedObjectsList.ToList())
-            {
-                if (spawned != null && spawned.IsSpawned && spawned.GetComponent<DMGameState>() == null)
-                {
-                    spawned.Despawn(true);
-                }
-            }
-            StartCoroutine(RebuildNextFrame());
-        }
-
-        IEnumerator RebuildNextFrame()
-        {
-            // Despawned objects are destroyed at the end of the frame; until then their colliders would block the new spots.
-            yield return null;
-            if (generator == null)
-            {
-                // Nothing to rebuild by hand: players start again where they started.
-                SpawnMissingDolls();
-                BeginRound();
-                yield break;
-            }
-            int seed = DMArgs.TryGet("plgseed=", out string forced) && int.TryParse(forced, out int parsed) && parsed != 0
-                ? parsed
-                : Random.Range(1, int.MaxValue);
-            generator.GenerateWithSeed(seed, true);
         }
     }
 }

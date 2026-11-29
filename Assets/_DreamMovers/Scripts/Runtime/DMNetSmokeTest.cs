@@ -7,8 +7,9 @@ namespace DreamMovers
 {
     /// <summary>
     /// Two-process network check (dev builds and the editor only), started with -dmnettest on both a host (-dmhost) and
-    /// a client (-dmclient). The host waits for the client's doll, freezes the monsters, puts both dolls next to a
-    /// heavy antique and grabs it; the client's own script aims and grabs too. Two holders must lift what one cannot.
+    /// a client (-dmclient). The client joins in the waiting room; the host starts the dream once both dolls are there,
+    /// freezes the monsters, puts both dolls next to a heavy antique and grabs it; the client's own script aims and grabs
+    /// too. Two holders must lift what one cannot. Then both go back to the waiting room and the host closes the room.
     /// Both sides log "[DMNetTest] PASS/FAIL" lines and their layout hash, then quit (exit code 1 on any failure).
     /// </summary>
     public class DMNetSmokeTest : MonoBehaviour
@@ -88,6 +89,12 @@ namespace DreamMovers
         IEnumerator RunHost()
         {
             NetworkManager net = NetworkManager.Singleton;
+            // The client comes in while the host waits in the waiting room; then the host starts the dream.
+            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMDoll.Local != null, 90f);
+            Check(DMWaitingRoom.Instance != null && RemoteDoll != null, "host_sees_client_in_waiting_room", $"{net.ConnectedClientsIds.Count} clients connected");
+            // The client sees its own doll a moment after the host spawns it: let it log its waiting room check first.
+            yield return new WaitForSeconds(2f);
+            Check(DMRoomFlow.StartDream(), "host_starts_dream");
             yield return WaitFor(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && RemoteDoll != null && DMDoll.Local != null, 90f);
             DMGameState state = DMGameState.Instance;
@@ -133,9 +140,14 @@ namespace DreamMovers
             float rise = heavy.transform.position.y - startY;
             Check(rise > 0.3f, "two_dolls_lift_heavy", $"rose {rise:0.00} m");
 
-            // Let go, tell the client we are done, and give it time to log.
+            // Let go, give the client time to log, then everyone back to the waiting room.
             DMDoll.Local.Grab.ServerDropHeld();
             yield return new WaitForSeconds(3f);
+            Check(DMRoomFlow.ReturnToWaitingRoom(), "host_returns_to_waiting_room");
+            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMDoll.Local != null, 30f);
+            Check(DMWaitingRoom.Instance != null && RemoteDoll != null && DMGameState.Instance.Players.Count == 2, "both_back_in_waiting_room",
+                $"{(DMGameState.Instance != null ? DMGameState.Instance.Players.Count : 0)} players");
+            yield return new WaitForSeconds(2f);
             // Close the room as the pause menu does: players are told, then the network goes.
             DMSession.Leave();
             yield return WaitFor(() => !DMSession.IsClosing && NetworkManager.Singleton == null, 10f);
@@ -145,6 +157,8 @@ namespace DreamMovers
         IEnumerator RunClient()
         {
             NetworkManager net = NetworkManager.Singleton;
+            yield return WaitFor(() => net.IsConnectedClient && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 90f);
+            Check(net.IsConnectedClient && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, "client_joined_in_waiting_room");
             yield return WaitFor(() => net.IsConnectedClient && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && DMDoll.Local != null && DMLevelSync.Ready, 90f);
             Check(net.IsConnectedClient, "client_connected");
@@ -185,6 +199,8 @@ namespace DreamMovers
             float startY = heavy.transform.position.y;
             yield return new WaitForSeconds(2f);
             Check(heavy.transform.position.y - startY > 0.2f || heavy.transform.position.y > 0.8f, "client_sees_item_lifted", $"item at y {heavy.transform.position.y:0.00}");
+            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 40f);
+            Check(DMRoomFlow.InWaitingRoom && DMDoll.Local != null, "client_back_in_waiting_room");
             // The host ends the test by closing the room; this side must say so, not "connection lost".
             yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
             Check(DMSession.LastLeaveReason == "방장이 방을 닫았습니다", "client_told_host_closed_room", DMSession.LastLeaveReason ?? "no reason");

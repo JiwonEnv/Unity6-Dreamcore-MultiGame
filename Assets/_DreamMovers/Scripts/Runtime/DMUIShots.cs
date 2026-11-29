@@ -56,12 +56,16 @@ namespace DreamMovers
             {
                 ui.PlaySolo();
             }
-            yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible && DMSession.IsListening);
-            yield return Capture("08_loading");
+            yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
+            yield return new WaitForSeconds(1f);
+            yield return Capture("08_waiting_room");
+            DMDoll.Local.ServerInteract();
+            yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible);
+            yield return Capture("09_loading");
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing);
             yield return new WaitForSeconds(1f);
             DMOutGameUI.Instance.OpenPause();
-            yield return Capture("09_pause");
+            yield return Capture("10_pause");
             Application.Quit(0);
         }
 

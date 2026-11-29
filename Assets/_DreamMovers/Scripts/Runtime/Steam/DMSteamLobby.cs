@@ -10,6 +10,8 @@ namespace DreamMovers
     /// The Steam lobby that goes with a room played with friends. The host makes one (friends only, or invite only)
     /// once its room is up, so friends can press "Join Game" in their Steam friends list or accept an invite.
     /// A player who joins from Steam gets in the lobby first, reads the host's Steam ID from it, then connects the room.
+    /// The room only takes players in its waiting room: the lobby says where the host is ("dm_phase"), and a friend who
+    /// joins the lobby during a dream waits there, keeping a seat, until the host is back in the waiting room.
     /// Leaving the room always leaves the lobby too (<see cref="DMSession.Leave"/>), so a refused or dropped player
     /// never keeps a seat. Solo play has no lobby.
     /// </summary>
@@ -17,12 +19,17 @@ namespace DreamMovers
     {
         const string HostKey = "dm_host";
         const string VersionKey = "dm_version";
+        const string PhaseKey = "dm_phase";
+        const string PhaseWaiting = "waiting";
+        const string PhasePlaying = "playing";
         const string ConnectLobbyArg = "+connect_lobby";
 
         static Lobby? current;
         /// <summary>Bumped whenever the room this machine is in ends: a lobby that finishes making too late is dropped.</summary>
         static int roomToken;
         static bool hooked;
+        /// <summary>Waiting in the lobby for the host to come back to the waiting room: the host to connect to then.</summary>
+        static ulong waitingForHost;
 
         /// <summary>The lobby this machine is in, if any.</summary>
         public static Lobby? Current => current;
@@ -32,6 +39,9 @@ namespace DreamMovers
 
         /// <summary>Joining a lobby is under way (between asking Steam and connecting the room).</summary>
         public static bool IsJoining { get; private set; }
+
+        /// <summary>In a friend's Steam lobby during their dream, waiting for them to come back to the waiting room.</summary>
+        public static bool IsWaitingForRoom => waitingForHost != 0;
 
         /// <summary>Friends can be invited to the room this machine is in.</summary>
         public static bool CanInvite => current.HasValue && DMSteam.IsReady;
@@ -47,6 +57,7 @@ namespace DreamMovers
             hooked = false;
             PendingJoin = 0;
             IsJoining = false;
+            waitingForHost = 0;
             JoinRequestedWhileInRoom = null;
         }
 
@@ -61,6 +72,12 @@ namespace DreamMovers
             // Steam's events outlive play mode when domain reload is off: never hook twice.
             SteamFriends.OnGameLobbyJoinRequested -= OnJoinRequested;
             SteamFriends.OnGameLobbyJoinRequested += OnJoinRequested;
+            SteamMatchmaking.OnLobbyDataChanged -= OnLobbyDataChanged;
+            SteamMatchmaking.OnLobbyDataChanged += OnLobbyDataChanged;
+            SteamMatchmaking.OnLobbyMemberLeave -= OnLobbyMemberLeave;
+            SteamMatchmaking.OnLobbyMemberLeave += OnLobbyMemberLeave;
+            SteamMatchmaking.OnLobbyMemberDisconnected -= OnLobbyMemberLeave;
+            SteamMatchmaking.OnLobbyMemberDisconnected += OnLobbyMemberLeave;
             // Steam started the game from an invite: "+connect_lobby <id>" on the command line.
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
@@ -101,6 +118,11 @@ namespace DreamMovers
             {
                 return;
             }
+            if (IsWaitingForRoom)
+            {
+                // Another invite while waiting for the first friend: go with the newer one.
+                LeaveRoom();
+            }
             ulong id = PendingJoin;
             PendingJoin = 0;
             _ = JoinAsync(id);
@@ -136,6 +158,13 @@ namespace DreamMovers
                 }
                 current = lobby;
                 roomToken++;
+                if (lobby.GetData(PhaseKey) == PhasePlaying)
+                {
+                    // The friends are in a dream: keep the seat in the lobby and go in when they are back.
+                    waitingForHost = host;
+                    Debug.Log($"[DreamMovers] friends are in a dream: waiting in Steam lobby {lobbyId}");
+                    return;
+                }
                 DMSession.JoinFriend(host);
             }
             catch (Exception e)
@@ -184,8 +213,40 @@ namespace DreamMovers
             lobby.SetJoinable(true);
             lobby.SetData(HostKey, DMSteam.MySteamId.ToString());
             lobby.SetData(VersionKey, Application.version);
+            lobby.SetData(PhaseKey, DMRoomFlow.InWaitingRoom ? PhaseWaiting : PhasePlaying);
             current = lobby;
             Debug.Log($"[DreamMovers] Steam lobby {lobby.Id.Value} ready ({(inviteOnly ? "invite only" : "friends only")}, {maxPlayers} players)");
+        }
+
+        /// <summary>Host: tell the lobby where the room is, so friends who accept an invite know whether to come in or wait.</summary>
+        public static void SetPhase(bool inWaitingRoom)
+        {
+            if (current.HasValue && DMSteam.IsReady && current.Value.IsOwnedBy(SteamClient.SteamId))
+            {
+                current.Value.SetData(PhaseKey, inWaitingRoom ? PhaseWaiting : PhasePlaying);
+            }
+        }
+
+        static void OnLobbyDataChanged(Lobby lobby)
+        {
+            if (!IsWaitingForRoom || !current.HasValue || current.Value.Id != lobby.Id || lobby.GetData(PhaseKey) == PhasePlaying)
+            {
+                return;
+            }
+            ulong host = waitingForHost;
+            waitingForHost = 0;
+            Debug.Log("[DreamMovers] friends are back in the waiting room: joining");
+            DMSession.JoinFriend(host);
+        }
+
+        static void OnLobbyMemberLeave(Lobby lobby, Friend member)
+        {
+            if (IsWaitingForRoom && current.HasValue && current.Value.Id == lobby.Id && member.Id.Value == waitingForHost)
+            {
+                // Only while waiting: once in the room, the room itself says when the host closes it.
+                LeaveRoom();
+                DMSession.ShowMenuMessage("방장이 방을 닫았습니다");
+            }
         }
 
         /// <summary>Open Steam's invite window for the current lobby.</summary>
@@ -210,6 +271,7 @@ namespace DreamMovers
         public static void LeaveRoom()
         {
             roomToken++;
+            waitingForHost = 0;
             if (current.HasValue)
             {
                 current.Value.Leave();

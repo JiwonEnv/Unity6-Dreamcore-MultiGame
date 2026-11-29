@@ -8,6 +8,8 @@ namespace DreamMovers
         Success,
         Failed,
         /// <summary>The map could not be made ready (generation failed or navigation timed out); the round never starts.</summary>
-        Aborted
+        Aborted,
+        /// <summary>In the waiting room between dreams: no map, no timer.</summary>
+        Waiting
     }
 }

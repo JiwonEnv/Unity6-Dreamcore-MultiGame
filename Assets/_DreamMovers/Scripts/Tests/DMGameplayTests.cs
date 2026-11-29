@@ -345,23 +345,32 @@ namespace DreamMovers.Tests
             }
             Check(State.RoundState == DMRoundState.Failed, "solo_down_fails_at_once", $"state {State.RoundState} {waited:0.0} s after the catch");
 
-            // ---- Restart: a new round on a fresh map, the doll back at the start ----
+            // ---- After the round: everyone back in the waiting room, then the host starts a new dream ----
             waited = 0f;
-            bool sawRestart = false;
-            while (waited < 40f)
+            while (!(DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null) && waited < 40f)
             {
-                sawRestart |= State.RoundState == DMRoundState.Preparing;
-                if (sawRestart && State.RoundState == DMRoundState.Playing)
-                {
-                    break;
-                }
                 yield return null;
                 waited += Time.deltaTime;
             }
-            Check(sawRestart && State.RoundState == DMRoundState.Playing && DMDoll.Local != null && DMCottonBall.Balls.Count == 0, "restart_after_failure",
-                $"state {State.RoundState}, doll {DMDoll.Local != null}, balls {DMCottonBall.Balls.Count}");
-            Check(State.CollectedValue == 0 && DMValuable.All.Count(v => !(v is DMCottonBall)) == Mode.ExpectedAntiques, "restart_resets_content",
-                $"collected {State.CollectedValue}, antiques {DMValuable.All.Count}");
+            Check(SceneManager.GetActiveScene().name == DMRoomFlow.WaitingRoomScene && State != null && State.RoundState == DMRoundState.Waiting && DMDoll.Local != null,
+                "back_to_waiting_room_after_round", $"scene {SceneManager.GetActiveScene().name}, state {(State != null ? State.RoundState.ToString() : "none")}, doll {DMDoll.Local != null}");
+            Check(DMCottonBall.Balls.Count == 0 && DMValuable.All.Count == 0 && DMMonster.All.Count == 0, "waiting_room_is_empty",
+                $"balls {DMCottonBall.Balls.Count}, antiques {DMValuable.All.Count}, monsters {DMMonster.All.Count}");
+            Check(State != null && State.Players.Count == 1, "players_kept_across_scenes", $"{(State != null ? State.Players.Count : 0)} players");
+            if (DMDoll.Local != null)
+            {
+                DMDoll.Local.ServerInteract();
+            }
+            waited = 0f;
+            while ((State == null || State.RoundState != DMRoundState.Playing || DMDoll.Local == null) && waited < 60f)
+            {
+                yield return null;
+                waited += Time.deltaTime;
+            }
+            Check(SceneManager.GetActiveScene().name == DMSession.GameScene && State != null && State.RoundState == DMRoundState.Playing && DMDoll.Local != null,
+                "next_dream_from_waiting_room", $"scene {SceneManager.GetActiveScene().name}, state {(State != null ? State.RoundState.ToString() : "none")}");
+            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall)) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
+                $"collected {(State != null ? State.CollectedValue : -1)}, antiques {DMValuable.All.Count}");
 
             Check(errors.Count == 0, "no_errors_logged", string.Join(" | ", errors.Take(5)));
             Assert.IsEmpty(failures, "see the [DMTest] lines in the log");

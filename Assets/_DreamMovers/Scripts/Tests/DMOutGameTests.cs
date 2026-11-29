@@ -180,7 +180,7 @@ namespace DreamMovers.Tests
             Assert.IsFalse(DMSession.Evaluate(request, "0.1", 4, 4, false, true, out reason));
             StringAssert.Contains("가득", reason);
             Assert.IsFalse(DMSession.Evaluate(request, "0.1", 1, 1, false, true, out reason), "a solo room takes nobody");
-            Assert.IsTrue(DMSession.Evaluate(request, "0.1", 2, 4, true, true, out reason), "joining mid-round allowed by default");
+            Assert.IsTrue(DMSession.Evaluate(request, "0.1", 2, 4, true, true, out reason), "joining mid-round allowed when the room allows it");
             Assert.IsFalse(DMSession.Evaluate(request, "0.1", 2, 4, true, false, out reason));
             StringAssert.Contains("진행 중", reason);
             Assert.IsFalse(DMSession.Evaluate(DMSession.ReadPayload(null), "0.1", 1, 4, false, true, out reason), "no payload");
@@ -254,6 +254,20 @@ namespace DreamMovers.Tests
                 Assert.AreEqual(1, DMSession.MaxPlayers, "room for one");
                 Assert.AreEqual(DMConnection.Address, DMSession.Connection, "no Steam needed alone");
                 Assert.AreEqual("127.0.0.1", NetworkManager.Singleton.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData.ServerListenAddress, "listens on this PC only");
+
+                // Every room opens in the waiting room: a doll to walk around, no map, no timer.
+                Assert.AreEqual(DMSession.RoomScene, SceneManager.GetActiveScene().name, "room opens in the waiting room");
+                yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 30f);
+                Assert.IsTrue(DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart, "waiting room ready to start");
+                Assert.IsNotNull(DMDoll.Local, "a doll in the waiting room");
+                Assert.AreEqual(DMRoundState.Waiting, DMGameState.Instance.RoundState);
+                Assert.IsTrue(DMRoomFlow.InWaitingRoom, "players may come in now");
+
+                // The host starts the dream as its interact key does.
+                DMDoll.Local.ServerInteract();
+                Assert.IsTrue(DMRoomFlow.IsChangingScene, "into the dream");
+                Assert.IsFalse(DMRoomFlow.InWaitingRoom, "nobody comes in during the change");
+                yield return WaitFor(() => SceneManager.GetActiveScene().name == DMSession.GameScene && DMGameMode.Instance != null, 30f);
                 Assert.AreEqual(DMSession.GameScene, SceneManager.GetActiveScene().name);
                 ui = DMOutGameUI.Instance;
                 Assert.IsNotNull(ui, "game scene has the out-game UI");

@@ -20,7 +20,10 @@ namespace DreamMovers
     public static class DMSession
     {
         public const string MenuScene = "MainMenu";
+        /// <summary>The dream (the generated map).</summary>
         public const string GameScene = "ProcGen";
+        /// <summary>Where every room starts and comes back to between dreams.</summary>
+        public const string RoomScene = DMRoomFlow.WaitingRoomScene;
         public const ushort Port = 7777;
         public const int MaxRoomSize = 4;
         /// <summary>A player who has not connected after this long gives up (the transport alone would try for a minute).</summary>
@@ -58,8 +61,8 @@ namespace DreamMovers
         public static bool IsSolo { get; private set; }
         /// <summary>A Steam join waits this long for the host (the relay can take a few seconds to set up).</summary>
         public const float SteamConnectTimeoutSeconds = 20f;
-        /// <summary>The room accepts players while a round runs (they start at the entrance). Off = only between rounds.</summary>
-        public static bool AllowJoinDuringRound { get; set; } = true;
+        /// <summary>The room also takes players outside the waiting room (during a dream). Off (the rule): waiting room only.</summary>
+        public static bool AllowJoinDuringRound { get; set; }
         /// <summary>This client got into the room at least once (decides what a drop means).</summary>
         public static bool WasConnected { get; private set; }
         /// <summary>A message for the menu to show once (why we left the room).</summary>
@@ -90,7 +93,7 @@ namespace DreamMovers
             Role = DMSessionRole.None;
             WasConnected = false;
             MenuMessage = null;
-            AllowJoinDuringRound = true;
+            AllowJoinDuringRound = false;
             MaxPlayers = MaxRoomSize;
             InviteOnly = false;
             IsSolo = false;
@@ -163,16 +166,20 @@ namespace DreamMovers
             EnterGameScene();
         }
 
+        /// <summary>Rooms open in the waiting room. A scene that already has a network (one played directly) opens it there.</summary>
         static void EnterGameScene()
         {
             leaving = false;
-            if (SceneManager.GetActiveScene().name == GameScene && Net != null)
+            if (Net != null && !Net.IsListening)
             {
                 StartPending();
                 return;
             }
-            sceneLoad = SceneManager.LoadSceneAsync(GameScene, LoadSceneMode.Single);
+            sceneLoad = SceneManager.LoadSceneAsync(RoomScene, LoadSceneMode.Single);
         }
+
+        /// <summary>Host: someone was let in and has not finished coming in yet (a dream must not start under them).</summary>
+        public static bool HasPendingJoins => Approved.Count > 0;
 
         /// <summary>
         /// The game scene is up: start what the menu asked for. Dev and test runs can ask from the command line
@@ -221,6 +228,7 @@ namespace DreamMovers
                 return false;
             }
             Role = role;
+            DMRoomFlow.Hook(net);
             return true;
         }
 
@@ -439,6 +447,7 @@ namespace DreamMovers
             net.OnClientConnectedCallback -= OnClientConnected;
             net.OnClientDisconnectCallback -= OnClientDisconnected;
             net.OnTransportFailure -= OnTransportFailure;
+            DMRoomFlow.Unhook();
             hooked = null;
         }
 
@@ -547,7 +556,7 @@ namespace DreamMovers
             }
             if (roundRunning && !allowDuringRound)
             {
-                reason = "판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나면 다시 참가해 주세요";
+                reason = "판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요";
                 return false;
             }
             reason = string.Empty;
@@ -561,7 +570,8 @@ namespace DreamMovers
             bool isHost = net != null && request.ClientNetworkId == NetworkManager.ServerClientId;
             // Players let in on an earlier knock this frame are not in the connected list yet.
             int inRoom = net != null ? net.ConnectedClientsIds.Count + Approved.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
-            bool roundRunning = DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
+            // Players come in only while the host sits in the waiting room (not in a dream, not mid scene change).
+            bool roundRunning = !DMRoomFlow.InWaitingRoom;
             string reason = string.Empty;
             bool approved;
             if (closing)

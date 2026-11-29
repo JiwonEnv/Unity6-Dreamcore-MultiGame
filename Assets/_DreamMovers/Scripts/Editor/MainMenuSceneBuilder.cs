@@ -38,11 +38,12 @@ namespace DreamMovers.Editor
             Debug.Log($"[DreamMovers] built {ScenePath}");
         }
 
-        /// <summary>Both scenes, in order (batch: -executeMethod DreamMovers.Editor.MainMenuSceneBuilder.BuildAll).</summary>
+        /// <summary>Every scene, in order (batch: -executeMethod DreamMovers.Editor.MainMenuSceneBuilder.BuildAll).</summary>
         [MenuItem("Dream Movers/Build All Scenes")]
         public static void BuildAll()
         {
             ProcGenSceneBuilder.Build();
+            WaitingRoomSceneBuilder.Build();
             Build();
         }
     }

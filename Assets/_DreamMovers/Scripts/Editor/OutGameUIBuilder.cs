@@ -75,11 +75,11 @@ namespace DreamMovers.Editor
             return outGame;
         }
 
-        /// <summary>Menu scene first (the game starts there), then the game scene, then anything else already listed.</summary>
+        /// <summary>Menu scene first (the game starts there), then the waiting room and the dream, then anything else listed.</summary>
         public static void OrderBuildScenes()
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            string[] order = { MainMenuSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
+            string[] order = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
             for (int i = order.Length - 1; i >= 0; --i)
             {
                 string path = order[i];

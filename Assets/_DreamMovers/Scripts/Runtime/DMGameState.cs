@@ -7,7 +7,8 @@ namespace DreamMovers
     /// <summary>
     /// Round score and dream stability, synced to every player for the HUD, plus the level seed every machine builds.
     /// Stability is the time left until the dream wakes: it runs down on its own and every banked antique drains more.
-    /// Spawned by the server's <see cref="DMGameMode"/>. Ported from the UE5 ADMGameState.
+    /// Spawned once per room by the first scene's server logic (<see cref="DMWaitingRoom"/>, or <see cref="DMGameMode"/> when a
+    /// dream scene is played directly) and kept across scene changes. Ported from the UE5 ADMGameState.
     /// </summary>
     public class DMGameState : NetworkBehaviour
     {
@@ -143,6 +144,18 @@ namespace DreamMovers
             roundState.Value = DMRoundState.Preparing;
             levelSeed.Value = seed;
             levelBuild.Value++;
+        }
+
+        /// <summary>Server: back in the waiting room. No map, so no seed: a dream scene opened next waits for its new one.</summary>
+        public void EnterWaiting()
+        {
+            collectedValue.Value = 0;
+            brokenValue.Value = 0;
+            targetValue.Value = 0;
+            roundDuration.Value = 0f;
+            abortReason.Value = default;
+            levelSeed.Value = 0;
+            roundState.Value = DMRoundState.Waiting;
         }
 
         public void StartRound(int target, float durationSeconds)

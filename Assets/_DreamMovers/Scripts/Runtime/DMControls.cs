@@ -24,7 +24,7 @@ namespace DreamMovers
             { "Sprint", "달리기" },
             { "Grab", "잡기 (누르고 있기)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
-            { "Interact", "서랍장 숨기 · 나오기" },
+            { "Interact", "서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
         };
 
         static readonly Dictionary<string, string> PartLabels = new Dictionary<string, string>

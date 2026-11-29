@@ -619,6 +619,18 @@ namespace DreamMovers
                 text = "친구의 방을 찾는 중…";
                 detail = "Steam";
             }
+            else if (DMSteamLobby.IsWaitingForRoom)
+            {
+                // Accepted an invite while the friends were in a dream: in the Steam lobby, not in the room yet.
+                text = "친구들이 꿈에서 돌아오기를 기다리는 중…";
+                detail = "판이 끝나고 대기실로 돌아오면 자동으로 들어갑니다";
+                canCancel = true;
+            }
+            else if (DMRoomFlow.IsChangingScene)
+            {
+                text = DMRoomFlow.GoingToDream ? "꿈에 들어가는 중…" : "대기실로 돌아가는 중…";
+                detail = Tips[tip % Tips.Length];
+            }
             else if (DMSession.IsConnecting)
             {
                 text = "접속하는 중…";

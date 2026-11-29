@@ -1,6 +1,5 @@
 using ProcLevelGen;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -92,11 +91,8 @@ namespace DreamMovers.Editor
             zone.transform.position = PLGSpace.ToUnity(new Vector3(-250f, 0f, 100f));
             zone.AddComponent<DMExtractionZone>();
 
-            var networkObject = new GameObject("NetworkManager");
-            var network = networkObject.AddComponent<NetworkManager>();
-            var transport = networkObject.AddComponent<UnityTransport>();
-            network.NetworkConfig = new NetworkConfig { NetworkTransport = transport, ConnectionApproval = false };
-            network.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(GameplayPrefabBuilder.PrefabListPath));
+            // Used only when this scene is played directly (editor, tests); a room coming from the waiting room keeps its own.
+            WaitingRoomSceneBuilder.AddNetwork();
 
             var modeObject = new GameObject("GameMode");
             var mode = modeObject.AddComponent<DMGameMode>();
@@ -133,7 +129,7 @@ namespace DreamMovers.Editor
             Debug.Log($"[DreamMovers] built {ScenePath}");
         }
 
-        static Material GrayboxMaterial()
+        public static Material GrayboxMaterial()
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             if (material != null)

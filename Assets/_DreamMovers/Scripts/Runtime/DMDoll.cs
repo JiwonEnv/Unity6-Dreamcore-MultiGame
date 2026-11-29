@@ -471,11 +471,23 @@ namespace DreamMovers
             ServerInteract();
         }
 
-        /// <summary>Server: E pressed. Out of the wardrobe if inside, else into the closest reachable one (empty hands only).</summary>
+        /// <summary>
+        /// Server: E pressed. Out of the wardrobe if inside, else into the closest reachable one (empty hands only).
+        /// In the waiting room the host's press starts the dream.
+        /// </summary>
         public void ServerInteract()
         {
             if (downed)
             {
+                return;
+            }
+            if (DMWaitingRoom.Instance != null)
+            {
+                // The waiting room has no wardrobes: here the key is the host's "into the dream".
+                if (IsOwnedByServer)
+                {
+                    DMWaitingRoom.Instance.TryStart();
+                }
                 return;
             }
             DMHidingSpot spot = HidingSpot;

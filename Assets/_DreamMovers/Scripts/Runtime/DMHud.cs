@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DreamMovers
 {
@@ -163,6 +164,11 @@ namespace DreamMovers
             {
                 return;
             }
+            if (state.RoundState == DMRoundState.Waiting)
+            {
+                DrawWaitingRoom(state);
+                return;
+            }
             int seconds = Mathf.CeilToInt(state.RemainingSeconds);
             float centerX = Screen.width * 0.5f;
             Text($"모은 금액 {state.CollectedValue:N0} / 목표 {state.TargetValue:N0}", new Vector2(centerX, 40f), state.IsTargetReached ? Good : Paper, 22);
@@ -186,9 +192,40 @@ namespace DreamMovers
                 case DMRoundState.Failed:
                     bool won = state.RoundState == DMRoundState.Success;
                     Text(won ? "수거 성공!" : "꿈이 깨버렸다...", new Vector2(centerX, y), won ? Good : Warning, 48);
-                    Text("잠시 후 다시 시작합니다", new Vector2(centerX, y + 50f), Paper, 18);
+                    Text("잠시 후 대기실로 돌아갑니다", new Vector2(centerX, y + 50f), Paper, 18);
                     break;
             }
+        }
+
+        void DrawWaitingRoom(DMGameState state)
+        {
+            float centerX = Screen.width * 0.5f;
+            Text("대기실", new Vector2(centerX, 40f), Paper, 26);
+            Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, 74f), Paper, 16);
+            NetworkManager manager = NetworkManager.Singleton;
+            DMWaitingRoom room = DMWaitingRoom.Instance;
+            string key = DMControls.Interact.GetBindingDisplayString();
+            string prompt;
+            if (manager != null && manager.IsServer)
+            {
+                if (room != null && room.CanStart)
+                {
+                    prompt = $"{key}: 꿈에 들어가기";
+                }
+                else
+                {
+                    prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..." : "준비하는 중...";
+                }
+                if (DMSteamLobby.CanInvite)
+                {
+                    Text("Esc 메뉴의 친구 초대로 친구를 부를 수 있습니다", new Vector2(centerX, Screen.height - 40f), Paper, 14);
+                }
+            }
+            else
+            {
+                prompt = "방장이 꿈에 들어가기를 기다리는 중";
+            }
+            Text(prompt, new Vector2(centerX, Screen.height * 0.8f), Good, 20);
         }
 
         void DrawPriceTags(Camera view)
