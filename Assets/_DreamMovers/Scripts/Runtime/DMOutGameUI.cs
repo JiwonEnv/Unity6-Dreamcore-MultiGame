@@ -572,7 +572,7 @@ namespace DreamMovers
             else if (DMSession.IsConnecting)
             {
                 text = "접속하는 중…";
-                detail = $"{DMSession.Address} · {Mathf.FloorToInt(DMSession.ConnectingSeconds)}초";
+                detail = $"{DMSession.HostLabel} · {Mathf.FloorToInt(DMSession.ConnectingSeconds)}초";
                 canCancel = true;
             }
             else if (DMSession.IsListening && WaitingForMap(state != null ? state.RoundState : (DMRoundState?)null, DMLevelSync.Ready, DMLevelSync.Failed))

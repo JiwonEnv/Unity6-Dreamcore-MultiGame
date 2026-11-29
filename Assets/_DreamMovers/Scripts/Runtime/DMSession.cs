@@ -16,8 +16,8 @@ namespace DreamMovers
     /// Getting into a room and out of it: the menu asks to host or join, the game scene loads, the network starts, and
     /// leaving (or being dropped) shuts it down and goes back to the menu with the reason.
     /// The host checks every player who knocks: same game version, room not full, and (if turned off) no joining
-    /// while a round runs. Connection today is by IP address on port 7777; the room's "friends only" choice is kept
-    /// for when the connection method (Unity Relay join code or Steam invites) is decided.
+    /// while a round runs. Players connect over Steam's relay to the host's Steam ID (<see cref="DMSteamTransport"/>),
+    /// or by IP address on port 7777 for development and tests (<see cref="UnityTransport"/>).
     /// </summary>
     public static class DMSession
     {
@@ -47,6 +47,12 @@ namespace DreamMovers
         public static DMSessionRole Pending { get; private set; }
         public static DMSessionRole Role { get; private set; }
         public static string Address { get; private set; } = "127.0.0.1";
+        /// <summary>How the next room connects: Steam relay or IP address (dev and tests).</summary>
+        public static DMConnection Connection { get; private set; } = DMConnection.Address;
+        /// <summary>Client over Steam: the host's Steam ID.</summary>
+        public static ulong SteamHost { get; private set; }
+        /// <summary>What the menus may show about the host being joined: the IP in dev runs, nothing private over Steam.</summary>
+        public static string HostLabel => Connection == DMConnection.Steam ? "Steam" : Address;
         public static int MaxPlayers { get; private set; } = MaxRoomSize;
         public static bool FriendsOnly { get; private set; }
         /// <summary>The room accepts players while a round runs (they start at the entrance). Off = only between rounds.</summary>
@@ -84,6 +90,8 @@ namespace DreamMovers
             AllowJoinDuringRound = true;
             MaxPlayers = MaxRoomSize;
             FriendsOnly = false;
+            Connection = DMConnection.Address;
+            SteamHost = 0;
         }
 
         static NetworkManager Net => NetworkManager.Singleton;
@@ -102,6 +110,8 @@ namespace DreamMovers
         {
             MaxPlayers = Mathf.Clamp(maxPlayers, 1, MaxRoomSize);
             FriendsOnly = friendsOnly;
+            // The menu still hosts by address until the Steam lobby screens replace it.
+            Connection = DMConnection.Address;
             Pending = DMSessionRole.Host;
             EnterGameScene();
         }
@@ -109,6 +119,7 @@ namespace DreamMovers
         public static void Join(string address)
         {
             Address = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
+            Connection = DMConnection.Address;
             ConnectTimeoutSeconds = MenuConnectTimeoutSeconds;
             DMSettings settings = DMSettings.Current;
             settings.lastAddress = Address;
@@ -161,33 +172,70 @@ namespace DreamMovers
             Approved.Clear();
             WasConnected = false;
             LastLeaveReason = null;
-            var transport = net.GetComponent<UnityTransport>();
-            bool started;
-            if (role == DMSessionRole.Host)
+            if (Connection == DMConnection.Steam && !DMSteam.TryStart())
             {
-                transport.SetConnectionData("127.0.0.1", Port, "0.0.0.0");
-                started = net.StartHost();
+                Fail(DMSteam.LastError);
+                return false;
             }
-            else
-            {
-                transport.SetConnectionData(Address, Port);
-                transport.ConnectTimeoutMS = 1000;
-                transport.MaxConnectAttempts = Mathf.CeilToInt(ConnectTimeoutSeconds);
-                connectStartedAt = Time.unscaledTime;
-                started = net.StartClient();
-            }
+            bool started = Connection == DMConnection.Steam ? StartOverSteam(net, role) : StartOverAddress(net, role);
             if (!started)
             {
-                Fail(role == DMSessionRole.Host ? $"방을 만들지 못했습니다. 포트 {Port}을 다른 프로그램이 쓰고 있는지 확인해 주세요" : "접속을 시작하지 못했습니다. 주소를 확인해 주세요");
+                Fail(Connection == DMConnection.Steam
+                    ? (role == DMSessionRole.Host ? "Steam으로 방을 만들지 못했습니다" : "Steam으로 접속을 시작하지 못했습니다")
+                    : (role == DMSessionRole.Host ? $"방을 만들지 못했습니다. 포트 {Port}을 다른 프로그램이 쓰고 있는지 확인해 주세요" : "접속을 시작하지 못했습니다. 주소를 확인해 주세요"));
                 return false;
             }
             Role = role;
             return true;
         }
 
-        /// <summary>Dev and test hooks: -dmhost hosts at once, -dmclient=IP joins at once.</summary>
+        static bool StartOverAddress(NetworkManager net, DMSessionRole role)
+        {
+            var transport = net.GetComponent<UnityTransport>();
+            net.NetworkConfig.NetworkTransport = transport;
+            if (role == DMSessionRole.Host)
+            {
+                transport.SetConnectionData("127.0.0.1", Port, "0.0.0.0");
+                return net.StartHost();
+            }
+            transport.SetConnectionData(Address, Port);
+            transport.ConnectTimeoutMS = 1000;
+            transport.MaxConnectAttempts = Mathf.CeilToInt(ConnectTimeoutSeconds);
+            connectStartedAt = Time.unscaledTime;
+            return net.StartClient();
+        }
+
+        static bool StartOverSteam(NetworkManager net, DMSessionRole role)
+        {
+            // Added here rather than in the scene: the network object is rebuilt with every game scene anyway.
+            var transport = net.GetComponent<DMSteamTransport>();
+            if (transport == null)
+            {
+                transport = net.gameObject.AddComponent<DMSteamTransport>();
+            }
+            net.NetworkConfig.NetworkTransport = transport;
+            if (role == DMSessionRole.Host)
+            {
+                bool hosted = net.StartHost();
+                if (hosted)
+                {
+                    Debug.Log($"[DreamMovers] hosting over Steam as {DMSteam.MySteamId}");
+                }
+                return hosted;
+            }
+            transport.TargetSteamId = SteamHost;
+            connectStartedAt = Time.unscaledTime;
+            return net.StartClient();
+        }
+
+        /// <summary>
+        /// Dev and test hooks: -dmhost hosts at once, -dmclient=IP joins at once. With -dmsteam both go over Steam
+        /// instead, and -dmclient takes the host's Steam ID (the host prints it as "hosting over Steam as ...").
+        /// </summary>
         public static bool AskFromCommandLine()
         {
+            bool steam = DMArgs.Has("dmsteam");
+            Connection = steam ? DMConnection.Steam : DMConnection.Address;
             if (DMArgs.Has("dmhost"))
             {
                 MaxPlayers = MaxRoomSize;
@@ -196,6 +244,16 @@ namespace DreamMovers
             }
             if (DMArgs.TryGet("dmclient=", out string ip))
             {
+                if (steam)
+                {
+                    if (!ulong.TryParse(ip, out ulong hostId))
+                    {
+                        MenuMessage = "-dmsteam과 함께 쓰는 -dmclient에는 방장의 Steam ID(숫자)를 넣어 주세요";
+                        Connection = DMConnection.Address;
+                        return false;
+                    }
+                    SteamHost = hostId;
+                }
                 Address = ip;
                 ConnectTimeoutSeconds = CommandLineConnectTimeoutSeconds;
                 Pending = DMSessionRole.Client;
@@ -305,7 +363,7 @@ namespace DreamMovers
             }
             if (IsConnecting && ConnectingSeconds > ConnectTimeoutSeconds + 2f)
             {
-                Leave($"{Address}에 접속하지 못했습니다. 주소와 방장 상태를 확인해 주세요");
+                Leave(ReasonForPlayer(null, false, Connection == DMConnection.Steam ? null : Address));
             }
         }
 
@@ -375,7 +433,7 @@ namespace DreamMovers
                 return;
             }
             // A client only hears about itself: refused, dropped, or the host left.
-            Leave(ReasonForPlayer(net.DisconnectReason, WasConnected, Address));
+            Leave(ReasonForPlayer(net.DisconnectReason, WasConnected, Connection == DMConnection.Steam ? null : Address));
         }
 
         static void OnTransportFailure()
@@ -401,7 +459,14 @@ namespace DreamMovers
                     return HostClosedRoom;
                 }
             }
-            return wasConnected ? "방장과 연결이 끊겼습니다" : $"{address}에 접속하지 못했습니다. 주소와 방장 상태를 확인해 주세요";
+            if (wasConnected)
+            {
+                return "방장과 연결이 끊겼습니다";
+            }
+            // No address over Steam: the player joined a friend, not a typed address.
+            return string.IsNullOrEmpty(address)
+                ? "방장에게 접속하지 못했습니다. 방장이 방을 열어 두었는지 확인해 주세요"
+                : $"{address}에 접속하지 못했습니다. 주소와 방장 상태를 확인해 주세요";
         }
 
         // ---- Who may come in ----
