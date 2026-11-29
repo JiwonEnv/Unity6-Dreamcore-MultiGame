@@ -104,8 +104,38 @@ namespace DreamMovers
         {
             if (ready && Net.IsServer)
             {
-                SpawnDoll(clientId, Net.ConnectedClientsIds.Count - 1);
+                SpawnDoll(clientId, FreeStart());
             }
+        }
+
+        /// <summary>The first start nobody stands on (someone who left frees theirs), else the one after the players.</summary>
+        int FreeStart()
+        {
+            if (playerStarts == null)
+            {
+                return 0;
+            }
+            for (int i = 0; i < playerStarts.Length; i++)
+            {
+                if (playerStarts[i] == null)
+                {
+                    continue;
+                }
+                bool taken = false;
+                foreach (DMDoll doll in DMDoll.All)
+                {
+                    if (doll != null && (doll.transform.position - playerStarts[i].position).sqrMagnitude < 1f)
+                    {
+                        taken = true;
+                        break;
+                    }
+                }
+                if (!taken)
+                {
+                    return i;
+                }
+            }
+            return Net.ConnectedClientsIds.Count - 1;
         }
 
         void SpawnDoll(ulong clientId, int index)
