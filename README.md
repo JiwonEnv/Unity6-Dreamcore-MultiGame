@@ -70,7 +70,7 @@ UE5 버전은 전체 화면 포스트 프로세스 머티리얼 하나에 다섯
 
 ## 실행
 
-- Unity 6.3 LTS (6000.3.9f1), URP, Netcode for GameObjects 2.9.1
+- Unity 6.3 LTS (6000.3.9f1), URP, Netcode for GameObjects 2.9.1, Facepunch.Steamworks 2.5.2 (`Assets/ThirdParty/Facepunch.Steamworks`)
 - Unity Hub에서 이 폴더를 추가해 엽니다. 게임은 `Assets/_DreamMovers/Scenes/MainMenu.unity`(타이틀·메인 메뉴)에서 시작해 `ProcGen.unity`(라운드마다 새 시드로 맵 생성)로 넘어갑니다. `ProcGen`을 바로 플레이해도 같은 메뉴가 뜹니다.
 - 플레이: 타이틀에서 아무 키 → 메인 메뉴에서 **방 만들기**(최대 인원 1~4, 혼자면 1명) 또는 **방 참가**(방장 주소 입력). 포트 7777. 방 만들기 화면에 내 주소가 나옵니다.
   - 아웃게임 화면: 타이틀, 메인 메뉴(닉네임), 방 만들기·참가, 설정(그래픽·오디오·조작 키 바꾸기·보이스챗·접근성·언어, `settings.json`에 저장), 크레딧, Esc 일시정지(시간은 안 멈춤, 참가자 목록, 방 나가기), 로딩 화면, 접속 실패·연결 끊김 알림. 방장은 버전이 다르거나 방이 가득 찬 참가를 거절합니다.
@@ -81,7 +81,8 @@ UE5 버전은 전체 화면 포스트 프로세스 머티리얼 하나에 다섯
 - 폴더 구조 만들기·정리: 메뉴 **Dream Movers > Create Folder Structure** (몇 번 실행해도 안전)
 - 테스트: Test Runner의 PlayMode에서 `DMGameplayTests`(호스트로 한 라운드: 준비·내용물·서랍장·잡힘 판정·웅크리기·잡기·운반·안정도·붕괴값·재시작), `DMOutGameTests`(설정 저장·불러오기, 키 바꾸기 저장, 참가 허용 규칙, 메뉴 → 방 만들기 → 일시정지 → 나가기 → 메뉴, 없는 주소 참가 시 알림과 함께 메뉴로)와 `PLGSelfTest`
 - 두 프로세스 네트워크 점검: 빌드 후 `DreamMovers.exe -batchmode -nographics -dmhost -dmnettest -plgseed=535117761 -dmprofile=host`와 `DreamMovers.exe -batchmode -nographics -dmclient=127.0.0.1 -dmnettest -dmprofile=client`를 함께 실행. 둘이 같은 맵을 만들고, 혼자 못 드는 25kg 골동품을 둘이 같이 드는지, 끝에 방장이 방을 닫으면 참가자가 "방장이 방을 닫았습니다"를 받는지 `[DMNetTest]` 줄로 확인
-- 개발용 플래그: `-dmhost`, `-dmclient=IP` (메뉴를 건너뛰고 바로 방 만들기·참가), `-plgseed=N`, `-dmshownoise`(소음 표시), `-dmbutlertrace`, `-dmgrabtrace`, `-dmuishot=폴더`(아웃게임 화면을 모두 찍고 종료), `-dmprofile=이름`(설정 파일을 `settings_이름.json`으로 따로 써서 한 PC의 두 실행본이 닉네임·키를 나눠 가짐)
+- Steam 접속 점검 (Steam 실행·로그인 필요, 지금은 Valve 테스트 앱 480): 게임을 켜면 Steam에 연결됩니다(배치모드는 `-dmsteam`을 줄 때만). PC 두 대에서 하나는 `DreamMovers.exe -dmsteam -dmhost`, 로그의 `hosting over Steam as <Steam ID>`를 보고 다른 PC에서 `DreamMovers.exe -dmsteam -dmclient=<Steam ID>`. 같은 Steam 계정끼리는 접속할 수 없습니다. 메뉴의 방 만들기·참가는 Steam 로비 화면이 생길 때까지 IP 방식입니다
+- 개발용 플래그: `-dmhost`, `-dmclient=IP` (메뉴를 건너뛰고 바로 방 만들기·참가), `-dmsteam`(위 둘을 Steam 중계로, `-dmclient`에는 방장 Steam ID), `-plgseed=N`, `-dmshownoise`(소음 표시), `-dmbutlertrace`, `-dmgrabtrace`, `-dmuishot=폴더`(아웃게임 화면을 모두 찍고 종료), `-dmprofile=이름`(설정 파일을 `settings_이름.json`으로 따로 써서 한 PC의 두 실행본이 닉네임·키를 나눠 가짐)
 - 프로젝트 설정 검사 (배치모드):
   `Unity.exe -batchmode -projectPath . -executeMethod DreamMovers.Editor.ProjectCheck.Run -quit`
 - UE5 버전 실행: `git worktree add ../DreamMovers-UE5 ue5-final`로 별도 폴더에 꺼낸 뒤, Unreal Engine 5.8에서 `DreamMovers.uproject`를 열고 모듈 빌드를 승인합니다.
