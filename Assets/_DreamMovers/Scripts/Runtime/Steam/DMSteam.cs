@@ -73,6 +73,7 @@ namespace DreamMovers
                 if (SteamClient.IsValid)
                 {
                     SteamClient.RunCallbacks();
+                    DMSteamTransport.CloseOldSockets(false);
                 }
             }
 
@@ -80,6 +81,7 @@ namespace DreamMovers
             {
                 if (SteamClient.IsValid)
                 {
+                    DMSteamTransport.CloseOldSockets(true);
                     SteamClient.Shutdown();
                 }
                 pump = null;

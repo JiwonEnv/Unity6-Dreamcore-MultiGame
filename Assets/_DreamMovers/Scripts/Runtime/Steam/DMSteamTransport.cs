@@ -6,6 +6,9 @@
 // - Starting fails cleanly when Steam is not running, and shutting down forgets the old connections.
 // - Ping comes from Steam instead of always 0; messages are copied without unsafe code; reliable messages skip Nagle
 //   because Netcode already batches them each tick.
+// - Connections close with linger, so the last message (why a player was refused or the room closed) still arrives,
+//   and the host's listen socket closes a few seconds later instead of cutting those connections off.
+// - Connections that drop are closed, as Steam asks, so their handles are freed.
 
 using System;
 using System.Collections.Generic;
@@ -37,7 +40,36 @@ namespace DreamMovers
         readonly Dictionary<ulong, Client> clients = new Dictionary<ulong, Client>();
         byte[] payloadCache = new byte[4096];
 
+        /// <summary>How long a closed room's listen socket stays open so its lingering connections can finish sending.</summary>
+        const float SocketCloseDelaySeconds = 3f;
+        /// <summary>Listen sockets of rooms that just closed, and when to close them (ticked by <see cref="DMSteam"/>).</summary>
+        static readonly List<(SocketManager socket, float closeAt)> ClosingSockets = new List<(SocketManager, float)>();
+
         static LogLevel Level => NetworkManager.Singleton != null ? NetworkManager.Singleton.LogLevel : LogLevel.Normal;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => ClosingSockets.Clear();
+
+        /// <summary>Close the listen sockets whose time is up (all of them when <paramref name="now"/> is true).</summary>
+        internal static void CloseOldSockets(bool now)
+        {
+            for (int i = ClosingSockets.Count - 1; i >= 0; i--)
+            {
+                if (!now && Time.realtimeSinceStartup < ClosingSockets[i].closeAt)
+                {
+                    continue;
+                }
+                try
+                {
+                    ClosingSockets[i].socket.Close();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[{nameof(DMSteamTransport)}] closing an old relay socket failed: {e.Message}");
+                }
+                ClosingSockets.RemoveAt(i);
+            }
+        }
 
         public override ulong ServerClientId => 0;
 
@@ -52,6 +84,8 @@ namespace DreamMovers
             {
                 return false;
             }
+            // A room closed seconds ago may still hold the relay port: let it go first.
+            CloseOldSockets(true);
             try
             {
                 socketManager = SteamNetworkingSockets.CreateRelaySocket<SocketManager>();
@@ -128,16 +162,16 @@ namespace DreamMovers
 
         public override void DisconnectLocalClient()
         {
-            connectionManager?.Connection.Close();
+            connectionManager?.Connection.Close(true);
         }
 
         public override void DisconnectRemoteClient(ulong clientId)
         {
             if (clients.TryGetValue(clientId, out Client client))
             {
-                // Send what is queued (the reason for the kick) before closing.
+                // Linger: Steam keeps sending what is queued (the reason for the kick) before it closes.
                 client.Connection.Flush();
-                client.Connection.Close();
+                client.Connection.Close(true);
                 clients.Remove(clientId);
             }
         }
@@ -147,7 +181,16 @@ namespace DreamMovers
             try
             {
                 connectionManager?.Close();
-                socketManager?.Close();
+                if (socketManager != null)
+                {
+                    foreach (Client client in clients.Values)
+                    {
+                        client.Connection.Flush();
+                        client.Connection.Close(true);
+                    }
+                    // Closing the listen socket now would cut the lingering connections off: close it a little later.
+                    ClosingSockets.Add((socketManager, Time.realtimeSinceStartup + SocketCloseDelaySeconds));
+                }
             }
             catch (Exception e)
             {
@@ -209,6 +252,8 @@ namespace DreamMovers
 
         void ISocketManager.OnDisconnected(Connection connection, ConnectionInfo info)
         {
+            // Steam asks for every dropped connection to be closed, or its handle is never freed.
+            connection.Close();
             if (clients.Remove(connection.Id))
             {
                 InvokeOnTransportEvent(NetworkEvent.Disconnect, connection.Id, default, Time.realtimeSinceStartup);
