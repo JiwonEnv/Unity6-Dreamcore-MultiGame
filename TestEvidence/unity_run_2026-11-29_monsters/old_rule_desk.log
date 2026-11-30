@@ -1,0 +1,7 @@
+[DMTest] PASS doll_crouched_under_desk
+[DMTest] PASS under_desk_hidden_at_1.5m: outside the cone (34 deg off the light axis) (1 points exposed)
+[DMTest] PASS under_desk_hidden_at_2.5m: blocked by TestDeskClothX at (0.00, 0.78, 2.60) (1 points exposed)
+[DMTest] PASS under_desk_hidden_at_3.5m: blocked by TestDeskClothX at (0.00, 0.70, 2.60) (1 points exposed)
+[DMTest] PASS under_desk_hidden_at_4.5m: blocked by TestDeskClothX at (0.00, 0.66, 2.60) (1 points exposed)
+[DMTest] FAIL under_desk_hidden_at_6.0m: visible: candle (0.00, 2.07, -2.88) -> (0.00, 0.52, 3.00) (1 points exposed)
+[DMTest] FAIL under_desk_hidden_at_7.5m: visible: candle (0.00, 2.07, -4.38) -> (0.00, 0.52, 3.00) (1 points exposed)
