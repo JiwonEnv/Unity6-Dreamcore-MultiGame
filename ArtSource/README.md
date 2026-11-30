@@ -6,6 +6,7 @@
 | 폴더 | 내용 |
 | --- | --- |
 | `ConceptArt/` | 컨셉아트 원본 `.psd` (필요하면 미리보기용 `.png`도 함께) |
+| `Reference/` | 레퍼런스 보드 `.pur` (PureRef) |
 
-- `.psd` / `.png` / `.jpg` 는 `.gitattributes` 설정에 따라 Git LFS로 올라갑니다.
+- `.psd` / `.pur` / `.png` / `.jpg` 는 `.gitattributes` 설정에 따라 Git LFS로 올라갑니다.
 - 게임에 들어갈 텍스처로 내보낸 결과물은 `Assets/_DreamMovers/Art/` 쪽에 둡니다.
