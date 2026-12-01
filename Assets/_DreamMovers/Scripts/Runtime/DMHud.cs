@@ -121,8 +121,12 @@ namespace DreamMovers
             }
             if (DMOutGameUI.BlocksGameInput)
             {
-                // A menu is open on top: keep only the score and timer (IMGUI would draw over the menu).
-                DrawRoundInfo();
+                // IMGUI draws over UI Toolkit: nothing over a menu screen; over a pop-up during play only the top strip
+                // (score and timer, or the waiting room's title), which the centred pop-up does not reach.
+                if (DMOutGameUI.Instance.Current == DMOutGameScreen.None)
+                {
+                    DrawRoundInfo(true);
+                }
                 return;
             }
             DrawPriceTags(view);
@@ -157,7 +161,8 @@ namespace DreamMovers
             return screen.z > 0f;
         }
 
-        void DrawRoundInfo()
+        /// <param name="topOnly">Only the top strip (a pop-up is up in the middle of the screen).</param>
+        void DrawRoundInfo(bool topOnly = false)
         {
             DMGameState state = DMGameState.Instance;
             if (state == null)
@@ -166,7 +171,7 @@ namespace DreamMovers
             }
             if (state.RoundState == DMRoundState.Waiting)
             {
-                DrawWaitingRoom(state);
+                DrawWaitingRoom(state, topOnly);
                 return;
             }
             int seconds = Mathf.CeilToInt(state.RemainingSeconds);
@@ -176,6 +181,10 @@ namespace DreamMovers
             if (state.BrokenValue > 0)
             {
                 Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, 100f), Warning, 14);
+            }
+            if (topOnly)
+            {
+                return;
             }
 
             float y = Screen.height * 0.4f;
@@ -197,11 +206,15 @@ namespace DreamMovers
             }
         }
 
-        void DrawWaitingRoom(DMGameState state)
+        void DrawWaitingRoom(DMGameState state, bool topOnly)
         {
             float centerX = Screen.width * 0.5f;
             Text("대기실", new Vector2(centerX, 40f), Paper, 26);
             Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, 74f), Paper, 16);
+            if (topOnly)
+            {
+                return;
+            }
             NetworkManager manager = NetworkManager.Singleton;
             DMWaitingRoom room = DMWaitingRoom.Instance;
             string key = DMControls.Interact.GetBindingDisplayString();

@@ -18,6 +18,11 @@ namespace DreamMovers
         {
             if (DMArgs.TryGet("dmuishot=", out string path))
             {
+                // The walk-through picks a character and clothes, which are saved: keep that in the shot folder,
+                // not in the player's own settings.
+                Directory.CreateDirectory(path);
+                DMSettings.PathOverride = Path.Combine(path, "settings_uishots.json");
+                DMSettings.Reload();
                 var shots = new GameObject("DM UI Shots").AddComponent<DMUIShots>();
                 shots.folder = path;
                 DontDestroyOnLoad(shots.gameObject);

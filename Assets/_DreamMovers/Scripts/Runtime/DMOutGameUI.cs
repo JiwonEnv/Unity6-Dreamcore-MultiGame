@@ -69,8 +69,11 @@ namespace DreamMovers
         DMOutGameScreen settingsReturn = DMOutGameScreen.Menu;
         bool built;
         int tip;
-        /// <summary>The mouse was playing when only the loading screen took it (round restart): give it back after.</summary>
-        bool relockAfterLoading;
+        /// <summary>
+        /// The mouse was playing when only the loading screen took it (into the dream, back to the waiting room): give
+        /// it back after. Static, because that loading spans a scene change and the next scene's UI does the giving.
+        /// </summary>
+        static bool relockAfterLoading;
 
         public static DMOutGameUI Instance { get; private set; }
 
@@ -92,6 +95,7 @@ namespace DreamMovers
         {
             titleShown = false;
             commandLineUsed = false;
+            relockAfterLoading = false;
             Instance = null;
         }
 

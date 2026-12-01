@@ -158,10 +158,17 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Back to the defaults, keeping the profile (nickname, last address).</summary>
+        /// <summary>Back to the defaults, keeping the profile (nickname, last address, character and clothes).</summary>
         public void ResetOptions()
         {
-            var defaults = new DMSettings { nickname = nickname, lastAddress = lastAddress };
+            var defaults = new DMSettings
+            {
+                nickname = nickname,
+                lastAddress = lastAddress,
+                character = character,
+                outfit = outfit,
+                hat = hat
+            };
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(defaults), this);
         }
 
