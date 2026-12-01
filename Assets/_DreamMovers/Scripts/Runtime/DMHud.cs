@@ -322,9 +322,12 @@ namespace DreamMovers
             Vector3 listener = view.transform.position;
             float jingle = 0f;
             bool charging = false;
+            bool grabbing = false;
             foreach (DMMonster monster in DMMonster.All)
             {
                 DMMonsterState state = monster.State;
+                // Reaching for this player's doll: the moment to get away.
+                grabbing |= NetworkManager.Singleton != null && monster.IsReachingFor(NetworkManager.Singleton.LocalClientId);
                 if (monster is DMButler butler)
                 {
                     // "?" grows while it is noticing someone, "!" once it has.
@@ -336,7 +339,8 @@ namespace DreamMovers
                     }
                     Text(chasing ? "!" : "?", at, chasing ? Warning : Color.Lerp(Paper, Warning, suspicion), chasing ? 44 : Mathf.RoundToInt(22f + 18f * suspicion));
                 }
-                else if (monster is DMBellHorse && state != DMMonsterState.Idle)
+                // Its bells ring while it moves (charging, searching, walking back), not while it stands listening.
+                else if (monster is DMBellHorse && state != DMMonsterState.Idle && state != DMMonsterState.Alert)
                 {
                     float distance = Vector3.Distance(listener, monster.transform.position);
                     jingle = Mathf.Max(jingle, 1f - distance / jingleDistance);
@@ -348,6 +352,10 @@ namespace DreamMovers
                 Color color = charging ? Warning : Paper;
                 color.a = Mathf.Clamp01(0.25f + jingle);
                 Text(charging ? "딸랑딸랑딸랑! 종소리가 달려온다" : "딸랑… 딸랑…", new Vector2(Screen.width * 0.5f, Screen.height * 0.82f), color, Mathf.RoundToInt(14f + 10f * jingle));
+            }
+            if (grabbing)
+            {
+                Text("손이 뻗어 온다! 피해!", new Vector2(Screen.width * 0.5f, Screen.height * 0.62f), Warning, 30);
             }
         }
 

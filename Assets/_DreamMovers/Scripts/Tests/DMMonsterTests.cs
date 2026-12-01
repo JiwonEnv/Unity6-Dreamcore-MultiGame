@@ -193,5 +193,194 @@ namespace DreamMovers.Tests
 
             Assert.IsEmpty(failures, string.Join("\n", failures));
         }
+
+        /// <summary>Host, round on, every monster paused and the horse at its post.</summary>
+        IEnumerator StartRoundWithMonstersPaused()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single);
+            yield return null;
+            typeof(PLGGenerator).GetField("seed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Generator, Seed);
+            typeof(PLGGenerator).GetField("newSeedEachRun", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Generator, false);
+            Assert.IsTrue(Net.StartHost(), "host started");
+            float waited = 0f;
+            while ((State == null || State.RoundState != DMRoundState.Playing || DMDoll.Local == null) && waited < 40f)
+            {
+                yield return null;
+                waited += Time.deltaTime;
+            }
+            Assert.AreEqual(DMRoundState.Playing, State.RoundState, "round plays");
+            DMGameMode.Instance.IgnoreAllDown = true;
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+            Horse.ServerPark();
+        }
+
+        /// <summary>A point straight ahead of the horse with open floor in between (some direction around it).</summary>
+        static bool OpenPointNearHorse(float meters, out Vector3 point, out Vector3 direction)
+        {
+            Vector3 ear = Horse.transform.position + Vector3.up * (Horse.Height * 0.8f);
+            for (int i = 0; i < 16; i++)
+            {
+                direction = Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward;
+                point = Horse.transform.position + direction * meters;
+                if (!DMPhysics.StaticLinecast(ear, point + Vector3.up * 0.1f, Horse.transform)
+                    && UnityEngine.AI.NavMesh.SamplePosition(point, out UnityEngine.AI.NavMeshHit hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    point = hit.position;
+                    return true;
+                }
+            }
+            point = default;
+            direction = default;
+            return false;
+        }
+
+        /// <summary>
+        /// The monsters' fairness work: the horse's hearing (faint sounds only turn its head, two in a row or a loud
+        /// one send it after a short rearing warning, walls muffle), the butler's multi-spot search and its opening of
+        /// a wardrobe it saw a doll climb into, and the grab's short reach (a doll that steps away in time is not caught).
+        /// </summary>
+        [UnityTest]
+        [Timeout(240000)]
+        public IEnumerator MonstersHearSearchAndGrabFairly()
+        {
+            yield return StartRoundWithMonstersPaused();
+            DMDoll doll = DMDoll.Local;
+            // The doll out of the horse's way, in the start room.
+            doll.OwnerTeleport(Plan(300f, -300f, 5f), PlanYaw(0f));
+            yield return Wait(0.3f);
+
+            // ---- Horse: faint, faint twice, loud ----
+            Assert.IsTrue(OpenPointNearHorse(5f, out Vector3 near, out Vector3 dir), "open floor near the horse");
+            Horse.ThinkPaused = false;
+            DMNoise.Report(near, 6f, null);
+            yield return null;
+            Check(Horse.State == DMMonsterState.Alert, "faint_noise_only_turns_its_head", $"{Horse.State}");
+            yield return Wait(0.5f);
+            Check(Horse.Velocity.magnitude < 0.2f, "alert_stays_put", $"speed {Horse.Velocity.magnitude:0.00}");
+            DMNoise.Report(near, 6f, null);
+            yield return null;
+            Check(Horse.State == DMMonsterState.Charge, "second_faint_noise_sends_it", $"{Horse.State}");
+            Horse.ServerPark();
+            yield return Wait(0.2f);
+
+            DMNoise.Report(near, 10f, null);
+            yield return null;
+            Check(Horse.State == DMMonsterState.Charge && Horse.IsRearing, "loud_noise_sends_it_after_rearing", $"{Horse.State} rearing {Horse.IsRearing}");
+            yield return Wait(0.35f);
+            Check(Horse.IsRearing && Horse.Velocity.magnitude < 0.3f, "rears_before_running", $"rearing {Horse.IsRearing}, speed {Horse.Velocity.magnitude:0.00}");
+            yield return Wait(0.8f);
+            Check(!Horse.IsRearing && Horse.Velocity.magnitude > 1f, "then_runs", $"rearing {Horse.IsRearing}, speed {Horse.Velocity.magnitude:0.00}");
+            Horse.ServerPark();
+            yield return Wait(0.2f);
+
+            // ---- Horse: a wall in between muffles a sound it would hear in the open ----
+            Vector3 wallAt = Horse.transform.position + dir * 2.5f;
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "TestWall";
+            wall.transform.SetPositionAndRotation(wallAt + Vector3.up * 1.5f, Quaternion.LookRotation(dir));
+            wall.transform.localScale = new Vector3(6f, 3f, 0.3f);
+            built.Add(wall);
+            Physics.SyncTransforms();
+            DMNoise.Report(near, 6f, null);
+            DMNoise.Report(near, 7f, null);
+            yield return null;
+            Check(Horse.State == DMMonsterState.Idle, "wall_muffles_noise", $"{Horse.State} (5 m away behind a wall, reach 6-7 m)");
+            Object.Destroy(wall);
+            built.Remove(wall);
+            Physics.SyncTransforms();
+            yield return null;
+
+            // ---- Horse: a sound from inside its own source (a wardrobe door creak) is not muffled by that source ----
+            Assert.IsTrue(OpenPointNearHorse(6f, out Vector3 boxAt, out _), "open floor 6 m from the horse");
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = "TestNoisyBox";
+            box.transform.position = boxAt + Vector3.up * 0.5f;
+            box.transform.localScale = new Vector3(1.2f, 1f, 0.6f);
+            built.Add(box);
+            Physics.SyncTransforms();
+            DMNoise.Report(boxAt, 9f, box);
+            yield return null;
+            Check(Horse.State == DMMonsterState.Charge, "door_noise_from_inside_its_source_is_heard", $"{Horse.State} (9 m reach, 6 m away, from inside the box)");
+            Object.Destroy(box);
+            built.Remove(box);
+            Horse.ThinkPaused = true;
+            Horse.ServerPark();
+            yield return Wait(0.2f);
+
+            // ---- Butler: searches more than one spot, the way the doll was heading first ----
+            Vector3 lost = Plan(0f, 0f);
+            Butler.ServerPlace(Plan(-200f, 0f), PlanYaw(0f));
+            Butler.ThinkPaused = false;
+            Butler.ServerSearchFrom(lost, Generator.transform.TransformDirection(PLGSpace.ToUnity(new Vector3(0f, 100f, 0f))).normalized * 2f);
+            yield return null;
+            Check(Butler.State == DMMonsterState.Search && Butler.SearchSpotCount >= 2, "search_covers_several_spots", $"{Butler.State}, {Butler.SearchSpotCount} spots");
+            Butler.ThinkPaused = true;
+
+            // ---- Butler: opens a wardrobe it saw a doll climb into ----
+            DMHidingSpot spot = DMHidingSpot.All.OrderBy(s => Vector3.Distance(s.transform.position, doll.transform.position)).FirstOrDefault();
+            Assert.IsNotNull(spot, "a wardrobe");
+            Assert.IsTrue(spot.TryEnter(doll), "doll climbs in");
+            yield return Wait(0.3f);
+            Vector3 front = spot.transform.TransformPoint(new Vector3(0f, 0f, spot.Size.z * 0.5f + 2.5f));
+            Butler.ServerPlace(front, spot.transform.eulerAngles.y + 180f);
+            Butler.ThinkPaused = false;
+            Butler.ServerInspect(spot, doll);
+            float started = Time.time;
+            while (doll.IsHiding && Time.time - started < 10f)
+            {
+                yield return null;
+            }
+            Check(!doll.IsHiding && Butler.State == DMMonsterState.Chase, "butler_opens_the_wardrobe_it_saw", $"hiding {doll.IsHiding}, {Butler.State} after {Time.time - started:0.0} s");
+            Butler.ThinkPaused = true;
+            yield return Wait(0.3f);
+
+            // ---- The grab: a doll that steps away during the reach gets away; one that stays is caught ----
+            doll.OwnerTeleport(Plan(0f, 0f, 5f), PlanYaw(0f));
+            Butler.ServerPlace(Plan(80f, 0f, 0f), PlanYaw(180f));
+            yield return Wait(0.3f);
+            Butler.ThinkPaused = false;
+            started = Time.time;
+            while (!Butler.IsReaching && Time.time - started < 2f)
+            {
+                yield return null;
+            }
+            Check(Butler.IsReaching && DMDoll.Local != null, "reaches_before_grabbing", $"reaching {Butler.IsReaching}");
+            doll.OwnerTeleport(Plan(0f, 400f, 5f), PlanYaw(0f));
+            Butler.ThinkPaused = true;
+            yield return Wait(0.5f);
+            Butler.ThinkPaused = false;
+            yield return Wait(0.1f);
+            Butler.ThinkPaused = true;
+            Check(DMDoll.Local != null, "stepping_away_in_time_escapes");
+            doll.OwnerTeleport(Plan(0f, 0f, 5f), PlanYaw(0f));
+            // Back next to the doll (it had started after the one that got away).
+            Butler.ServerPlace(Plan(80f, 0f, 0f), PlanYaw(180f));
+            yield return Wait(0.3f);
+            Butler.ThinkPaused = false;
+            started = Time.time;
+            while (DMDoll.Local != null && Time.time - started < 3f)
+            {
+                yield return null;
+            }
+            float caughtAfter = Time.time - started;
+            Check(DMDoll.Local == null && caughtAfter >= 0.25f, "staying_put_is_caught_after_the_reach", $"caught after {caughtAfter:0.00} s");
+            // Not left planted by the reach: it walks on.
+            started = Time.time;
+            while (Butler.Velocity.magnitude < 0.2f && Time.time - started < 3f)
+            {
+                yield return null;
+            }
+            Check(Butler.Velocity.magnitude >= 0.2f && !Butler.IsReaching, "moves_on_after_a_catch", $"speed {Butler.Velocity.magnitude:0.00}, reaching {Butler.IsReaching}");
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+
+            Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
     }
 }
