@@ -38,7 +38,16 @@ namespace DreamMovers
 
         static readonly Dictionary<ulong, string> Names = new Dictionary<ulong, string>();
         /// <summary>Server: let in but not connected yet (Netcode adds them a frame later), so they count toward the room size.</summary>
-        static readonly HashSet<ulong> Approved = new HashSet<ulong>();
+        static readonly Dictionary<ulong, float> Approved = new Dictionary<ulong, float>();
+        /// <summary>
+        /// Once let in, a player has this long to load the room and sync before giving up (client) — loading a slow
+        /// PC's waiting room is not counted in the connect timeout.
+        /// </summary>
+        public const float SyncTimeoutSeconds = 60f;
+        /// <summary>Host: someone let in who still has not arrived after this long is dropped (they would hold back every dream).</summary>
+        const float ApprovedTimeoutSeconds = SyncTimeoutSeconds + 15f;
+        /// <summary>Client: when the host let this player in (0 = not yet).</summary>
+        static float approvedAt;
         static NetworkManager hooked;
         static AsyncOperation sceneLoad;
         static float connectStartedAt;
@@ -84,6 +93,7 @@ namespace DreamMovers
         {
             Names.Clear();
             Approved.Clear();
+            approvedAt = 0f;
             hooked = null;
             closing = false;
             runner = null;
@@ -232,6 +242,7 @@ namespace DreamMovers
             net.NetworkConfig.ConnectionData = Payload(Application.version, nickname);
             Names.Clear();
             Approved.Clear();
+            approvedAt = 0f;
             WasConnected = false;
             LastLeaveReason = null;
             if (Connection == DMConnection.Steam && !DMSteam.TryStart())
@@ -435,9 +446,44 @@ namespace DreamMovers
                 sceneLoad = null;
                 leaving = false;
             }
-            if (IsConnecting && ConnectingSeconds > ConnectTimeoutSeconds + 2f)
+            if (IsConnecting)
             {
-                Leave(ReasonForPlayer(null, false, Connection == DMConnection.Steam ? null : Address));
+                if (Net.IsApproved)
+                {
+                    // Let in: now loading the room and syncing, which a slow PC may take a while over.
+                    if (approvedAt <= 0f)
+                    {
+                        approvedAt = Time.unscaledTime;
+                    }
+                    if (Time.unscaledTime - approvedAt > SyncTimeoutSeconds)
+                    {
+                        Leave("방에 들어가는 데 너무 오래 걸려 그만두었습니다. 다시 참가해 주세요");
+                    }
+                }
+                else if (ConnectingSeconds > ConnectTimeoutSeconds + 2f)
+                {
+                    Leave(ReasonForPlayer(null, false, Connection == DMConnection.Steam ? null : Address));
+                }
+            }
+            DropApprovedWhoNeverArrived();
+        }
+
+        /// <summary>Host: someone let in long ago who still has not finished coming in is dropped, so dreams can start.</summary>
+        static void DropApprovedWhoNeverArrived()
+        {
+            NetworkManager net = Net;
+            if (net == null || !net.IsServer || Approved.Count == 0)
+            {
+                return;
+            }
+            foreach (KeyValuePair<ulong, float> entry in Approved.ToList())
+            {
+                if (Time.unscaledTime - entry.Value > ApprovedTimeoutSeconds)
+                {
+                    Approved.Remove(entry.Key);
+                    Debug.Log($"[DreamMovers] client {entry.Key} was let in {ApprovedTimeoutSeconds:0} s ago and never arrived: dropped");
+                    net.DisconnectClient(entry.Key, "방에 들어오는 데 너무 오래 걸려 연결이 끊겼습니다. 다시 참가해 주세요");
+                }
             }
         }
 
@@ -602,7 +648,7 @@ namespace DreamMovers
             JoinRequest join = ReadPayload(request.Payload);
             bool isHost = net != null && request.ClientNetworkId == NetworkManager.ServerClientId;
             // Players let in on an earlier knock this frame are not in the connected list yet.
-            int inRoom = net != null ? net.ConnectedClientsIds.Count + Approved.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
+            int inRoom = net != null ? net.ConnectedClientsIds.Count + Approved.Keys.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
             // Players come in only while the host sits in the waiting room (not in a dream, not mid scene change).
             bool roundRunning = !DMRoomFlow.InWaitingRoom;
             string reason = string.Empty;
@@ -626,7 +672,7 @@ namespace DreamMovers
             {
                 if (!isHost)
                 {
-                    Approved.Add(request.ClientNetworkId);
+                    Approved[request.ClientNetworkId] = Time.unscaledTime;
                 }
                 Names[request.ClientNetworkId] = string.IsNullOrEmpty(join.Nickname) ? DefaultName(request.ClientNetworkId) : join.Nickname;
             }

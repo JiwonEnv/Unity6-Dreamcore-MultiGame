@@ -9,6 +9,8 @@
 // - Connections close with linger, so the last message (why a player was refused or the room closed) still arrives,
 //   and the host's listen socket closes a few seconds later instead of cutting those connections off.
 // - Connections that drop are closed, as Steam asks, so their handles are freed.
+// - Only members of the room's Steam lobby may connect: the lobby is where "friends only" / "invite only" is enforced,
+//   and anyone who knows the host's Steam ID could otherwise knock on the relay socket directly.
 
 using System;
 using System.Collections.Generic;
@@ -236,6 +238,15 @@ namespace DreamMovers
 
         void ISocketManager.OnConnecting(Connection connection, ConnectionInfo info)
         {
+            ulong caller = info.Identity.SteamId.Value;
+            if (!DMSteamLobby.IsMember(caller) && !DMArgs.Has("dmsteam"))
+            {
+                // Not in the room's lobby (a friend always joins it first): refused before Netcode even hears of it.
+                // -dmsteam dev runs connect by Steam ID without a lobby.
+                Debug.Log($"[{nameof(DMSteamTransport)}] refused {caller}: not in the room's lobby");
+                connection.Close();
+                return;
+            }
             // Netcode's connection approval decides who stays (version, room size, round state).
             connection.Accept();
         }
