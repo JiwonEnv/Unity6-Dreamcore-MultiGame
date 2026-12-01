@@ -103,7 +103,7 @@ Art/Props/Valuables/VAL_Teacup/
 
 ### 커밋 메시지
 
-`종류: 무엇을 했는지` 한 줄, 영어 소문자로 시작. **한 커밋에는 한 목적**만 담습니다.
+`종류: 무엇을 했는지` 한 줄. 종류(`feat`, `fix` 등)만 영어로 쓰고 나머지 제목과 본문은 **한글**로 씁니다(2026-12-02부터). **한 커밋에는 한 목적**만 담습니다.
 
 | 종류 | 언제 |
 |---|---|
@@ -116,7 +116,7 @@ Art/Props/Valuables/VAL_Teacup/
 
 폴더 정리와 모델 수정처럼 종류가 다른 작업은 커밋을 나눕니다.
 
-예: `feat: add the first person player controller`, `art: add the teacup valuable`
+예: `feat: 1인칭 플레이어 조작 추가`, `art: 찻잔 귀중품 추가`
 
 ### 브랜치
 
