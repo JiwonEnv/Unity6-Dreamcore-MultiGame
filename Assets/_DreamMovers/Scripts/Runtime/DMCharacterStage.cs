@@ -93,7 +93,8 @@ namespace DreamMovers
             }
         }
 
-        void Update()
+        // LateUpdate: after every Update, so the camera switches in the same frame the screen opens or closes.
+        void LateUpdate()
         {
             bool show = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect;
             if (stageCamera != null && stageCamera.enabled != show)

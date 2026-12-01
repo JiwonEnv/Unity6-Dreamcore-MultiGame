@@ -63,9 +63,6 @@ namespace DreamMovers
         Button inviteButton;
         DMCharacterSelectView characterSelectView;
         DMOutfitView outfitView;
-        /// <summary>The doll turned round at the wardrobe (to see itself) and the way it faced before.</summary>
-        bool turnedAtWardrobe;
-        float yawBeforeWardrobe;
         Label pausePlayers;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
@@ -384,6 +381,9 @@ namespace DreamMovers
                 case DMOutGameScreen.CharacterSelect:
                     characterSelectView?.Open();
                     break;
+                case DMOutGameScreen.Outfit:
+                    outfitView?.Open();
+                    break;
             }
         }
 
@@ -583,29 +583,14 @@ namespace DreamMovers
         {
             if (outfitView != null && current == DMOutGameScreen.None && !PopupOpen && !LoadingVisible && DMCharacterSelect.CanChangeOutfit)
             {
-                // Turn round to face the room, as if into a mirror: the view of the own doll then has space in front.
-                DMDoll doll = DMDoll.Local;
-                DMOutfitWardrobe wardrobe = DMOutfitWardrobe.InReach(doll);
-                turnedAtWardrobe = false;
-                if (wardrobe != null)
-                {
-                    Vector3 away = doll.transform.position - wardrobe.transform.position;
-                    away.y = 0f;
-                    if (away.sqrMagnitude > 0.001f)
-                    {
-                        yawBeforeWardrobe = doll.transform.eulerAngles.y;
-                        turnedAtWardrobe = true;
-                        doll.OwnerTeleport(doll.transform.position, Quaternion.LookRotation(away).eulerAngles.y);
-                    }
-                }
+                // Into the dressing room (DMDressingRoom): the doll itself stays at the wardrobe, facing it.
                 Show(DMOutGameScreen.Outfit);
             }
         }
 
         /// <summary>
-        /// Done at the wardrobe: turn back to face it, as before, and play goes on (the clothes are saved as the room
-        /// takes them). Facing it again also keeps the next press of the key on the wardrobe: facing away, the host's
-        /// press would have started the dream instead.
+        /// Done at the wardrobe: back out of the dressing room, still facing the wardrobe, and play goes on (the clothes
+        /// are saved as the room takes them).
         /// </summary>
         public void CloseOutfit()
         {
@@ -613,12 +598,6 @@ namespace DreamMovers
             {
                 return;
             }
-            DMDoll doll = DMDoll.Local;
-            if (turnedAtWardrobe && doll != null && DMCharacterSelect.CanChangeOutfit)
-            {
-                doll.OwnerTeleport(doll.transform.position, yawBeforeWardrobe);
-            }
-            turnedAtWardrobe = false;
             Resume();
         }
 

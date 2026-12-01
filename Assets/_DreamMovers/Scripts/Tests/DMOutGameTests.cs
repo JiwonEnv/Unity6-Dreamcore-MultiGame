@@ -287,6 +287,7 @@ namespace DreamMovers.Tests
                 DMCharacterSelect.Confirm();
                 yield return WaitFor(() => DMOutGameUI.Instance.Current == DMOutGameScreen.None, 5f);
                 Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "ready closes the select screen");
+                yield return null; // the stage follows the screen at the end of a frame
                 Assert.IsFalse(DMCharacterStage.Instance.Showing, "back to the doll's own view");
                 Assert.AreEqual(picked, DMSettings.Current.character, "the pick is remembered for the next room");
 
@@ -311,6 +312,10 @@ namespace DreamMovers.Tests
                 yield return null;
                 Assert.AreEqual(DMOutGameScreen.Outfit, DMOutGameUI.Instance.Current, "the interact key at the wardrobe opens the outfit screen");
                 Assert.IsFalse(DMRoomFlow.IsChangingScene, "and does not start the dream");
+                Assert.IsNotNull(DMDressingRoom.Instance, "the waiting room has a dressing room");
+                Assert.Less(DMDressingRoom.Instance.transform.position.y, -10f, "the dressing room is out of the waiting room's sight");
+                Assert.IsTrue(DMDressingRoom.Instance.Showing, "the outfit screen shows the dressing room");
+                Assert.IsNotNull(DMOutfitWardrobe.InReach(DMDoll.Local), "the doll itself stays at the wardrobe, facing it");
                 Assert.IsTrue(DMOutGameUI.BlocksGameInput, "the doll waits while dressing");
                 DMCharacterSelect.StepOutfit(1);
                 DMCharacterSelect.StepHat(1);
@@ -322,6 +327,8 @@ namespace DreamMovers.Tests
                 DMOutGameUI.Instance.CloseOutfit();
                 yield return null;
                 Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "done closes the outfit screen");
+                yield return null; // the dressing room follows the screen at the end of a frame
+                Assert.IsFalse(DMDressingRoom.Instance.Showing, "back from the dressing room to the doll's own view");
                 Assert.IsNotNull(DMOutfitWardrobe.InReach(DMDoll.Local), "facing the wardrobe again, so the next press opens it (not the dream)");
                 Assert.AreEqual(1, DMSettings.Current.outfit, "the clothes are remembered for the next room");
                 Assert.AreEqual(2, DMSettings.Current.hat);
