@@ -17,8 +17,22 @@ namespace DreamMovers
 
         [Tooltip("Extra reach (m) beyond the two capsules touching.")]
         [SerializeField] protected float catchRadius = 0.4f;
+        [Tooltip("Seconds between reaching for a doll and the grab: it only lands if the doll is still in reach then.")]
+        [SerializeField] protected float catchWindup = 0.3f;
 
         readonly NetworkVariable<DMMonsterState> monsterState = new NetworkVariable<DMMonsterState>(DMMonsterState.Idle);
+        /// <summary>
+        /// Whose doll it is reaching for right now (the moment before a grab), or <see cref="NobodyReached"/>: synced so
+        /// that player gets the warning on screen.
+        /// </summary>
+        readonly NetworkVariable<ulong> reachingFor = new NetworkVariable<ulong>(NobodyReached);
+        const ulong NobodyReached = ulong.MaxValue;
+        /// <summary>A reach is under way. A flag, not the doll: a doll downed by another monster is destroyed, and
+        /// Unity's null check would then make the reach look over without it ever being cleaned up.</summary>
+        bool reachActive;
+        DMDoll reachTarget;
+        float reachStartedAt;
+        int lastCatchFrame = -1;
         readonly List<Vector3> exposed = new List<Vector3>();
 
         protected NavMeshAgent agent;
@@ -27,6 +41,11 @@ namespace DreamMovers
         bool lastMoveAccepted;
 
         public DMMonsterState State => monsterState.Value;
+        /// <summary>Reaching for a doll (about to grab): the players' cue to get away.</summary>
+        public bool IsReaching => reachingFor.Value != NobodyReached;
+
+        /// <summary>Reaching for this player's doll.</summary>
+        public bool IsReachingFor(ulong clientId) => reachingFor.Value == clientId;
         public abstract string DisplayName { get; }
         /// <summary>Capsule radius and height (m); the collider and the agent use them.</summary>
         public abstract float Radius { get; }
@@ -107,6 +126,10 @@ namespace DreamMovers
         {
             if (!IsSpawned || !IsServer || ThinkPaused || !agent.enabled || !agent.isOnNavMesh)
             {
+                if (IsSpawned && IsServer)
+                {
+                    StopReaching();
+                }
                 return;
             }
             // Only while the round runs: in the seconds of the summary (success, failure) nobody is chased or caught.
@@ -117,9 +140,16 @@ namespace DreamMovers
                 {
                     agent.ResetPath();
                 }
+                StopReaching();
                 return;
             }
             ServerThink(Time.deltaTime);
+            // A reach only lasts while the brain keeps checking it (a state that does not grab, like standing idle,
+            // drops it): otherwise it could be left planted, or grab later with no fresh reach.
+            if (reachActive && lastCatchFrame != Time.frameCount)
+            {
+                StopReaching();
+            }
         }
 
         /// <summary>
@@ -230,20 +260,81 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>Downs the first doll Can Catch allows.</summary>
+        /// <summary>
+        /// Grabs in two steps: reaching for the first doll Can Catch allows, then, Catch Windup seconds later, downing
+        /// it only if it is still in reach. A player's doll is seen by the server a moment late (0.3 to 0.7 m on a
+        /// remote player), so an instant grab could land on someone who had already stepped away on their own screen;
+        /// the reach gives them that moment back and shows the grab coming. Returns the doll downed, if any.
+        /// </summary>
         protected DMDoll TryCatch()
         {
-            // Backwards and stop at the first: Down may take the doll out of the list.
+            lastCatchFrame = Time.frameCount;
+            if (reachActive)
+            {
+                DMDoll doll = reachTarget;
+                if (doll == null || !doll.IsSpawned)
+                {
+                    // Downed by another monster, or the player left: the reach is over.
+                    StopReaching();
+                }
+                else if (Time.time - reachStartedAt < catchWindup)
+                {
+                    // Planted, turning to the doll, arms out: the moment to get away.
+                    Vector3 toward = doll.transform.position - transform.position;
+                    toward.y = 0f;
+                    if (toward.sqrMagnitude > 0.0001f)
+                    {
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), 360f * Time.deltaTime);
+                    }
+                    return null;
+                }
+                else
+                {
+                    StopReaching();
+                    if (CanCatch(doll))
+                    {
+                        doll.Down();
+                        return doll;
+                    }
+                    // Got away: the next frame looks again.
+                    return null;
+                }
+            }
             for (int i = DMDoll.All.Count - 1; i >= 0; --i)
             {
                 DMDoll doll = DMDoll.All[i];
                 if (CanCatch(doll))
                 {
-                    doll.Down();
-                    return doll;
+                    reachActive = true;
+                    reachTarget = doll;
+                    reachStartedAt = Time.time;
+                    reachingFor.Value = doll.OwnerClientId;
+                    // It stops dead to reach: walking (or sliding) on would carry it past the doll, and standing still
+                    // is what lets a doll that moves away in time get away.
+                    if (agent.enabled && agent.isOnNavMesh)
+                    {
+                        agent.isStopped = true;
+                        agent.velocity = Vector3.zero;
+                    }
+                    break;
                 }
             }
             return null;
+        }
+
+        /// <summary>Ends a reach (if any): free to move again, nobody warned any more.</summary>
+        protected void StopReaching()
+        {
+            if (reachActive && agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = false;
+            }
+            reachActive = false;
+            reachTarget = null;
+            if (IsServer && reachingFor.Value != NobodyReached)
+            {
+                reachingFor.Value = NobodyReached;
+            }
         }
 
         /// <summary>Tests: move the monster without walking (server).</summary>
@@ -256,6 +347,8 @@ namespace DreamMovers
             }
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             Physics.SyncTransforms();
+            // A reach started somewhere else does not carry over.
+            StopReaching();
         }
 
         /// <summary>Tests: freeze or wake the brain (server).</summary>
