@@ -282,7 +282,7 @@
     color: var(--paper);
 }
 
-/* Wardrobe: the panel sits on the right; the player sees their own doll on the left. */
+/* Wardrobe: the panel sits on the right; the dressing room's figure stands left of centre. */
 
 .outfit-screen {
     align-items: flex-end;
@@ -291,6 +291,17 @@
 
 .outfit-panel {
     min-width: 520px;
+}
+
+/* Black over everything when the dressing room opens, fading out (DMOutfitView). */
+.outfit-fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 0;
 }
 
 .outfit-row {

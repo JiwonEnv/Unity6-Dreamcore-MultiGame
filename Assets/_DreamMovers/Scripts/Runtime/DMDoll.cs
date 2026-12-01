@@ -61,8 +61,6 @@ namespace DreamMovers
         readonly List<Renderer> characterParts = new List<Renderer>();
         /// <summary>Character, color set and hat last put on (one number), -1 for none yet.</summary>
         int dressedAs = -1;
-        /// <summary>Owner only: the own body is drawn (the wardrobe's mirror view) instead of only casting a shadow.</summary>
-        bool ownBodyShown;
         Vector3 velocity;
         bool downed;
 
@@ -249,23 +247,18 @@ namespace DreamMovers
                 character = (int)(OwnerClientId % DMCharacters.Count);
             }
             int look = (character * DMCharacters.OutfitCount + outfit) * DMCharacters.HatCount + hat;
-            bool showOwn = IsOwner && DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.Outfit;
-            if (look == dressedAs && showOwn == ownBodyShown)
+            if (look == dressedAs)
             {
                 return;
             }
             dressedAs = look;
-            ownBodyShown = showOwn;
             DMCharacters.Dress(character, outfit, hat, bodyRenderer, headRenderer, characterParts);
             if (IsOwner)
             {
-                // Only other players see the body; its shadow stays. At the wardrobe the player sees themselves.
-                ShadowCastingMode mode = showOwn ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
-                bodyRenderer.shadowCastingMode = mode;
-                headRenderer.shadowCastingMode = mode;
+                // Only other players see the body; its shadow stays. (The dressing room shows a figure of its own.)
                 foreach (Renderer part in characterParts)
                 {
-                    part.shadowCastingMode = mode;
+                    part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 }
             }
         }
