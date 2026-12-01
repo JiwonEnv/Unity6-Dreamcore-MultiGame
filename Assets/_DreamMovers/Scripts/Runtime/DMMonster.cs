@@ -105,10 +105,21 @@ namespace DreamMovers
 
         void Update()
         {
-            if (IsSpawned && IsServer && !ThinkPaused && agent.enabled && agent.isOnNavMesh)
+            if (!IsSpawned || !IsServer || ThinkPaused || !agent.enabled || !agent.isOnNavMesh)
             {
-                ServerThink(Time.deltaTime);
+                return;
             }
+            // Only while the round runs: in the seconds of the summary (success, failure) nobody is chased or caught.
+            DMGameState state = DMGameState.Instance;
+            if (state != null && state.RoundState != DMRoundState.Playing)
+            {
+                if (agent.hasPath)
+                {
+                    agent.ResetPath();
+                }
+                return;
+            }
+            ServerThink(Time.deltaTime);
         }
 
         /// <summary>
