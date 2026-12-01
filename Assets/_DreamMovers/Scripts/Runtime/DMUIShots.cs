@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
@@ -94,6 +95,21 @@ namespace DreamMovers
             yield return new WaitForSeconds(1f);
             DMOutGameUI.Instance.OpenPause();
             yield return Capture("11_pause");
+            // An open drop-down list with Korean choices (it opens above the screen's own root): checks it gets the Korean font too.
+            DMOutGameUI.Instance.SettingsView.Open();
+            DMOutGameUI.Instance.Show(DMOutGameScreen.Settings);
+            DMOutGameUI.Instance.SettingsView.ShowTab("graphics");
+            yield return null;
+            DropdownField dropdown = FindAnyObjectByType<UIDocument>().rootVisualElement.Q<DropdownField>("window-mode");
+            if (dropdown != null)
+            {
+                using (var submit = NavigationSubmitEvent.GetPooled())
+                {
+                    submit.target = dropdown;
+                    dropdown.SendEvent(submit);
+                }
+            }
+            yield return Capture("12_dropdown");
             Application.Quit(0);
         }
 

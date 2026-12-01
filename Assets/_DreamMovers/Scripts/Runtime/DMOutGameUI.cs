@@ -63,6 +63,9 @@ namespace DreamMovers
         Button inviteButton;
         DMCharacterSelectView characterSelectView;
         DMOutfitView outfitView;
+        /// <summary>The doll turned round at the wardrobe (to see itself) and the way it faced before.</summary>
+        bool turnedAtWardrobe;
+        float yawBeforeWardrobe;
         Label pausePlayers;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
@@ -160,6 +163,16 @@ namespace DreamMovers
             built = true;
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            // Drop-down lists open on the panel's own top element, above this root, and would fall back to the theme's
+            // font, which has no Hangul ("친구만", "전체 화면" ...): give the whole panel the Korean font.
+            if (root.panel != null)
+            {
+                root.panel.visualTree.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            }
+            else
+            {
+                root.RegisterCallback<AttachToPanelEvent>(e => ((IPanel)e.destinationPanel).visualTree.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont));
+            }
 
             VisualElement title = Add(root, DMOutGameScreen.Title, titleScreen);
             VisualElement menu = Add(root, DMOutGameScreen.Menu, mainMenuScreen);
@@ -326,10 +339,22 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>
+        /// A clicked button keeps keyboard focus, and Enter or the arrow keys would then press it again even after its
+        /// screen is gone (opening the Steam invite again, say). Every screen change starts without focus.
+        /// </summary>
+        void DropFocus()
+        {
+            UIDocument document = GetComponent<UIDocument>();
+            Focusable focused = document != null && document.rootVisualElement != null ? document.rootVisualElement.focusController?.focusedElement : null;
+            focused?.Blur();
+        }
+
         // ---- Screens ----
 
         public void Show(DMOutGameScreen screen)
         {
+            DropFocus();
             current = screen;
             foreach (KeyValuePair<DMOutGameScreen, VisualElement> entry in screens)
             {
@@ -392,6 +417,7 @@ namespace DreamMovers
             }
             PopupOpen = false;
             SetVisible(popup, false);
+            DropFocus();
             Action action = ok ? onPopupOk : onPopupCancel;
             onPopupOk = null;
             onPopupCancel = null;
@@ -560,12 +586,15 @@ namespace DreamMovers
                 // Turn round to face the room, as if into a mirror: the view of the own doll then has space in front.
                 DMDoll doll = DMDoll.Local;
                 DMOutfitWardrobe wardrobe = DMOutfitWardrobe.InReach(doll);
+                turnedAtWardrobe = false;
                 if (wardrobe != null)
                 {
                     Vector3 away = doll.transform.position - wardrobe.transform.position;
                     away.y = 0f;
                     if (away.sqrMagnitude > 0.001f)
                     {
+                        yawBeforeWardrobe = doll.transform.eulerAngles.y;
+                        turnedAtWardrobe = true;
                         doll.OwnerTeleport(doll.transform.position, Quaternion.LookRotation(away).eulerAngles.y);
                     }
                 }
@@ -573,13 +602,23 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Done at the wardrobe: play goes on (the clothes are saved as the room takes them).</summary>
+        /// <summary>
+        /// Done at the wardrobe: turn back to face it, as before, and play goes on (the clothes are saved as the room
+        /// takes them). Facing it again also keeps the next press of the key on the wardrobe: facing away, the host's
+        /// press would have started the dream instead.
+        /// </summary>
         public void CloseOutfit()
         {
             if (current != DMOutGameScreen.Outfit)
             {
                 return;
             }
+            DMDoll doll = DMDoll.Local;
+            if (turnedAtWardrobe && doll != null && DMCharacterSelect.CanChangeOutfit)
+            {
+                doll.OwnerTeleport(doll.transform.position, yawBeforeWardrobe);
+            }
+            turnedAtWardrobe = false;
             Resume();
         }
 

@@ -322,6 +322,7 @@ namespace DreamMovers.Tests
                 DMOutGameUI.Instance.CloseOutfit();
                 yield return null;
                 Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "done closes the outfit screen");
+                Assert.IsNotNull(DMOutfitWardrobe.InReach(DMDoll.Local), "facing the wardrobe again, so the next press opens it (not the dream)");
                 Assert.AreEqual(1, DMSettings.Current.outfit, "the clothes are remembered for the next room");
                 Assert.AreEqual(2, DMSettings.Current.hat);
                 yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 30f);

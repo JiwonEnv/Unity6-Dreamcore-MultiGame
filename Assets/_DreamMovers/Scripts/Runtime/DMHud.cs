@@ -106,6 +106,23 @@ namespace DreamMovers
             UpdateDreamCollapse(1f);
         }
 
+        string interactKey;
+        float interactKeyAt = -1f;
+
+        /// <summary>The key the player bound to interact (rebindable), looked up once a second rather than every frame.</summary>
+        string InteractKey
+        {
+            get
+            {
+                if (interactKey == null || Time.unscaledTime - interactKeyAt > 1f)
+                {
+                    interactKey = DMControls.Interact.GetBindingDisplayString();
+                    interactKeyAt = Time.unscaledTime;
+                }
+                return interactKey;
+            }
+        }
+
         void OnGUI()
         {
             NetworkManager manager = NetworkManager.Singleton;
@@ -217,7 +234,7 @@ namespace DreamMovers
             }
             NetworkManager manager = NetworkManager.Singleton;
             DMWaitingRoom room = DMWaitingRoom.Instance;
-            string key = DMControls.Interact.GetBindingDisplayString();
+            string key = InteractKey;
             string prompt;
             if (manager != null && manager.IsServer)
             {
@@ -355,7 +372,7 @@ namespace DreamMovers
             Vector2 position = new Vector2(Screen.width * 0.5f, Screen.height * 0.62f);
             if (doll.IsHiding)
             {
-                Text("서랍장 안에 숨어 있다  ·  E: 나오기", position, Paper, 18);
+                Text($"서랍장 안에 숨어 있다  ·  {InteractKey}: 나오기", position, Paper, 18);
                 return;
             }
             DMHidingSpot spot = DMHidingSpot.FindReachable(doll);
@@ -373,7 +390,7 @@ namespace DreamMovers
             }
             else
             {
-                Text($"E: 서랍장에 숨기 ({spot.NumOccupants}/{spot.Capacity})", position, Paper, 18);
+                Text($"{InteractKey}: 서랍장에 숨기 ({spot.NumOccupants}/{spot.Capacity})", position, Paper, 18);
             }
         }
     }
