@@ -214,7 +214,9 @@ namespace DreamMovers
                 }
                 else
                 {
-                    prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..." : "준비하는 중...";
+                    prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..."
+                        : !state.EveryoneReady ? "캐릭터를 고르는 사람이 있습니다..."
+                        : "준비하는 중...";
                 }
                 if (DMSteamLobby.CanInvite)
                 {
@@ -223,7 +225,12 @@ namespace DreamMovers
             }
             else
             {
-                prompt = "방장이 꿈에 들어가기를 기다리는 중";
+                prompt = state.EveryoneReady ? "방장이 꿈에 들어가기를 기다리는 중" : "캐릭터를 고르는 사람이 있습니다...";
+            }
+            if (DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMCharacterSelect.CanChangeOutfit)
+            {
+                // At the wardrobe the key changes clothes instead.
+                prompt = $"{key}: 옷 갈아입기";
             }
             Text(prompt, new Vector2(centerX, Screen.height * 0.8f), Good, 20);
         }

@@ -135,3 +135,188 @@
     font-size: 14px;
     color: var(--muted);
 }
+
+/* Character select: the clowns stand on podiums in the 3D view behind; name tags float over them. */
+
+.select-top {
+    position: absolute;
+    top: 36px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.select-title {
+    font-size: 52px;
+    color: var(--paper);
+    -unity-font-style: bold;
+    padding: 4px 28px;
+    border-radius: 12px;
+    background-color: rgba(20, 14, 18, 0.72);
+}
+
+.select-hint {
+    font-size: 19px;
+    color: var(--paper);
+    margin-top: 8px;
+    padding: 6px 16px;
+    border-radius: 8px;
+    background-color: rgba(20, 14, 18, 0.6);
+}
+
+.slot {
+    position: absolute;
+    width: 220px;
+    translate: -50% -100%;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: rgba(255, 247, 230, 0.88);
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.slot:hover {
+    background-color: rgb(255, 247, 230);
+}
+
+.slot--mine {
+    border-color: var(--accent);
+}
+
+.slot--taken {
+    background-color: rgba(60, 50, 55, 0.85);
+}
+
+.slot--taken:hover {
+    background-color: rgba(60, 50, 55, 0.85);
+}
+
+.slot-name {
+    font-size: 24px;
+    color: var(--ink);
+    -unity-font-style: bold;
+}
+
+.slot--taken > .slot-name {
+    color: var(--muted);
+}
+
+.slot-owner {
+    font-size: 17px;
+    color: var(--accent);
+}
+
+.slot--taken > .slot-owner {
+    color: var(--paper);
+}
+
+.select-players-panel {
+    position: absolute;
+    bottom: 40px;
+    left: 36px;
+    width: 340px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background-color: rgba(20, 14, 18, 0.72);
+}
+
+.select-players-heading {
+    font-size: 18px;
+    color: var(--paper);
+    -unity-font-style: bold;
+    margin-bottom: 6px;
+}
+
+.select-players {
+    font-size: 17px;
+    color: var(--paper);
+    white-space: normal;
+}
+
+.select-bar {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.button--arrow {
+    font-size: 34px;
+    -unity-font-style: bold;
+    width: 72px;
+    height: 72px;
+    margin: 0 10px;
+}
+
+.select-center {
+    width: 460px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background-color: rgba(255, 247, 230, 0.92);
+    align-items: center;
+}
+
+.select-name {
+    font-size: 32px;
+    color: var(--ink);
+    -unity-font-style: bold;
+}
+
+.select-status {
+    font-size: 17px;
+    color: var(--muted);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.select-ready {
+    margin-left: 28px;
+    height: 72px;
+    min-width: 200px;
+    font-size: 28px;
+    background-color: var(--accent);
+    color: var(--paper);
+}
+
+/* Wardrobe: the panel sits on the right; the player sees their own doll on the left. */
+
+.outfit-screen {
+    align-items: flex-end;
+    padding-right: 90px;
+}
+
+.outfit-panel {
+    min-width: 520px;
+}
+
+.outfit-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.outfit-label {
+    font-size: 22px;
+    color: var(--ink);
+    -unity-font-style: bold;
+    width: 90px;
+}
+
+.outfit-arrow {
+    min-width: 48px;
+    width: 48px;
+    height: 44px;
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.outfit-value {
+    font-size: 22px;
+    color: var(--ink);
+    width: 220px;
+    -unity-text-align: middle-center;
+}

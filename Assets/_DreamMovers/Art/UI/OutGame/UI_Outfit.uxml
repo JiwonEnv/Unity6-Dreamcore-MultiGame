@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_OutGame.uss" />
+    <ui:VisualElement name="outfit-screen" class="screen outfit-screen" picking-mode="Ignore">
+        <ui:VisualElement class="panel outfit-panel">
+            <ui:Label text="옷 갈아입기" class="heading" />
+            <ui:Label name="outfit-character" class="body" />
+            <ui:VisualElement class="outfit-row">
+                <ui:Label text="옷 색" class="outfit-label" />
+                <ui:Button name="outfit-prev" text="&lt;" class="button--small outfit-arrow" />
+                <ui:Label name="outfit-name" class="outfit-value" />
+                <ui:Button name="outfit-next" text="&gt;" class="button--small outfit-arrow" />
+            </ui:VisualElement>
+            <ui:VisualElement class="outfit-row">
+                <ui:Label text="모자" class="outfit-label" />
+                <ui:Button name="hat-prev" text="&lt;" class="button--small outfit-arrow" />
+                <ui:Label name="hat-name" class="outfit-value" />
+                <ui:Button name="hat-next" text="&gt;" class="button--small outfit-arrow" />
+            </ui:VisualElement>
+            <ui:Label text="A · D: 옷 색   W · S: 모자   Enter · Esc: 닫기" class="hint" />
+            <ui:Label text="캐릭터는 방에 들어올 때만 고를 수 있습니다." class="hint" />
+            <ui:Button name="outfit-done" text="다 입었어요" class="button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

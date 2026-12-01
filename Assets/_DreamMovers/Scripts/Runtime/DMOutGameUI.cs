@@ -39,6 +39,8 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset settingsScreen;
         [SerializeField] VisualTreeAsset creditsScreen;
         [SerializeField] VisualTreeAsset pauseScreen;
+        [SerializeField] VisualTreeAsset characterSelectScreen;
+        [SerializeField] VisualTreeAsset outfitScreen;
         [SerializeField] VisualTreeAsset loadingScreen;
         [SerializeField] VisualTreeAsset popupScreen;
 
@@ -59,6 +61,8 @@ namespace DreamMovers
         DropdownField visibilityField;
         Label pauseKeys;
         Button inviteButton;
+        DMCharacterSelectView characterSelectView;
+        DMOutfitView outfitView;
         Label pausePlayers;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
@@ -160,6 +164,8 @@ namespace DreamMovers
             VisualElement credits = Add(root, DMOutGameScreen.Credits, creditsScreen);
             VisualElement pause = Add(root, DMOutGameScreen.Pause, pauseScreen);
             VisualElement settings = Add(root, DMOutGameScreen.Settings, settingsScreen);
+            VisualElement characterSelect = Add(root, DMOutGameScreen.CharacterSelect, characterSelectScreen);
+            VisualElement outfit = Add(root, DMOutGameScreen.Outfit, outfitScreen);
             loading = Holder(root, loadingScreen, "loading");
             popup = Holder(root, popupScreen, "popup");
 
@@ -213,6 +219,17 @@ namespace DreamMovers
             OnClick(pause, "invite", DMSteamLobby.OpenInvite);
             inviteButton = pause?.Q<Button>("invite");
             OnClick(pause, "leave", AskLeave);
+
+            // Character select (the clowns themselves are on the waiting room's stage)
+            if (characterSelect != null)
+            {
+                characterSelectView = new DMCharacterSelectView(characterSelect);
+            }
+            // Wardrobe (clothes only; the doll itself is the preview)
+            if (outfit != null)
+            {
+                outfitView = new DMOutfitView(outfit, CloseOutfit);
+            }
 
             // Settings
             if (settings != null)
@@ -334,6 +351,9 @@ namespace DreamMovers
                     // Only rooms with a Steam lobby can invite (not solo, not dev rooms by address).
                     SetVisible(inviteButton, DMSteamLobby.CanInvite);
                     RefreshPlayers();
+                    break;
+                case DMOutGameScreen.CharacterSelect:
+                    characterSelectView?.Open();
                     break;
             }
         }
@@ -476,6 +496,12 @@ namespace DreamMovers
 
         public void Resume()
         {
+            if (DMCharacterSelect.IsChoosing && characterSelectView != null)
+            {
+                // Closing the pause menu over the select screen goes back to it (the mouse stays free).
+                Show(DMOutGameScreen.CharacterSelect);
+                return;
+            }
             Show(DMOutGameScreen.None);
             if (DMDoll.Local != null && Application.isFocused)
             {
@@ -508,7 +534,7 @@ namespace DreamMovers
             NetworkManager net = NetworkManager.Singleton;
             foreach (DMPlayerEntry entry in state.Players)
             {
-                lines.Append(entry.Name.ToString());
+                lines.Append(entry.Name.ToString()).Append(" · ").Append(DMCharacters.Get(entry.Character).Name);
                 if (entry.ClientId == NetworkManager.ServerClientId)
                 {
                     lines.Append(" (방장)");
@@ -520,6 +546,37 @@ namespace DreamMovers
                 lines.Append('\n');
             }
             pausePlayers.text = lines.ToString().TrimEnd();
+        }
+
+        /// <summary>The player pressed the interact key at the waiting room's wardrobe.</summary>
+        public void OpenOutfit()
+        {
+            if (outfitView != null && current == DMOutGameScreen.None && !PopupOpen && !LoadingVisible && DMCharacterSelect.CanChangeOutfit)
+            {
+                // Turn round to face the room, as if into a mirror: the view of the own doll then has space in front.
+                DMDoll doll = DMDoll.Local;
+                DMOutfitWardrobe wardrobe = DMOutfitWardrobe.InReach(doll);
+                if (wardrobe != null)
+                {
+                    Vector3 away = doll.transform.position - wardrobe.transform.position;
+                    away.y = 0f;
+                    if (away.sqrMagnitude > 0.001f)
+                    {
+                        doll.OwnerTeleport(doll.transform.position, Quaternion.LookRotation(away).eulerAngles.y);
+                    }
+                }
+                Show(DMOutGameScreen.Outfit);
+            }
+        }
+
+        /// <summary>Done at the wardrobe: play goes on (the clothes are saved as the room takes them).</summary>
+        public void CloseOutfit()
+        {
+            if (current != DMOutGameScreen.Outfit)
+            {
+                return;
+            }
+            Resume();
         }
 
         void AskLeave()
@@ -559,7 +616,8 @@ namespace DreamMovers
             }
 
             // Menus close once a room is asked for; the pause menu only exists in a room.
-            if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings)
+            if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings
+                && current != DMOutGameScreen.CharacterSelect && current != DMOutGameScreen.Outfit)
             {
                 Show(DMOutGameScreen.None);
             }
@@ -573,6 +631,7 @@ namespace DreamMovers
                 DMSession.Leave("이 PC에서 꿈(맵)을 만들지 못했습니다. 다시 참가해 주세요");
             }
             UpdateLoading();
+            UpdateCharacterSelect(inRoom);
             if (current == DMOutGameScreen.Pause)
             {
                 RefreshPlayers();
@@ -596,6 +655,41 @@ namespace DreamMovers
                 relockAfterLoading = false;
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
+            }
+        }
+
+        /// <summary>The select screen follows the room: up while this player is choosing, gone once they are ready.</summary>
+        void UpdateCharacterSelect(bool inRoom)
+        {
+            DMCharacterSelect.Tick();
+            bool choosing = inRoom && characterSelectView != null && DMCharacterSelect.IsChoosing && !LoadingVisible;
+            if (choosing && current == DMOutGameScreen.None && !PopupOpen)
+            {
+                Show(DMOutGameScreen.CharacterSelect);
+            }
+            else if (!choosing && current == DMOutGameScreen.CharacterSelect)
+            {
+                // Under the loading screen (the room closing) just hide it; Resume would bring it straight back.
+                if (LoadingVisible)
+                {
+                    Show(DMOutGameScreen.None);
+                }
+                else
+                {
+                    Resume();
+                }
+            }
+            if (current == DMOutGameScreen.CharacterSelect)
+            {
+                characterSelectView.Tick(!PopupOpen);
+            }
+            if (current == DMOutGameScreen.Outfit)
+            {
+                // Closes by itself when the wardrobe is no longer usable (the dream starts, the room ends).
+                if (!inRoom || !DMCharacterSelect.CanChangeOutfit || LoadingVisible || outfitView.Tick(!PopupOpen))
+                {
+                    CloseOutfit();
+                }
             }
         }
 
@@ -710,6 +804,13 @@ namespace DreamMovers
                     break;
                 case DMOutGameScreen.Pause:
                     Resume();
+                    break;
+                case DMOutGameScreen.CharacterSelect:
+                    // Settings and leaving are in the pause menu; choosing comes back when it closes.
+                    OpenPause();
+                    break;
+                case DMOutGameScreen.Outfit:
+                    CloseOutfit();
                     break;
                 case DMOutGameScreen.None:
                     if (DMSession.IsListening && !LoadingVisible)

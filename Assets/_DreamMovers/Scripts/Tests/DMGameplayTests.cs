@@ -66,6 +66,17 @@ namespace DreamMovers.Tests
             }
         }
 
+        string settingsPath;
+
+        [SetUp]
+        public void UseTestSettings()
+        {
+            // The waiting room part confirms a character, which saves settings: keep that out of the real file.
+            settingsPath = System.IO.Path.Combine(Application.temporaryCachePath, $"dm_settings_gameplay_{System.Guid.NewGuid():N}.json");
+            DMSettings.PathOverride = settingsPath;
+            DMSettings.Reload();
+        }
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -87,6 +98,13 @@ namespace DreamMovers.Tests
                 {
                     yield return SceneManager.UnloadSceneAsync(scene);
                 }
+            }
+            // Only now, with the room and its UI gone, back to the real settings file (nothing may save into it meanwhile).
+            DMSettings.PathOverride = null;
+            DMSettings.Reload();
+            if (settingsPath != null && System.IO.File.Exists(settingsPath))
+            {
+                System.IO.File.Delete(settingsPath);
             }
         }
 
@@ -349,6 +367,8 @@ namespace DreamMovers.Tests
             waited = 0f;
             while (!(DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null) && waited < 40f)
             {
+                // The first time in the waiting room the character select is up: take the character given.
+                DMCharacterSelect.Confirm();
                 yield return null;
                 waited += Time.deltaTime;
             }

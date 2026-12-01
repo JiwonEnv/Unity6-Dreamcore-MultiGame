@@ -6,8 +6,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// -dmuishot=FOLDER (dev builds and the editor only): walks through every out-game screen, saves a screenshot of
-    /// each (title, menu, create and join room, settings tabs, credits, a pop-up, then hosts and shows loading and the
-    /// pause menu) and quits. For checking the layouts and the Korean font without clicking through by hand.
+    /// each (title, menu, create and join room, settings tabs, credits, a pop-up, then hosts and shows the character
+    /// select, the waiting room, the wardrobe, loading and the pause menu) and quits. For checking the layouts and the Korean font without clicking through by hand.
     /// </summary>
     public class DMUIShots : MonoBehaviour
     {
@@ -56,16 +56,39 @@ namespace DreamMovers
             {
                 ui.PlaySolo();
             }
+            yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect);
+            yield return new WaitForSeconds(1f);
+            yield return Capture("08_character_select");
+            DMCharacterSelect.Step(1);
+            yield return new WaitForSeconds(1.2f);
+            yield return Capture("08b_character_select_next");
+            DMCharacterSelect.Confirm();
             yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
             yield return new WaitForSeconds(1f);
-            yield return Capture("08_waiting_room");
+            yield return Capture("09_waiting_room");
+            // The wardrobe: clothes only, seen on the own doll.
+            DMOutfitWardrobe wardrobe = FindAnyObjectByType<DMOutfitWardrobe>();
+            if (wardrobe != null)
+            {
+                Vector3 stand = wardrobe.transform.position + wardrobe.transform.forward * 1.2f;
+                DMDoll.Local.OwnerTeleport(new Vector3(stand.x, DMDoll.Local.transform.position.y, stand.z), wardrobe.transform.eulerAngles.y + 180f);
+                yield return new WaitForSeconds(0.5f);
+                yield return Capture("09b_wardrobe_prompt");
+            }
+            DMOutGameUI.Instance.OpenOutfit();
+            DMCharacterSelect.StepOutfit(1);
+            DMCharacterSelect.StepHat(1);
+            yield return new WaitForSeconds(1f);
+            yield return Capture("09c_outfit");
+            DMOutGameUI.Instance.CloseOutfit();
+            yield return new WaitForSeconds(0.5f);
             DMDoll.Local.ServerInteract();
             yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible);
-            yield return Capture("09_loading");
+            yield return Capture("10_loading");
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing);
             yield return new WaitForSeconds(1f);
             DMOutGameUI.Instance.OpenPause();
-            yield return Capture("10_pause");
+            yield return Capture("11_pause");
             Application.Quit(0);
         }
 

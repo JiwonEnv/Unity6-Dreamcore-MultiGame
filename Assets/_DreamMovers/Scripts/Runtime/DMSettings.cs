@@ -53,6 +53,11 @@ namespace DreamMovers
         // Language and profile.
         public string language = "ko";
         public string nickname = string.Empty;
+        /// <summary>The character picked last time (asked for again in the next room if free; -1 = none yet).</summary>
+        public int character = -1;
+        /// <summary>The clothes worn last time (color set and hat; -1 = none yet).</summary>
+        public int outfit = -1;
+        public int hat = -1;
         public string lastAddress = "127.0.0.1";
 
         static DMSettings current;

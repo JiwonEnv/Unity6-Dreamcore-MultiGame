@@ -30,8 +30,11 @@ namespace DreamMovers
         /// <summary>Bumped on every restart, so a client rebuilds even when the seed stays the same (-plgseed).</summary>
         readonly NetworkVariable<int> levelBuild = new NetworkVariable<int>();
         readonly NetworkVariable<FixedString128Bytes> abortReason = new NetworkVariable<FixedString128Bytes>();
-        /// <summary>Who is in the room, with the nickname each sent when joining (pause menu list).</summary>
+        /// <summary>Who is in the room: the nickname each sent when joining, their character, whether they are done choosing.</summary>
         readonly NetworkList<DMPlayerEntry> players = new NetworkList<DMPlayerEntry>();
+
+        /// <summary>How long a player may take to choose a character before they are made ready with the one they have.</summary>
+        public const float ChooseSeconds = 60f;
 
         public int CollectedValue => collectedValue.Value;
         public int BrokenValue => brokenValue.Value;
@@ -78,14 +81,14 @@ namespace DreamMovers
             }
         }
 
+        // The list is walked with an index everywhere: NetworkList's foreach boxes an enumerator, and dolls and the
+        // select screen ask every frame.
+
         void AddPlayer(ulong clientId)
         {
-            foreach (DMPlayerEntry entry in players)
+            if (IndexOf(clientId) >= 0)
             {
-                if (entry.ClientId == clientId)
-                {
-                    return;
-                }
+                return;
             }
             string name = UniqueName(DMSession.NameFor(clientId));
             var fixedName = new FixedString64Bytes();
@@ -94,7 +97,17 @@ namespace DreamMovers
             {
                 fixedName = new FixedString64Bytes($"플레이어 {clientId + 1}");
             }
-            players.Add(new DMPlayerEntry { ClientId = clientId, Name = fixedName });
+            // Everyone gets a free character at once (no two alike), then picks another in the waiting room if they like.
+            // A room holds at most as many players as there are characters, so one is always free.
+            int character = Mathf.Max(0, DMCharacters.FirstFree(c => OwnerOf(c) != NoOwner));
+            players.Add(new DMPlayerEntry
+            {
+                ClientId = clientId,
+                Name = fixedName,
+                Character = (byte)character,
+                Ready = false,
+                ChooseUntil = DMNet.ServerTime + ChooseSeconds
+            });
         }
 
         /// <summary>Two players with one nickname (two copies on one PC, or friends who picked the same) get "곰 (2)".</summary>
@@ -110,9 +123,9 @@ namespace DreamMovers
 
         bool NameTaken(string name)
         {
-            foreach (DMPlayerEntry entry in players)
+            for (int i = 0; i < players.Count; i++)
             {
-                if (entry.Name.ToString() == name)
+                if (players[i].Name.ToString() == name)
                 {
                     return true;
                 }
@@ -127,6 +140,156 @@ namespace DreamMovers
                 if (players[i].ClientId == clientId)
                 {
                     players.RemoveAt(i);
+                }
+            }
+        }
+
+        // ---- Characters ----
+
+        public const ulong NoOwner = ulong.MaxValue;
+
+        /// <summary>The player's entry, if they are in the room.</summary>
+        public bool TryGetPlayer(ulong clientId, out DMPlayerEntry entry)
+        {
+            int index = IndexOf(clientId);
+            entry = index >= 0 ? players[index] : default;
+            return index >= 0;
+        }
+
+        /// <summary>The character a player plays (-1 when not in the list yet).</summary>
+        public int CharacterOf(ulong clientId) => TryGetPlayer(clientId, out DMPlayerEntry entry) ? entry.Character : -1;
+
+        /// <summary>Who plays this character (<see cref="NoOwner"/> when nobody does).</summary>
+        public ulong OwnerOf(int character)
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].Character == character)
+                {
+                    return players[i].ClientId;
+                }
+            }
+            return NoOwner;
+        }
+
+        /// <summary>Everyone is done choosing (a dream may start).</summary>
+        public bool EveryoneReady
+        {
+            get
+            {
+                for (int i = 0; i < players.Count; i++)
+                {
+                    if (!players[i].Ready)
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// A player asks for a character. The server takes requests one at a time, so when two ask for the same one at
+        /// once the first gets it and the second keeps theirs (and sees it taken). Only while choosing, in the waiting room.
+        /// </summary>
+        [Rpc(SendTo.Server)]
+        public void PickCharacterRpc(byte character, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            int index = IndexOf(sender);
+            if (index < 0 || !DMCharacters.IsValid(character) || !DMRoomFlow.InWaitingRoom)
+            {
+                return;
+            }
+            DMPlayerEntry entry = players[index];
+            ulong owner = OwnerOf(character);
+            if (entry.Ready || (owner != NoOwner && owner != sender) || entry.Character == character)
+            {
+                return;
+            }
+            entry.Character = character;
+            players[index] = entry;
+        }
+
+        /// <summary>A player is done choosing: the character is theirs for the rest of the room (no going back).</summary>
+        [Rpc(SendTo.Server)]
+        public void ConfirmCharacterRpc(RpcParams rpcParams = default)
+        {
+            int index = IndexOf(rpcParams.Receive.SenderClientId);
+            if (index < 0 || players[index].Ready)
+            {
+                return;
+            }
+            DMPlayerEntry entry = players[index];
+            entry.Ready = true;
+            players[index] = entry;
+        }
+
+        /// <summary>A player changes clothes at the wardrobe (waiting room only; the character itself never changes there).</summary>
+        [Rpc(SendTo.Server)]
+        public void SetOutfitRpc(byte outfit, byte hat, RpcParams rpcParams = default)
+        {
+            int index = IndexOf(rpcParams.Receive.SenderClientId);
+            if (index < 0 || outfit >= DMCharacters.OutfitCount || hat >= DMCharacters.HatCount || !DMRoomFlow.InWaitingRoom)
+            {
+                return;
+            }
+            DMPlayerEntry entry = players[index];
+            if (entry.Outfit == outfit && entry.Hat == hat)
+            {
+                return;
+            }
+            entry.Outfit = outfit;
+            entry.Hat = hat;
+            players[index] = entry;
+        }
+
+        /// <summary>
+        /// Server, once the waiting room is up: whoever is still choosing gets the full time from now, not from when
+        /// they connected (loading, or a dream scene played directly first, would otherwise have used it up).
+        /// </summary>
+        public void RestartChoosingClock()
+        {
+            double until = DMNet.ServerTime + ChooseSeconds;
+            for (int i = 0; i < players.Count; i++)
+            {
+                DMPlayerEntry entry = players[i];
+                if (!entry.Ready)
+                {
+                    entry.ChooseUntil = until;
+                    players[i] = entry;
+                }
+            }
+        }
+
+        int IndexOf(ulong clientId)
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].ClientId == clientId)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        void Update()
+        {
+            // Server, waiting room: whoever is still choosing when their time runs out keeps the character they have,
+            // so one player away from the keyboard cannot hold the room back.
+            if (!IsSpawned || !IsServer || !DMRoomFlow.InWaitingRoom)
+            {
+                return;
+            }
+            double now = DMNet.ServerTime;
+            for (int i = 0; i < players.Count; i++)
+            {
+                DMPlayerEntry entry = players[i];
+                if (!entry.Ready && now >= entry.ChooseUntil)
+                {
+                    entry.Ready = true;
+                    players[i] = entry;
                 }
             }
         }
