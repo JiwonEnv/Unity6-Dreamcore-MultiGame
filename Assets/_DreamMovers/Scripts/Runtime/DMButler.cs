@@ -8,7 +8,12 @@ namespace DreamMovers
     /// Candlestick Butler: walks a patrol loop, and its candle is a real spotlight that is also its sight.
     /// A doll that stays in the light (with line of sight) for Spot Seconds is spotted: the butler rings its hand bell,
     /// which the bell horse hears from far away, and follows slower than a walking doll. Hiding behind furniture or a
-    /// carried antique breaks line of sight. Ported from the UE5 ADMButler (meters, m/s).
+    /// carried antique breaks line of sight.
+    /// After losing a doll it searches a few spots around where it last saw it, the way it was heading first. A doll it
+    /// watched climb into a wardrobe is not safe there: it walks up, waits, and opens the doors. A small director in
+    /// it keeps the pressure even (as the director in Alien: Isolation does): after a long chase it patrols away from
+    /// the players for a while and notices more slowly; after a long quiet spell it heads their way.
+    /// Ported from the UE5 ADMButler (meters, m/s).
     /// </summary>
     public class DMButler : DMMonster
     {
@@ -32,8 +37,23 @@ namespace DreamMovers
         [SerializeField] float bellInterval = 5f;
         [SerializeField] float pausePerPoint = 1.5f;
         [SerializeField] float searchSeconds = 3f;
-        [Tooltip("A search whose goal cannot be reached in this long ends anyway, back to patrol.")]
-        [SerializeField] float maxSearchSeconds = 12f;
+        [Tooltip("A search (all its spots) that takes this long ends anyway, back to patrol.")]
+        [SerializeField] float maxSearchSeconds = 20f;
+        [Tooltip("Seconds it looks around at each search spot after the first.")]
+        [SerializeField] float searchSecondsPerSpot = 1.5f;
+        [Tooltip("How far ahead (m) of where it lost the doll, the way the doll was going, it looks next.")]
+        [SerializeField] float searchAhead = 3f;
+        [Tooltip("How far to the side (m) of where it lost the doll it looks last.")]
+        [SerializeField] float searchAside = 2.5f;
+        [Tooltip("Seconds it stands at a wardrobe it saw a doll climb into before opening it.")]
+        [SerializeField] float inspectSeconds = 2f;
+        [Header("Director (pacing)")]
+        [Tooltip("Pressure above this when a chase ends: a breather follows.")]
+        [SerializeField] float breatherAbove = 0.7f;
+        [Tooltip("Seconds of the breather: it patrols away from the players and notices at half speed.")]
+        [SerializeField] float breatherSeconds = 25f;
+        [Tooltip("Seconds of no pressure after which it heads toward the players once.")]
+        [SerializeField] float quietSeconds = 60f;
         [Tooltip("Degrees per second it turns at the end of a search, sweeping the candle around the spot.")]
         [SerializeField] float searchTurnSpeed = 90f;
         [Tooltip("World patrol loop; set by the game mode on generated maps.")]
@@ -64,6 +84,22 @@ namespace DreamMovers
         const float UnreachableIgnoreSeconds = 10f;
         /// <summary>When the search walk reached its goal (0 = still walking); the look-around runs from then.</summary>
         float searchArrivedAt;
+        /// <summary>Spots to search after losing a doll, in order (the last known spot first).</summary>
+        readonly List<Vector3> searchSpots = new List<Vector3>();
+        UnityEngine.AI.NavMeshPath searchPath;
+        int searchIndex;
+        /// <summary>Where the chased doll was heading when last seen (flat, m/s).</summary>
+        Vector3 lastKnownHeading;
+        Vector3 previousSeenAt;
+        float previousSeenTime = -1f;
+        /// <summary>A wardrobe it saw the chased doll climb into, and that doll (searching it, not the floor).</summary>
+        DMHidingSpot inspecting;
+        DMDoll inspectingFor;
+        Vector3 inspectFrom;
+        /// <summary>Director: 0..1, how hard the players have been pressed lately.</summary>
+        float menace;
+        float quietSince;
+        float breatherUntil;
         float lastTraceTime;
         bool trace;
 
@@ -75,6 +111,14 @@ namespace DreamMovers
         public float Suspicion => suspicion.Value / 255f;
         public Light Candlelight => candlelight;
         public float SightRange => sightRange;
+        /// <summary>Director pressure, 0..1 (tests and traces).</summary>
+        public float Menace => menace;
+        /// <summary>On a breather after a hard chase: patrolling away and noticing slower.</summary>
+        public bool OnBreather => Time.time < breatherUntil;
+        /// <summary>How many spots the current search covers (tests).</summary>
+        public int SearchSpotCount => searchSpots.Count;
+        /// <summary>Going to (or standing at) a wardrobe it saw someone climb into.</summary>
+        public bool IsInspecting => inspecting != null;
 
         protected override void Awake()
         {
@@ -258,7 +302,10 @@ namespace DreamMovers
             DMNoise.Report(transform.position, bellRadius, gameObject);
         }
 
-        /// <summary>Walk to the last known spot (or the nearest walkable point to it) and look around.</summary>
+        /// <summary>
+        /// Walk to the last known spot (or the nearest walkable point to it) and look around; then, unless the doll was
+        /// out of reach rather than lost, a spot ahead of it the way it was going and one to the side.
+        /// </summary>
         void BeginSearch(bool unreachable)
         {
             if (unreachable)
@@ -267,25 +314,119 @@ namespace DreamMovers
                 hasUnreachableSpot = true;
                 unreachableSince = Time.time;
             }
-            searchArrivedAt = 0f;
             Debug.Log($"[DreamMovers] {name}: {(unreachable ? "cannot reach the doll" : "lost sight of the doll")}, searching around {lastKnownLocation}");
             chaseStallSince = 0f;
+            StopInspecting();
             SetState(DMMonsterState.Search);
             spotProgress = 0f;
             // The last place it saw the doll, not where the doll is now.
-            MoveTo(ReachablePoint(lastKnownLocation), chaseSpeed);
+            PlanSearch(lastKnownLocation, unreachable ? Vector3.zero : lastKnownHeading);
+            searchIndex = 0;
+            searchArrivedAt = 0f;
+            MoveTo(searchSpots[0], chaseSpeed);
+        }
+
+        void PlanSearch(Vector3 lastKnown, Vector3 heading)
+        {
+            searchSpots.Clear();
+            searchSpots.Add(ReachablePoint(lastKnown));
+            heading.y = 0f;
+            if (heading.magnitude < 0.3f)
+            {
+                return;
+            }
+            Vector3 ahead = heading.normalized;
+            Vector3 aside = Vector3.Cross(Vector3.up, ahead) * (Random.value < 0.5f ? -1f : 1f);
+            AddSearchSpot(lastKnown + ahead * searchAhead);
+            AddSearchSpot(lastKnown + aside * searchAside);
+        }
+
+        /// <summary>Adds a spot to search if it can be walked to (not behind a wall, no long detour) and is not a repeat.</summary>
+        void AddSearchSpot(Vector3 wanted)
+        {
+            if (!UnityEngine.AI.NavMesh.SamplePosition(wanted, out UnityEngine.AI.NavMeshHit hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas))
+            {
+                return;
+            }
+            Vector3 spot = hit.position;
+            searchPath ??= new UnityEngine.AI.NavMeshPath();
+            if (!UnityEngine.AI.NavMesh.CalculatePath(searchSpots[0], spot, UnityEngine.AI.NavMesh.AllAreas, searchPath)
+                || searchPath.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
+            {
+                return;
+            }
+            float walk = 0f;
+            for (int i = 1; i < searchPath.corners.Length; i++)
+            {
+                walk += Vector3.Distance(searchPath.corners[i - 1], searchPath.corners[i]);
+            }
+            if (walk > Vector3.Distance(searchSpots[0], spot) * 2.5f + 1f)
+            {
+                // Next door by a long way round: not where the doll went.
+                return;
+            }
+            foreach (Vector3 other in searchSpots)
+            {
+                if ((other - spot).sqrMagnitude < 1.2f * 1.2f)
+                {
+                    return;
+                }
+            }
+            searchSpots.Add(spot);
+        }
+
+        /// <summary>Tests: search as if it had lost a doll at lastKnown heading that way (server).</summary>
+        public void ServerSearchFrom(Vector3 lastKnown, Vector3 heading)
+        {
+            lastKnownLocation = lastKnown;
+            lastKnownHeading = heading;
+            BeginSearch(false);
+        }
+
+        /// <summary>Saw the chased doll climb into a wardrobe: go and open it.</summary>
+        void BeginInspect(DMHidingSpot spot, DMDoll doll)
+        {
+            Debug.Log($"[DreamMovers] {name}: saw {doll.name} climb into {spot.name}, going to open it");
+            inspecting = spot;
+            inspectingFor = doll;
+            searchSpots.Clear();
+            searchIndex = 0;
+            searchArrivedAt = 0f;
+            chaseStallSince = 0f;
+            SetState(DMMonsterState.Search);
+            // Far enough back that the doors' exit spots (up to 1 m out) are free for whoever it pulls out, and out of
+            // its own reach of them: pulled out, a doll gets a head start, not a grab.
+            inspectFrom = ReachablePoint(spot.transform.TransformPoint(new Vector3(0f, 0f, spot.Size.z * 0.5f + 2.2f)));
+            MoveTo(inspectFrom, chaseSpeed, true);
+        }
+
+        /// <summary>Tests: go and open this wardrobe as if it had seen the doll climb in (server).</summary>
+        public void ServerInspect(DMHidingSpot spot, DMDoll doll) => BeginInspect(spot, doll);
+
+        void StopInspecting()
+        {
+            inspecting = null;
+            inspectingFor = null;
         }
 
         void ResumePatrol()
         {
+            bool afterHunt = State == DMMonsterState.Chase || State == DMMonsterState.Search;
             spotProgress = 0f;
             target = null;
+            StopInspecting();
             SetState(DMMonsterState.Patrol);
+            if (afterHunt && menace > breatherAbove)
+            {
+                // Director: that was a lot. Back off for a while.
+                breatherUntil = Time.time + breatherSeconds;
+                Debug.Log($"[DreamMovers] {name}: pressure {menace:0.00} after the hunt, taking a {breatherSeconds:0} s breather away from the players");
+            }
             if (patrolPoints.Count == 0)
             {
                 return;
             }
-            // Continue from the nearest point rather than walking back across the house.
+            // Continue from the nearest point rather than walking back across the house (unless the director picks).
             float best = float.MaxValue;
             for (int i = 0; i < patrolPoints.Count; ++i)
             {
@@ -296,13 +437,100 @@ namespace DreamMovers
                     patrolIndex = i;
                 }
             }
+            patrolIndex = DirectedPatrolPoint(patrolIndex);
             pauseUntil = 0f;
             MoveTo(patrolPoints[patrolIndex], patrolSpeed);
+        }
+
+        /// <summary>
+        /// Director: the patrol point to head for next. On a breather, the one farthest from every doll; after a long
+        /// quiet spell, once, the one nearest a doll; otherwise the given one (the loop goes on).
+        /// </summary>
+        int DirectedPatrolPoint(int planned)
+        {
+            if (patrolPoints.Count < 2 || DMDoll.All.Count == 0)
+            {
+                return planned;
+            }
+            bool breather = OnBreather;
+            bool seek = !breather && quietSince > 0f && Time.time - quietSince > quietSeconds;
+            if (!breather && !seek)
+            {
+                return planned;
+            }
+            int chosen = planned;
+            float bestScore = breather ? float.MinValue : float.MaxValue;
+            for (int i = 0; i < patrolPoints.Count; ++i)
+            {
+                float nearest = float.MaxValue;
+                foreach (DMDoll doll in DMDoll.All)
+                {
+                    // Hidden dolls do not count: it has no way of knowing where they are.
+                    if (!doll.IsHiding && !doll.IsDowned)
+                    {
+                        nearest = Mathf.Min(nearest, (doll.transform.position - patrolPoints[i]).sqrMagnitude);
+                    }
+                }
+                if (nearest == float.MaxValue)
+                {
+                    return planned;
+                }
+                if (breather ? nearest > bestScore : nearest < bestScore)
+                {
+                    bestScore = nearest;
+                    chosen = i;
+                }
+            }
+            if (seek)
+            {
+                // Once per quiet spell.
+                quietSince = Time.time;
+                Debug.Log($"[DreamMovers] {name}: quiet for {quietSeconds:0} s, heading toward the players");
+            }
+            return chosen;
+        }
+
+        /// <summary>Director: pressure rises while chasing or close to a doll, and fades slowly otherwise.</summary>
+        void UpdateMenace(float deltaTime, float now)
+        {
+            float nearest = float.MaxValue;
+            foreach (DMDoll doll in DMDoll.All)
+            {
+                if (!doll.IsHiding && !doll.IsDowned)
+                {
+                    nearest = Mathf.Min(nearest, Vector3.Distance(doll.transform.position, transform.position));
+                }
+            }
+            if (State == DMMonsterState.Chase)
+            {
+                menace += deltaTime / 20f;
+            }
+            else if (nearest < 6f)
+            {
+                menace += deltaTime / 40f;
+            }
+            else
+            {
+                menace -= deltaTime / 60f;
+            }
+            menace = Mathf.Clamp01(menace);
+            if (menace < 0.1f)
+            {
+                if (quietSince == 0f)
+                {
+                    quietSince = now;
+                }
+            }
+            else
+            {
+                quietSince = 0f;
+            }
         }
 
         protected override void ServerThink(float deltaTime)
         {
             float now = Time.time;
+            UpdateMenace(deltaTime, now);
             if (TryCatch() != null)
             {
                 ResumePatrol();
@@ -317,13 +545,17 @@ namespace DreamMovers
                     DMDoll seen = FindVisibleDoll(out float distance);
                     if (seen != null)
                     {
-                        // Up close it notices about twice as fast.
-                        spotProgress += deltaTime * (2f - distance / sightRange);
+                        // Up close it notices about twice as fast; on a breather, half as fast.
+                        spotProgress += deltaTime * (2f - distance / sightRange) * (OnBreather ? 0.5f : 1f);
                         if (spotProgress >= spotSeconds)
                         {
                             target = seen;
                             lastKnownLocation = seen.transform.position;
                             lastSeenTime = now;
+                            previousSeenAt = lastKnownLocation;
+                            previousSeenTime = now;
+                            lastKnownHeading = Vector3.zero;
+                            StopInspecting();
                             SetState(DMMonsterState.Chase);
                             chaseStallSince = 0f;
                             RingBell();
@@ -336,19 +568,37 @@ namespace DreamMovers
                         spotProgress = Mathf.Max(0f, spotProgress - deltaTime * 0.5f);
                     }
 
-                    if (State == DMMonsterState.Search)
+                    if (State == DMMonsterState.Search && inspecting != null)
+                    {
+                        InspectWardrobe(deltaTime, now);
+                    }
+                    else if (State == DMMonsterState.Search)
                     {
                         if (IsMoveDone())
                         {
-                            // At the spot: turn the candle around it for Search Seconds, then give up.
+                            // At the spot: turn the candle around it, then on to the next spot or give up.
                             if (searchArrivedAt == 0f)
                             {
                                 searchArrivedAt = now;
                             }
                             transform.Rotate(0f, searchTurnSpeed * deltaTime, 0f, Space.World);
                         }
-                        // Done looking around, or the goal turned out to be out of reach: never wait on it forever.
-                        if ((searchArrivedAt > 0f && now - searchArrivedAt > searchSeconds) || StateAge > maxSearchSeconds)
+                        float lookFor = searchIndex == 0 ? searchSeconds : searchSecondsPerSpot;
+                        if (searchArrivedAt > 0f && now - searchArrivedAt > lookFor)
+                        {
+                            searchIndex++;
+                            searchArrivedAt = 0f;
+                            if (searchIndex < searchSpots.Count)
+                            {
+                                MoveTo(searchSpots[searchIndex], patrolSpeed);
+                            }
+                            else
+                            {
+                                ResumePatrol();
+                            }
+                        }
+                        // Spots that turn out to be out of reach: never wait on them forever.
+                        else if (StateAge > maxSearchSeconds)
                         {
                             ResumePatrol();
                         }
@@ -362,7 +612,7 @@ namespace DreamMovers
                         else if (now >= pauseUntil)
                         {
                             pauseUntil = 0f;
-                            patrolIndex = (patrolIndex + 1) % patrolPoints.Count;
+                            patrolIndex = DirectedPatrolPoint((patrolIndex + 1) % patrolPoints.Count);
                             MoveTo(patrolPoints[patrolIndex], patrolSpeed);
                         }
                     }
@@ -377,11 +627,26 @@ namespace DreamMovers
                         ResumePatrol();
                         break;
                     }
+                    if (chased.IsHiding && now - lastSeenTime < 1f && chased.HidingSpot != null)
+                    {
+                        // It watched them climb in: a wardrobe is no hiding place from someone who saw you get in.
+                        BeginInspect(chased.HidingSpot, chased);
+                        break;
+                    }
                     bool sees = CanSee(chased);
                     if (sees)
                     {
                         lastSeenTime = now;
                         lastKnownLocation = chased.transform.position;
+                        // Which way they are going (for where to search if they get away).
+                        if (now - previousSeenTime > 0.25f)
+                        {
+                            Vector3 moved = lastKnownLocation - previousSeenAt;
+                            moved.y = 0f;
+                            lastKnownHeading = moved / Mathf.Max(0.01f, now - previousSeenTime);
+                            previousSeenAt = lastKnownLocation;
+                            previousSeenTime = now;
+                        }
                     }
                     if (now - lastSeenTime > loseSightSeconds)
                     {
@@ -429,8 +694,70 @@ namespace DreamMovers
                     break;
             }
 
-            suspicion.Value = State == DMMonsterState.Chase ? (byte)255 : (byte)(Mathf.Clamp01(spotProgress / spotSeconds) * 255f);
+            suspicion.Value = State == DMMonsterState.Chase || inspecting != null ? (byte)255 : (byte)(Mathf.Clamp01(spotProgress / spotSeconds) * 255f);
             Trace(now);
+        }
+
+        /// <summary>
+        /// At a wardrobe it saw the chased doll climb into: walk up, stand facing the doors for Inspect Seconds, then
+        /// open them. Whoever it came for is put out in front (spotted: the chase and the bell start again); if they
+        /// already left, or the doors cannot open, it gives up.
+        /// </summary>
+        void InspectWardrobe(float deltaTime, float now)
+        {
+            if (inspecting == null || !inspecting.IsSpawned || StateAge > maxSearchSeconds)
+            {
+                ResumePatrol();
+                return;
+            }
+            if (!IsMoveDone())
+            {
+                return;
+            }
+            Vector3 off = transform.position - inspectFrom;
+            off.y = 0f;
+            if (off.magnitude > 0.8f)
+            {
+                // The way there failed or ended short: it does not open doors from across the room.
+                Debug.Log($"[DreamMovers] {name}: could not get to {inspecting.name}, giving up");
+                ResumePatrol();
+                return;
+            }
+            if (searchArrivedAt == 0f)
+            {
+                searchArrivedAt = now;
+            }
+            Vector3 toward = inspecting.transform.position - transform.position;
+            toward.y = 0f;
+            if (toward.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), 180f * deltaTime);
+            }
+            if (now - searchArrivedAt < inspectSeconds)
+            {
+                return;
+            }
+            DMDoll doll = inspectingFor;
+            DMHidingSpot spot = inspecting;
+            StopInspecting();
+            if (doll == null || !doll.IsSpawned || doll.HidingSpot != spot || !spot.Leave(doll))
+            {
+                Debug.Log($"[DreamMovers] {name}: nobody to pull out of {spot.name}, giving up");
+                ResumePatrol();
+                return;
+            }
+            Debug.Log($"[DreamMovers] {name}: opened {spot.name} and found {doll.name}");
+            doll.ServerTellOwner("집사가 서랍장 문을 열었다!");
+            target = doll;
+            lastKnownLocation = doll.transform.position;
+            lastSeenTime = now;
+            lastKnownHeading = Vector3.zero;
+            previousSeenAt = lastKnownLocation;
+            previousSeenTime = now;
+            SetState(DMMonsterState.Chase);
+            chaseStallSince = 0f;
+            RingBell();
+            MoveTo(ReachablePoint(lastKnownLocation), chaseSpeed, true);
         }
 
         /// <summary>-dmbutlertrace: one line every 0.25 s with state, sight, timers and the move.</summary>
@@ -446,7 +773,7 @@ namespace DreamMovers
             bool sees = CanSee(doll, out _, out string why);
             Debug.Log($"[ButlerTrace] t={now:0.00} state={State} age={StateAge:0.00} suspicion={suspicion.Value} spot={spotProgress:0.00} sees={(sees ? 1 : 0)} ({why}) " +
                 $"since-seen={(lastSeenTime > 0f ? now - lastSeenTime : -1f):0.00} last-known={lastKnownLocation} doll={(doll != null ? doll.transform.position.ToString() : "none")} " +
-                $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00}");
+                $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00} search={searchIndex}/{searchSpots.Count} inspect={(inspecting != null ? inspecting.name : "-")} menace={menace:0.00} breather={(OnBreather ? 1 : 0)}");
         }
     }
 }

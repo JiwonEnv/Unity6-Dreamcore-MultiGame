@@ -483,6 +483,9 @@ namespace DreamMovers
             OwnerTeleport(position, yaw);
         }
 
+        /// <summary>Server: a line on this doll's owner's screen.</summary>
+        public void ServerTellOwner(string text) => MessageOwnerRpc(text);
+
         [Rpc(SendTo.Owner)]
         void MessageOwnerRpc(string text)
         {
