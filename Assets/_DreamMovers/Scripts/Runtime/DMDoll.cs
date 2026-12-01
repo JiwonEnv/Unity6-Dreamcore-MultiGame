@@ -420,15 +420,26 @@ namespace DreamMovers
         }
 
         /// <summary>Server: move a doll whose owner may be remote (the owner moves it, the result syncs back).</summary>
-        public void ServerTeleport(Vector3 position, float yaw) => TeleportOwnerRpc(position, yaw, false);
+        public void ServerTeleport(Vector3 position, float yaw) => TeleportOwnerRpc(position, yaw, false, false);
 
+        /// <param name="intoHiding">
+        /// Going into a wardrobe. The hiding flag (a network variable) can arrive a frame or two after this message,
+        /// so the doll stops colliding and moving here already: placed inside the wardrobe with its controller still
+        /// on, the next move would push it back out and it would end up "hidden" outside.
+        /// </param>
         [Rpc(SendTo.Owner)]
-        void TeleportOwnerRpc(Vector3 position, float yaw, bool stand)
+        void TeleportOwnerRpc(Vector3 position, float yaw, bool stand, bool intoHiding)
         {
             if (stand && crouched.Value)
             {
                 crouched.Value = false;
                 FitController(false);
+            }
+            if (intoHiding)
+            {
+                controller.enabled = false;
+                body.gameObject.SetActive(false);
+                velocity = Vector3.zero;
             }
             OwnerTeleport(position, yaw);
         }
@@ -520,7 +531,7 @@ namespace DreamMovers
             }
             grab.ServerDropHeld();
             hidingSpot.Value = spot.NetworkObject;
-            TeleportOwnerRpc(location, facingYaw, true);
+            TeleportOwnerRpc(location, facingYaw, true, true);
         }
 
         public void LeaveHiding(Vector3 exitLocation)
@@ -531,7 +542,7 @@ namespace DreamMovers
             }
             // The wardrobe already checked that this spot is free and has floor under it.
             hidingSpot.Value = default;
-            TeleportOwnerRpc(exitLocation, transform.eulerAngles.y, false);
+            TeleportOwnerRpc(exitLocation, transform.eulerAngles.y, false, false);
         }
 
         /// <summary>Server: caught by a monster. The doll bursts into a cotton ball teammates can carry to the extraction zone.</summary>

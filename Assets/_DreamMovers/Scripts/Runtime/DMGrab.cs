@@ -228,12 +228,14 @@ namespace DreamMovers
 
         void FixedUpdate()
         {
-            if (!IsSpawned || !IsServer || serverHeld == null)
+            // ReferenceEquals: a held item that shattered is destroyed, and Unity's == then says null too, which would
+            // skip the clean-up below and leave the synced "held" pointing at a dead object.
+            if (!IsSpawned || !IsServer || ReferenceEquals(serverHeld, null))
             {
                 return;
             }
             // The item may have been banked or shattered by someone else.
-            if (!serverHeld.IsSpawned || serverHeld.IsExtracted)
+            if (serverHeld == null || !serverHeld.IsSpawned || serverHeld.IsExtracted)
             {
                 serverHeld = null;
                 held.Value = default;
