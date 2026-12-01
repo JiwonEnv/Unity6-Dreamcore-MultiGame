@@ -41,6 +41,22 @@ namespace DreamMovers
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(90f, Mathf.Max(0.1f, view.aspect));
             FollowedBall = null;
             DMDoll doll = DMDoll.Local;
+            if (doll != null && DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.Outfit)
+            {
+                // At the wardrobe (the doll has turned to face the room): look at the own doll from the front, a
+                // little to the side, pulled in front of walls.
+                Vector3 facing = doll.transform.forward;
+                facing.y = 0f;
+                facing = facing.sqrMagnitude > 0.001f ? facing.normalized : Vector3.forward;
+                Vector3 target = doll.transform.position + Vector3.up * 0.65f;
+                Vector3 mirror = doll.transform.position + Quaternion.Euler(0f, 35f, 0f) * facing * 1.9f + Vector3.up * 0.95f;
+                if (DMPhysics.Linecast(target, mirror, doll.transform, out RaycastHit wall))
+                {
+                    mirror = wall.point + wall.normal * 0.1f;
+                }
+                transform.SetPositionAndRotation(mirror, Quaternion.LookRotation(target - mirror));
+                return;
+            }
             if (doll != null)
             {
                 transform.SetPositionAndRotation(doll.EyePosition, doll.ViewRotation);

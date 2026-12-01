@@ -262,6 +262,23 @@ namespace DreamMovers
             Debug.Log($"[DreamMovers] Steam lobby {lobby.Id.Value} ready ({(inviteOnly ? "invite only" : "friends only")}, {maxPlayers} players)");
         }
 
+        /// <summary>Host: the Steam account is in this room's lobby (the only way friends get in).</summary>
+        public static bool IsMember(ulong steamId)
+        {
+            if (!current.HasValue || !DMSteam.IsReady || steamId == 0)
+            {
+                return false;
+            }
+            foreach (Friend member in current.Value.Members)
+            {
+                if (member.Id.Value == steamId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Host: tell the lobby where the room is, so friends who accept an invite know whether to come in or wait.</summary>
         public static void SetPhase(bool inWaitingRoom)
         {

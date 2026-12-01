@@ -1,0 +1,38 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_OutGame.uss" />
+    <ui:VisualElement name="select-screen" class="screen select-screen" picking-mode="Ignore">
+        <ui:VisualElement class="select-top" picking-mode="Ignore">
+            <ui:Label text="캐릭터 선택" class="select-title" picking-mode="Ignore" />
+            <ui:Label text="A · D 또는 ← → 키로 고르고, 준비를 누르세요. 다른 사람이 고른 캐릭터는 고를 수 없습니다." class="select-hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="slot-0" class="slot">
+            <ui:Label name="slot-name" class="slot-name" picking-mode="Ignore" />
+            <ui:Label name="slot-owner" class="slot-owner" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="slot-1" class="slot">
+            <ui:Label name="slot-name" class="slot-name" picking-mode="Ignore" />
+            <ui:Label name="slot-owner" class="slot-owner" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="slot-2" class="slot">
+            <ui:Label name="slot-name" class="slot-name" picking-mode="Ignore" />
+            <ui:Label name="slot-owner" class="slot-owner" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="slot-3" class="slot">
+            <ui:Label name="slot-name" class="slot-name" picking-mode="Ignore" />
+            <ui:Label name="slot-owner" class="slot-owner" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="select-players-panel" class="select-players-panel" picking-mode="Ignore">
+            <ui:Label text="방에 있는 사람" class="select-players-heading" picking-mode="Ignore" />
+            <ui:Label name="select-players" class="select-players" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="select-bar">
+            <ui:Button name="prev" text="&lt;" class="button--arrow" />
+            <ui:VisualElement class="select-center" picking-mode="Ignore">
+                <ui:Label name="selected-name" class="select-name" picking-mode="Ignore" />
+                <ui:Label name="select-status" class="select-status" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Button name="next" text="&gt;" class="button--arrow" />
+            <ui:Button name="ready" text="준비" class="button select-ready" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -61,10 +61,11 @@ namespace DreamMovers
             target = null;
         }
 
-        /// <summary>Host: from the waiting room into a new dream. False when not possible right now.</summary>
+        /// <summary>Host: from the waiting room into a new dream. False when not possible right now (someone still coming
+        /// in or choosing a character).</summary>
         public static bool StartDream()
         {
-            if (!InWaitingRoom || DMSession.HasPendingJoins)
+            if (!InWaitingRoom || DMSession.HasPendingJoins || (DMGameState.Instance != null && !DMGameState.Instance.EveryoneReady))
             {
                 return false;
             }

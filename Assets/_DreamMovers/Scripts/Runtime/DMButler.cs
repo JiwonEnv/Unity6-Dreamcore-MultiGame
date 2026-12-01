@@ -55,10 +55,13 @@ namespace DreamMovers
         float chaseStallSince;
         /// <summary>
         /// A spot it gave up on because it could see a doll there but not reach it (under furniture, behind a barrier).
-        /// Dolls on that spot are left alone until nobody is there any more, so it does not loop chase, bell, give up.
+        /// Dolls on that spot are left alone for <see cref="UnreachableIgnoreSeconds"/> (or until nobody is there any
+        /// more), so it does not loop chase, bell, give up; after that it looks again (GDD 4.8).
         /// </summary>
         Vector3 unreachableSpot;
         bool hasUnreachableSpot;
+        float unreachableSince;
+        const float UnreachableIgnoreSeconds = 10f;
         /// <summary>When the search walk reached its goal (0 = still walking); the look-around runs from then.</summary>
         float searchArrivedAt;
         float lastTraceTime;
@@ -215,6 +218,11 @@ namespace DreamMovers
             DMDoll best = null;
             distance = float.MaxValue;
             bool anyoneOnSpot = false;
+            if (hasUnreachableSpot && Time.time - unreachableSince >= UnreachableIgnoreSeconds)
+            {
+                // Long enough: whoever is still there (or came there since) is seen again.
+                hasUnreachableSpot = false;
+            }
             foreach (DMDoll doll in DMDoll.All)
             {
                 // Still at the spot it gave up on: it already knows it cannot get there.
@@ -257,6 +265,7 @@ namespace DreamMovers
             {
                 unreachableSpot = lastKnownLocation;
                 hasUnreachableSpot = true;
+                unreachableSince = Time.time;
             }
             searchArrivedAt = 0f;
             Debug.Log($"[DreamMovers] {name}: {(unreachable ? "cannot reach the doll" : "lost sight of the doll")}, searching around {lastKnownLocation}");

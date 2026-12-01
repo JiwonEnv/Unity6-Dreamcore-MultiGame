@@ -58,6 +58,8 @@ namespace DreamMovers.Editor
                 startPoints[i] = start.transform;
             }
 
+            AddWardrobe(graybox);
+            AddCharacterStage(graybox);
             AddNetwork();
 
             var logic = new GameObject("WaitingRoom");
@@ -104,6 +106,108 @@ namespace DreamMovers.Editor
             network.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(GameplayPrefabBuilder.PrefabListPath));
             var serialized = new SerializedObject(bootstrap);
             serialized.FindProperty("network").objectReferenceValue = networkObject;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// The wardrobe on the west wall, facing into the room: walk up to it and press the interact key to change
+        /// clothes. (The character itself is picked only on entering the room.)
+        /// </summary>
+        static void AddWardrobe(Material graybox)
+        {
+            var wardrobe = new GameObject("OutfitWardrobe");
+            wardrobe.transform.SetPositionAndRotation(new Vector3(-Width * 0.5f + 0.45f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f));
+            // Local axes: +Z faces into the room, X runs along the wall.
+            Box(wardrobe, "Body", new Vector3(0f, 1f, 0f), new Vector3(1.3f, 2f, 0.6f), graybox);
+            Box(wardrobe, "Door_L", new Vector3(-0.32f, 1f, 0.31f), new Vector3(0.6f, 1.85f, 0.03f), graybox);
+            Box(wardrobe, "Door_R", new Vector3(0.32f, 1f, 0.31f), new Vector3(0.6f, 1.85f, 0.03f), graybox);
+            Box(wardrobe, "Knob_L", new Vector3(-0.06f, 1f, 0.35f), new Vector3(0.05f, 0.12f, 0.05f), graybox);
+            Box(wardrobe, "Knob_R", new Vector3(0.06f, 1f, 0.35f), new Vector3(0.05f, 0.12f, 0.05f), graybox);
+            var front = new GameObject("Front").transform;
+            front.SetParent(wardrobe.transform, false);
+            front.localPosition = new Vector3(0f, 0f, 0.9f);
+            var component = wardrobe.AddComponent<DMOutfitWardrobe>();
+            var serialized = new SerializedObject(component);
+            serialized.FindProperty("front").objectReferenceValue = front;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// The character select stage: four podiums, one per character, in a closed room of its own far under the
+        /// waiting room (nobody walking around can see it), with its own light and the camera the select screen
+        /// shows it through (off until then).
+        /// </summary>
+        static void AddCharacterStage(Material graybox)
+        {
+            const float podiumHeight = 0.3f;
+            const float podiumX = 4.6f;
+            var stage = new GameObject("CharacterStage");
+            stage.transform.position = new Vector3(0f, -40f, 0f);
+
+            // The closed room around it (floor, walls, ceiling), so no outside light or view gets in.
+            var walls = new GameObject("StageRoom");
+            walls.transform.SetParent(stage.transform, false);
+            const float minX = -2.6f;
+            const float maxX = 5.8f;
+            const float halfZ = 3.6f;
+            const float roomHeight = 3.4f;
+            float centerX = (minX + maxX) * 0.5f;
+            float sizeX = maxX - minX;
+            Box(walls, "Floor", new Vector3(centerX, -0.1f, 0f), new Vector3(sizeX, 0.2f, halfZ * 2f), graybox);
+            Box(walls, "Ceiling", new Vector3(centerX, roomHeight + 0.1f, 0f), new Vector3(sizeX, 0.2f, halfZ * 2f), graybox);
+            Box(walls, "Wall_Back", new Vector3(maxX + 0.1f, roomHeight * 0.5f, 0f), new Vector3(0.2f, roomHeight, halfZ * 2f), graybox);
+            Box(walls, "Wall_Front", new Vector3(minX - 0.1f, roomHeight * 0.5f, 0f), new Vector3(0.2f, roomHeight, halfZ * 2f), graybox);
+            Box(walls, "Wall_Left", new Vector3(centerX, roomHeight * 0.5f, halfZ + 0.1f), new Vector3(sizeX, roomHeight, 0.2f), graybox);
+            Box(walls, "Wall_Right", new Vector3(centerX, roomHeight * 0.5f, -halfZ - 0.1f), new Vector3(sizeX, roomHeight, 0.2f), graybox);
+
+            var podiums = new Transform[DMCharacters.Count];
+            for (int i = 0; i < podiums.Length; ++i)
+            {
+                var podium = new GameObject($"Podium_{DMCharacters.All[i].Id}");
+                podium.transform.SetParent(stage.transform, false);
+                // Left to right as the stage camera sees them.
+                podium.transform.localPosition = new Vector3(podiumX, 0f, 1.875f - i * 1.25f);
+                GameObject top = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                top.name = "Base";
+                top.transform.SetParent(podium.transform, false);
+                top.transform.localPosition = new Vector3(0f, podiumHeight * 0.5f, 0f);
+                top.transform.localScale = new Vector3(0.9f, podiumHeight * 0.5f, 0.9f);
+                top.GetComponent<MeshRenderer>().sharedMaterial = graybox;
+                top.isStatic = true;
+                podiums[i] = podium.transform;
+            }
+
+            var lampObject = new GameObject("StageLight", typeof(Light));
+            lampObject.transform.SetParent(stage.transform, false);
+            lampObject.transform.localPosition = new Vector3(podiumX - 2f, 2.9f, 0f);
+            Light lamp = lampObject.GetComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.range = 9f;
+            lamp.intensity = 3f;
+            lamp.color = new Color(1f, 0.92f, 0.8f);
+            lamp.shadows = LightShadows.Soft;
+
+            var cameraObject = new GameObject("StageCamera", typeof(Camera));
+            cameraObject.transform.SetParent(stage.transform, false);
+            cameraObject.transform.localPosition = new Vector3(-1.2f, 1.55f, 0f);
+            cameraObject.transform.localRotation = Quaternion.Euler(4f, 90f, 0f);
+            Camera view = cameraObject.GetComponent<Camera>();
+            view.fieldOfView = 40f;
+            view.nearClipPlane = 0.1f;
+            // Drawn after the player's view, so it covers it while the select screen is up.
+            view.depth = 10f;
+            view.enabled = false;
+
+            var component = stage.AddComponent<DMCharacterStage>();
+            var serialized = new SerializedObject(component);
+            SerializedProperty list = serialized.FindProperty("podiums");
+            list.arraySize = podiums.Length;
+            for (int i = 0; i < podiums.Length; ++i)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = podiums[i];
+            }
+            serialized.FindProperty("stageCamera").objectReferenceValue = view;
+            serialized.FindProperty("podiumHeight").floatValue = podiumHeight;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

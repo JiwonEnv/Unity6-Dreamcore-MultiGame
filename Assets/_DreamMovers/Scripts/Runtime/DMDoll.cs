@@ -24,14 +24,6 @@ namespace DreamMovers
         const float StandingEye = 0.9f;
         const float CrouchedEye = 0.5f;
 
-        static readonly Color[] PlayerColors =
-        {
-            new Color(0.85f, 0.2f, 0.2f),  // mouse: red
-            new Color(0.45f, 0.3f, 0.2f),  // bear: brown
-            new Color(0.35f, 0.75f, 0.3f), // frog: green
-            new Color(0.9f, 0.6f, 0.8f),   // rabbit: pink
-        };
-
         /// <summary>Every spawned doll on this machine.</summary>
         public static readonly List<DMDoll> All = new List<DMDoll>();
 
@@ -65,6 +57,12 @@ namespace DreamMovers
         Transform body;
         MeshRenderer bodyRenderer;
         MeshRenderer headRenderer;
+        /// <summary>The animal, collar and hat parts of the character this doll wears.</summary>
+        readonly List<Renderer> characterParts = new List<Renderer>();
+        /// <summary>Character, color set and hat last put on (one number), -1 for none yet.</summary>
+        int dressedAs = -1;
+        /// <summary>Owner only: the own body is drawn (the wardrobe's mirror view) instead of only casting a shadow.</summary>
+        bool ownBodyShown;
         Vector3 velocity;
         bool downed;
 
@@ -144,9 +142,8 @@ namespace DreamMovers
             crouched.OnValueChanged += OnCrouchedChanged;
             hidingSpot.OnValueChanged += OnHidingChanged;
             grounded.OnValueChanged += OnGroundedChanged;
-            Color color = PlayerColors[(int)(OwnerClientId % (ulong)PlayerColors.Length)];
-            DMShapes.Tint(bodyRenderer, color);
-            DMShapes.Tint(headRenderer, color);
+            dressedAs = -1;
+            UpdateLook();
             if (IsOwner)
             {
                 Local = this;
@@ -234,12 +231,52 @@ namespace DreamMovers
 
         // ---- Owner ----
 
+        /// <summary>Wear the owner's character (from the room's player list; picked in the waiting room).</summary>
+        void UpdateLook()
+        {
+            int character = -1;
+            int outfit = 0;
+            int hat = 0;
+            if (DMGameState.Instance != null && DMGameState.Instance.TryGetPlayer(OwnerClientId, out DMPlayerEntry entry))
+            {
+                character = entry.Character;
+                outfit = entry.Outfit;
+                hat = entry.Hat;
+            }
+            if (!DMCharacters.IsValid(character))
+            {
+                // Not in the list yet (a frame after joining): a stand-in until it is.
+                character = (int)(OwnerClientId % DMCharacters.Count);
+            }
+            int look = (character * DMCharacters.OutfitCount + outfit) * DMCharacters.HatCount + hat;
+            bool showOwn = IsOwner && DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.Outfit;
+            if (look == dressedAs && showOwn == ownBodyShown)
+            {
+                return;
+            }
+            dressedAs = look;
+            ownBodyShown = showOwn;
+            DMCharacters.Dress(character, outfit, hat, bodyRenderer, headRenderer, characterParts);
+            if (IsOwner)
+            {
+                // Only other players see the body; its shadow stays. At the wardrobe the player sees themselves.
+                ShadowCastingMode mode = showOwn ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+                bodyRenderer.shadowCastingMode = mode;
+                headRenderer.shadowCastingMode = mode;
+                foreach (Renderer part in characterParts)
+                {
+                    part.shadowCastingMode = mode;
+                }
+            }
+        }
+
         void Update()
         {
             if (!IsSpawned)
             {
                 return;
             }
+            UpdateLook();
             if (IsOwner)
             {
                 OwnerUpdate();
@@ -326,7 +363,16 @@ namespace DreamMovers
             }
             if (input.Interact)
             {
-                InteractRpc();
+                // In front of the waiting room's wardrobe the key changes clothes (this machine only); otherwise the
+                // server decides (wardrobes in the dream, the host's "into the dream" in the waiting room).
+                if (DMOutfitWardrobe.InReach(this) != null && DMCharacterSelect.CanChangeOutfit && DMOutGameUI.Instance != null)
+                {
+                    DMOutGameUI.Instance.OpenOutfit();
+                }
+                else
+                {
+                    InteractRpc();
+                }
             }
 
             // No floor yet (the client is still building the map) or inside a wardrobe: stay put.
@@ -420,15 +466,26 @@ namespace DreamMovers
         }
 
         /// <summary>Server: move a doll whose owner may be remote (the owner moves it, the result syncs back).</summary>
-        public void ServerTeleport(Vector3 position, float yaw) => TeleportOwnerRpc(position, yaw, false);
+        public void ServerTeleport(Vector3 position, float yaw) => TeleportOwnerRpc(position, yaw, false, false);
 
+        /// <param name="intoHiding">
+        /// Going into a wardrobe. The hiding flag (a network variable) can arrive a frame or two after this message,
+        /// so the doll stops colliding and moving here already: placed inside the wardrobe with its controller still
+        /// on, the next move would push it back out and it would end up "hidden" outside.
+        /// </param>
         [Rpc(SendTo.Owner)]
-        void TeleportOwnerRpc(Vector3 position, float yaw, bool stand)
+        void TeleportOwnerRpc(Vector3 position, float yaw, bool stand, bool intoHiding)
         {
             if (stand && crouched.Value)
             {
                 crouched.Value = false;
                 FitController(false);
+            }
+            if (intoHiding)
+            {
+                controller.enabled = false;
+                body.gameObject.SetActive(false);
+                velocity = Vector3.zero;
             }
             OwnerTeleport(position, yaw);
         }
@@ -483,7 +540,8 @@ namespace DreamMovers
             }
             if (DMWaitingRoom.Instance != null)
             {
-                // The waiting room has no wardrobes: here the key is the host's "into the dream".
+                // No hiding in the waiting room: here the key is the host's "into the dream" (its clothes wardrobe is
+                // handled on the player's own machine before anything is sent, see OwnerUpdate).
                 if (IsOwnedByServer)
                 {
                     DMWaitingRoom.Instance.TryStart();
@@ -520,7 +578,7 @@ namespace DreamMovers
             }
             grab.ServerDropHeld();
             hidingSpot.Value = spot.NetworkObject;
-            TeleportOwnerRpc(location, facingYaw, true);
+            TeleportOwnerRpc(location, facingYaw, true, true);
         }
 
         public void LeaveHiding(Vector3 exitLocation)
@@ -531,7 +589,7 @@ namespace DreamMovers
             }
             // The wardrobe already checked that this spot is free and has floor under it.
             hidingSpot.Value = default;
-            TeleportOwnerRpc(exitLocation, transform.eulerAngles.y, false);
+            TeleportOwnerRpc(exitLocation, transform.eulerAngles.y, false, false);
         }
 
         /// <summary>Server: caught by a monster. The doll bursts into a cotton ball teammates can carry to the extraction zone.</summary>

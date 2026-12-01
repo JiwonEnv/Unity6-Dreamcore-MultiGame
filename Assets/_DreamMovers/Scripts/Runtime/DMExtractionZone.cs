@@ -52,6 +52,12 @@ namespace DreamMovers
             {
                 return;
             }
+            // After the round (the summary seconds) nothing is banked: items would vanish without counting.
+            DMGameState state = DMGameState.Instance;
+            if (state != null && state.RoundState != DMRoundState.Playing)
+            {
+                return;
+            }
             nextCheck = Time.time + checkInterval;
             BankItemsInside();
         }

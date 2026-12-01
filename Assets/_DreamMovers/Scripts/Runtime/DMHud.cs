@@ -106,6 +106,23 @@ namespace DreamMovers
             UpdateDreamCollapse(1f);
         }
 
+        string interactKey;
+        float interactKeyAt = -1f;
+
+        /// <summary>The key the player bound to interact (rebindable), looked up once a second rather than every frame.</summary>
+        string InteractKey
+        {
+            get
+            {
+                if (interactKey == null || Time.unscaledTime - interactKeyAt > 1f)
+                {
+                    interactKey = DMControls.Interact.GetBindingDisplayString();
+                    interactKeyAt = Time.unscaledTime;
+                }
+                return interactKey;
+            }
+        }
+
         void OnGUI()
         {
             NetworkManager manager = NetworkManager.Singleton;
@@ -121,8 +138,12 @@ namespace DreamMovers
             }
             if (DMOutGameUI.BlocksGameInput)
             {
-                // A menu is open on top: keep only the score and timer (IMGUI would draw over the menu).
-                DrawRoundInfo();
+                // IMGUI draws over UI Toolkit: nothing over a menu screen; over a pop-up during play only the top strip
+                // (score and timer, or the waiting room's title), which the centred pop-up does not reach.
+                if (DMOutGameUI.Instance.Current == DMOutGameScreen.None)
+                {
+                    DrawRoundInfo(true);
+                }
                 return;
             }
             DrawPriceTags(view);
@@ -157,7 +178,8 @@ namespace DreamMovers
             return screen.z > 0f;
         }
 
-        void DrawRoundInfo()
+        /// <param name="topOnly">Only the top strip (a pop-up is up in the middle of the screen).</param>
+        void DrawRoundInfo(bool topOnly = false)
         {
             DMGameState state = DMGameState.Instance;
             if (state == null)
@@ -166,7 +188,7 @@ namespace DreamMovers
             }
             if (state.RoundState == DMRoundState.Waiting)
             {
-                DrawWaitingRoom(state);
+                DrawWaitingRoom(state, topOnly);
                 return;
             }
             int seconds = Mathf.CeilToInt(state.RemainingSeconds);
@@ -176,6 +198,10 @@ namespace DreamMovers
             if (state.BrokenValue > 0)
             {
                 Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, 100f), Warning, 14);
+            }
+            if (topOnly)
+            {
+                return;
             }
 
             float y = Screen.height * 0.4f;
@@ -197,14 +223,18 @@ namespace DreamMovers
             }
         }
 
-        void DrawWaitingRoom(DMGameState state)
+        void DrawWaitingRoom(DMGameState state, bool topOnly)
         {
             float centerX = Screen.width * 0.5f;
             Text("대기실", new Vector2(centerX, 40f), Paper, 26);
             Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, 74f), Paper, 16);
+            if (topOnly)
+            {
+                return;
+            }
             NetworkManager manager = NetworkManager.Singleton;
             DMWaitingRoom room = DMWaitingRoom.Instance;
-            string key = DMControls.Interact.GetBindingDisplayString();
+            string key = InteractKey;
             string prompt;
             if (manager != null && manager.IsServer)
             {
@@ -214,7 +244,9 @@ namespace DreamMovers
                 }
                 else
                 {
-                    prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..." : "준비하는 중...";
+                    prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..."
+                        : !state.EveryoneReady ? "캐릭터를 고르는 사람이 있습니다..."
+                        : "준비하는 중...";
                 }
                 if (DMSteamLobby.CanInvite)
                 {
@@ -223,7 +255,12 @@ namespace DreamMovers
             }
             else
             {
-                prompt = "방장이 꿈에 들어가기를 기다리는 중";
+                prompt = state.EveryoneReady ? "방장이 꿈에 들어가기를 기다리는 중" : "캐릭터를 고르는 사람이 있습니다...";
+            }
+            if (DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMCharacterSelect.CanChangeOutfit)
+            {
+                // At the wardrobe the key changes clothes instead.
+                prompt = $"{key}: 옷 갈아입기";
             }
             Text(prompt, new Vector2(centerX, Screen.height * 0.8f), Good, 20);
         }
@@ -335,7 +372,7 @@ namespace DreamMovers
             Vector2 position = new Vector2(Screen.width * 0.5f, Screen.height * 0.62f);
             if (doll.IsHiding)
             {
-                Text("서랍장 안에 숨어 있다  ·  E: 나오기", position, Paper, 18);
+                Text($"서랍장 안에 숨어 있다  ·  {InteractKey}: 나오기", position, Paper, 18);
                 return;
             }
             DMHidingSpot spot = DMHidingSpot.FindReachable(doll);
@@ -353,7 +390,7 @@ namespace DreamMovers
             }
             else
             {
-                Text($"E: 서랍장에 숨기 ({spot.NumOccupants}/{spot.Capacity})", position, Paper, 18);
+                Text($"{InteractKey}: 서랍장에 숨기 ({spot.NumOccupants}/{spot.Capacity})", position, Paper, 18);
             }
         }
     }
