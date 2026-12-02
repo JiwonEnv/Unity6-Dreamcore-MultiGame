@@ -349,7 +349,11 @@ namespace DreamMovers
             Physics.SyncTransforms();
             // A reach started somewhere else does not carry over.
             StopReaching();
+            OnServerPlaced();
         }
+
+        /// <summary>After <see cref="ServerPlace"/>: drop anything tied to where it was (server).</summary>
+        protected virtual void OnServerPlaced() { }
 
         /// <summary>Tests: freeze or wake the brain (server).</summary>
         public bool ThinkPaused { get; set; }

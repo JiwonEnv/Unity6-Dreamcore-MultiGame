@@ -5,7 +5,9 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Candlestick Butler: walks a patrol loop, and its candle is a real spotlight that is also its sight.
+    /// Candlestick Butler: walks a patrol loop, glancing left and right, and its candle is a real spotlight that turns
+    /// with its head and marks its sharp sight. It also notices, slowly, what moves at the side of its eye, and senses
+    /// a doll right next to it in front or at its side. Behind its back is safe.
     /// A doll that stays in the light (with line of sight) for Spot Seconds is spotted: the butler rings its hand bell,
     /// which the bell horse hears from far away, and follows slower than a walking doll. Hiding behind furniture or a
     /// carried antique breaks line of sight.
@@ -25,8 +27,32 @@ namespace DreamMovers
         static readonly Color AlarmLight = new Color(1f, 0.3f, 0.15f);
 
         [SerializeField] float sightRange = 10f;
-        [Tooltip("Half angle of the light cone, in degrees.")]
+        [Tooltip("Half angle of the light cone, in degrees (left and right of where its head looks).")]
         [SerializeField] float sightHalfAngle = 32f;
+        [Header("Sight around the light")]
+        [Tooltip("Half angle (degrees) of the side vision outside the light: it notices there, but slowly.")]
+        [SerializeField] float peripheralHalfAngle = 60f;
+        [Tooltip("How far (m) the side vision reaches.")]
+        [SerializeField] float peripheralRange = 6f;
+        [Tooltip("How fast the side vision fills the spot meter, against the light (1).")]
+        [SerializeField] float peripheralRate = 0.35f;
+        [Tooltip("Closer than this (m, flat) it senses a doll in front of it or at its side, unless something is in between.")]
+        [SerializeField] float nearRadius = 1.5f;
+        [Tooltip("Half angle (degrees) of that close sense from where its head looks: the sides count, behind it does not.")]
+        [SerializeField] float nearHalfAngle = 100f;
+        [Tooltip("How fast it notices a crouched doll that close, against a standing one (1).")]
+        [SerializeField] float nearCrouchedRate = 0.5f;
+        [Tooltip("How far down (degrees) it can look from its eyes: down to its own feet.")]
+        [SerializeField] float lookDownLimit = 75f;
+        [Tooltip("How far up (degrees) it can look from its eyes.")]
+        [SerializeField] float lookUpLimit = 35f;
+        [Header("Glancing on patrol")]
+        [Tooltip("How far (degrees) it turns its head left and right on patrol, the candle with it.")]
+        [SerializeField] float glanceAngle = 55f;
+        [Tooltip("Seconds it holds each look (ahead, left, ahead, right).")]
+        [SerializeField] float glanceHoldSeconds = 1.5f;
+        [Tooltip("Degrees per second its head turns.")]
+        [SerializeField] float glanceTurnSpeed = 150f;
         [Tooltip("Seconds in the light before being spotted (faster up close).")]
         [SerializeField] float spotSeconds = 0.6f;
         [SerializeField] float loseSightSeconds = 3f;
@@ -60,6 +86,8 @@ namespace DreamMovers
         [SerializeField] List<Vector3> patrolPoints = new List<Vector3>();
 
         readonly NetworkVariable<byte> suspicion = new NetworkVariable<byte>();
+        /// <summary>Head (and candle) yaw against the body, degrees; the server turns it, everyone shows it.</summary>
+        readonly NetworkVariable<float> lookYaw = new NetworkVariable<float>();
         readonly List<Vector3> points = new List<Vector3>();
 
         Light candlelight;
@@ -102,6 +130,13 @@ namespace DreamMovers
         float breatherUntil;
         float lastTraceTime;
         bool trace;
+        /// <summary>Where in the glance cycle (ahead, left, ahead, right) the head is, in seconds.</summary>
+        float glanceClock;
+
+        /// <summary>Its eyes, just under the top of its head: it looks from there, the candle only lights the way.</summary>
+        const float EyeHeight = 1.78f;
+        /// <summary>The light leans this far down from where the head looks.</summary>
+        const float LightPitch = 14f;
 
         public override string DisplayName => "촛대 집사";
         // About 190 cm: a head taller than the dolls' whole body.
@@ -119,6 +154,12 @@ namespace DreamMovers
         public int SearchSpotCount => searchSpots.Count;
         /// <summary>Going to (or standing at) a wardrobe it saw someone climb into.</summary>
         public bool IsInspecting => inspecting != null;
+        /// <summary>Head yaw against the body, degrees (left is negative).</summary>
+        public float LookYaw => lookYaw.Value;
+        /// <summary>Flat direction its head faces.</summary>
+        public Vector3 LookDirection => Quaternion.Euler(0f, transform.eulerAngles.y + lookYaw.Value, 0f) * Vector3.forward;
+        /// <summary>Its eyes in the world.</summary>
+        public Vector3 EyePosition => transform.position + Vector3.up * EyeHeight + LookDirection * 0.1f;
 
         protected override void Awake()
         {
@@ -150,7 +191,7 @@ namespace DreamMovers
             var lightObject = new GameObject("Candlelight");
             lightObject.transform.SetParent(transform, false);
             lightObject.transform.localPosition = new Vector3(0f, 0.95f + 1.12f, 0.12f);
-            lightObject.transform.localRotation = Quaternion.Euler(14f, 0f, 0f);
+            lightObject.transform.localRotation = Quaternion.Euler(LightPitch, 0f, 0f);
             candlelight = lightObject.AddComponent<Light>();
             candlelight.type = LightType.Spot;
             candlelight.range = sightRange;
@@ -174,6 +215,47 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>The candle turns with the head, on every machine.</summary>
+        void LateUpdate()
+        {
+            if (candlelight != null)
+            {
+                candlelight.transform.localRotation = Quaternion.Euler(LightPitch, lookYaw.Value, 0f);
+            }
+        }
+
+        protected override void OnServerPlaced()
+        {
+            // Placed by a test: look straight ahead and start the glance cycle over.
+            lookYaw.Value = 0f;
+            glanceClock = 0f;
+        }
+
+        /// <summary>
+        /// On patrol it glances ahead, left, ahead, right (Glance Hold Seconds each); otherwise it looks straight
+        /// ahead (a search already turns its whole body, a chase faces the doll).
+        /// </summary>
+        void UpdateGlance(float deltaTime)
+        {
+            float wanted = 0f;
+            if (State == DMMonsterState.Patrol)
+            {
+                glanceClock = (glanceClock + deltaTime) % (glanceHoldSeconds * 4f);
+                int phase = Mathf.FloorToInt(glanceClock / glanceHoldSeconds);
+                wanted = phase == 1 ? -glanceAngle : phase == 3 ? glanceAngle : 0f;
+            }
+            else
+            {
+                glanceClock = 0f;
+            }
+            float speed = State == DMMonsterState.Patrol ? glanceTurnSpeed : glanceTurnSpeed * 2f;
+            float yaw = Mathf.MoveTowards(lookYaw.Value, wanted, speed * deltaTime);
+            if (!Mathf.Approximately(yaw, lookYaw.Value))
+            {
+                lookYaw.Value = yaw;
+            }
+        }
+
         protected override void OnMonsterStateChanged()
         {
             bool alarmed = State == DMMonsterState.Chase;
@@ -181,13 +263,25 @@ namespace DreamMovers
             candlelight.intensity = alarmed ? 6f : 3f;
         }
 
-        /// <summary>In the candlelight cone, within Sight Range, and not blocked (walls, furniture, carried antiques).</summary>
-        public bool CanSee(DMDoll doll) => CanSee(doll, out _, out _, false);
+        /// <summary>
+        /// Senses the doll at all: in the light, in its side vision, or right next to it (not behind); and not blocked (walls,
+        /// furniture, carried antiques).
+        /// </summary>
+        public bool CanSee(DMDoll doll) => SightRate(doll, out _, out _, false) > 0f;
 
-        public bool CanSee(DMDoll doll, out float distance, out string why) => CanSee(doll, out distance, out why, true);
+        public bool CanSee(DMDoll doll, out float distance, out string why) => SightRate(doll, out distance, out why, true) > 0f;
 
-        /// <summary>explain: build the reason text (traces and tests only; it allocates).</summary>
-        bool CanSee(DMDoll doll, out float distance, out string why, bool explain)
+        /// <summary>How fast it would notice the doll: 1 in the light, less at the side or crouched next to it, 0 unseen (tests).</summary>
+        public float SightRateOf(DMDoll doll) => SightRate(doll, out _, out _, false);
+
+        /// <summary>
+        /// How fast the doll fills its spot meter: 1 in the light, Peripheral Rate in its side vision, 1 (or Near
+        /// Crouched Rate) within Near Radius in front or at its side (Near Half Angle; behind it is safe); 0 when it
+        /// cannot see any exposed point of the doll.
+        /// It looks from its eyes, from Look Down Limit below to Look Up Limit above, so a doll at its feet is no longer
+        /// under the light. explain: build the reason text (traces and tests only; it allocates).
+        /// </summary>
+        float SightRate(DMDoll doll, out float distance, out string why, bool explain)
         {
             distance = 0f;
             why = null;
@@ -197,41 +291,63 @@ namespace DreamMovers
                 {
                     why = "no doll, down or in a wardrobe";
                 }
-                return false; // a closed wardrobe blocks the candlelight
+                return 0f; // a closed wardrobe blocks the candlelight
             }
-            Vector3 eye = candlelight.transform.position;
-            // Cheap first: a doll well beyond the candle's reach needs no body points or rays.
-            if ((doll.Center - eye).sqrMagnitude > (sightRange + 1f) * (sightRange + 1f))
+            Vector3 eye = EyePosition;
+            float reach = Mathf.Max(sightRange, peripheralRange, nearRadius);
+            // Cheap first: a doll well beyond its sight needs no body points or rays.
+            if ((doll.Center - eye).sqrMagnitude > (reach + 1f) * (reach + 1f))
             {
                 if (explain)
                 {
                     why = $"out of range {(doll.Center - eye).magnitude:0.0}";
                 }
-                return false;
+                return 0f;
             }
-            Vector3 forward = candlelight.transform.forward;
-            float maxCos = Mathf.Cos(sightHalfAngle * Mathf.Deg2Rad);
+            Vector3 look = LookDirection;
             // The eyes, and any part of the body that is not under something (a doll half under a desk shows the other half).
             doll.GetExposedPoints(points);
             string last = string.Empty;
+            string how = null;
+            float best = 0f;
             foreach (Vector3 point in points)
             {
                 Vector3 toTarget = point - eye;
                 float d = toTarget.magnitude;
-                if (d > sightRange)
+                Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
+                float flatDistance = flat.magnitude;
+                float aside = flatDistance < 0.01f ? 0f : Vector3.Angle(flat, look);
+                float pitch = Mathf.Atan2(toTarget.y, flatDistance) * Mathf.Rad2Deg;
+                bool inView = pitch >= -lookDownLimit && pitch <= lookUpLimit;
+                float rate = 0f;
+                string kind = null;
+                if (inView && d <= sightRange && aside <= sightHalfAngle)
                 {
-                    if (explain)
-                    {
-                        last = $"out of range {d:0.0}";
-                    }
-                    continue;
+                    rate = 1f;
+                    kind = "light";
                 }
-                float cos = Vector3.Dot(toTarget / Mathf.Max(d, 0.01f), forward);
-                if (cos < maxCos)
+                else if (inView && d <= peripheralRange && aside <= peripheralHalfAngle)
                 {
-                    if (explain)
+                    rate = peripheralRate;
+                    kind = "side";
+                }
+                Vector3 fromFeet = point - transform.position;
+                fromFeet.y = 0f;
+                // Next to it, in front or at its side (measured from its feet, so a doll at its toes counts); not behind.
+                if (fromFeet.magnitude <= nearRadius && (fromFeet.sqrMagnitude < 0.0001f || Vector3.Angle(fromFeet, look) <= nearHalfAngle))
+                {
+                    float near = doll.IsCrouched ? nearCrouchedRate : 1f;
+                    if (near > rate)
                     {
-                        last = $"outside the cone ({Mathf.Acos(cos) * Mathf.Rad2Deg:0} deg off the light axis)";
+                        rate = near;
+                        kind = "near";
+                    }
+                }
+                if (rate <= best)
+                {
+                    if (explain && rate == 0f)
+                    {
+                        last = d > reach ? $"out of range {d:0.0}" : $"outside its view ({aside:0} deg aside, {pitch:0} deg up, {d:0.0} m)";
                     }
                     continue;
                 }
@@ -243,24 +359,29 @@ namespace DreamMovers
                     }
                     continue; // behind a wall, furniture or a carried antique
                 }
+                best = rate;
                 distance = d;
-                if (explain)
+                how = kind;
+                if (best >= 1f)
                 {
-                    why = $"visible: candle {eye} -> {point} ({points.Count} points exposed)";
+                    break;
                 }
-                return true;
             }
             if (explain)
             {
-                why = points.Count == 0 ? "fully under cover (no exposed point)" : $"{last} ({points.Count} points exposed)";
+                why = best > 0f
+                    ? $"visible ({how}, rate {best:0.00}): eyes {eye}, {distance:0.0} m ({points.Count} points exposed)"
+                    : points.Count == 0 ? "fully under cover (no exposed point)" : $"{last} ({points.Count} points exposed)";
             }
-            return false;
+            return best;
         }
 
-        DMDoll FindVisibleDoll(out float distance)
+        /// <summary>The doll it notices fastest (rate, then nearest), or null.</summary>
+        DMDoll FindVisibleDoll(out float distance, out float rate)
         {
             DMDoll best = null;
             distance = float.MaxValue;
+            rate = 0f;
             bool anyoneOnSpot = false;
             if (hasUnreachableSpot && Time.time - unreachableSince >= UnreachableIgnoreSeconds)
             {
@@ -275,10 +396,12 @@ namespace DreamMovers
                     anyoneOnSpot = true;
                     continue;
                 }
-                if (CanSee(doll, out float d, out _, false) && d < distance)
+                float r = SightRate(doll, out float d, out _, false);
+                if (r > 0f && (r > rate || (r == rate && d < distance)))
                 {
                     best = doll;
                     distance = d;
+                    rate = r;
                 }
             }
             if (hasUnreachableSpot && !anyoneOnSpot)
@@ -399,6 +522,9 @@ namespace DreamMovers
             inspectFrom = ReachablePoint(spot.transform.TransformPoint(new Vector3(0f, 0f, spot.Size.z * 0.5f + 2.2f)));
             MoveTo(inspectFrom, chaseSpeed, true);
         }
+
+        /// <summary>Tests: drop whatever it was doing and patrol (server).</summary>
+        public void ServerResumePatrol() => ResumePatrol();
 
         /// <summary>Tests: go and open this wardrobe as if it had seen the doll climb in (server).</summary>
         public void ServerInspect(DMHidingSpot spot, DMDoll doll) => BeginInspect(spot, doll);
@@ -531,6 +657,7 @@ namespace DreamMovers
         {
             float now = Time.time;
             UpdateMenace(deltaTime, now);
+            UpdateGlance(deltaTime);
             if (TryCatch() != null)
             {
                 ResumePatrol();
@@ -542,11 +669,12 @@ namespace DreamMovers
                 case DMMonsterState.Patrol:
                 case DMMonsterState.Search:
                 {
-                    DMDoll seen = FindVisibleDoll(out float distance);
+                    DMDoll seen = FindVisibleDoll(out float distance, out float rate);
                     if (seen != null)
                     {
-                        // Up close it notices about twice as fast; on a breather, half as fast.
-                        spotProgress += deltaTime * (2f - distance / sightRange) * (OnBreather ? 0.5f : 1f);
+                        // Up close it notices about twice as fast; at the side of its eye or crouched at its feet, slower;
+                        // on a breather, half as fast.
+                        spotProgress += deltaTime * rate * (2f - Mathf.Min(distance, sightRange) / sightRange) * (OnBreather ? 0.5f : 1f);
                         if (spotProgress >= spotSeconds)
                         {
                             target = seen;
@@ -773,7 +901,7 @@ namespace DreamMovers
             bool sees = CanSee(doll, out _, out string why);
             Debug.Log($"[ButlerTrace] t={now:0.00} state={State} age={StateAge:0.00} suspicion={suspicion.Value} spot={spotProgress:0.00} sees={(sees ? 1 : 0)} ({why}) " +
                 $"since-seen={(lastSeenTime > 0f ? now - lastSeenTime : -1f):0.00} last-known={lastKnownLocation} doll={(doll != null ? doll.transform.position.ToString() : "none")} " +
-                $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00} search={searchIndex}/{searchSpots.Count} inspect={(inspecting != null ? inspecting.name : "-")} menace={menace:0.00} breather={(OnBreather ? 1 : 0)}");
+                $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00} search={searchIndex}/{searchSpots.Count} inspect={(inspecting != null ? inspecting.name : "-")} menace={menace:0.00} breather={(OnBreather ? 1 : 0)} look={lookYaw.Value:0}");
         }
     }
 }
