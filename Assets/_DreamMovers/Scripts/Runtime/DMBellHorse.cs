@@ -25,7 +25,7 @@ namespace DreamMovers
         [SerializeField] float chargeSpeed = 6f;
         [SerializeField] float returnSpeed = 1.7f;
         [SerializeField] float searchSeconds = 3f;
-        [Tooltip("Noises closer than this (m) to the horse are ignored, so it does not chase its own clatter.")]
+        [Tooltip("Things clattering closer than this (m) are ignored, so it does not chase what it knocks over itself. A doll's own steps always count.")]
         [SerializeField] float ignoreNoiseWithin = 2.5f;
         [Tooltip("A noise this loud (its reach, m) or louder sends it charging; fainter ones only turn its head.")]
         [SerializeField] float loudRadius = 7.5f;
@@ -99,7 +99,9 @@ namespace DreamMovers
                 return;
             }
             float distance = Vector3.Distance(location, transform.position);
-            if (distance < ignoreNoiseWithin || distance > radius)
+            // A doll's footsteps and landings count however close: walking right past it is the last thing to get away with.
+            bool fromDoll = source != null && source.GetComponent<DMDoll>() != null;
+            if ((distance < ignoreNoiseWithin && !fromDoll) || distance > radius)
             {
                 // Too close (its own clatter) or too far even in the open.
                 return;

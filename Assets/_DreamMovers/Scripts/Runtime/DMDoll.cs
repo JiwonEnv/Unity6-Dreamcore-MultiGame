@@ -41,8 +41,10 @@ namespace DreamMovers
         [SerializeField] float lookSensitivity = 0.1f;
 
         [Header("Noise (m)")]
-        [Tooltip("Sprinting footsteps are heard this far; walking is silent.")]
+        [Tooltip("Sprinting footsteps are heard this far.")]
         [SerializeField] float sprintNoiseRadius = 8f;
+        [Tooltip("Walking footsteps are heard this far (a faint sound: the horse turns, and charges if they keep coming). Crouched dolls are silent.")]
+        [SerializeField] float walkNoiseRadius = 4f;
         [SerializeField] float landingNoiseRadius = 5f;
 
         // Owner-written view state the server aims the grab from.
@@ -509,12 +511,15 @@ namespace DreamMovers
             float measured = Time.deltaTime > 0f ? delta.magnitude / Time.deltaTime : 0f;
             // Smoothed: owner updates arrive in steps, not every frame.
             serverSpeed = Mathf.Lerp(serverSpeed, measured, 1f - Mathf.Exp(-Time.deltaTime * 8f));
-            bool sprinting = !crouched.Value && grounded.Value && !IsHiding && serverSpeed > walkSpeed + 0.3f;
+            bool onFeet = !crouched.Value && grounded.Value && !IsHiding;
+            bool sprinting = onFeet && serverSpeed > walkSpeed + 0.3f;
+            // Faster than a crouch: a crouched doll (1.5 m/s) never gets here, a walking one (3.3 m/s) does.
+            bool walking = onFeet && serverSpeed > crouchSpeed + 0.5f;
             footstepTimer -= Time.deltaTime;
-            if (sprinting && footstepTimer <= 0f)
+            if ((sprinting || walking) && footstepTimer <= 0f)
             {
-                footstepTimer = 0.35f;
-                DMNoise.Report(position, sprintNoiseRadius, gameObject);
+                footstepTimer = sprinting ? 0.35f : 0.5f;
+                DMNoise.Report(position, sprinting ? sprintNoiseRadius : walkNoiseRadius, gameObject);
             }
         }
 
