@@ -171,6 +171,29 @@ namespace DreamMovers.Tests
             Butler.ServerPlace(Plan(-300f, -300f), PlanYaw(90f));
             Check(!Butler.CanSee(doll), "not_seen_off_to_the_side");
 
+            // ---- Around the light: side vision (slow), right next to it (any way it faces), at its feet ----
+            Butler.ServerPlace(Plan(-100f, -300f), PlanYaw(45f));
+            float sideRate = Butler.SightRateOf(doll);
+            Butler.CanSee(doll, out _, out string sideWhy);
+            Check(sideRate > 0f && sideRate < 0.5f, "noticed_slowly_at_the_side_of_its_eye", $"rate {sideRate:0.00}, 45 deg aside at 4 m: {sideWhy}");
+            Butler.ServerPlace(Plan(-100f, -300f), PlanYaw(90f));
+            Check(!Butler.CanSee(doll), "not_seen_square_to_the_side_at_4m");
+            Butler.ServerPlace(Plan(200f, -300f), PlanYaw(180f));
+            Butler.CanSee(doll, out _, out string backWhy);
+            Check(!Butler.CanSee(doll), "not_sensed_right_behind_it", backWhy);
+            Butler.ServerPlace(Plan(200f, -300f), PlanYaw(90f));
+            Butler.CanSee(doll, out _, out string besideWhy);
+            Check(Butler.SightRateOf(doll) >= 1f, "sensed_right_beside_it", besideWhy);
+            Butler.ServerPlace(Plan(170f, -300f), PlanYaw(0f));
+            Check(Butler.CanSee(doll, out _, out string feetWhy) && feetWhy.Contains("(light"), "seen_at_its_feet_in_front", feetWhy);
+            doll.ScriptedInput = new DMDollInput { Crouch = true };
+            yield return Wait(0.4f);
+            Butler.ServerPlace(Plan(200f, -300f), PlanYaw(90f));
+            float crouchedBeside = Butler.SightRateOf(doll);
+            Check(doll.IsCrouched && crouchedBeside > 0f && crouchedBeside < 1f, "crouched_right_beside_it_is_noticed_slower", $"crouched {doll.IsCrouched}, rate {crouchedBeside:0.00}");
+            doll.ScriptedInput = new DMDollInput();
+            yield return Wait(0.4f);
+
             // ---- Live: spotted within about the spot time, chase and bell, the horse hears it ----
             Butler.ServerPlace(Plan(-150f, -300f), PlanYaw(0f));
             Vector3 horsePost = Horse.Post;
@@ -277,6 +300,45 @@ namespace DreamMovers.Tests
             Horse.ServerPark();
             yield return Wait(0.2f);
 
+            // ---- Horse: a doll pacing 2.5-3.5 m away; crouched it is silent, walking it is heard (even this close) ----
+            Assert.IsTrue(OpenPointNearHorse(3.5f, out _, out Vector3 paceDir), "open floor 3.5 m from the horse");
+            foreach (bool crouch in new[] { true, false })
+            {
+                Horse.ThinkPaused = true;
+                Horse.ServerPark();
+                doll.OwnerSetCrouched(crouch);
+                doll.OwnerTeleport(Horse.transform.position + paceDir * 2.5f, Quaternion.LookRotation(paceDir).eulerAngles.y);
+                yield return Wait(0.3f);
+                Horse.ThinkPaused = false;
+                bool charged = false;
+                bool alerted = false;
+                for (float t = 0f; t < 1.5f && !charged; t += Time.deltaTime)
+                {
+                    // Back and forth along the open line, so it stays within earshot.
+                    bool away = Mathf.FloorToInt(t / 0.3f) % 2 == 0;
+                    doll.ScriptedInput = new DMDollInput { Move = away ? Vector2.up : Vector2.down, Crouch = crouch };
+                    alerted |= Horse.State == DMMonsterState.Alert;
+                    charged |= Horse.State == DMMonsterState.Charge;
+                    yield return null;
+                }
+                doll.ScriptedInput = new DMDollInput { Crouch = crouch };
+                if (crouch)
+                {
+                    Check(!alerted && !charged, "crouched_pacing_is_silent", $"{Horse.State}, {Vector3.Distance(doll.transform.position, Horse.transform.position):0.0} m");
+                }
+                else
+                {
+                    Check(charged, "walking_close_by_is_heard", $"{Horse.State} alerted {alerted}, {Vector3.Distance(doll.transform.position, Horse.transform.position):0.0} m, speed {doll.ServerSpeed:0.0}");
+                }
+            }
+            doll.ScriptedInput = new DMDollInput();
+            doll.OwnerSetCrouched(false);
+            Horse.ThinkPaused = true;
+            Horse.ServerPark();
+            doll.OwnerTeleport(Plan(300f, -300f, 5f), PlanYaw(0f));
+            yield return Wait(0.3f);
+            Horse.ThinkPaused = false;
+
             // ---- Horse: a wall in between muffles a sound it would hear in the open ----
             Vector3 wallAt = Horse.transform.position + dir * 2.5f;
             var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -325,6 +387,24 @@ namespace DreamMovers.Tests
             Assert.IsNotNull(spot, "a wardrobe");
             Assert.IsTrue(spot.TryEnter(doll), "doll climbs in");
             yield return Wait(0.3f);
+
+            // ---- Butler: glances left and right on patrol, the candle with its head (the doll is out of sight) ----
+            Butler.ServerPlace(Plan(-200f, 0f), PlanYaw(0f));
+            Butler.ServerResumePatrol();
+            Butler.ThinkPaused = false;
+            float leftMost = 0f;
+            float rightMost = 0f;
+            float lightOff = 0f;
+            for (float t = 0f; t < 6.5f && Butler.State == DMMonsterState.Patrol; t += Time.deltaTime)
+            {
+                leftMost = Mathf.Min(leftMost, Butler.LookYaw);
+                rightMost = Mathf.Max(rightMost, Butler.LookYaw);
+                Vector3 lightFlat = Vector3.ProjectOnPlane(Butler.Candlelight.transform.forward, Vector3.up);
+                lightOff = Mathf.Max(lightOff, Vector3.Angle(lightFlat, Butler.LookDirection));
+                yield return null;
+            }
+            Check(leftMost < -40f && rightMost > 40f && lightOff < 5f, "glances_both_ways_on_patrol", $"{Butler.State}, head {leftMost:0}..{rightMost:0} deg, light off the head by up to {lightOff:0} deg");
+            Butler.ThinkPaused = true;
             Vector3 front = spot.transform.TransformPoint(new Vector3(0f, 0f, spot.Size.z * 0.5f + 2.5f));
             Butler.ServerPlace(front, spot.transform.eulerAngles.y + 180f);
             Butler.ThinkPaused = false;
