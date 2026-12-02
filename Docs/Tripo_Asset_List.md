@@ -98,6 +98,8 @@ cute plush clown doll character, 2.5 heads tall chibi proportions, round soft bo
 
 ## 3. 플레이어 캐릭터 (리깅 O)
 
+> 12/2 변경: 플레이어는 봉제 인형 본체 하나에 동물 귀가 달린 옷 4종(쥐 · 곰 · 개구리 · 토끼)으로 바뀌었다(GDD 5.1). 아래 4종 프롬프트는 협업 연재 2편 때 쓴 광대 동물 인형 기준이다. 본체 + 옷 프롬프트는 디자인 시트가 나온 뒤 다시 쓴다.
+
 | ID | 우선 | 이름 | 프롬프트 (캐릭터 공통 문구 + 아래) | 상태 |
 |---|---|---|---|---|
 | PC_Mouse | A | 쥐 광대 | `white mouse head with round pink ears and red nose, red clown jumpsuit with yellow buttons, blue ruffled collar, striped red and yellow hat` | ☐ |
@@ -150,7 +152,7 @@ cute plush clown doll character, 2.5 heads tall chibi proportions, round soft bo
 | LM_Carousel | A | 대형 회전목마 | 회전목마 홀 중앙 | `small indoor carousel with striped canopy, four animal seats, gold poles, round platform` | ☐ |
 | LM_GrandClock | A | 괘종시계 | 시간 표시 | `tall grandfather clock with moon face, crooked shape, swinging pendulum` | ☐ |
 | LM_Chandelier | B | 촛불 샹들리에 | 예배실 천장 | `large brass chandelier with many candles and crystal drops` | ☐ |
-| LM_MoonDealer | B | 달 머리 골동품상 | 로비 NPC (정적) | `tall slender shopkeeper figure with crescent moon head, long dark coat with stars, sitting behind antique counter` | ☐ |
+| ~~LM_MoonDealer~~ | - | ~~달 머리 골동품상~~ | 12/2 세계관 변경으로 뺌 (만들지 않음) | `tall slender shopkeeper figure with crescent moon head, long dark coat with stars, sitting behind antique counter` | ☐ |
 | LM_Wardrobe | A | 대형 서랍장 | 숨는 장소 | `tall antique wardrobe with carved doors and keyhole, slightly open` | ☐ |
 
 ## 7. 장식 소품 (리깅 X, 우선순위 C)
