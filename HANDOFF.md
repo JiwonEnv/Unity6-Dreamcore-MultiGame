@@ -13,7 +13,7 @@
 ## 1. 저장소 상태
 
 - `main` = `0ddaf43` (PR #15 머지), 작업 트리 깨끗, 열린 PR 없음.
-- 로컬 브랜치는 `main` 하나뿐 (머지된 로컬 브랜치는 12/7에 정리함). GitHub 원격에는 머지된 브랜치가 아직 남아 있음.
+- 브랜치는 로컬·원격 모두 `main` 하나뿐 (머지된 브랜치는 12/7에 정리함, PR 기록은 GitHub에 남아 있음).
 - 태그 `ue5-final` = UE5 마지막 상태.
 - Unity 6000.3.9f1, URP 17.3, Netcode for GameObjects 2.9.1, Input System 1.18, AI Navigation 2.0.10, Facepunch.Steamworks (`Assets/ThirdParty`). Steam App ID는 아직 테스트용 **480** (`DMSteam.cs`).
 
