@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bd84482aa84ac64e82139c816b32d12, type: 3}
+  m_Name: DMSkySettings_Workshop
+  m_EditorClassIdentifier: DreamMovers.Environment::DreamMovers.DMSkySettings
+  keys:
+  - hour: 3
+    profile: {fileID: 11400000, guid: b94f4346a725bed4598d0cae1ba4a684, type: 2}
+  - hour: 5.5
+    profile: {fileID: 11400000, guid: 73955392d797995498cdea06bd3470bf, type: 2}
+  - hour: 8
+    profile: {fileID: 11400000, guid: d49efb1096eaaa94abd230572aedbca2, type: 2}
+  - hour: 16.5
+    profile: {fileID: 11400000, guid: d49efb1096eaaa94abd230572aedbca2, type: 2}
+  - hour: 19
+    profile: {fileID: 11400000, guid: 73955392d797995498cdea06bd3470bf, type: 2}
+  - hour: 21.5
+    profile: {fileID: 11400000, guid: b94f4346a725bed4598d0cae1ba4a684, type: 2}
+  bodies:
+  - {fileID: 11400000, guid: 9772a9e03a65bd84e8d1518c29d96f12, type: 2}
+  - {fileID: 11400000, guid: 925c1b1ae997c7041a9849937cf082b2, type: 2}
+  tonemapping: 0
