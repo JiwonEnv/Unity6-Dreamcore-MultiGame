@@ -207,7 +207,9 @@ namespace DreamMovers.Tests
             Check(DMHidingSpot.All.Count == hideSlots && hideSlots > 0, "wardrobes", $"{DMHidingSpot.All.Count} wardrobes for {hideSlots} hiding spots");
             Check(Butler != null && Horse != null, "monsters_spawned");
             int wantTarget = Mathf.RoundToInt(Mode.MapValue * 0.3f);
-            Check(State.TargetValue == wantTarget && wantTarget > 0, "solo_target_30_percent", $"target {State.TargetValue}, map {Mode.MapValue}");
+            State.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
+            Check(State.Objectives.Count == 1 && carry.Target == wantTarget && wantTarget > 0, "solo_target_30_percent",
+                $"{State.Objectives.Count} tasks, carry target {carry.Target}, map {Mode.MapValue}");
             Check(Doll != null && DMLevelSync.Ready, "host_has_a_doll");
 
             yield return Wait(0.5f);
