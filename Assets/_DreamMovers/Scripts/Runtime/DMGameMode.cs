@@ -482,6 +482,9 @@ namespace DreamMovers
                 {
                     continue;
                 }
+                // Measure right here: an antique banked this frame (which also pulls the timer in) must count before
+                // the timer is looked at, or a last-second delivery could end in a failure.
+                MeasureObjectives();
                 if (State.AreObjectivesComplete)
                 {
                     State.EndRound(DMRoundState.Success);
