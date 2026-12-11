@@ -1,0 +1,2 @@
+Variant A (same layout as before): Korean title on one line, ribbon under it. Use a transparent background. If transparency is not supported, use a PERFECTLY FLAT SOLID pure white (#FFFFFF) background with NO shadows, texture, vignette or glow.
+Note: the Korean title is 6 syllables with a space (솜뭉치 / 해결반); you may stack it in two lines (솜뭉치 above, 해결반 below) if one line gets too long.
