@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_DMSky
+  m_Shader: {fileID: 4800000, guid: 719c9c58e62894c4384e287d29ccda42, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _USEBAND_ON
+  - _USEBODIES_ON
+  - _USESTARS_ON
+  - _USESTREAKS_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BandFocus: 1.2
+    - _BandIntensity: 0.32
+    - _BandWidth: 0.1
+    - _SkyExposure: 1
+    - _SkyMidHeight: 0.35
+    - _StarChance: 0.35
+    - _StarDensity: 140
+    - _StarHorizonFade: 0.3
+    - _StarIntensity: 0.5
+    - _StarSize: 0.09
+    - _StarTwinkle: 1.4
+    - _StreakAmount: 0.4
+    - _StreakCover: 0.55
+    - _StreakScale: 1.2
+    - _StreakSpeed: 0.01
+    - _UseBand: 1
+    - _UseBodies: 1
+    - _UseStars: 1
+    - _UseStreaks: 1
+    m_Colors:
+    - _BandColor: {r: 0.9999998, g: 0.76, b: 0.6000001, a: 1}
+    - _SkyBelowColor: {r: 0.9600001, g: 0.77, b: 0.79999983, a: 1}
+    - _SkyHorizonColor: {r: 0.99999994, g: 0.8, b: 0.76999974, a: 1}
+    - _SkyMidColor: {r: 0.86000013, g: 0.6599999, b: 0.85999984, a: 1}
+    - _SkyZenithColor: {r: 0.55000025, g: 0.49999976, b: 0.7999999, a: 1}
+    - _StarColor: {r: 1, g: 0.86, b: 0.72, a: 1}
+    - _StreakColor: {r: 1, g: 0.87000006, b: 0.9, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb48787f10c9814ebd82502ed6170e1, type: 3}
+  m_Name: DMSkyBody_Moon
+  m_EditorClassIdentifier: DreamMovers.Environment::DreamMovers.DMSkyBody
+  visible: 1
+  discColor: {r: 1.15, g: 0.9, b: 0.98, a: 1}
+  radius: 7
+  edgeSoftness: 0.03
+  faceShading: 0.3
+  glowColor: {r: 1, g: 0.72, b: 0.86, a: 1}
+  glowIntensity: 0.45
+  glowSize: 18
+  fixedDirection: 0
+  fixedAzimuth: 250
+  fixedElevation: 25
+  riseHour: 15
+  setHour: 7
+  riseAzimuth: 120
+  setAzimuth: 240
+  peakElevation: 50
+  horizonFade: 3
+  castsLight: 1
+  lightColor: {r: 0.8, g: 0.78, b: 1, a: 1}
+  lightIntensity: 0.4
+  fullLightElevation: 20
+  shadows: 2
