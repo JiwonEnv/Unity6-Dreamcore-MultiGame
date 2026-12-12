@@ -109,7 +109,32 @@ namespace DreamMovers.Editor
 
         static Texture2D CircleTexture(string path, Color color)
         {
-            if (!File.Exists(path))
+            bool create = !File.Exists(path);
+            if (!create)
+            {
+                var existing = new Texture2D(2, 2);
+                if (existing.LoadImage(File.ReadAllBytes(path)) && existing.width == 128 && existing.height == 128)
+                {
+                    create = true;
+                    for (int y = 0; y < 128 && create; y++)
+                    {
+                        for (int x = 0; x < 128; x++)
+                        {
+                            float radius = new Vector2((x + 0.5f) / 64f - 1f, (y + 0.5f) / 64f - 1f).magnitude;
+                            Color32 expected = new Color(color.r, color.g, color.b, color.a * (1f - Mathf.SmoothStep(0.75f, 1f, radius)));
+                            Color32 actual = existing.GetPixel(x, y);
+                            if (Mathf.Abs(actual.r - expected.r) > 1 || Mathf.Abs(actual.g - expected.g) > 1 ||
+                                Mathf.Abs(actual.b - expected.b) > 1 || Mathf.Abs(actual.a - expected.a) > 1)
+                            {
+                                create = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                Object.DestroyImmediate(existing);
+            }
+            if (create)
             {
                 const int size = 128;
                 var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -119,7 +144,7 @@ namespace DreamMovers.Editor
                     {
                         float radius = new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f).magnitude;
                         Color pixel = color;
-                        pixel.a *= 1f - Mathf.SmoothStep(0.75f, 1f, radius);
+                        pixel.a *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1f, radius));
                         texture.SetPixel(x, y, pixel);
                     }
                 }
@@ -133,13 +158,14 @@ namespace DreamMovers.Editor
 
         static void EnsureTypeDecal(DMStainType type, Material source, string suffix)
         {
+            Texture2D circle = CircleTexture(Data + "/T_Stain" + suffix + ".png", type.color);
             if (type.decalMaterial != null) return;
             string path = Data + "/M_StainDecal_" + suffix + ".mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
                 material = new Material(source);
-                material.SetTexture("Base_Map", CircleTexture(Data + "/T_Stain" + suffix + ".png", type.color));
+                material.SetTexture("Base_Map", circle);
                 AssetDatabase.CreateAsset(material, path);
             }
             type.decalMaterial = material;
@@ -308,6 +334,13 @@ namespace DreamMovers.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
             var field = Instance(FieldPath, null, Vector3.zero);
             FieldSettings(field.GetComponent<DMStainField>(), settings);
+            if (kind == 2)
+            {
+                // Both comparison scenes must place the same random stains.
+                var seeded = new SerializedObject(field.GetComponent<DMStainField>());
+                seeded.FindProperty("randomSeed").intValue = 20261212;
+                seeded.ApplyModifiedPropertiesWithoutUndo();
+            }
             if (kind == 0)
             {
                 for (int i = 0; i < 12; i++) Instance(PointPath, field.transform, new Vector3(-3f + i % 4 * 2f, 1f, -1.5f + i / 4 * 2f));
@@ -321,17 +354,24 @@ namespace DreamMovers.Editor
             }
             if (kind == 2)
             {
+                Material compareMaterial = MaterialAsset(Data + "/M_CleaningCompareRoom.mat", "Universal Render Pipeline/Lit", false);
+                if (compareMaterial.color == Color.white)
+                {
+                    compareMaterial.color = new Color(0.55f, 0.55f, 0.55f);
+                    EditorUtility.SetDirty(compareMaterial);
+                }
                 Box(room.transform, "Step", new Vector3(-2f, 0.25f, 1f), new Vector3(2f, 0.5f, 1f));
                 var ramp = Box(room.transform, "Ramp", new Vector3(2f, 0.35f, 1f), new Vector3(2f, 0.2f, 2.5f));
                 ramp.transform.rotation = Quaternion.Euler(-15f, 0f, 0f);
                 Box(room.transform, "Pillar", new Vector3(0f, 1f, 2.5f), new Vector3(0.8f, 2f, 0.8f));
+                foreach (MeshRenderer surface in room.GetComponentsInChildren<MeshRenderer>()) surface.sharedMaterial = compareMaterial;
                 Marker(new Vector3(0f, 0.01f, -0.5f), Vector3.up, first);
                 Marker(new Vector3(-3f, 0.01f, 4.85f), Vector3.up, second);
                 Marker(new Vector3(-2f, 0.51f, 1f), Vector3.up, first);
                 Marker(new Vector3(2f, 0.45f, 1f), ramp.transform.up, second);
                 Marker(new Vector3(0f, 1f, 2.09f), Vector3.back, first);
                 CameraPoint("CamOverview", new Vector3(8f, 9f, -10f), Vector3.zero);
-                CameraPoint("CamCorners", new Vector3(-3.5f, 2.3f, 1.5f), new Vector3(-2f, 0.2f, 3f));
+                CameraPoint("CamCorners", new Vector3(-3.5f, 2.8f, -0.8f), new Vector3(-2.5f, 0.2f, 3f));
                 CameraPoint("CamAngle", new Vector3(4f, 2.5f, -2f), new Vector3(1f, 0.3f, 1f));
             }
             new GameObject("UI", typeof(DMHud));

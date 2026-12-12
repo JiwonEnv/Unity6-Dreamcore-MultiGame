@@ -76,3 +76,4 @@ MonoBehaviour:
   spawnSize: {x: 10, y: 4, z: 10}
   minimumSpacing: 0.5
   spawnRayDistance: 5
+  randomSeed: 0

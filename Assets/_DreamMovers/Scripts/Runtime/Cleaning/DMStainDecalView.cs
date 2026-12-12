@@ -35,7 +35,7 @@ namespace DreamMovers
         {
             float scale = state.Remaining > 0 ? 1f : disappearingScale;
             part.SetActive(scale > 0f && material != null);
-            part.transform.SetPositionAndRotation(state.Position + state.Normal * (Depth * 0.5f), Quaternion.LookRotation(-state.Normal));
+            part.transform.SetPositionAndRotation(state.Position, Quaternion.LookRotation(-state.Normal));
             projector.size = new Vector3(state.Diameter * scale, state.Diameter * scale, Depth);
             projector.fadeFactor = state.Remaining > 0 ? state.Remaining / 100f : 1f;
 

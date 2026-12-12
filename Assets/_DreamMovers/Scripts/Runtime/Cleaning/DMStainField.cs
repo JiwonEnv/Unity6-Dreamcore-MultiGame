@@ -25,6 +25,9 @@ namespace DreamMovers
         [Tooltip("스폰 지점에서 표면까지 최대 거리 (m)"), Min(0.01f)]
         [SerializeField]
         float spawnRayDistance = 5f;
+        [Tooltip("무작위 배치 씨앗. 0 = 판마다 다르게, 그 밖의 값 = 항상 같은 배치 (비교·재현용)")]
+        [SerializeField]
+        int randomSeed;
         NetworkList<DMStainState> stains;
         readonly List<float> amounts = new List<float>();
         readonly List<float> initialAmounts = new List<float>();
@@ -32,7 +35,7 @@ namespace DreamMovers
         readonly List<DMDoll> staleDolls = new List<DMDoll>();
         readonly Dictionary<DMDoll, Footsteps> footsteps = new Dictionary<DMDoll, Footsteps>();
         readonly List<int> nearby = new List<int>();
-        readonly System.Random random = new System.Random();
+        System.Random random = new System.Random();
         bool randomSpawned;
         const float FadeSeconds = 0.25f;
         readonly List<float> fade = new List<float>();
@@ -198,6 +201,11 @@ namespace DreamMovers
             }
 
             randomSpawned = true;
+            if (randomSeed != 0)
+            {
+                random = new System.Random(randomSeed);
+            }
+
             int count = Mathf.Max(0, settings.baseStainCount + settings.stainsPerExtraPlayer * Mathf.Max(0, players - 1));
             var points = new List<DMStainSpawnPoint>(GetComponentsInChildren<DMStainSpawnPoint>());
             for (int i = points.Count - 1; i > 0; i--)
