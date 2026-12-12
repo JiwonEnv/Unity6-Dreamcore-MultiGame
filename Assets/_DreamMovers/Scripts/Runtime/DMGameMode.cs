@@ -44,6 +44,7 @@ namespace DreamMovers
         [SerializeField, Min(1f)] float navReadyTimeoutSeconds = 30f;
 
         int mapValue;
+        bool mapReady;
         int expectedAntiques;
         int blockedAntiqueSpawns;
         int wardrobes;
@@ -143,6 +144,7 @@ namespace DreamMovers
                 // A hand-built map is ready as it is.
                 SpawnMissingDolls();
                 mapValue = DMValuable.All.Sum(v => v.CurrentValue);
+                mapReady = true;
                 BeginRound();
                 yield break;
             }
@@ -169,6 +171,7 @@ namespace DreamMovers
             PopulateGeneratedLevel();
             SpawnMissingDolls();
             mapValue = DMValuable.All.Sum(v => v.CurrentValue);
+            mapReady = true;
             MeasureObjectives();
             if (prepare != null)
             {
@@ -209,6 +212,11 @@ namespace DreamMovers
 
         void BeginRound()
         {
+            objectiveSet.GetActive(activeObjectives);
+            if (activeObjectives.Count == 0)
+            {
+                Debug.LogWarning("[DreamMovers] round started with no active objectives");
+            }
             State.StartRound(roundSeconds);
             MeasureObjectives();
             if (check != null)
@@ -448,8 +456,8 @@ namespace DreamMovers
         /// <param name="leaving">A player who is disconnecting but still in the connected list.</param>
         void MeasureObjectives(ulong? leaving = null)
         {
-            // Before the map is filled there is nothing to measure against (a target of 0 would never be reached anyway).
-            if (State == null || mapValue <= 0)
+            // Before the map is filled there is nothing to measure against. A map without antiques (a cleaning-only dream) is still measured.
+            if (State == null || !mapReady)
             {
                 return;
             }
