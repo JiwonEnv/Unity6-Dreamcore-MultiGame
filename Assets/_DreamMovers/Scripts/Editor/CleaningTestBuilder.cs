@@ -42,6 +42,14 @@ namespace DreamMovers.Editor
             Material decal = MaterialAsset(DMStainDecalView.MaterialPath, "Shader Graphs/Decal", false);
             DMStainType fluff = TypeAsset("DMStainType_BlackFluff.asset", "검은 솜뭉치", new Color(0.08f, 0.07f, 0.09f, 0.85f));
             DMStainType nightmare = TypeAsset("DMStainType_NightmareMark.asset", "악몽 자국", new Color(0.24f, 0.08f, 0.22f, 0.85f));
+            Texture2D circle = CircleTexture(Data + "/T_StainCircle.png", Color.white);
+            if (quad.GetTexture("_BaseMap") == null)
+            {
+                quad.SetTexture("_BaseMap", circle);
+                EditorUtility.SetDirty(quad);
+            }
+            EnsureTypeDecal(fluff, decal, "BlackFluff");
+            EnsureTypeDecal(nightmare, decal, "NightmareMark");
             DMCleaningSettings normal = Settings("DMCleaningSettings_Default.asset", DMStainDrawMode.Quad, quad, decal, fluff, nightmare);
             DMCleaningSettings quadSettings = Settings("DMCleaningSettings_Quad.asset", DMStainDrawMode.Quad, quad, decal, fluff, nightmare);
             DMCleaningSettings decalSettings = Settings("DMCleaningSettings_Decal.asset", DMStainDrawMode.Decal, quad, decal, fluff, nightmare);
@@ -91,6 +99,45 @@ namespace DreamMovers.Editor
             }
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        static Texture2D CircleTexture(string path, Color color)
+        {
+            if (!File.Exists(path))
+            {
+                const int size = 128;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float radius = new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f).magnitude;
+                        Color pixel = color;
+                        pixel.a *= 1f - Mathf.SmoothStep(0.75f, 1f, radius);
+                        texture.SetPixel(x, y, pixel);
+                    }
+                }
+                texture.Apply();
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static void EnsureTypeDecal(DMStainType type, Material source, string suffix)
+        {
+            if (type.decalMaterial != null) return;
+            string path = Data + "/M_StainDecal_" + suffix + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(source);
+                material.SetTexture("Base_Map", CircleTexture(Data + "/T_Stain" + suffix + ".png", type.color));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            type.decalMaterial = material;
+            EditorUtility.SetDirty(type);
         }
 
         static DMStainType TypeAsset(string file, string label, Color color)
@@ -278,6 +325,17 @@ namespace DreamMovers.Editor
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener), typeof(DMViewCamera));
             camera.tag = "MainCamera";
             camera.transform.position = new Vector3(0f, 1.7f, -4f);
+            EditorSceneManager.SaveScene(scene, path);
+            // A scene object's network ID comes from its scene GlobalObjectId, filled in NetworkObject.OnValidate.
+            // Batch mode never calls it, so every instance would keep the prefab's ID and collide at spawn.
+            // Fill it once the scene has a path, then save again (same cause as GameplayPrefabBuilder.Save).
+            MethodInfo validate = typeof(NetworkObject).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic);
+            foreach (NetworkObject networkObject in Object.FindObjectsByType<NetworkObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                validate?.Invoke(networkObject, null);
+                EditorUtility.SetDirty(networkObject);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, path);
         }
 

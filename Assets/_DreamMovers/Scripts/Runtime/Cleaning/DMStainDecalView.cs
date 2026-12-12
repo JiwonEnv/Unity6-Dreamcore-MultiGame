@@ -22,7 +22,7 @@ namespace DreamMovers
             projector.pivot = Vector3.zero;
             if (source != null)
             {
-                material = new Material(source);
+                material = source;
                 projector.material = material;
             }
             else
@@ -38,19 +38,13 @@ namespace DreamMovers
             part.transform.SetPositionAndRotation(state.Position + state.Normal * (Depth * 0.5f), Quaternion.LookRotation(-state.Normal));
             projector.size = new Vector3(state.Diameter * scale, state.Diameter * scale, Depth);
             projector.fadeFactor = state.Remaining > 0 ? state.Remaining / 100f : 1f;
-            if (material != null)
-            {
-                material.SetColor("_BaseColor", color);
-            }
+
         }
 
         public void Dispose()
         {
             Object.Destroy(part);
-            if (material != null)
-            {
-                Object.Destroy(material);
-            }
+
         }
     }
 }

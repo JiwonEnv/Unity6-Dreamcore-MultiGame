@@ -318,7 +318,7 @@ namespace DreamMovers
         {
             while (visuals.Count <= index)
             {
-                IDMStainView view = settings != null && settings.drawMode == DMStainDrawMode.Decal ? (IDMStainView)new DMStainDecalView(transform, settings.decalMaterial) : new DMStainQuadView(transform, settings != null ? settings.quadMaterial : null);
+                IDMStainView view = settings != null && settings.drawMode == DMStainDrawMode.Decal ? (IDMStainView)new DMStainDecalView(transform, TypeAt(stains[visuals.Count].TypeIndex)?.decalMaterial ?? settings.decalMaterial) : new DMStainQuadView(transform, settings != null ? settings.quadMaterial : null);
                 visuals.Add(view);
                 fade.Add(0f);
             }

@@ -18,6 +18,8 @@ namespace DreamMovers
         public string displayName = "얼룩";
         [Tooltip("색")]
         public Color color = Color.black;
+        [Tooltip("??? ?? ??")]
+        public Material decalMaterial;
         [Tooltip("기본 지름 (m)"), Min(0.01f)]
         public float diameter = 0.6f;
         [Tooltip("지름 무작위 폭 (m)"), Min(0f)]

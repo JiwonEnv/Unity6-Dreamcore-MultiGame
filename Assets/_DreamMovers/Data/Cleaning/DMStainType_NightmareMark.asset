@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMStainType
   displayName: "\uC545\uBABD \uC790\uAD6D"
   color: {r: 0.24, g: 0.08, b: 0.22, a: 0.85}
+  decalMaterial: {fileID: 2100000, guid: b325fdb761f805b45b9b3b0ea1c8ac02, type: 2}
   diameter: 0.6
   diameterVariation: 0.1
   toughness: 1
