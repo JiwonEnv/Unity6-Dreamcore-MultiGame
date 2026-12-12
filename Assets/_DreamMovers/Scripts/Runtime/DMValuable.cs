@@ -65,6 +65,10 @@ namespace DreamMovers
 
         public Rigidbody Body => body;
         public virtual string DisplayName => displayName;
+        public virtual bool CanExtract => true;
+        public virtual bool ShowsPrice => true;
+        protected virtual bool CanBreak => true;
+        protected virtual int InitialValue => baseValue;
         public int CurrentValue => currentValue.Value;
         public int Cracks => cracks.Value;
         public int MaxCracks => maxCracks;
@@ -97,7 +101,7 @@ namespace DreamMovers
             ApplySpec();
             if (IsServer)
             {
-                currentValue.Value = baseValue;
+                currentValue.Value = InitialValue;
                 hitsEnabledTime = Time.time + HitGraceSeconds;
             }
         }
@@ -196,7 +200,7 @@ namespace DreamMovers
         /// <summary>Server: bank the current value and remove the item.</summary>
         public virtual void Extract()
         {
-            if (!IsServer || extracted)
+            if (!IsServer || extracted || !CanExtract)
             {
                 return;
             }
@@ -225,7 +229,7 @@ namespace DreamMovers
             ContactPoint contact = collision.GetContact(0);
             // Relative velocity before the hit, along the contact normal.
             float impactSpeed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
-            bool crack = impactSpeed >= crackSpeed;
+            bool crack = CanBreak && impactSpeed >= crackSpeed;
             if (impactSpeed >= quietSpeed && (crack || now - lastNoiseTime >= NoiseCooldownSeconds))
             {
                 lastNoiseTime = now;

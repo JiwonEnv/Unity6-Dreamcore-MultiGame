@@ -76,7 +76,7 @@ namespace DreamMovers
             }
             foreach (DMValuable valuable in found)
             {
-                if (valuable.NumHolders == 0)
+                if (valuable.CanExtract && valuable.NumHolders == 0)
                 {
                     valuable.Extract();
                 }
