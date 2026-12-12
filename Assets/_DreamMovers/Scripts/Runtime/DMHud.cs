@@ -286,7 +286,7 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                if (valuable is DMCottonBall)
+                if (valuable is DMCottonBall || !valuable.ShowsPrice)
                 {
                     Text(valuable.DisplayName, at, Good, 14);
                     continue;
@@ -317,6 +317,11 @@ namespace DreamMovers
             if (valuable is DMCottonBall)
             {
                 Text($"{valuable.DisplayName}  ·  탈출 지점에 놓으면 부활", center + new Vector2(0f, 40f), Good, 16);
+                return;
+            }
+            if (!valuable.ShowsPrice)
+            {
+                Text(valuable.DisplayName, center + new Vector2(0f, 40f), Paper, 16);
                 return;
             }
             Text($"{valuable.DisplayName}  ·  {valuable.CurrentValue:N0}  ·  금 {valuable.Cracks}/{valuable.MaxCracks}", center + new Vector2(0f, 40f), Paper, 16);

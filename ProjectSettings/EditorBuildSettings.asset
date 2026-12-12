@@ -17,6 +17,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Sandbox/Sandbox.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/_Sandbox/CleaningTest/CleaningTest.unity
+    guid: 7110931bdf999a44d9d961c4f88f119b
+  - enabled: 1
+    path: Assets/_Sandbox/CleaningTest/CleaningPlayground.unity
+    guid: 69bb9244e36a3724abcb6ee4faab8ca9
+  - enabled: 1
+    path: Assets/_Sandbox/CleaningTest/CleaningCompare_Quad.unity
+    guid: e9b9e5b8a1093e4429ec75f5647af65c
+  - enabled: 1
+    path: Assets/_Sandbox/CleaningTest/CleaningCompare_Decal.unity
+    guid: 633661d198b416c41a0ae19a06f4a742
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
