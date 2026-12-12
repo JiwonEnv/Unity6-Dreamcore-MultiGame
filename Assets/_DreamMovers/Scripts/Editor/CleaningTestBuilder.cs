@@ -55,11 +55,17 @@ namespace DreamMovers.Editor
             DMCleaningSettings decalSettings = Settings("DMCleaningSettings_Decal.asset", DMStainDrawMode.Decal, quad, decal, fluff, nightmare);
             Prefabs(normal, fluff);
             EnsureDecalFeature();
-            SceneAsset(Sandbox + "/CleaningTest.unity", normal, fluff, nightmare, 0);
+            // Pass paths, not objects: each NewScene(Single) unloads unreferenced assets and would leave dead references.
+            string normalPath = AssetDatabase.GetAssetPath(normal);
+            string fluffPath = AssetDatabase.GetAssetPath(fluff);
+            string nightmarePath = AssetDatabase.GetAssetPath(nightmare);
+            string quadSettingsPath = AssetDatabase.GetAssetPath(quadSettings);
+            string decalSettingsPath = AssetDatabase.GetAssetPath(decalSettings);
+            SceneAsset(Sandbox + "/CleaningTest.unity", normalPath, fluffPath, nightmarePath, 0);
             string playground = Sandbox + "/CleaningPlayground.unity";
-            if (!File.Exists(playground)) SceneAsset(playground, normal, fluff, nightmare, 1);
-            SceneAsset(Sandbox + "/CleaningCompare_Quad.unity", quadSettings, fluff, nightmare, 2);
-            SceneAsset(Sandbox + "/CleaningCompare_Decal.unity", decalSettings, fluff, nightmare, 2);
+            if (!File.Exists(playground)) SceneAsset(playground, normalPath, fluffPath, nightmarePath, 1);
+            SceneAsset(Sandbox + "/CleaningCompare_Quad.unity", quadSettingsPath, fluffPath, nightmarePath, 2);
+            SceneAsset(Sandbox + "/CleaningCompare_Decal.unity", decalSettingsPath, fluffPath, nightmarePath, 2);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             foreach (string path in new[] { Sandbox + "/CleaningTest.unity", playground, Sandbox + "/CleaningCompare_Quad.unity", Sandbox + "/CleaningCompare_Decal.unity" })
             {
@@ -254,9 +260,17 @@ namespace DreamMovers.Editor
             return go;
         }
 
-        static void SceneAsset(string path, DMCleaningSettings settings, DMStainType first, DMStainType second, int kind)
+        static void SceneAsset(string path, string settingsPath, string firstPath, string secondPath, int kind)
         {
+            // NewScene(Single) unloads assets nothing references, so load the settings and types after it.
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var settings = AssetDatabase.LoadAssetAtPath<DMCleaningSettings>(settingsPath);
+            var first = AssetDatabase.LoadAssetAtPath<DMStainType>(firstPath);
+            var second = AssetDatabase.LoadAssetAtPath<DMStainType>(secondPath);
+            if (settings == null || first == null || second == null)
+            {
+                throw new InvalidOperationException($"Cleaning assets missing for {path}");
+            }
             var sun = new GameObject("Sun", typeof(Light));
             sun.GetComponent<Light>().type = LightType.Directional;
             sun.GetComponent<Light>().intensity = 1.5f;
