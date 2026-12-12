@@ -13,12 +13,14 @@ namespace DreamMovers
     public class DMObjectiveSet
     {
         [SerializeField] DMCarryObjective carry = new DMCarryObjective();
+        [SerializeField] DMCleanObjective clean = new DMCleanObjective();
 
         /// <summary>The active tasks, in the order the HUD lists them.</summary>
         public void GetActive(List<DMObjective> result)
         {
             result.Clear();
             Add(result, carry);
+            Add(result, clean);
         }
 
         static void Add(List<DMObjective> result, DMObjective objective)

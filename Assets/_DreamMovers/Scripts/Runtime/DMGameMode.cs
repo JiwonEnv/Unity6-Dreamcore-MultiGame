@@ -145,6 +145,12 @@ namespace DreamMovers
                 SpawnMissingDolls();
                 mapValue = DMValuable.All.Sum(v => v.CurrentValue);
                 mapReady = true;
+                DMStainField field = FindFirstObjectByType<DMStainField>();
+                if (field != null)
+                {
+                    while (field != null && !field.IsSpawned) yield return null;
+                    if (field != null) field.ServerSpawnRandom(Net.ConnectedClientsIds.Count);
+                }
                 BeginRound();
                 yield break;
             }
@@ -462,7 +468,9 @@ namespace DreamMovers
                 return;
             }
             int players = Net.ConnectedClientsIds.Count(id => id != leaving);
-            var context = new DMObjectiveContext(players, mapValue, State.CollectedValue);
+            DMStainField field = DMStainField.Instance;
+            var context = new DMObjectiveContext(players, mapValue, State.CollectedValue,
+                field != null ? field.Count : 0, field != null ? field.CleanedCount : 0);
             objectiveSet.GetActive(activeObjectives);
             measured.Clear();
             foreach (DMObjective objective in activeObjectives)

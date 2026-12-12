@@ -16,6 +16,7 @@ namespace DreamMovers
         /// <summary>The HUD line for this task.</summary>
         public string Label => Kind switch
         {
+            DMObjectiveKind.Clean => $"지운 얼룩 {Current} / {Target}",
             DMObjectiveKind.Carry => $"모은 금액 {Current:N0} / 목표 {Target:N0}",
             _ => $"{Kind} {Current:N0} / {Target:N0}"
         };

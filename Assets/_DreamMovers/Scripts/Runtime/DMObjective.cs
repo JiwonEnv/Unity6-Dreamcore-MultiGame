@@ -10,7 +10,8 @@ namespace DreamMovers
     /// </summary>
     public enum DMObjectiveKind : byte
     {
-        Carry
+        Carry,
+        Clean
     }
 
     /// <summary>What the server knows about the round when it measures the objectives.</summary>
@@ -23,11 +24,16 @@ namespace DreamMovers
         /// <summary>Value banked in the extraction zone so far.</summary>
         public readonly int CollectedValue;
 
-        public DMObjectiveContext(int players, int mapValue, int collectedValue)
+        public readonly int StainsTotal;
+        public readonly int StainsCleaned;
+
+        public DMObjectiveContext(int players, int mapValue, int collectedValue, int stainsTotal = 0, int stainsCleaned = 0)
         {
             Players = Mathf.Max(1, players);
             MapValue = mapValue;
             CollectedValue = collectedValue;
+            StainsTotal = stainsTotal;
+            StainsCleaned = stainsCleaned;
         }
     }
 
@@ -41,6 +47,8 @@ namespace DreamMovers
     {
         [Tooltip("Off: this dream does not have this task.")]
         [SerializeField] bool active = true;
+
+        protected DMObjective(bool active = true) { this.active = active; }
 
         public bool Active => active;
         public abstract DMObjectiveKind Kind { get; }
@@ -69,4 +77,18 @@ namespace DreamMovers
             };
         }
     }
+    /// <summary>Clean a share of the stain ledger.</summary>
+    [Serializable]
+    public class DMCleanObjective : DMObjective
+    {
+        [Tooltip("청소 임무 목표 비율"), SerializeField, Range(0f, 1f)] float targetRatio = 0.8f;
+        public DMCleanObjective() : base(false) { }
+        public override DMObjectiveKind Kind => DMObjectiveKind.Clean;
+        public override DMObjectiveProgress Measure(in DMObjectiveContext context) => new DMObjectiveProgress
+        {
+            Kind = Kind, Current = context.StainsCleaned,
+            Target = context.StainsTotal > 0 ? Mathf.Max(1, Mathf.CeilToInt(context.StainsTotal * targetRatio)) : 0
+        };
+    }
+
 }
