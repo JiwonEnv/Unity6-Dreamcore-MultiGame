@@ -8,9 +8,9 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// One dream run, server only: the target is a share of everything on the map that grows with the player count,
-    /// the timer is the dream's stability. Banking the target wins, running out of stability (or everyone caught)
-    /// fails; after a short summary everyone goes back to the waiting room (<see cref="DMRoomFlow"/>).
+    /// One dream run, server only: the dream's tasks (<see cref="DMObjectiveSet"/>, carrying for now) are measured and
+    /// synced, the timer is the dream's stability. Completing every task wins, running out of stability (or everyone
+    /// caught) fails; after a short summary everyone goes back to the waiting room (<see cref="DMRoomFlow"/>).
     /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the monsters and
     /// starts the timer. Ported from the UE5 ADMGameMode.
     /// </summary>
@@ -37,9 +37,8 @@ namespace DreamMovers
 
         [Header("Round")]
         [SerializeField, Min(10f)] float roundSeconds = 720f;
-        [Tooltip("Target = map value x (Base + Per Player x players): 30% solo, 60% for four.")]
-        [SerializeField, Range(0f, 1f)] float baseTargetShare = 0.2f;
-        [SerializeField, Range(0f, 1f)] float targetSharePerPlayer = 0.1f;
+        [Tooltip("This dream's tasks. The round is won when every active one is complete.")]
+        [SerializeField] DMObjectiveSet objectiveSet = new DMObjectiveSet();
         [SerializeField, Min(1f)] float summarySeconds = 8f;
         [Tooltip("A generated map whose navmesh is not ready after this long aborts the round instead of starting it.")]
         [SerializeField, Min(1f)] float navReadyTimeoutSeconds = 30f;
@@ -52,6 +51,8 @@ namespace DreamMovers
         Coroutine prepare;
         Coroutine check;
         Coroutine returning;
+        readonly List<DMObjective> activeObjectives = new List<DMObjective>();
+        readonly List<DMObjectiveProgress> measured = new List<DMObjectiveProgress>();
 
         public int MapValue => mapValue;
         /// <summary>Generated maps: antiques that should be in the map, and how many spawn spots were already blocked.</summary>
@@ -168,7 +169,7 @@ namespace DreamMovers
             PopulateGeneratedLevel();
             SpawnMissingDolls();
             mapValue = DMValuable.All.Sum(v => v.CurrentValue);
-            UpdateTarget();
+            MeasureObjectives();
             if (prepare != null)
             {
                 StopCoroutine(prepare);
@@ -208,8 +209,8 @@ namespace DreamMovers
 
         void BeginRound()
         {
-            State.StartRound(0, roundSeconds);
-            UpdateTarget();
+            State.StartRound(roundSeconds);
+            MeasureObjectives();
             if (check != null)
             {
                 StopCoroutine(check);
@@ -374,14 +375,14 @@ namespace DreamMovers
             {
                 SpawnDoll(clientId, StartPosition(Net.ConnectedClientsIds.Count - 1), StartRotation());
             }
-            UpdateTarget();
+            MeasureObjectives();
         }
 
         void OnClientDisconnected(ulong clientId)
         {
             if (Net != null && Net.IsServer)
             {
-                UpdateTarget(clientId);
+                MeasureObjectives(clientId);
             }
         }
 
@@ -444,15 +445,32 @@ namespace DreamMovers
 
         // ---- Round ----
 
-        void UpdateTarget(ulong? leaving = null)
+        /// <param name="leaving">A player who is disconnecting but still in the connected list.</param>
+        void MeasureObjectives(ulong? leaving = null)
         {
+            // Before the map is filled there is nothing to measure against (a target of 0 would never be reached anyway).
             if (State == null || mapValue <= 0)
             {
                 return;
             }
             int players = Net.ConnectedClientsIds.Count(id => id != leaving);
-            float share = Mathf.Min(1f, baseTargetShare + targetSharePerPlayer * Mathf.Max(1, players));
-            State.SetTargetValue(Mathf.RoundToInt(mapValue * share));
+            var context = new DMObjectiveContext(players, mapValue, State.CollectedValue);
+            objectiveSet.GetActive(activeObjectives);
+            measured.Clear();
+            foreach (DMObjective objective in activeObjectives)
+            {
+                measured.Add(objective.Measure(context));
+            }
+            State.SetObjectives(measured);
+        }
+
+        void Update()
+        {
+            // Every frame while playing, so the HUD shows a banked antique at once; unchanged tasks send nothing.
+            if (Net != null && Net.IsServer && State != null && State.RoundState == DMRoundState.Playing)
+            {
+                MeasureObjectives();
+            }
         }
 
         IEnumerator CheckRound()
@@ -464,13 +482,16 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                if (State.IsTargetReached)
+                // Measure right here: an antique banked this frame (which also pulls the timer in) must count before
+                // the timer is looked at, or a last-second delivery could end in a failure.
+                MeasureObjectives();
+                if (State.AreObjectivesComplete)
                 {
                     State.EndRound(DMRoundState.Success);
                 }
                 else if (State.RemainingSeconds <= 0f || AreAllPlayersDown())
                 {
-                    // The dream woke up (time and banking drained it) before enough was banked, or nobody is left to carry anything.
+                    // The dream woke up (time and banking drained it) before the tasks were done, or nobody is left to do them.
                     State.EndRound(DMRoundState.Failed);
                 }
                 else

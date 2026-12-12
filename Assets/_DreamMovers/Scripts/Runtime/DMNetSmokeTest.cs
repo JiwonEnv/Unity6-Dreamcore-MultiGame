@@ -133,7 +133,8 @@ namespace DreamMovers
                 yield break;
             }
             Debug.Log($"[DMNetTest] host layout seed {DMGameMode.Instance.Generator.Seed} hash {DMGameMode.Instance.Generator.LayoutHash:x8}");
-            Check(state.TargetValue == Mathf.RoundToInt(DMGameMode.Instance.MapValue * 0.4f), "target_40_percent_for_two", $"target {state.TargetValue}, map {DMGameMode.Instance.MapValue}");
+            state.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
+            Check(carry.Target == Mathf.RoundToInt(DMGameMode.Instance.MapValue * 0.4f), "target_40_percent_for_two", $"carry target {carry.Target}, map {DMGameMode.Instance.MapValue}");
             foreach (DMMonster monster in DMMonster.All)
             {
                 monster.ThinkPaused = true;

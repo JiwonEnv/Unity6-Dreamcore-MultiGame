@@ -193,11 +193,22 @@ namespace DreamMovers
             }
             int seconds = Mathf.CeilToInt(state.RemainingSeconds);
             float centerX = Screen.width * 0.5f;
-            Text($"모은 금액 {state.CollectedValue:N0} / 목표 {state.TargetValue:N0}", new Vector2(centerX, 40f), state.IsTargetReached ? Good : Paper, 22);
-            Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, 72f), seconds <= 60 ? Warning : Paper, 18);
+            // One line per task, then stability below them (with the one carrying task the layout is as before).
+            float lineY = 40f;
+            for (int i = 0; i < state.Objectives.Count; i++)
+            {
+                DMObjectiveProgress objective = state.Objectives[i];
+                Text(objective.Label, new Vector2(centerX, lineY), objective.IsComplete ? Good : Paper, 22);
+                lineY += 32f;
+            }
+            if (state.Objectives.Count == 0)
+            {
+                lineY += 32f;
+            }
+            Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, lineY), seconds <= 60 ? Warning : Paper, 18);
             if (state.BrokenValue > 0)
             {
-                Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, 100f), Warning, 14);
+                Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, lineY + 28f), Warning, 14);
             }
             if (topOnly)
             {

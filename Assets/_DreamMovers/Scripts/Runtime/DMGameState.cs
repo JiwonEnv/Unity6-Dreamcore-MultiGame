@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -20,7 +21,8 @@ namespace DreamMovers
         readonly NetworkVariable<int> collectedValue = new NetworkVariable<int>();
         /// <summary>Base value of everything that shattered, shown in the round summary.</summary>
         readonly NetworkVariable<int> brokenValue = new NetworkVariable<int>();
-        readonly NetworkVariable<int> targetValue = new NetworkVariable<int>();
+        /// <summary>This dream's tasks and how far along each is (measured by <see cref="DMGameMode"/>).</summary>
+        readonly NetworkList<DMObjectiveProgress> objectives = new NetworkList<DMObjectiveProgress>();
         /// <summary>Server time when the dream wakes up. Banking pulls it earlier.</summary>
         readonly NetworkVariable<double> roundEndTime = new NetworkVariable<double>();
         readonly NetworkVariable<float> roundDuration = new NetworkVariable<float>();
@@ -38,9 +40,39 @@ namespace DreamMovers
 
         public int CollectedValue => collectedValue.Value;
         public int BrokenValue => brokenValue.Value;
-        public int TargetValue => targetValue.Value;
         public DMRoundState RoundState => roundState.Value;
-        public bool IsTargetReached => targetValue.Value > 0 && collectedValue.Value >= targetValue.Value;
+        public NetworkList<DMObjectiveProgress> Objectives => objectives;
+
+        /// <summary>The dream has tasks and every one of them is complete.</summary>
+        public bool AreObjectivesComplete
+        {
+            get
+            {
+                for (int i = 0; i < objectives.Count; i++)
+                {
+                    if (!objectives[i].IsComplete)
+                    {
+                        return false;
+                    }
+                }
+                return objectives.Count > 0;
+            }
+        }
+
+        /// <summary>The progress of this dream's task of that kind, if it has one.</summary>
+        public bool TryGetObjective(DMObjectiveKind kind, out DMObjectiveProgress progress)
+        {
+            for (int i = 0; i < objectives.Count; i++)
+            {
+                if (objectives[i].Kind == kind)
+                {
+                    progress = objectives[i];
+                    return true;
+                }
+            }
+            progress = default;
+            return false;
+        }
         public float RoundDuration => roundDuration.Value;
         public int LevelSeed => levelSeed.Value;
         /// <summary>Changes whenever the server builds a new map; clients rebuild when it differs from what they built.</summary>
@@ -301,7 +333,7 @@ namespace DreamMovers
         {
             collectedValue.Value = 0;
             brokenValue.Value = 0;
-            targetValue.Value = 0;
+            objectives.Clear();
             roundDuration.Value = 0f;
             abortReason.Value = default;
             roundState.Value = DMRoundState.Preparing;
@@ -314,28 +346,48 @@ namespace DreamMovers
         {
             collectedValue.Value = 0;
             brokenValue.Value = 0;
-            targetValue.Value = 0;
+            objectives.Clear();
             roundDuration.Value = 0f;
             abortReason.Value = default;
             levelSeed.Value = 0;
             roundState.Value = DMRoundState.Waiting;
         }
 
-        public void StartRound(int target, float durationSeconds)
+        /// <summary>Server: the timer starts. The tasks keep what was measured while preparing until the next measurement.</summary>
+        public void StartRound(float durationSeconds)
         {
             collectedValue.Value = 0;
             brokenValue.Value = 0;
-            targetValue.Value = target;
             roundEndTime.Value = DMNet.ServerTime + durationSeconds;
             roundDuration.Value = durationSeconds;
             roundState.Value = DMRoundState.Playing;
         }
 
-        public void SetTargetValue(int target)
+        /// <summary>
+        /// Server: the tasks as just measured. Only while preparing or playing, so the summary shows them as the round
+        /// ended. Entries are written only when they changed, so clients get no traffic for a task that did not move.
+        /// </summary>
+        public void SetObjectives(List<DMObjectiveProgress> measured)
         {
-            if (roundState.Value == DMRoundState.Playing || roundState.Value == DMRoundState.Preparing)
+            if (roundState.Value != DMRoundState.Playing && roundState.Value != DMRoundState.Preparing)
             {
-                targetValue.Value = target;
+                return;
+            }
+            // The set of tasks is fixed for a dream; a different count means a new set, so start the list over.
+            if (objectives.Count != measured.Count)
+            {
+                objectives.Clear();
+            }
+            for (int i = 0; i < measured.Count; i++)
+            {
+                if (i >= objectives.Count)
+                {
+                    objectives.Add(measured[i]);
+                }
+                else if (!objectives[i].Equals(measured[i]))
+                {
+                    objectives[i] = measured[i];
+                }
             }
         }
 
