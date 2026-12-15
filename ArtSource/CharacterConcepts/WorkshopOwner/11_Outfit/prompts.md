@@ -198,3 +198,15 @@ The ONLY change: the near arm/hand in the SIDE view (the round sleeve-end shape 
 - the paw is the same dark charcoal-plum fur as the rest of her body.
 Nothing else changes.
 ```
+
+# 4라운드 — 앞치마 문양 제거 (2026-12-15)
+
+참고: 고칠 원본 한 장. 결과에서 바뀐 문양 자리만 원본에 합성.
+
+```
+Generate one image (use the image generation tool). Reference image: the 1st image is the user-APPROVED sheet. Treat this as a precise EDIT of the 1st image.
+
+Keep EVERYTHING exactly as in the 1st image: layout, size, every view and every element, all materials, colors, labels, text and (if present) the material swatch row, same rendering style.
+
+The ONLY change: REMOVE the small cream embroidered laurel / wheat-branch emblem from the coral-red apron, wherever it appears (on the apron pocket in the front view, on the side-view pocket, on the apron in any parts drawing, and on the apron canvas swatch in the swatch row if there is one). Where the emblem was, show plain coral-red linen-canvas with the same woven texture and shading. Keep the pocket itself, its outline and its dashed stitch line exactly as they are. Nothing else changes.
+```

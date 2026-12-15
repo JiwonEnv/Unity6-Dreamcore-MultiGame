@@ -62,3 +62,16 @@
 남은 문제: 손이 주먹 쥔 모양처럼 보임. 소매 끝 링이 여전히 크게 보임(어깨 높이는 정면 팔과 맞음). v2 두 장은 손 아래에 분홍이 살짝 보임.
 
 사용자 확인 (12/15): "응 좋다." — 고른 3장: 05_outfit_tpose_mat_v2_handfix · 06_outfit_pbr_mat_handfix · 06_outfit_pbr_mat_v2_handfix
+
+## 4라운드 — 앞치마 문양 제거 (같은 날)
+
+- 사용자: "앞치마 앞에 문양만 없애주면 안될까? 다 그대로 냅두고."
+- 앞치마 주머니의 크림색 월계수 자수만 지움 (정면 주머니, 측면 주머니, 06 재질 견본 줄의 앞치마 칸). 주머니 모양·스티치·캔버스 결은 그대로.
+- 방법: 손 고칠 때와 같음 — Codex 편집본에서 바뀐 자리(문양 둘레)만 원본 위에 붙임. 나머지는 원본 픽셀 그대로.
+
+| 파일 | 원본 |
+|---|---|
+| 05_outfit_tpose_mat_v2_handfix_noemblem.png | 05_outfit_tpose_mat_v2_handfix.png (정면 주머니. 측면 주머니는 원래 문양 없음) |
+| 06_outfit_pbr_mat_handfix_noemblem.png | 06_outfit_pbr_mat_handfix.png (정면·측면 주머니 + 견본 칸) |
+| 06_outfit_pbr_mat_v2_handfix_noemblem.png | 06_outfit_pbr_mat_v2_handfix.png (정면·측면 주머니 + 견본 칸) |
+| 07_outfit_parts_mat_noemblem.png | 07_outfit_parts_mat.png (앞치마 앞) |
