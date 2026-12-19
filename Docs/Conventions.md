@@ -50,6 +50,10 @@ Assets/
 - 폴더와 파일은 **PascalCase**, 공백 없이, 영문·숫자·`_`만 씁니다. 예: `TeacupParlor`
 - 변형은 두 자리 숫자: `SM_DEC_Vase_01`, `SM_DEC_Vase_02`
 
+### 시안 이미지 (`ArtSource/`)
+
+- 수정본은 수정 전 폴더에 넣지 않고 **다음 번호 폴더를 새로 만들어** 넣습니다. 예: `04_FiveEars_Modular` → `05_MouseEar_BackSeam`. 수정 전후가 섞이면 헷갈리기 때문입니다.
+
 ### 에셋 ID (무엇인지)
 
 Tripo 에셋 목록과 같은 ID를 씁니다. 에셋 폴더 이름도 이 ID입니다.
