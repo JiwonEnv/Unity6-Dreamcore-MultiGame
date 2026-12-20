@@ -1,7 +1,9 @@
 # 공방 주인 — 옷 삼면도 · 리깅용 옷 파츠 (2026-12-15)
 
+> **최종본은 [12_Outfit_Final](../12_Outfit_Final/README.md)에 있음** (2026-12-20 `*_noemblem.png` 4장을 옮김). 이 폴더는 이전 시도와 참고 자료.
+
 - 사용자 요청: "두건이랑 뒷머리 제거하고, 노션에 넣은 게 베이스 바디. 옷 삼면도 만들어줘. 리깅할 수 있게 옷 파츠 분리되어야 해."
-- 베이스 바디: `10_TPose_UserShape/02_tpose_headwool.png` (머리 양털만, 뒷머리 없음) + `01_tpose_base.png`.
+- 베이스 바디: `13_Body_Final/02_tpose_headwool.png` (머리 양털만, 뒷머리 없음) + `01_tpose_base.png`.
 - 옷 디자인: GPT 시트(`00_ref_gpt_outfit_sheet.png`) · 재질표(`00_ref_gpt_material.png`) · 사용자 그림(`05_UserSketch/02_outfit.png`). 두건·긴 뒷머리·안경은 뺌. 케이프는 두건 없이 어깨 케이프로 따로 남김.
 - 도구: Codex CLI 이미지 생성. 프롬프트: [prompts.md](prompts.md).
 
