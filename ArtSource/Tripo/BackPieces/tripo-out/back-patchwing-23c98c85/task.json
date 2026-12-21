@@ -1,0 +1,30 @@
+{
+  "task_id": "23c98c85-1e81-4469-97d5-d7c19d5c9b16",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": true,
+    "prompt": "a pair of matching patchwork butterfly wings, spread open wide and joined at the middle, left and right symmetric, upright, front view, thin from front to back, mustard, dusty blue and lilac fabric patches, cream running stitches, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background",
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 5000,
+    "model_version": "P1-20260311",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 40,
+  "created_at": "2026-12-21T04:17:44.908824Z",
+  "completed_at": "2026-12-21T04:19:15.569560Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

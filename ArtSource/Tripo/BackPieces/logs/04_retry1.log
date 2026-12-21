@@ -1,0 +1,50 @@
+[   0.3s] running 4 job(s), concurrency 4
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.5s] task created 912c9709-75a0-42cd-a609-c51aeda9703a (@back-starwing2)
+[   1.5s] text_to_model · queued
+[   1.6s] task created 1533654f-9c42-4d6d-86ed-53a5fd647368 (@back-cape2)
+[   1.6s] text_to_model · queued
+[   1.8s] task created cdfd9590-a8ee-4d47-8dc5-167377408dca (@back-catcher2)
+[   1.8s] text_to_model · queued
+[   2.0s] task created 236a8e89-1070-492f-abce-14a9d2504ee8 (@back-comet2)
+[   2.0s] text_to_model · queued
+[   7.0s] text_to_model · running 14% · 912c9709
+[   7.1s] text_to_model · running 14% · 1533654f
+[   7.2s] text_to_model · running 11% · cdfd9590
+[   7.4s] text_to_model · running 13% · 236a8e89
+[  12.2s] text_to_model · running 27% · 912c9709
+[  12.2s] text_to_model · running 27% · 1533654f
+[  12.2s] text_to_model · running 20% · cdfd9590
+[  12.5s] text_to_model · running 21% · 236a8e89
+[  19.4s] text_to_model · running 48% · 912c9709
+[  19.5s] text_to_model · running 36% · cdfd9590
+[  19.5s] text_to_model · running 48% · 1533654f
+[  19.8s] text_to_model · running 33% · 236a8e89
+[  30.1s] text_to_model · running 74% · 912c9709
+[  30.2s] text_to_model · running 74% · 1533654f
+[  30.2s] text_to_model · running 55% · cdfd9590
+[  30.5s] text_to_model · running 52% · 236a8e89
+[  45.9s] text_to_model · success 100% · 912c9709
+[  45.9s] [32m✓[39m text_to_model · 912c9709-75a0-42cd-a609-c51aeda9703a · 40 credits
+[  45.9s] downloading artifacts…
+[  45.9s] text_to_model · success 100% · 1533654f
+[  45.9s] [32m✓[39m text_to_model · 1533654f-9c42-4d6d-86ed-53a5fd647368 · 40 credits
+[  45.9s] downloading artifacts…
+[  46.1s] text_to_model · success 100% · cdfd9590
+[  46.1s] [32m✓[39m text_to_model · cdfd9590-a8ee-4d47-8dc5-167377408dca · 40 credits
+[  46.1s] downloading artifacts…
+[  46.3s] text_to_model · success 100% · 236a8e89
+[  46.3s] [32m✓[39m text_to_model · 236a8e89-1070-492f-abce-14a9d2504ee8 · 40 credits
+[  46.3s] downloading artifacts…
+[  48.3s] [32m✓[39m artifacts saved to tripo-out\back-cape2-1533654f
+[  48.3s] [32m✓ [back-cape2] done → tripo-out\back-cape2-1533654f[39m
+[  48.3s] [32m✓[39m artifacts saved to tripo-out\back-comet2-236a8e89
+[  48.3s] [32m✓ [back-comet2] done → tripo-out\back-comet2-236a8e89[39m
+[  48.6s] [32m✓[39m artifacts saved to tripo-out\back-catcher2-cdfd9590
+[  48.6s] [32m✓ [back-catcher2] done → tripo-out\back-catcher2-cdfd9590[39m
+[  48.7s] [32m✓[39m artifacts saved to tripo-out\back-starwing2-912c9709
+[  48.7s] [32m✓ [back-starwing2] done → tripo-out\back-starwing2-912c9709[39m
+[  48.7s] {"total":4,"success":4,"failed":0,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\BackPieces\\retry1.yaml.state.json","jobs":{"back-starwing2":{"status":"success","attempts":1,"tasks":[{"task_id":"912c9709-75a0-42cd-a609-c51aeda9703a","type":"text_to_model"}],"task_id":"912c9709-75a0-42cd-a609-c51aeda9703a","output_dir":"tripo-out\\back-starwing2-912c9709"},"back-catcher2":{"status":"success","attempts":1,"tasks":[{"task_id":"cdfd9590-a8ee-4d47-8dc5-167377408dca","type":"text_to_model"}],"task_id":"cdfd9590-a8ee-4d47-8dc5-167377408dca","output_dir":"tripo-out\\back-catcher2-cdfd9590"},"back-cape2":{"status":"success","attempts":1,"tasks":[{"task_id":"1533654f-9c42-4d6d-86ed-53a5fd647368","type":"text_to_model"}],"task_id":"1533654f-9c42-4d6d-86ed-53a5fd647368","output_dir":"tripo-out\\back-cape2-1533654f"},"back-comet2":{"status":"success","attempts":1,"tasks":[{"task_id":"236a8e89-1070-492f-abce-14a9d2504ee8","type":"text_to_model"}],"task_id":"236a8e89-1070-492f-abce-14a9d2504ee8","output_dir":"tripo-out\\back-comet2-236a8e89"}}}

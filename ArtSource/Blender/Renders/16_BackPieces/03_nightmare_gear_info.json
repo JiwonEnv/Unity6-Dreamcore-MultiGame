@@ -1,0 +1,56 @@
+{
+ "back-batwing": {
+  "tris": 4771,
+  "size": [
+   0.938,
+   0.413,
+   0.99
+  ],
+  "parts": 1
+ },
+ "back-vacuum": {
+  "tris": 4535,
+  "size": [
+   0.78,
+   1.013,
+   0.799
+  ],
+  "parts": 1
+ },
+ "back-lantern": {
+  "tris": 4556,
+  "size": [
+   0.55,
+   0.6,
+   0.998
+  ],
+  "parts": 1
+ },
+ "back-catcher2": {
+  "tris": 4776,
+  "size": [
+   0.549,
+   0.232,
+   0.998
+  ],
+  "parts": 1
+ },
+ "back-bedroll": {
+  "tris": 4984,
+  "size": [
+   1.04,
+   0.584,
+   0.514
+  ],
+  "parts": 1
+ },
+ "back-shield": {
+  "tris": 4929,
+  "size": [
+   0.798,
+   0.438,
+   0.998
+  ],
+  "parts": 1
+ }
+}

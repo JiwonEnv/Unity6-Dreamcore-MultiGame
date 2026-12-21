@@ -1,0 +1,56 @@
+{
+ "back-patchwing": {
+  "tris": 4348,
+  "size": [
+   0.952,
+   0.388,
+   0.807
+  ],
+  "parts": 1
+ },
+ "back-basket": {
+  "tris": 4963,
+  "size": [
+   0.943,
+   0.898,
+   0.932
+  ],
+  "parts": 1
+ },
+ "back-windkey": {
+  "tris": 4987,
+  "size": [
+   0.489,
+   0.239,
+   0.998
+  ],
+  "parts": 1
+ },
+ "back-spools": {
+  "tris": 5034,
+  "size": [
+   0.968,
+   0.645,
+   0.631
+  ],
+  "parts": 1
+ },
+ "back-bigbutton": {
+  "tris": 4897,
+  "size": [
+   0.948,
+   0.458,
+   0.998
+  ],
+  "parts": 1
+ },
+ "back-needles": {
+  "tris": 4974,
+  "size": [
+   0.942,
+   0.943,
+   0.998
+  ],
+  "parts": 1
+ }
+}
