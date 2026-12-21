@@ -1,0 +1,30 @@
+{
+  "task_id": "7463bd65-25d5-476a-9718-4fe8ccd0720d",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": true,
+    "prompt": "a small bell shaped curtain of thick navy blue felt, gathered with a gold rope at the narrow top, flaring wide at the bottom with soft vertical folds, scattered cream felt stars, scalloped cream lower edge, solid single piece, upright, front view, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background",
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 5000,
+    "model_version": "P1-20260311",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 40,
+  "created_at": "2026-12-21T04:25:02.211915Z",
+  "completed_at": "2026-12-21T04:25:48.186432Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

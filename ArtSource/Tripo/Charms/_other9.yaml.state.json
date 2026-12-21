@@ -1,0 +1,112 @@
+{
+  "jobs": {
+    "charm-cloud": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "aeebbbf4-001e-4e91-9bfe-c9de0c2e1576",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "aeebbbf4-001e-4e91-9bfe-c9de0c2e1576",
+      "output_dir": "tripo-out\\charm-cloud-aeebbbf4"
+    },
+    "charm-heart": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "9cea3066-8a2f-462a-854c-0fbfbfebd41c",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "9cea3066-8a2f-462a-854c-0fbfbfebd41c",
+      "output_dir": "tripo-out\\charm-heart-9cea3066"
+    },
+    "charm-spool": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "d6202877-1c9e-4d91-8441-952a6ec8fab0",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "d6202877-1c9e-4d91-8441-952a6ec8fab0",
+      "output_dir": "tripo-out\\charm-spool-d6202877"
+    },
+    "charm-button": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "e6b347de-3607-40d6-aba3-075b97418857",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "e6b347de-3607-40d6-aba3-075b97418857",
+      "output_dir": "tripo-out\\charm-button-e6b347de"
+    },
+    "charm-key": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "d403cb44-9e7a-41fb-8a15-f90cfd4e41f4",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "d403cb44-9e7a-41fb-8a15-f90cfd4e41f4",
+      "output_dir": "tripo-out\\charm-key-d403cb44"
+    },
+    "charm-sheep": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "0825d244-04bc-4ff5-b1fe-eb4539edaef8",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "0825d244-04bc-4ff5-b1fe-eb4539edaef8",
+      "output_dir": "tripo-out\\charm-sheep-0825d244"
+    },
+    "charm-bottle": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "4e2ccf97-aef3-43d1-b4f4-7a80141f196c",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "4e2ccf97-aef3-43d1-b4f4-7a80141f196c",
+      "output_dir": "tripo-out\\charm-bottle-4e2ccf97"
+    },
+    "charm-pincushion": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "bc966272-c34a-4ffc-8102-82febe53d8bf",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "bc966272-c34a-4ffc-8102-82febe53d8bf",
+      "output_dir": "tripo-out\\charm-pincushion-bc966272"
+    },
+    "charm-lock": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "a0532183-3b0f-4c84-8cc1-5ee7f3962cfc",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "a0532183-3b0f-4c84-8cc1-5ee7f3962cfc",
+      "output_dir": "tripo-out\\charm-lock-a0532183"
+    }
+  }
+}

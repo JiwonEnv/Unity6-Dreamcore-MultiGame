@@ -1,0 +1,21 @@
+[1m── Plan ──────────────────────────[22m
+input: inputs/button_front.png
+model: P1-20260311[2m — explicit --model[22m
+steps:
+  1. image-to-model  [2mPOST /v3/generation/image-to-model[22m — generate a 3D model from one image
+[2m     texture=true pbr=true face_limit=800 model="P1-20260311"[22m
+deliverables: GLB
+cost impact:
+  · cost not estimated (not zero credits); notes below are cost impacts only; check regional official pricing and balance before running
+[1m──────────────────────────────────[22m
+model: P1-20260311 (explicit --model)
+task created 91e61ebd-1273-4d3f-bb36-435c7cf37bb4 (@fox-button-p1)
+image_to_model · queued
+image_to_model · running 15% · 91e61ebd
+image_to_model · running 29% · 91e61ebd
+image_to_model · running 51% · 91e61ebd
+image_to_model · running 81% · 91e61ebd
+image_to_model · success 100% · 91e61ebd
+[32m✓[39m image_to_model · 91e61ebd-1273-4d3f-bb36-435c7cf37bb4 · 50 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to out\p1-button\tripo-out\fox-button-p1-91e61ebd

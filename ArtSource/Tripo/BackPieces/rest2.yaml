@@ -1,0 +1,26 @@
+concurrency: 3
+defaults:
+  model: tripo-p1
+  out: .
+  params: { texture: true, pbr: true, face_limit: 5000 }
+jobs:
+  - name: back-present
+    input: "a square backpack shaped like a wrapped present, green knit wool, big red ribbon bow on top, flat back side, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-ribbon
+    input: "a very large red velvet ribbon bow with two long hanging tails, small gold bell in the center, upright, front view, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-patchwing
+    input: "a pair of matching patchwork butterfly wings, spread open wide and joined at the middle, left and right symmetric, upright, front view, thin from front to back, mustard, dusty blue and lilac fabric patches, cream running stitches, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-spools
+    input: "two big wooden thread spools side by side wrapped with mustard and teal yarn, joined by a leather belt with a brass buckle, flat back side, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-needles
+    input: "two long wooden knitting needles crossed in an X behind one big lilac yarn ball, upright, front view, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-lantern
+    input: "a tall wooden lantern backpack, warm yellow glowing glass windows, small roof with a handle, flat back side, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-bedroll
+    input: "a rolled striped blanket tied with two leather belts, a small plump white pillow strapped on top, flat back side, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-starwing
+    input: "a pair of matching moth wings, spread open wide and joined at the middle, left and right symmetric, upright, front view, thin from front to back, deep navy blue felt with small embroidered yellow stars, soft lilac edges, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-comet
+    input: "a big plump yellow star with three long flowing felt ribbon tails in blue, lilac and cream trailing downward, upright, front view, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"
+  - name: back-cape
+    input: "a short hanging cape, navy blue knit wool, embroidered stars, scalloped cream lower edge, gold clasp at the top, spread flat, front view, thin from front to back, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"

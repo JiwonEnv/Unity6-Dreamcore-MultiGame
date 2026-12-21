@@ -1,0 +1,92 @@
+{
+ "charm-moon": {
+  "tris": 3814,
+  "size": [
+   0.938,
+   0.501,
+   0.998
+  ],
+  "parts": 1
+ },
+ "charm-cloud": {
+  "tris": 3628,
+  "size": [
+   0.945,
+   0.558,
+   0.643
+  ],
+  "parts": 1
+ },
+ "charm-sheep": {
+  "tris": 3718,
+  "size": [
+   0.794,
+   0.95,
+   0.729
+  ],
+  "parts": 1
+ },
+ "charm-heart": {
+  "tris": 3503,
+  "size": [
+   0.94,
+   0.611,
+   0.85
+  ],
+  "parts": 1
+ },
+ "charm-button": {
+  "tris": 4137,
+  "size": [
+   0.979,
+   0.657,
+   0.951
+  ],
+  "parts": 1
+ },
+ "charm-key": {
+  "tris": 4060,
+  "size": [
+   0.624,
+   1.101,
+   0.998
+  ],
+  "parts": 1
+ },
+ "charm-lock": {
+  "tris": 3683,
+  "size": [
+   0.942,
+   0.58,
+   0.998
+  ],
+  "parts": 1
+ },
+ "charm-bottle": {
+  "tris": 3776,
+  "size": [
+   0.846,
+   0.991,
+   0.998
+  ],
+  "parts": 1
+ },
+ "charm-spool": {
+  "tris": 3861,
+  "size": [
+   0.762,
+   0.758,
+   0.998
+  ],
+  "parts": 1
+ },
+ "charm-pincushion": {
+  "tris": 3837,
+  "size": [
+   1.001,
+   0.997,
+   0.994
+  ],
+  "parts": 1
+ }
+}

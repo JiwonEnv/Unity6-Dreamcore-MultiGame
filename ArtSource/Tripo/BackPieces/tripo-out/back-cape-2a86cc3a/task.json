@@ -1,0 +1,30 @@
+{
+  "task_id": "2a86cc3a-7f47-4082-bcce-a7134e8f5e38",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": true,
+    "prompt": "a short hanging cape, navy blue knit wool, embroidered stars, scalloped cream lower edge, gold clasp at the top, spread flat, front view, thin from front to back, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background",
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 5000,
+    "model_version": "P1-20260311",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 40,
+  "created_at": "2026-12-21T04:22:47.775972Z",
+  "completed_at": "2026-12-21T04:23:31.018555Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

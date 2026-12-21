@@ -1,0 +1,21 @@
+[1m── Plan ──────────────────────────[22m
+input: inputs/ears_fox_front.png
+model: P1-20260311[2m — explicit --model[22m
+steps:
+  1. image-to-model  [2mPOST /v3/generation/image-to-model[22m — generate a 3D model from one image
+[2m     texture=true pbr=true face_limit=1500 model="P1-20260311"[22m
+deliverables: GLB
+cost impact:
+  · cost not estimated (not zero credits); notes below are cost impacts only; check regional official pricing and balance before running
+[1m──────────────────────────────────[22m
+model: P1-20260311 (explicit --model)
+task created c5173754-ad11-4a18-a3dc-d592df113997 (@fox-ears-p1)
+image_to_model · queued
+image_to_model · running 15% · c5173754
+image_to_model · running 29% · c5173754
+image_to_model · running 51% · c5173754
+image_to_model · running 78% · c5173754
+image_to_model · success 100% · c5173754
+[32m✓[39m image_to_model · c5173754-ad11-4a18-a3dc-d592df113997 · 50 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to out\p1-ears\tripo-out\fox-ears-p1-c5173754

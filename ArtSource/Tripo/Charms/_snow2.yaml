@@ -1,0 +1,8 @@
+concurrency: 1
+defaults:
+  model: tripo-p1
+  out: .
+  params: { texture: true, pbr: true, face_limit: 4000 }
+jobs:
+  - name: xmas-snowflake2
+    input: "a snowflake shaped plush badge standing upright and facing the viewer, front view, six symmetrical pointed branches, pale blue felt with cream stitched edges, flat and thin, handmade felt craft, stylized toy look, one isolated object, plain background"

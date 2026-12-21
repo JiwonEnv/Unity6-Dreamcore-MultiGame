@@ -1,0 +1,26 @@
+concurrency: 2
+defaults:
+  model: tripo-p1
+  out: ./tripo-out
+  params: { texture: true, pbr: true, face_limit: 5000 }
+jobs:
+  - name: orn-ball
+    input: "round christmas ball ornament, deep green knit wool with one embroidered cream snowflake, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-star
+    input: "plump five-pointed star ornament, warm yellow felt with cream blanket stitching, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-snowman
+    input: "tiny two-ball snowman shaped ornament, cream felt with red knit scarf and button eyes, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-gingerbread
+    input: "small gingerbread house ornament, brown felt with cream icing stitches and a red door, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-candycane
+    input: "thick candy cane ornament, red and cream striped knit, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-bell
+    input: "rounded jingle bell ornament, mustard gold felt with a dark cross slit and red ribbon band, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-gift
+    input: "small cube gift box ornament, red felt with green ribbon bow on top, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-pinecone
+    input: "chubby pinecone ornament, layered brown felt scales with cream tips, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-tree
+    input: "small cone christmas tree ornament, three layers of green felt with colorful bead buttons, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"
+  - name: orn-stocking
+    input: "small christmas stocking ornament, red knit with thick cream fluffy cuff and a patched toe, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character"

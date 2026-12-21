@@ -1,0 +1,23 @@
+[   0.3s] [1m── Plan ──────────────────────────[22m
+[   0.3s] input: round christmas ball ornament, deep green knit wool with one embroidered cream snowflake, small plush doll accessory, soft felt and knit wool, visible stitched seams, stylized christmas ornament, smooth top, no hook, no string, game asset, single object, no character
+[   0.3s] model: P1-20260311[2m — explicit --model[22m
+[   0.3s] steps:
+[   0.3s]   1. text-to-model  [2mPOST /v3/generation/text-to-model[22m — generate a 3D model from text
+[   0.3s] [2m     texture=true pbr=true face_limit=5000 model="P1-20260311"[22m
+[   0.3s] deliverables: GLB
+[   0.3s] cost impact:
+[   0.3s]   · cost not estimated (not zero credits); notes below are cost impacts only; check regional official pricing and balance before running
+[   0.3s] [1m──────────────────────────────────[22m
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.8s] task created 48958f57-2d0a-41af-8b01-3e93a97d4ad9 (@orn-ball)
+[   1.8s] text_to_model · queued
+[   7.2s] text_to_model · running 14% · 48958f57
+[  12.3s] text_to_model · running 25% · 48958f57
+[  19.6s] text_to_model · running 40% · 48958f57
+[  30.3s] text_to_model · running 64% · 48958f57
+[  46.1s] text_to_model · running 98% · 48958f57
+[  69.4s] text_to_model · success 100% · 48958f57
+[  69.4s] [32m✓[39m text_to_model · 48958f57-2d0a-41af-8b01-3e93a97d4ad9 · 40 credits
+[  69.4s] downloading artifacts…
+[  72.3s] [32m✓[39m artifacts saved to E:\Project\Unity6-Dreamcore-Multigame\ArtSource\Tripo\Ornaments\tripo-out\orn-ball-48958f57
+[  72.3s] {"task_id":"48958f57-2d0a-41af-8b01-3e93a97d4ad9","type":"text_to_model","status":"success","credits_consumed":40,"output_dir":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Ornaments\\tripo-out\\orn-ball-48958f57","files":["model.glb","rendered_image.webp","generated_image.jpeg","preview.png"],"model_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Ornaments\\tripo-out\\orn-ball-48958f57\\model.glb","preview":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Ornaments\\tripo-out\\orn-ball-48958f57\\preview.png"}

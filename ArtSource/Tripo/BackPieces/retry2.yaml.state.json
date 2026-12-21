@@ -1,0 +1,16 @@
+{
+  "jobs": {
+    "back-cape3": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "7463bd65-25d5-476a-9718-4fe8ccd0720d",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "7463bd65-25d5-476a-9718-4fe8ccd0720d",
+      "output_dir": "tripo-out\\back-cape3-7463bd65"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "jobs": {
+    "xmas-wreath": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "ccc7cedd-ad9b-4311-ba1f-46bd7fa1052b",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "ccc7cedd-ad9b-4311-ba1f-46bd7fa1052b",
+      "output_dir": "tripo-out\\xmas-wreath-ccc7cedd"
+    }
+  }
+}

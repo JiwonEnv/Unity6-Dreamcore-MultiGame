@@ -1,0 +1,21 @@
+[1m── Plan ──────────────────────────[22m
+input: inputs/08_outfit_front.png inputs/08_outfit_left.png inputs/08_outfit_back.png inputs/08_outfit_right.png
+model: P1-20260311[2m — explicit --model[22m
+steps:
+  1. multiview-to-model  [2mPOST /v3/generation/multiview-to-model[22m — generate a 3D model from multiple views
+[2m     texture=true pbr=true face_limit=6000 model="P1-20260311"[22m
+deliverables: GLB
+cost impact:
+  · cost not estimated (not zero credits); notes below are cost impacts only; check regional official pricing and balance before running
+[1m──────────────────────────────────[22m
+model: P1-20260311 (explicit --model)
+task created 647da855-aa18-496b-8569-d1fe886508af (@fox-outfit-p1)
+multiview_to_model · queued
+multiview_to_model · running 15% · 647da855
+multiview_to_model · running 27% · 647da855
+multiview_to_model · running 44% · 647da855
+multiview_to_model · running 70% · 647da855
+multiview_to_model · success 100% · 647da855
+[32m✓[39m multiview_to_model · 647da855-aa18-496b-8569-d1fe886508af · 50 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to out\p1-outfit\tripo-out\fox-outfit-p1-647da855

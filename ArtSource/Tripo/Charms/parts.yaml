@@ -1,0 +1,12 @@
+concurrency: 3
+defaults:
+  model: tripo-p1
+  out: .
+  params: { texture: true, pbr: true, face_limit: 2000 }
+jobs:
+  - name: part-ring
+    input: "a simple round metal split ring, brushed brass, thick wire, stylized toy look, chunky simple shape, one isolated object, plain background"
+  - name: part-pin
+    input: "a closed safety pin, brushed brass, thick wire, stylized toy look, chunky simple shape, one isolated object, plain background"
+  - name: part-loop
+    input: "a short loop of twisted red and cream cotton cord, tied with a small knot at the bottom, stylized toy look, chunky simple shape, one isolated object, plain background"

@@ -1,0 +1,113 @@
+[   0.4s] running 9 job(s), concurrency 3
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.0s] model: P1-20260311 (explicit --model)
+[   1.7s] task created aeebbbf4-001e-4e91-9bfe-c9de0c2e1576 (@charm-cloud)
+[   1.7s] text_to_model · queued
+[   1.8s] task created d6202877-1c9e-4d91-8441-952a6ec8fab0 (@charm-spool)
+[   1.8s] text_to_model · queued
+[   1.9s] task created 9cea3066-8a2f-462a-854c-0fbfbfebd41c (@charm-heart)
+[   1.9s] text_to_model · queued
+[   7.2s] text_to_model · running 10% · aeebbbf4
+[   7.2s] text_to_model · running 10% · d6202877
+[   7.4s] text_to_model · running 9% · 9cea3066
+[  12.3s] text_to_model · running 19% · aeebbbf4
+[  12.3s] text_to_model · running 19% · d6202877
+[  12.5s] text_to_model · running 20% · 9cea3066
+[  19.6s] text_to_model · running 35% · aeebbbf4
+[  19.7s] text_to_model · running 35% · d6202877
+[  19.9s] text_to_model · running 32% · 9cea3066
+[  30.4s] text_to_model · running 53% · aeebbbf4
+[  30.4s] text_to_model · running 55% · d6202877
+[  30.6s] text_to_model · running 51% · 9cea3066
+[  46.1s] text_to_model · running 84% · aeebbbf4
+[  46.2s] text_to_model · running 84% · d6202877
+[  46.4s] text_to_model · running 78% · 9cea3066
+[  69.5s] text_to_model · success 100% · aeebbbf4
+[  69.5s] [32m✓[39m text_to_model · aeebbbf4-001e-4e91-9bfe-c9de0c2e1576 · 40 credits
+[  69.5s] downloading artifacts…
+[  69.6s] text_to_model · success 100% · d6202877
+[  69.6s] [32m✓[39m text_to_model · d6202877-1c9e-4d91-8441-952a6ec8fab0 · 40 credits
+[  69.6s] downloading artifacts…
+[  69.7s] text_to_model · running 99% · 9cea3066
+[  71.6s] [32m✓[39m artifacts saved to tripo-out\charm-cloud-aeebbbf4
+[  71.6s] [32m✓ [charm-cloud] done → tripo-out\charm-cloud-aeebbbf4[39m
+[  71.7s] [32m✓[39m artifacts saved to tripo-out\charm-spool-d6202877
+[  71.7s] [32m✓ [charm-spool] done → tripo-out\charm-spool-d6202877[39m
+[  71.8s] model: P1-20260311 (explicit --model)
+[  71.9s] model: P1-20260311 (explicit --model)
+[  72.3s] task created e6b347de-3607-40d6-aba3-075b97418857 (@charm-button)
+[  72.3s] text_to_model · queued
+[  72.6s] task created d403cb44-9e7a-41fb-8a15-f90cfd4e41f4 (@charm-key)
+[  72.6s] text_to_model · queued
+[  77.8s] text_to_model · running 5% · e6b347de
+[  78.1s] text_to_model · running 12% · d403cb44
+[  82.9s] text_to_model · running 9% · e6b347de
+[  83.2s] text_to_model · running 23% · d403cb44
+[  90.2s] text_to_model · running 15% · e6b347de
+[  90.5s] text_to_model · running 40% · d403cb44
+[ 100.3s] text_to_model · success 100% · 9cea3066
+[ 100.3s] [32m✓[39m text_to_model · 9cea3066-8a2f-462a-854c-0fbfbfebd41c · 40 credits
+[ 100.3s] downloading artifacts…
+[ 100.5s] text_to_model · running 23% · e6b347de
+[ 100.8s] text_to_model · running 61% · d403cb44
+[ 103.1s] [32m✓[39m artifacts saved to tripo-out\charm-heart-9cea3066
+[ 103.1s] [32m✓ [charm-heart] done → tripo-out\charm-heart-9cea3066[39m
+[ 103.2s] model: P1-20260311 (explicit --model)
+[ 116.3s] text_to_model · running 34% · e6b347de
+[ 116.6s] text_to_model · running 94% · d403cb44
+[ 134.5s] task created 0825d244-04bc-4ff5-b1fe-eb4539edaef8 (@charm-sheep)
+[ 134.5s] text_to_model · queued
+[ 139.2s] text_to_model · success 100% · e6b347de
+[ 139.2s] [32m✓[39m text_to_model · e6b347de-3607-40d6-aba3-075b97418857 · 40 credits
+[ 139.2s] downloading artifacts…
+[ 139.5s] text_to_model · running 99% · d403cb44
+[ 140.3s] text_to_model · running 7% · 0825d244
+[ 141.9s] [32m✓[39m artifacts saved to tripo-out\charm-button-e6b347de
+[ 141.9s] [32m✓ [charm-button] done → tripo-out\charm-button-e6b347de[39m
+[ 142.1s] model: P1-20260311 (explicit --model)
+[ 142.9s] task created 4e2ccf97-aef3-43d1-b4f4-7a80141f196c (@charm-bottle)
+[ 142.9s] text_to_model · queued
+[ 148.4s] text_to_model · running 10% · 4e2ccf97
+[ 151.8s] text_to_model · running 21% · 0825d244
+[ 160.3s] text_to_model · running 26% · 4e2ccf97
+[ 162.1s] text_to_model · running 33% · 0825d244
+[ 170.1s] text_to_model · success 100% · d403cb44
+[ 170.1s] [32m✓[39m text_to_model · d403cb44-9e7a-41fb-8a15-f90cfd4e41f4 · 40 credits
+[ 170.1s] downloading artifacts…
+[ 170.6s] text_to_model · running 41% · 4e2ccf97
+[ 172.4s] [32m✓[39m artifacts saved to tripo-out\charm-key-d403cb44
+[ 172.4s] [32m✓ [charm-key] done → tripo-out\charm-key-d403cb44[39m
+[ 172.5s] model: P1-20260311 (explicit --model)
+[ 173.6s] task created bc966272-c34a-4ffc-8102-82febe53d8bf (@charm-pincushion)
+[ 173.6s] text_to_model · queued
+[ 177.4s] text_to_model · success 100% · 0825d244
+[ 177.4s] [32m✓[39m text_to_model · 0825d244-04bc-4ff5-b1fe-eb4539edaef8 · 40 credits
+[ 177.4s] downloading artifacts…
+[ 179.0s] text_to_model · running 8% · bc966272
+[ 180.1s] [32m✓[39m artifacts saved to tripo-out\charm-sheep-0825d244
+[ 180.1s] [32m✓ [charm-sheep] done → tripo-out\charm-sheep-0825d244[39m
+[ 180.3s] model: P1-20260311 (explicit --model)
+[ 181.0s] task created a0532183-3b0f-4c84-8cc1-5ee7f3962cfc (@charm-lock)
+[ 181.0s] text_to_model · queued
+[ 185.9s] text_to_model · success 100% · 4e2ccf97
+[ 185.9s] [32m✓[39m text_to_model · 4e2ccf97-aef3-43d1-b4f4-7a80141f196c · 40 credits
+[ 185.9s] downloading artifacts…
+[ 186.4s] text_to_model · running 9% · a0532183
+[ 188.6s] [32m✓[39m artifacts saved to tripo-out\charm-bottle-4e2ccf97
+[ 188.6s] [32m✓ [charm-bottle] done → tripo-out\charm-bottle-4e2ccf97[39m
+[ 190.5s] text_to_model · running 26% · bc966272
+[ 198.4s] text_to_model · running 24% · a0532183
+[ 200.8s] text_to_model · running 41% · bc966272
+[ 209.1s] text_to_model · running 37% · a0532183
+[ 216.7s] text_to_model · success 100% · bc966272
+[ 216.7s] [32m✓[39m text_to_model · bc966272-c34a-4ffc-8102-82febe53d8bf · 40 credits
+[ 216.7s] downloading artifacts…
+[ 219.4s] [32m✓[39m artifacts saved to tripo-out\charm-pincushion-bc966272
+[ 219.4s] [32m✓ [charm-pincushion] done → tripo-out\charm-pincushion-bc966272[39m
+[ 224.9s] text_to_model · success 100% · a0532183
+[ 224.9s] [32m✓[39m text_to_model · a0532183-3b0f-4c84-8cc1-5ee7f3962cfc · 40 credits
+[ 224.9s] downloading artifacts…
+[ 227.5s] [32m✓[39m artifacts saved to tripo-out\charm-lock-a0532183
+[ 227.5s] [32m✓ [charm-lock] done → tripo-out\charm-lock-a0532183[39m
+[ 227.5s] {"total":9,"success":9,"failed":0,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Charms\\_other9.yaml.state.json","jobs":{"charm-cloud":{"status":"success","attempts":1,"tasks":[{"task_id":"aeebbbf4-001e-4e91-9bfe-c9de0c2e1576","type":"text_to_model"}],"task_id":"aeebbbf4-001e-4e91-9bfe-c9de0c2e1576","output_dir":"tripo-out\\charm-cloud-aeebbbf4"},"charm-heart":{"status":"success","attempts":1,"tasks":[{"task_id":"9cea3066-8a2f-462a-854c-0fbfbfebd41c","type":"text_to_model"}],"task_id":"9cea3066-8a2f-462a-854c-0fbfbfebd41c","output_dir":"tripo-out\\charm-heart-9cea3066"},"charm-spool":{"status":"success","attempts":1,"tasks":[{"task_id":"d6202877-1c9e-4d91-8441-952a6ec8fab0","type":"text_to_model"}],"task_id":"d6202877-1c9e-4d91-8441-952a6ec8fab0","output_dir":"tripo-out\\charm-spool-d6202877"},"charm-button":{"status":"success","attempts":1,"tasks":[{"task_id":"e6b347de-3607-40d6-aba3-075b97418857","type":"text_to_model"}],"task_id":"e6b347de-3607-40d6-aba3-075b97418857","output_dir":"tripo-out\\charm-button-e6b347de"},"charm-key":{"status":"success","attempts":1,"tasks":[{"task_id":"d403cb44-9e7a-41fb-8a15-f90cfd4e41f4","type":"text_to_model"}],"task_id":"d403cb44-9e7a-41fb-8a15-f90cfd4e41f4","output_dir":"tripo-out\\charm-key-d403cb44"},"charm-sheep":{"status":"success","attempts":1,"tasks":[{"task_id":"0825d244-04bc-4ff5-b1fe-eb4539edaef8","type":"text_to_model"}],"task_id":"0825d244-04bc-4ff5-b1fe-eb4539edaef8","output_dir":"tripo-out\\charm-sheep-0825d244"},"charm-bottle":{"status":"success","attempts":1,"tasks":[{"task_id":"4e2ccf97-aef3-43d1-b4f4-7a80141f196c","type":"text_to_model"}],"task_id":"4e2ccf97-aef3-43d1-b4f4-7a80141f196c","output_dir":"tripo-out\\charm-bottle-4e2ccf97"},"charm-pincushion":{"status":"success","attempts":1,"tasks":[{"task_id":"bc966272-c34a-4ffc-8102-82febe53d8bf","type":"text_to_model"}],"task_id":"bc966272-c34a-4ffc-8102-82febe53d8bf","output_dir":"tripo-out\\charm-pincushion-bc966272"},"charm-lock":{"status":"success","attempts":1,"tasks":[{"task_id":"a0532183-3b0f-4c84-8cc1-5ee7f3962cfc","type":"text_to_model"}],"task_id":"a0532183-3b0f-4c84-8cc1-5ee7f3962cfc","output_dir":"tripo-out\\charm-lock-a0532183"}}}

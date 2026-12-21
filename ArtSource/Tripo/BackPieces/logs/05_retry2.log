@@ -1,0 +1,15 @@
+[   0.4s] running 1 job(s), concurrency 1
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.7s] task created 7463bd65-25d5-476a-9718-4fe8ccd0720d (@back-cape3)
+[   1.7s] text_to_model · queued
+[   7.2s] text_to_model · running 14% · 7463bd65
+[  12.2s] text_to_model · running 26% · 7463bd65
+[  19.5s] text_to_model · running 45% · 7463bd65
+[  30.2s] text_to_model · running 69% · 7463bd65
+[  46.0s] text_to_model · running 99% · 7463bd65
+[  69.3s] text_to_model · success 100% · 7463bd65
+[  69.3s] [32m✓[39m text_to_model · 7463bd65-25d5-476a-9718-4fe8ccd0720d · 40 credits
+[  69.3s] downloading artifacts…
+[  72.4s] [32m✓[39m artifacts saved to tripo-out\back-cape3-7463bd65
+[  72.4s] [32m✓ [back-cape3] done → tripo-out\back-cape3-7463bd65[39m
+[  72.4s] {"total":1,"success":1,"failed":0,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\BackPieces\\retry2.yaml.state.json","jobs":{"back-cape3":{"status":"success","attempts":1,"tasks":[{"task_id":"7463bd65-25d5-476a-9718-4fe8ccd0720d","type":"text_to_model"}],"task_id":"7463bd65-25d5-476a-9718-4fe8ccd0720d","output_dir":"tripo-out\\back-cape3-7463bd65"}}}

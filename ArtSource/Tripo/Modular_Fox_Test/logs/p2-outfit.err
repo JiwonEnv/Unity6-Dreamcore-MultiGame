@@ -1,0 +1,22 @@
+[1m── Plan ──────────────────────────[22m
+input: inputs/08_outfit_front.png inputs/08_outfit_left.png inputs/08_outfit_back.png inputs/08_outfit_right.png
+model: P2-20260801[2m — explicit --model[22m
+steps:
+  1. multiview-to-model  [2mPOST /v3/generation/multiview-to-model[22m — generate a 3D model from multiple views
+[2m     texture=true pbr=true face_limit=6000 model="P2-20260801"[22m
+deliverables: GLB
+cost impact:
+  · estimated generation cost: 110 credits (official list price)
+[1m──────────────────────────────────[22m
+model: P2-20260801 (explicit --model)
+task created 725492c7-ca41-437c-b89e-18fa980411aa (@fox-outfit-p2)
+multiview_to_model · queued
+multiview_to_model · running 11% · 725492c7
+multiview_to_model · running 20% · 725492c7
+multiview_to_model · running 35% · 725492c7
+multiview_to_model · running 54% · 725492c7
+multiview_to_model · running 84% · 725492c7
+multiview_to_model · success 100% · 725492c7
+[32m✓[39m multiview_to_model · 725492c7-ca41-437c-b89e-18fa980411aa · 110 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to out\p2-outfit\tripo-out\fox-outfit-p2-725492c7

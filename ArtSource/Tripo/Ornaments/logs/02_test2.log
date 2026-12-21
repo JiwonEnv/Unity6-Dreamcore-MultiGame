@@ -1,0 +1,18 @@
+running 2 job(s), concurrency 2
+model: P1-20260311 (explicit --model)
+model: P1-20260311 (explicit --model)
+[31m✗ [orn-ball] attempt 1/1 failed: Input violates the content policy; change the input (The input is rejected due to violation of content policy)[39m
+[2m  → Please modify your input and retry
+[22mtask created 5db917ea-57da-423a-954d-529a49fc2da4 (@orn-star)
+text_to_model · queued
+text_to_model · running 11% · 5db917ea
+text_to_model · running 20% · 5db917ea
+text_to_model · running 34% · 5db917ea
+text_to_model · running 52% · 5db917ea
+text_to_model · running 81% · 5db917ea
+text_to_model · success 100% · 5db917ea
+[32m✓[39m text_to_model · 5db917ea-57da-423a-954d-529a49fc2da4 · 40 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to tripo-out\tripo-out\orn-star-5db917ea
+[32m✓ [orn-star] done → tripo-out\tripo-out\orn-star-5db917ea[39m
+{"total":2,"success":1,"failed":1,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Ornaments\\test2.yaml.state.json","jobs":{"orn-ball":{"status":"failed","attempts":1,"error":"Input violates the content policy; change the input (The input is rejected due to violation of content policy)","suggestion":"Please modify your input and retry"},"orn-star":{"status":"success","attempts":1,"tasks":[{"task_id":"5db917ea-57da-423a-954d-529a49fc2da4","type":"text_to_model"}],"task_id":"5db917ea-57da-423a-954d-529a49fc2da4","output_dir":"tripo-out\\tripo-out\\orn-star-5db917ea"}}}

@@ -1,0 +1,15 @@
+[   0.3s] running 1 job(s), concurrency 1
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.8s] task created 5a39be03-7eab-4877-993b-41b6e86a8096 (@xmas-snowflake2)
+[   1.8s] text_to_model · queued
+[   7.2s] text_to_model · running 14% · 5a39be03
+[  12.2s] text_to_model · running 24% · 5a39be03
+[  19.6s] text_to_model · running 39% · 5a39be03
+[  30.4s] text_to_model · running 61% · 5a39be03
+[  46.1s] text_to_model · running 94% · 5a39be03
+[  69.5s] text_to_model · success 100% · 5a39be03
+[  69.5s] [32m✓[39m text_to_model · 5a39be03-7eab-4877-993b-41b6e86a8096 · 40 credits
+[  69.5s] downloading artifacts…
+[  72.4s] [32m✓[39m artifacts saved to tripo-out\xmas-snowflake2-5a39be03
+[  72.4s] [32m✓ [xmas-snowflake2] done → tripo-out\xmas-snowflake2-5a39be03[39m
+[  72.4s] {"total":1,"success":1,"failed":0,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Charms\\_snow2.yaml.state.json","jobs":{"xmas-snowflake2":{"status":"success","attempts":1,"tasks":[{"task_id":"5a39be03-7eab-4877-993b-41b6e86a8096","type":"text_to_model"}],"task_id":"5a39be03-7eab-4877-993b-41b6e86a8096","output_dir":"tripo-out\\xmas-snowflake2-5a39be03"}}}

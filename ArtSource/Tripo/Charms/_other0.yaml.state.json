@@ -1,0 +1,16 @@
+{
+  "jobs": {
+    "charm-moon": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "feb07e2b-7c34-47f0-8a83-c0697e595f19",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "feb07e2b-7c34-47f0-8a83-c0697e595f19",
+      "output_dir": "tripo-out\\charm-moon-feb07e2b"
+    }
+  }
+}

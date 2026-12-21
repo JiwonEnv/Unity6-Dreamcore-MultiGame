@@ -1,0 +1,124 @@
+{
+  "jobs": {
+    "back-sack": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "ad90f18b-b69a-4b63-b438-8d94373387b3",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "ad90f18b-b69a-4b63-b438-8d94373387b3",
+      "output_dir": "tripo-out\\back-sack-ad90f18b"
+    },
+    "back-house": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "01b2e4cb-16d9-4f41-8d6a-bb726780501d",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "01b2e4cb-16d9-4f41-8d6a-bb726780501d",
+      "output_dir": "tripo-out\\back-house-01b2e4cb"
+    },
+    "back-sled": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "6220bd6f-2e4b-4075-9e03-0c2b065380e9",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "6220bd6f-2e4b-4075-9e03-0c2b065380e9",
+      "output_dir": "tripo-out\\back-sled-6220bd6f"
+    },
+    "back-basket": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "658704d6-a3ae-4174-b42a-f8d24ad6c2c2",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "658704d6-a3ae-4174-b42a-f8d24ad6c2c2",
+      "output_dir": "tripo-out\\back-basket-658704d6"
+    },
+    "back-bigbutton": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "fe0c6a9b-0722-4343-9905-f61ef704905a",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "fe0c6a9b-0722-4343-9905-f61ef704905a",
+      "output_dir": "tripo-out\\back-bigbutton-fe0c6a9b"
+    },
+    "back-batwing": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "9d0c5c3f-a417-464c-b0e2-4fbf45194401",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "9d0c5c3f-a417-464c-b0e2-4fbf45194401",
+      "output_dir": "tripo-out\\back-batwing-9d0c5c3f"
+    },
+    "back-catcher": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "4099f665-9d32-44e4-9f03-cf1ad17efd57",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "4099f665-9d32-44e4-9f03-cf1ad17efd57",
+      "output_dir": "tripo-out\\back-catcher-4099f665"
+    },
+    "back-shield": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "9b28f7f5-3b44-4bc3-8635-a611555bc95d",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "9b28f7f5-3b44-4bc3-8635-a611555bc95d",
+      "output_dir": "tripo-out\\back-shield-9b28f7f5"
+    },
+    "back-moonbag": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "bf091058-9f59-4729-a62d-a7245d181f13",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "bf091058-9f59-4729-a62d-a7245d181f13",
+      "output_dir": "tripo-out\\back-moonbag-bf091058"
+    },
+    "back-planet": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "3f9f6e8d-0cf8-43cd-a399-21346ae86c43",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "3f9f6e8d-0cf8-43cd-a399-21346ae86c43",
+      "output_dir": "tripo-out\\back-planet-3f9f6e8d"
+    }
+  }
+}
