@@ -1,0 +1,8 @@
+concurrency: 3
+defaults:
+  model: tripo-p1
+  out: .
+  params: { texture: true, pbr: true, face_limit: 4000 }
+jobs:
+  - name: xmas-wreath
+    input: "a christmas wreath, green felt leaves, small red berries, red ribbon bow at the bottom, flat round-edged brooch about one fifth as thick as it is wide, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background"

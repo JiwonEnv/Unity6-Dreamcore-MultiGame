@@ -1,0 +1,30 @@
+{
+  "task_id": "c92fce93-60bc-4c40-8b69-a3a78dda5cfc",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": true,
+    "prompt": "a single red knit mitten with a cream snowflake and a cream cuff, flat round-edged brooch about one fifth as thick as it is wide, handmade felt and knit wool craft, visible cream stitched seams, chunky simple shape, stylized toy look, one isolated object, plain background",
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 4000,
+    "model_version": "P1-20260311",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 40,
+  "created_at": "2026-12-21T03:48:17.495978Z",
+  "completed_at": "2026-12-21T03:49:11.074518Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

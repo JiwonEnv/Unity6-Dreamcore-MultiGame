@@ -1,0 +1,112 @@
+{
+  "jobs": {
+    "xmas-holly": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "a17bfbda-d26b-4828-b027-81fe12381050",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "a17bfbda-d26b-4828-b027-81fe12381050",
+      "output_dir": "tripo-out\\xmas-holly-a17bfbda"
+    },
+    "xmas-reindeer": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "1e8f0178-2d2b-4451-80f9-52bc25a2e9d4",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "1e8f0178-2d2b-4451-80f9-52bc25a2e9d4",
+      "output_dir": "tripo-out\\xmas-reindeer-1e8f0178"
+    },
+    "xmas-mitten": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "c92fce93-60bc-4c40-8b69-a3a78dda5cfc",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "c92fce93-60bc-4c40-8b69-a3a78dda5cfc",
+      "output_dir": "tripo-out\\xmas-mitten-c92fce93"
+    },
+    "xmas-snowflake": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "12654943-f270-4e7f-b19a-1d5b0b17b2c6",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "12654943-f270-4e7f-b19a-1d5b0b17b2c6",
+      "output_dir": "tripo-out\\xmas-snowflake-12654943"
+    },
+    "xmas-bow": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "26633c29-b3bf-4eb8-8ac6-0f0a2b41a4e3",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "26633c29-b3bf-4eb8-8ac6-0f0a2b41a4e3",
+      "output_dir": "tripo-out\\xmas-bow-26633c29"
+    },
+    "xmas-mistletoe": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "5b052b28-d2dd-48bf-8a30-88d3ff957320",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "5b052b28-d2dd-48bf-8a30-88d3ff957320",
+      "output_dir": "tripo-out\\xmas-mistletoe-5b052b28"
+    },
+    "xmas-bells": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "3c17bf2e-469e-411d-a558-8f54345d2d9e",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "3c17bf2e-469e-411d-a558-8f54345d2d9e",
+      "output_dir": "tripo-out\\xmas-bells-3c17bf2e"
+    },
+    "xmas-candy": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "45ccd114-6880-425e-8cd0-5efb2b17a089",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "45ccd114-6880-425e-8cd0-5efb2b17a089",
+      "output_dir": "tripo-out\\xmas-candy-45ccd114"
+    },
+    "xmas-hat": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "39ee02f9-b91a-41a3-9d5d-5caa89bbb9a4",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "39ee02f9-b91a-41a3-9d5d-5caa89bbb9a4",
+      "output_dir": "tripo-out\\xmas-hat-39ee02f9"
+    }
+  }
+}

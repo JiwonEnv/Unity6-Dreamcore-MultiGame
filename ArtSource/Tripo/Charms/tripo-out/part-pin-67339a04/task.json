@@ -1,0 +1,30 @@
+{
+  "task_id": "67339a04-4545-43d7-802d-f278029a3eab",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": true,
+    "prompt": "a closed safety pin, brushed brass, thick wire, stylized toy look, chunky simple shape, one isolated object, plain background",
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 2000,
+    "model_version": "P1-20260311",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 40,
+  "created_at": "2026-12-21T03:45:43.772374Z",
+  "completed_at": "2026-12-21T03:46:20.286172Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

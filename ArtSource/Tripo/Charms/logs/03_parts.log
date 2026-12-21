@@ -1,0 +1,37 @@
+[   0.3s] running 3 job(s), concurrency 3
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.7s] task created aeb5effa-0be8-4f69-9910-499434849724 (@part-ring)
+[   1.7s] text_to_model · queued
+[   2.0s] task created 67339a04-4545-43d7-802d-f278029a3eab (@part-pin)
+[   2.0s] text_to_model · queued
+[   2.6s] task created 2b601949-1379-42e9-968f-814cc67c32d4 (@part-loop)
+[   2.6s] text_to_model · queued
+[   7.2s] text_to_model · running 12% · aeb5effa
+[   7.4s] text_to_model · running 13% · 67339a04
+[   8.1s] text_to_model · queued 0% · 2b601949
+[  19.2s] text_to_model · running 32% · aeb5effa
+[  19.5s] text_to_model · running 36% · 67339a04
+[  19.6s] text_to_model · running 30% · 2b601949
+[  29.9s] text_to_model · running 49% · aeb5effa
+[  30.2s] text_to_model · running 49% · 2b601949
+[  30.2s] text_to_model · running 57% · 67339a04
+[  45.7s] text_to_model · running 75% · aeb5effa
+[  45.9s] text_to_model · running 74% · 2b601949
+[  46.0s] text_to_model · success 100% · 67339a04
+[  46.0s] [32m✓[39m text_to_model · 67339a04-4545-43d7-802d-f278029a3eab · 40 credits
+[  46.0s] downloading artifacts…
+[  48.2s] [32m✓[39m artifacts saved to tripo-out\part-pin-67339a04
+[  48.3s] [32m✓ [part-pin] done → tripo-out\part-pin-67339a04[39m
+[  69.0s] text_to_model · success 100% · aeb5effa
+[  69.0s] [32m✓[39m text_to_model · aeb5effa-0be8-4f69-9910-499434849724 · 40 credits
+[  69.0s] downloading artifacts…
+[  69.3s] text_to_model · success 100% · 2b601949
+[  69.3s] [32m✓[39m text_to_model · 2b601949-1379-42e9-968f-814cc67c32d4 · 40 credits
+[  69.3s] downloading artifacts…
+[  71.2s] [32m✓[39m artifacts saved to tripo-out\part-ring-aeb5effa
+[  71.2s] [32m✓ [part-ring] done → tripo-out\part-ring-aeb5effa[39m
+[  71.9s] [32m✓[39m artifacts saved to tripo-out\part-loop-2b601949
+[  71.9s] [32m✓ [part-loop] done → tripo-out\part-loop-2b601949[39m
+[  71.9s] {"total":3,"success":3,"failed":0,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Charms\\parts.yaml.state.json","jobs":{"part-ring":{"status":"success","attempts":1,"tasks":[{"task_id":"aeb5effa-0be8-4f69-9910-499434849724","type":"text_to_model"}],"task_id":"aeb5effa-0be8-4f69-9910-499434849724","output_dir":"tripo-out\\part-ring-aeb5effa"},"part-pin":{"status":"success","attempts":1,"tasks":[{"task_id":"67339a04-4545-43d7-802d-f278029a3eab","type":"text_to_model"}],"task_id":"67339a04-4545-43d7-802d-f278029a3eab","output_dir":"tripo-out\\part-pin-67339a04"},"part-loop":{"status":"success","attempts":1,"tasks":[{"task_id":"2b601949-1379-42e9-968f-814cc67c32d4","type":"text_to_model"}],"task_id":"2b601949-1379-42e9-968f-814cc67c32d4","output_dir":"tripo-out\\part-loop-2b601949"}}}

@@ -1,0 +1,16 @@
+{
+  "jobs": {
+    "xmas-snowflake2": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "5a39be03-7eab-4877-993b-41b6e86a8096",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "5a39be03-7eab-4877-993b-41b6e86a8096",
+      "output_dir": "tripo-out\\xmas-snowflake2-5a39be03"
+    }
+  }
+}

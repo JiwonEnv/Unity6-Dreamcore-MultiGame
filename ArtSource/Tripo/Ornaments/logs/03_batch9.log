@@ -1,0 +1,116 @@
+[   0.3s] running 9 job(s), concurrency 3
+[   0.9s] model: P1-20260311 (explicit --model)
+[   0.9s] model: P1-20260311 (explicit --model)
+[   1.0s] model: P1-20260311 (explicit --model)
+[   1.4s] task created 565c37b9-2835-482f-ad03-bcf80f81227b (@orn-snowman)
+[   1.4s] text_to_model · queued
+[   1.5s] task created 77e76c70-8703-4295-9c70-7a71459883e6 (@orn-ball-2)
+[   1.5s] text_to_model · queued
+[   1.7s] task created 7fa0aa84-c31f-4d58-97b5-4732ec77866e (@orn-gingerbread)
+[   1.7s] text_to_model · queued
+[   6.9s] text_to_model · running 10% · 565c37b9
+[   6.9s] text_to_model · running 10% · 77e76c70
+[   7.2s] text_to_model · running 9% · 7fa0aa84
+[  12.0s] text_to_model · running 18% · 77e76c70
+[  12.1s] text_to_model · running 18% · 565c37b9
+[  12.3s] text_to_model · running 17% · 7fa0aa84
+[  19.3s] text_to_model · running 29% · 77e76c70
+[  19.4s] text_to_model · running 29% · 565c37b9
+[  19.6s] text_to_model · running 29% · 7fa0aa84
+[  30.0s] text_to_model · running 46% · 77e76c70
+[  30.0s] text_to_model · running 47% · 565c37b9
+[  30.4s] text_to_model · running 45% · 7fa0aa84
+[  45.8s] text_to_model · running 72% · 565c37b9
+[  45.8s] text_to_model · running 72% · 77e76c70
+[  46.1s] text_to_model · running 70% · 7fa0aa84
+[  69.2s] text_to_model · success 100% · 77e76c70
+[  69.2s] [32m✓[39m text_to_model · 77e76c70-8703-4295-9c70-7a71459883e6 · 40 credits
+[  69.2s] downloading artifacts…
+[  69.2s] text_to_model · success 100% · 565c37b9
+[  69.2s] [32m✓[39m text_to_model · 565c37b9-2835-482f-ad03-bcf80f81227b · 40 credits
+[  69.2s] downloading artifacts…
+[  69.5s] text_to_model · success 100% · 7fa0aa84
+[  69.5s] [32m✓[39m text_to_model · 7fa0aa84-c31f-4d58-97b5-4732ec77866e · 40 credits
+[  69.5s] downloading artifacts…
+[  71.5s] [32m✓[39m artifacts saved to tripo-out\orn-gingerbread-7fa0aa84
+[  71.5s] [32m✓ [orn-gingerbread] done → tripo-out\orn-gingerbread-7fa0aa84[39m
+[  71.7s] model: P1-20260311 (explicit --model)
+[  71.8s] [32m✓[39m artifacts saved to tripo-out\orn-snowman-565c37b9
+[  71.8s] [32m✓ [orn-snowman] done → tripo-out\orn-snowman-565c37b9[39m
+[  72.0s] model: P1-20260311 (explicit --model)
+[  72.1s] [32m✓[39m artifacts saved to tripo-out\orn-ball-2-77e76c70
+[  72.1s] [32m✓ [orn-ball] done → tripo-out\orn-ball-2-77e76c70[39m
+[  72.2s] task created 8b270937-2c52-4eeb-a3c4-ac928be47b8a (@orn-candycane)
+[  72.2s] text_to_model · queued
+[  72.2s] model: P1-20260311 (explicit --model)
+[  72.7s] task created 3d387d8a-ac9f-4a06-8849-7a9a66a902e9 (@orn-bell)
+[  72.7s] text_to_model · queued
+[  72.9s] task created 4f2e207c-20f5-47e5-be2e-c5f41ad4740c (@orn-gift)
+[  72.9s] text_to_model · queued
+[  78.1s] text_to_model · running 15% · 8b270937
+[  78.2s] text_to_model · running 20% · 3d387d8a
+[  78.4s] text_to_model · running 9% · 4f2e207c
+[  83.2s] text_to_model · running 27% · 8b270937
+[  83.3s] text_to_model · running 39% · 3d387d8a
+[  83.4s] text_to_model · running 19% · 4f2e207c
+[  90.5s] text_to_model · running 45% · 8b270937
+[  90.6s] text_to_model · running 70% · 3d387d8a
+[  90.7s] text_to_model · running 31% · 4f2e207c
+[ 101.3s] text_to_model · running 99% · 3d387d8a
+[ 101.3s] text_to_model · running 68% · 8b270937
+[ 101.5s] text_to_model · running 48% · 4f2e207c
+[ 117.0s] text_to_model · success 100% · 3d387d8a
+[ 117.0s] [32m✓[39m text_to_model · 3d387d8a-ac9f-4a06-8849-7a9a66a902e9 · 40 credits
+[ 117.0s] downloading artifacts…
+[ 117.1s] text_to_model · success 100% · 8b270937
+[ 117.1s] [32m✓[39m text_to_model · 8b270937-2c52-4eeb-a3c4-ac928be47b8a · 40 credits
+[ 117.1s] downloading artifacts…
+[ 117.3s] text_to_model · running 73% · 4f2e207c
+[ 119.1s] [32m✓[39m artifacts saved to tripo-out\orn-candycane-8b270937
+[ 119.1s] [32m✓ [orn-candycane] done → tripo-out\orn-candycane-8b270937[39m
+[ 119.3s] model: P1-20260311 (explicit --model)
+[ 119.6s] [32m✓[39m artifacts saved to tripo-out\orn-bell-3d387d8a
+[ 119.6s] [32m✓ [orn-bell] done → tripo-out\orn-bell-3d387d8a[39m
+[ 119.7s] model: P1-20260311 (explicit --model)
+[ 120.1s] task created d7606cb3-a09e-440b-a814-b0f89d01a608 (@orn-pinecone)
+[ 120.1s] text_to_model · queued
+[ 120.2s] task created c9272a50-1ba8-4fab-8a70-e05b2afd3bf0 (@orn-tree)
+[ 120.2s] text_to_model · queued
+[ 125.5s] text_to_model · running 7% · d7606cb3
+[ 125.6s] text_to_model · running 7% · c9272a50
+[ 130.6s] text_to_model · running 13% · d7606cb3
+[ 130.7s] text_to_model · running 13% · c9272a50
+[ 138.0s] text_to_model · running 20% · d7606cb3
+[ 138.0s] text_to_model · running 20% · c9272a50
+[ 140.3s] text_to_model · success 100% · 4f2e207c
+[ 140.3s] [32m✓[39m text_to_model · 4f2e207c-20f5-47e5-be2e-c5f41ad4740c · 40 credits
+[ 140.3s] downloading artifacts…
+[ 143.0s] [32m✓[39m artifacts saved to tripo-out\orn-gift-4f2e207c
+[ 143.0s] [32m✓ [orn-gift] done → tripo-out\orn-gift-4f2e207c[39m
+[ 143.2s] model: P1-20260311 (explicit --model)
+[ 144.1s] task created b1e82cc3-7afb-4c52-a8f7-e9bce4c8b61a (@orn-stocking)
+[ 144.1s] text_to_model · queued
+[ 148.2s] text_to_model · running 31% · d7606cb3
+[ 148.5s] text_to_model · running 32% · c9272a50
+[ 149.5s] text_to_model · running 9% · b1e82cc3
+[ 154.6s] text_to_model · running 16% · b1e82cc3
+[ 162.0s] text_to_model · running 25% · b1e82cc3
+[ 163.6s] text_to_model · running 49% · d7606cb3
+[ 163.9s] text_to_model · running 49% · c9272a50
+[ 172.7s] text_to_model · running 40% · b1e82cc3
+[ 186.9s] text_to_model · success 100% · d7606cb3
+[ 186.9s] [32m✓[39m text_to_model · d7606cb3-a09e-440b-a814-b0f89d01a608 · 40 credits
+[ 186.9s] downloading artifacts…
+[ 187.2s] text_to_model · success 100% · c9272a50
+[ 187.2s] [32m✓[39m text_to_model · c9272a50-1ba8-4fab-8a70-e05b2afd3bf0 · 40 credits
+[ 187.2s] downloading artifacts…
+[ 188.0s] text_to_model · success 100% · b1e82cc3
+[ 188.0s] [32m✓[39m text_to_model · b1e82cc3-7afb-4c52-a8f7-e9bce4c8b61a · 40 credits
+[ 188.0s] downloading artifacts…
+[ 189.5s] [32m✓[39m artifacts saved to tripo-out\orn-stocking-b1e82cc3
+[ 189.5s] [32m✓ [orn-stocking] done → tripo-out\orn-stocking-b1e82cc3[39m
+[ 189.6s] [32m✓[39m artifacts saved to tripo-out\orn-pinecone-d7606cb3
+[ 189.6s] [32m✓ [orn-pinecone] done → tripo-out\orn-pinecone-d7606cb3[39m
+[ 189.7s] [32m✓[39m artifacts saved to tripo-out\orn-tree-c9272a50
+[ 189.7s] [32m✓ [orn-tree] done → tripo-out\orn-tree-c9272a50[39m
+[ 189.7s] {"total":9,"success":9,"failed":0,"needs_attention":0,"state_file":"E:\\Project\\Unity6-Dreamcore-Multigame\\ArtSource\\Tripo\\Ornaments\\batch9.yaml.state.json","jobs":{"orn-ball":{"status":"success","attempts":1,"tasks":[{"task_id":"77e76c70-8703-4295-9c70-7a71459883e6","type":"text_to_model"}],"task_id":"77e76c70-8703-4295-9c70-7a71459883e6","output_dir":"tripo-out\\orn-ball-2-77e76c70"},"orn-snowman":{"status":"success","attempts":1,"tasks":[{"task_id":"565c37b9-2835-482f-ad03-bcf80f81227b","type":"text_to_model"}],"task_id":"565c37b9-2835-482f-ad03-bcf80f81227b","output_dir":"tripo-out\\orn-snowman-565c37b9"},"orn-gingerbread":{"status":"success","attempts":1,"tasks":[{"task_id":"7fa0aa84-c31f-4d58-97b5-4732ec77866e","type":"text_to_model"}],"task_id":"7fa0aa84-c31f-4d58-97b5-4732ec77866e","output_dir":"tripo-out\\orn-gingerbread-7fa0aa84"},"orn-candycane":{"status":"success","attempts":1,"tasks":[{"task_id":"8b270937-2c52-4eeb-a3c4-ac928be47b8a","type":"text_to_model"}],"task_id":"8b270937-2c52-4eeb-a3c4-ac928be47b8a","output_dir":"tripo-out\\orn-candycane-8b270937"},"orn-bell":{"status":"success","attempts":1,"tasks":[{"task_id":"3d387d8a-ac9f-4a06-8849-7a9a66a902e9","type":"text_to_model"}],"task_id":"3d387d8a-ac9f-4a06-8849-7a9a66a902e9","output_dir":"tripo-out\\orn-bell-3d387d8a"},"orn-gift":{"status":"success","attempts":1,"tasks":[{"task_id":"4f2e207c-20f5-47e5-be2e-c5f41ad4740c","type":"text_to_model"}],"task_id":"4f2e207c-20f5-47e5-be2e-c5f41ad4740c","output_dir":"tripo-out\\orn-gift-4f2e207c"},"orn-pinecone":{"status":"success","attempts":1,"tasks":[{"task_id":"d7606cb3-a09e-440b-a814-b0f89d01a608","type":"text_to_model"}],"task_id":"d7606cb3-a09e-440b-a814-b0f89d01a608","output_dir":"tripo-out\\orn-pinecone-d7606cb3"},"orn-tree":{"status":"success","attempts":1,"tasks":[{"task_id":"c9272a50-1ba8-4fab-8a70-e05b2afd3bf0","type":"text_to_model"}],"task_id":"c9272a50-1ba8-4fab-8a70-e05b2afd3bf0","output_dir":"tripo-out\\orn-tree-c9272a50"},"orn-stocking":{"status":"success","attempts":1,"tasks":[{"task_id":"b1e82cc3-7afb-4c52-a8f7-e9bce4c8b61a","type":"text_to_model"}],"task_id":"b1e82cc3-7afb-4c52-a8f7-e9bce4c8b61a","output_dir":"tripo-out\\orn-stocking-b1e82cc3"}}}

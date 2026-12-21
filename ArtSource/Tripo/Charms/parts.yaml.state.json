@@ -1,0 +1,40 @@
+{
+  "jobs": {
+    "part-ring": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "aeb5effa-0be8-4f69-9910-499434849724",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "aeb5effa-0be8-4f69-9910-499434849724",
+      "output_dir": "tripo-out\\part-ring-aeb5effa"
+    },
+    "part-pin": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "67339a04-4545-43d7-802d-f278029a3eab",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "67339a04-4545-43d7-802d-f278029a3eab",
+      "output_dir": "tripo-out\\part-pin-67339a04"
+    },
+    "part-loop": {
+      "status": "success",
+      "attempts": 1,
+      "tasks": [
+        {
+          "task_id": "2b601949-1379-42e9-968f-814cc67c32d4",
+          "type": "text_to_model"
+        }
+      ],
+      "task_id": "2b601949-1379-42e9-968f-814cc67c32d4",
+      "output_dir": "tripo-out\\part-loop-2b601949"
+    }
+  }
+}
