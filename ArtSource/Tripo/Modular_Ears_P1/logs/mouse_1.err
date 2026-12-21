@@ -1,0 +1,21 @@
+[1m── Plan ──────────────────────────[22m
+input: inputs/ears_mouse_front.png inputs/ears_mouse_left.png inputs/ears_mouse_back.png inputs/ears_mouse_right.png
+model: P1-20260311[2m — explicit --model[22m
+steps:
+  1. multiview-to-model  [2mPOST /v3/generation/multiview-to-model[22m — generate a 3D model from multiple views
+[2m     texture=true pbr=true face_limit=1500 model="P1-20260311"[22m
+deliverables: GLB
+cost impact:
+  · cost not estimated (not zero credits); notes below are cost impacts only; check regional official pricing and balance before running
+[1m──────────────────────────────────[22m
+model: P1-20260311 (explicit --model)
+task created 3624a384-4085-4d61-bfc3-b6581ba6ee6b (@ears-mouse-1)
+multiview_to_model · queued
+multiview_to_model · running 17% · 3624a384
+multiview_to_model · running 31% · 3624a384
+multiview_to_model · running 51% · 3624a384
+multiview_to_model · running 81% · 3624a384
+multiview_to_model · success 100% · 3624a384
+[32m✓[39m multiview_to_model · 3624a384-4085-4d61-bfc3-b6581ba6ee6b · 50 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to out\mouse_1\tripo-out\ears-mouse-1-3624a384

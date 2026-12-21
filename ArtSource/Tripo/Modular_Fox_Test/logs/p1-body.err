@@ -1,0 +1,21 @@
+[1m── Plan ──────────────────────────[22m
+input: inputs/body_noeyes_front.png inputs/body_noeyes_left.png inputs/body_noeyes_back.png inputs/body_noeyes_right.png
+model: P1-20260311[2m — explicit --model[22m
+steps:
+  1. multiview-to-model  [2mPOST /v3/generation/multiview-to-model[22m — generate a 3D model from multiple views
+[2m     texture=true pbr=true face_limit=3000 model="P1-20260311"[22m
+deliverables: GLB
+cost impact:
+  · cost not estimated (not zero credits); notes below are cost impacts only; check regional official pricing and balance before running
+[1m──────────────────────────────────[22m
+model: P1-20260311 (explicit --model)
+task created dd836ca8-74f6-472a-b0cd-53a8e3e0ff89 (@fox-body-p1)
+multiview_to_model · queued
+multiview_to_model · running 15% · dd836ca8
+multiview_to_model · running 27% · dd836ca8
+multiview_to_model · running 44% · dd836ca8
+multiview_to_model · running 70% · dd836ca8
+multiview_to_model · success 100% · dd836ca8
+[32m✓[39m multiview_to_model · dd836ca8-74f6-472a-b0cd-53a8e3e0ff89 · 50 credits
+downloading artifacts…
+[32m✓[39m artifacts saved to out\p1-body\tripo-out\fox-body-p1-dd836ca8

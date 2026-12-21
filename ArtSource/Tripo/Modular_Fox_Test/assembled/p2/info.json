@@ -1,0 +1,57 @@
+{
+ "set": "p2",
+ "src": {
+  "body": "p2",
+  "outfit": "p2",
+  "ears": "p2",
+  "button": "p2"
+ },
+ "body_open_edges": [
+  95,
+  68
+ ],
+ "body_scale": [
+  0.86,
+  0.861,
+  0.862
+ ],
+ "hood_scale": [
+  0.675,
+  0.577,
+  0.672
+ ],
+ "jacket_scale": [
+  0.511,
+  0.503,
+  0.557
+ ],
+ "sleeve_shift_mm": [
+  6.0,
+  18.1
+ ],
+ "hood_clip_before": {
+  "inside_pct": 2.27,
+  "deepest_mm": 25.9
+ },
+ "hood_clip_after": {
+  "inside_pct": 0.6,
+  "deepest_mm": 16.3
+ },
+ "jacket_clip_before": {
+  "inside_pct": 30.32,
+  "deepest_mm": 44.4
+ },
+ "jacket_clip_after": {
+  "inside_pct": 2.48,
+  "deepest_mm": 24.7
+ },
+ "Buttons_tint_faces_pct": 86.9,
+ "Outfit_tint_faces_pct": 61.7,
+ "Ears_tint_faces_pct": 95.2,
+ "tris": {
+  "Body": 2932,
+  "Outfit": 5225,
+  "Ears_Fox": 1568,
+  "Buttons": 1834
+ }
+}

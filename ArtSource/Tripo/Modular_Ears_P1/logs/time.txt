@@ -1,0 +1,7 @@
+start 2026-12-21 19:50:24
+monkey_1 rc=0 51s
+mouse_1 rc=0 51s
+bear_1 rc=0 74s
+rabbit_1 rc=0 75s
+fox_1 rc=0 76s
+end 2026-12-21 19:51:40

@@ -1,0 +1,12 @@
+{
+ "fox_tris": 1430,
+ "bear_tris": 1434,
+ "rabbit_tris": 1520,
+ "monkey_tris": 1472,
+ "mouse_tris": 1448,
+ "base_tris": {
+  "Body": 2932,
+  "Buttons": 1836,
+  "Outfit": 5326
+ }
+}
