@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -86,9 +87,12 @@ namespace DreamMovers
             }
             if (failures == 0)
             {
+                yield return TakeAlong();
                 yield return EnterDream("DMQuest_StainedManor");
                 yield return Capture("stained_manor");
+                yield return UseEquipment();
                 yield return LoseRound("result_failure");
+                Check(Stock(Gear<DMCartEffect>()) == 0 && Stock(Gear<DMLampEffect>()) == 1, "failure_loses_the_cart_not_the_lamp");
                 yield return BackToWorkshop("after_failure");
             }
             if (failures == 0)
@@ -171,6 +175,78 @@ namespace DreamMovers
             DMDoll.Local.OwnerSetPitch(25f);
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("store_room");
+        }
+
+        static List<DMEquipmentData> Goods => DMWorkshop.Instance.Rules.equipment.items;
+
+        static int Gear<T>() where T : DMEquipmentEffect => Goods.FindIndex(g => g.effect is T);
+
+        static int Stock(int item) => DMWorkshop.Instance.CountOf(Goods[item]);
+
+        static void AddToStock(int item)
+        {
+            DMWorkshop.Instance.DebugBook.Save.equipment.Add(new DMSavedEquipment { key = Goods[item].name, count = 1 });
+            DMWorkshop.Instance.DebugCommit();
+        }
+
+        /// <summary>A lamp and a cart from the shelf, with its own buttons.</summary>
+        IEnumerator TakeAlong()
+        {
+            AddToStock(Gear<DMLampEffect>());
+            AddToStock(Gear<DMCartEffect>());
+            yield return StandAt(FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.InstanceID).First(s => s.Kind == DMStationKind.Equipment));
+            yield return Press();
+            DMStationScreens.Instance.Panel.Page.PressSecond(Gear<DMLampEffect>());
+            DMStationScreens.Instance.Panel.Page.PressSecond(Gear<DMCartEffect>());
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(DMDoll.Local.Equipment.Find<DMLampEffect>() != null && DMDoll.Local.Equipment.Find<DMCartEffect>() != null, "take_equipment_along");
+            yield return Capture("equipment_taken");
+            DMStationScreens.Instance.Close();
+        }
+
+        static IEnumerator UseSlot(int slot)
+        {
+            DMDoll.Local.ScriptedInput = new DMDollInput { UseSlot = slot };
+            yield return null;
+            DMDoll.Local.ScriptedInput = new DMDollInput();
+            yield return new WaitForSeconds(0.6f);
+        }
+
+        IEnumerator UseEquipment()
+        {
+            DMDoll doll = DMDoll.Local;
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+            Transform start = DMGameMode.Instance.Generator.transform;
+            doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), start.eulerAngles.y);
+            doll.OwnerSetPitch(15f);
+            yield return new WaitForSeconds(0.3f);
+            int lamp = doll.Equipment.Item(0).effect is DMLampEffect ? 1 : 2;
+            yield return UseSlot(lamp);
+            Check(doll.GetComponent<DMDollLamp>().IsShining, "lamp_shines");
+            yield return Capture("lamp");
+            yield return UseSlot(3 - lamp);
+            DMCart cart = DMValuable.All.OfType<DMCart>().FirstOrDefault();
+            Check(cart != null, "cart_stands_there");
+            if (cart != null)
+            {
+                DMValuable load = DMValuable.All.Where(v => v.CanExtract && v.MassKg <= 1f).First();
+                load.Body.linearVelocity = Vector3.zero;
+                load.Body.position = cart.transform.position + Vector3.up * 0.3f;
+                load.transform.position = load.Body.position;
+                Physics.SyncTransforms();
+                yield return new WaitForSeconds(0.6f);
+                Check(cart.LoadCount == 1, "cart_holds_the_load");
+                yield return Capture("cart");
+            }
+            AddToStock(Gear<DMDecoyEffect>());
+            DMLoadouts.Instance.ServerToggle(doll.OwnerClientId, Gear<DMLampEffect>());
+            DMLoadouts.Instance.ServerToggle(doll.OwnerClientId, Gear<DMDecoyEffect>());
+            yield return UseSlot(lamp);
+            Check(FindFirstObjectByType<DMDecoy>() != null, "decoy_is_thrown");
+            yield return Capture("decoy");
         }
 
         IEnumerator SellAndRepair()
