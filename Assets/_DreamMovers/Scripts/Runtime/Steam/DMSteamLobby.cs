@@ -279,12 +279,12 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>Host: tell the lobby where the room is, so friends who accept an invite know whether to come in or wait.</summary>
-        public static void SetPhase(bool inWaitingRoom)
+        /// <summary>Host: tell the lobby whether the room takes players now, so friends know whether to come in or wait.</summary>
+        public static void SetPhase(bool open)
         {
             if (current.HasValue && DMSteam.IsReady && current.Value.IsOwnedBy(SteamClient.SteamId))
             {
-                current.Value.SetData(PhaseKey, inWaitingRoom ? PhaseWaiting : PhasePlaying);
+                current.Value.SetData(PhaseKey, open ? PhaseWaiting : PhasePlaying);
             }
         }
 
@@ -318,7 +318,8 @@ namespace DreamMovers
         /// Player: the host refused us because a dream had started meanwhile. Keep the lobby seat and wait for the
         /// waiting room again instead of leaving. False when there is no lobby to wait in.
         /// </summary>
-        public static bool WaitAgainFor(ulong host)
+        /// <param name="dropped">The connection broke instead: go straight back in if the host is in the waiting room.</param>
+        public static bool WaitAgainFor(ulong host, bool dropped = false)
         {
             if (!current.HasValue || host == 0 || !DMSteam.IsReady)
             {
@@ -326,8 +327,8 @@ namespace DreamMovers
             }
             waitingForHost = host;
             // Only a change of the lobby's data says the host is back: what it reads now may be from before the dream.
-            hostIsBack = false;
-            Debug.Log("[DreamMovers] a dream started first: waiting in the Steam lobby again");
+            hostIsBack = dropped && current.Value.GetData(PhaseKey) != PhasePlaying;
+            Debug.Log($"[DreamMovers] {(dropped ? "dropped out" : "a dream started first")}: waiting in the Steam lobby");
             return true;
         }
 

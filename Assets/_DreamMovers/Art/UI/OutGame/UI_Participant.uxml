@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Participant.uss" />
+    <ui:VisualElement name="person" class="participant">
+        <ui:VisualElement name="speaking" class="speaking" />
+        <ui:Label name="icon" text="여" class="participant-icon" />
+        <ui:VisualElement class="participant-who">
+            <ui:Label name="name" text="이름 (방장)" class="participant-name" />
+            <ui:Label name="state" text="여우 광대 · 준비" class="participant-state" />
+        </ui:VisualElement>
+        <ui:Label name="ping" text="32ms" class="participant-ping" />
+        <ui:VisualElement name="voice" class="participant-voice">
+            <ui:SliderInt name="volume" low-value="0" high-value="200" value="100" class="participant-volume" />
+            <ui:Toggle name="mute" text="음소거" class="participant-mute" />
+        </ui:VisualElement>
+        <ui:Button name="kick" text="내보내기" class="participant-kick" />
+    </ui:VisualElement>
+    <ui:Button name="empty" text="초대 대기" class="participant-empty" />
+</ui:UXML>

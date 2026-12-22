@@ -1,0 +1,36 @@
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>How voices sound in the dream (every number of the voice chat).</summary>
+    [CreateAssetMenu(menuName = "Dream Movers/Voice Settings (음성)", fileName = "DMVoiceSettings_New")]
+    public class DMVoiceSettings : ScriptableObject
+    {
+        [Header("거리")]
+        [Tooltip("이 거리(m)부터는 들리지 않는다. 방장은 이보다 먼 사람에게 목소리를 보내지도 않는다.")]
+        [Min(1f)] public float maxDistance = 22f;
+        [Tooltip("거리에 따른 크기. 가로 0 = 바로 옆, 1 = 가장 먼 거리.")]
+        public AnimationCurve falloff = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.1f, 1f), new Keyframe(0.45f, 0.35f), new Keyframe(1f, 0f));
+
+        [Header("벽")]
+        [Tooltip("벽 뒤의 목소리를 먹먹하게.")]
+        public bool muffleBehindWalls = true;
+        [Tooltip("벽으로 치는 레이어.")]
+        public LayerMask wallMask = 1;
+        [Range(200f, 8000f)] public float muffledCutoff = 1200f;
+
+        [Header("잡힌 사람 (솜뭉치)")]
+        [Tooltip("솜뭉치가 되어도 말소리가 들린다.")]
+        public bool downedCanTalk = true;
+
+        [Header("끊김 막기")]
+        [Tooltip("재생하기 전에 모아 두는 시간(초). 길면 덜 끊기고 늦게 들린다.")]
+        [Range(0.02f, 0.5f)] public float bufferSeconds = 0.1f;
+        [Tooltip("이보다 많이 밀리면(초) 오래된 소리를 버리고 따라잡는다.")]
+        [Range(0.1f, 2f)] public float maxBufferSeconds = 0.4f;
+
+        [Header("말하는 중 표시")]
+        [Tooltip("이보다 크면 말하는 중으로 본다.")]
+        [Range(0.001f, 0.2f)] public float speakingLevel = 0.01f;
+    }
+}

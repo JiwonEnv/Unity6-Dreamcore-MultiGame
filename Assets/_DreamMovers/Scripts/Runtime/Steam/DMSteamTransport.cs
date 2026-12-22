@@ -276,7 +276,17 @@ namespace DreamMovers
             InvokeOnTransportEvent(NetworkEvent.Data, connection.Id, Copy(data, size), Time.realtimeSinceStartup);
         }
 
-        /// <summary>Host: the Steam account behind a Netcode client id (0 when unknown).</summary>
-        public ulong SteamIdFor(ulong clientId) => clients.TryGetValue(clientId, out Client client) ? client.SteamId.Value : 0;
+        /// <summary>Host: this Steam account has a connection to us (Steam itself vouches for who it is).</summary>
+        public bool IsConnectedAccount(ulong steamId)
+        {
+            foreach (Client client in clients.Values)
+            {
+                if (client.SteamId.Value == steamId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

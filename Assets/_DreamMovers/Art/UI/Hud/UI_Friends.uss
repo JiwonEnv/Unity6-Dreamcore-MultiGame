@@ -1,0 +1,11 @@
+@import url("UI_Palette.uss");
+
+/* 왼쪽 아래: 지금 말하는 사람. 오른쪽 위: 연결 안내. 색은 UI_Palette.uss에서 바꾼다. */
+.speakers { position: absolute; left: 24px; bottom: 24px; flex-direction: row; align-items: center; padding: 6px 14px; }
+.speaker-dot { width: 14px; height: 14px; border-radius: 7px; margin-right: 10px; background-color: var(--dm-good); }
+.speaker-names { font-size: var(--dm-size-body); color: var(--dm-ink); }
+/* 화면 맨 아래 가운데: 인원. 설정 > 그래픽에서 끌 수 있다. */
+.room-bar { position: absolute; left: 0; right: 0; bottom: 6px; align-items: center; }
+.room-count { font-size: var(--dm-size-small); color: var(--dm-label); background-color: var(--dm-shade); padding: 2px 12px; border-radius: 6px; }
+.notice { position: absolute; right: 24px; top: 24px; padding: 6px 14px; border-radius: 8px; background-color: var(--dm-shade); }
+.notice-text { font-size: var(--dm-size-body); color: var(--dm-label); }

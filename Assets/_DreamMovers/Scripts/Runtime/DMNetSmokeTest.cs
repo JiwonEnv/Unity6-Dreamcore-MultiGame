@@ -9,7 +9,9 @@ namespace DreamMovers
     /// Two-process network check (dev builds and the editor only), started with -dmnettest on both a host (-dmhost) and
     /// a client (-dmclient). The client joins in the waiting room; the host starts the dream once both dolls are there,
     /// freezes the monsters, puts both dolls next to a heavy antique and grabs it; the client's own script aims and grabs
-    /// too. Two holders must lift what one cannot. Then both go back to the waiting room and the host closes the room.
+    /// too. Two holders must lift what one cannot. Then both go back to the waiting room, the client drops out and comes
+    /// back (same character and clothes), and the host closes the room. With -dmkick on both the host sends the client
+    /// away instead. With -dmfakevoice on both, each must hear the other's tone (needs a sound device: not -batchmode).
     /// Both sides log "[DMNetTest] PASS/FAIL" lines and their layout hash, then quit (exit code 1 on any failure).
     /// </summary>
     public class DMNetSmokeTest : MonoBehaviour
@@ -78,6 +80,7 @@ namespace DreamMovers
             DMSettings.Current.character = -1;
             DMSettings.Current.outfit = -1;
             DMSettings.Current.hat = -1;
+            DMSettings.Current.voiceMode = DMVoiceMode.AlwaysOn;
             yield return new WaitUntil(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening);
             yield return NetworkManager.Singleton.IsServer ? RunHost() : RunClient();
             Debug.Log($"[DMNetTest] {(failures == 0 ? "ALL PASSED" : "FAILED")}, {failures} failure(s)");
@@ -92,6 +95,39 @@ namespace DreamMovers
             {
                 yield return null;
             }
+        }
+
+        /// <summary>With the pretend microphones: the other player's tone comes out here.</summary>
+        IEnumerator CheckHears(ulong clientId, string name)
+        {
+            if (!DMArgs.Has("dmfakevoice"))
+            {
+                yield break;
+            }
+            yield return WaitFor(() => DMVoiceChat.Instance != null && DMVoiceChat.Instance.IsSpeaking(clientId), 10f);
+            Check(DMVoiceChat.Instance != null && DMVoiceChat.Instance.IsSpeaking(clientId), name);
+        }
+
+        /// <summary>-dmnetshots=FOLDER: what only shows with a second player (who is speaking, the people on the pause screen).</summary>
+        static IEnumerator Shots()
+        {
+            if (!DMArgs.TryGet("dmnetshots=", out string folder) || DMOutGameUI.Instance == null)
+            {
+                yield break;
+            }
+            System.IO.Directory.CreateDirectory(folder);
+            yield return Shot(folder, "01_speaking");
+            DMOutGameUI.Instance.OpenPause();
+            yield return Shot(folder, "02_pause_people");
+            DMOutGameUI.Instance.Show(DMOutGameScreen.None);
+        }
+
+        static IEnumerator Shot(string folder, string name)
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, name + ".png"));
+            yield return new WaitForSecondsRealtime(0.3f);
         }
 
         static DMDoll RemoteDoll => DMDoll.All.FirstOrDefault(d => !d.IsOwner);
@@ -157,6 +193,11 @@ namespace DreamMovers
             Vector3 clientAt = RemoteDoll.transform.position;
             Check(Vector3.Distance(clientAt, origin.TransformPoint(new Vector3(0.8f, 0.05f, 0f))) < 0.3f, "client_movement_syncs_to_host", $"client doll at {clientAt}");
 
+            yield return CheckHears(RemoteDoll.OwnerClientId, "host_hears_client");
+            yield return Shots();
+            bool pinged = DMConnectionWatch.Instance.TryGetPing(RemoteDoll.OwnerClientId, out int ping);
+            Check(pinged, "host_knows_client_ping", $"{ping} ms");
+
             // Host alone first.
             float startY = heavy.transform.position.y;
             Vector3 point = heavy.GetComponentInChildren<Collider>().ClosestPoint(DMDoll.Local.EyePosition);
@@ -176,7 +217,21 @@ namespace DreamMovers
             yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMDoll.Local != null, 30f);
             Check(DMWaitingRoom.Instance != null && RemoteDoll != null && DMGameState.Instance.Players.Count == 2, "both_back_in_waiting_room",
                 $"{(DMGameState.Instance != null ? DMGameState.Instance.Players.Count : 0)} players");
-            yield return new WaitForSeconds(2f);
+            // The client drops out and comes back.
+            yield return WaitFor(() => net.ConnectedClientsIds.Count == 1, 20f);
+            Check(DMGameState.Instance.Players.Count == 1, "client_dropped_out");
+            yield return WaitFor(() => DMWaitingRoom.Instance.CanStart && DMGameState.Instance.Players.Count == 2 && RemoteDoll != null, 30f);
+            Check(DMGameState.Instance.Players.Count == 2 && DMGameState.Instance.EveryoneReady, "client_came_back_ready");
+            yield return new WaitForSeconds(4f);
+            if (DMArgs.Has("dmkick") && RemoteDoll != null)
+            {
+                Check(DMSession.Kick(RemoteDoll.OwnerClientId), "host_kicks_client");
+                yield return WaitFor(() => net.ConnectedClientsIds.Count == 1, 10f);
+                Check(net.ConnectedClientsIds.Count == 1 && DMGameState.Instance.Players.Count == 1, "kicked_client_is_gone");
+                // The client knocks once more meanwhile.
+                yield return new WaitForSeconds(12f);
+                Check(net.ConnectedClientsIds.Count == 1, "kicked_client_stays_out");
+            }
             // Close the room as the pause menu does: players are told, then the network goes.
             DMSession.Leave();
             yield return WaitFor(() => !DMSession.IsClosing && NetworkManager.Singleton == null, 10f);
@@ -251,6 +306,8 @@ namespace DreamMovers
             doll.ScriptedInput = new DMDollInput();
             yield return WaitFor(() => doll.Grab.HeldValuable == heavy, 5f);
             Check(doll.Grab.HeldValuable == heavy, "client_grab_accepted_by_server");
+            yield return CheckHears(NetworkManager.ServerClientId, "client_hears_host");
+            Check(DMConnectionWatch.Instance.TryGetPing(net.LocalClientId, out int ping), "client_knows_its_ping", $"{ping} ms");
             doll.OwnerSetPitch(-25f);
             yield return WaitFor(() => heavy.NumHolders >= 2, 10f);
             Check(heavy.NumHolders == 2, "client_sees_two_holders");
@@ -259,9 +316,32 @@ namespace DreamMovers
             Check(heavy.transform.position.y - startY > 0.2f || heavy.transform.position.y > 0.8f, "client_sees_item_lifted", $"item at y {heavy.transform.position.y:0.00}");
             yield return WaitFor(() => DMWaitingRoom.Instance != null && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 40f);
             Check(DMRoomFlow.InWaitingRoom && DMDoll.Local != null, "client_back_in_waiting_room");
+            yield return new WaitForSeconds(2f);
+            yield return ComeBack(true);
+            Check(DMCharacterSelect.TryGetLocal(out DMPlayerEntry again) && again.Ready && again.Character == picked && again.Outfit == 2 && again.Hat == 1,
+                "back_with_same_character_and_clothes", $"character {again.Character}, outfit {again.Outfit}, hat {again.Hat}");
+            if (DMArgs.Has("dmkick"))
+            {
+                yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
+                Check(DMSession.LastLeaveReason == DMSession.KickedReason, "client_told_it_was_kicked", DMSession.LastLeaveReason ?? "no reason");
+                yield return ComeBack(false);
+                Check(DMSession.LastLeaveReason == DMSession.KickedReason, "kicked_client_is_refused", DMSession.LastLeaveReason ?? "no reason");
+                yield break;
+            }
             // The host ends the test by closing the room; this side must say so, not "connection lost".
             yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
             Check(DMSession.LastLeaveReason == "방장이 방을 닫았습니다", "client_told_host_closed_room", DMSession.LastLeaveReason ?? "no reason");
+        }
+
+        /// <summary>Out of the room (if still in it) and knock again.</summary>
+        static IEnumerator ComeBack(bool welcome)
+        {
+            DMSession.Leave();
+            yield return WaitFor(() => !DMSession.InRoom, 15f);
+            yield return new WaitForSeconds(1f);
+            DMSession.Join("127.0.0.1");
+            yield return WaitFor(() => welcome ? DMDoll.Local != null && DMCharacterSelect.TryGetLocal(out _) : DMSession.LastLeaveReason != null, 30f);
+            yield return new WaitForSeconds(1f);
         }
     }
 }

@@ -9,6 +9,8 @@ namespace DreamMovers
     {
         public ulong ClientId;
         public FixedString64Bytes Name;
+        /// <summary>Their Steam account, 0 in rooms without Steam.</summary>
+        public ulong SteamId;
         /// <summary>Index into <see cref="DMCharacters.All"/>; no two players share one.</summary>
         public byte Character;
         /// <summary>Color set of the clothes, 0..<see cref="DMCharacters.OutfitCount"/>-1 (waiting room wardrobe).</summary>
@@ -27,6 +29,7 @@ namespace DreamMovers
         {
             serializer.SerializeValue(ref ClientId);
             serializer.SerializeValue(ref Name);
+            serializer.SerializeValue(ref SteamId);
             serializer.SerializeValue(ref Character);
             serializer.SerializeValue(ref Outfit);
             serializer.SerializeValue(ref Hat);
@@ -34,7 +37,7 @@ namespace DreamMovers
             serializer.SerializeValue(ref ChooseUntil);
         }
 
-        public bool Equals(DMPlayerEntry other) => ClientId == other.ClientId && Name.Equals(other.Name) && Character == other.Character
+        public bool Equals(DMPlayerEntry other) => ClientId == other.ClientId && SteamId == other.SteamId && Name.Equals(other.Name) && Character == other.Character
             && Outfit == other.Outfit && Hat == other.Hat && Ready == other.Ready && ChooseUntil.Equals(other.ChooseUntil);
 
         public override bool Equals(object obj) => obj is DMPlayerEntry other && Equals(other);

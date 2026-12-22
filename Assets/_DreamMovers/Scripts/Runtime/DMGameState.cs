@@ -39,6 +39,7 @@ namespace DreamMovers
         /// <summary>Dolls at the escape point, and how many have to be (everyone still on their feet).</summary>
         readonly NetworkVariable<byte> escapeInside = new NetworkVariable<byte>();
         readonly NetworkVariable<byte> escapeNeeded = new NetworkVariable<byte>();
+        readonly NetworkVariable<byte> roomSize = new NetworkVariable<byte>(DMSession.MaxRoomSize);
         /// <summary>Solo pause: the server time the clock stands at, 0 while it runs. Not synced: nobody else is in the room.</summary>
         double clockHeldAt;
 
@@ -46,6 +47,8 @@ namespace DreamMovers
         public const float ChooseSeconds = 60f;
 
         public int CollectedValue => collectedValue.Value;
+        /// <summary>How many people fit in this room (chosen when it was made).</summary>
+        public int RoomSize => roomSize.Value;
         public int BrokenValue => brokenValue.Value;
         public DMRoundState RoundState => roundState.Value;
         public NetworkList<DMObjectiveProgress> Objectives => objectives;
@@ -111,6 +114,7 @@ namespace DreamMovers
             Instance = this;
             if (IsServer)
             {
+                roomSize.Value = (byte)DMSession.MaxPlayers;
                 NetworkManager.OnClientConnectedCallback += AddPlayer;
                 NetworkManager.OnClientDisconnectCallback += RemovePlayer;
                 foreach (ulong clientId in NetworkManager.ConnectedClientsIds)
@@ -152,12 +156,20 @@ namespace DreamMovers
             // Everyone gets a free character at once (no two alike), then picks another in the waiting room if they like.
             // A room holds at most as many players as there are characters, so one is always free.
             int character = Mathf.Max(0, DMCharacters.FirstFree(c => OwnerOf(c) != NoOwner));
+            ulong steamId = DMSession.SteamIdFor(clientId);
+            // Someone who dropped out gets their clothes back, and their character unless another player took it meanwhile
+            // (then they choose again).
+            bool known = DMSession.Memory.TryRecall(DMRoomMemory.KeyFor(steamId, DMSession.NameFor(clientId)), out DMPlayerEntry before);
+            bool back = known && OwnerOf(before.Character) == NoOwner;
             players.Add(new DMPlayerEntry
             {
                 ClientId = clientId,
                 Name = fixedName,
-                Character = (byte)character,
-                Ready = false,
+                SteamId = steamId,
+                Character = back ? before.Character : (byte)character,
+                Outfit = known ? before.Outfit : (byte)0,
+                Hat = known ? before.Hat : (byte)0,
+                Ready = back,
                 ChooseUntil = DMNet.ServerTime + ChooseSeconds
             });
         }
@@ -191,6 +203,7 @@ namespace DreamMovers
             {
                 if (players[i].ClientId == clientId)
                 {
+                    DMSession.Memory.Remember(DMRoomMemory.KeyFor(players[i].SteamId, players[i].Name.ToString()), players[i], !DMRoomFlow.InWaitingRoom);
                     players.RemoveAt(i);
                 }
             }
@@ -365,6 +378,7 @@ namespace DreamMovers
         /// <summary>Server: back in the waiting room. No map, so no seed: a dream scene opened next waits for its new one.</summary>
         public void EnterWaiting()
         {
+            DMSession.Memory.RoundEnded();
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             objectives.Clear();

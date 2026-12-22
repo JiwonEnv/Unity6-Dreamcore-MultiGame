@@ -62,11 +62,11 @@ namespace DreamMovers
         TextField nicknameField;
         DropdownField maxPlayersField;
         DropdownField visibilityField;
+        Toggle joinDuringRoundField;
         Label pauseKeys;
-        Button inviteButton;
         DMCharacterSelectView characterSelectView;
         DMOutfitView outfitView;
-        Label pausePlayers;
+        DMParticipantList participants;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
         DMOutGameScreen settingsReturn = DMOutGameScreen.Menu;
@@ -218,6 +218,7 @@ namespace DreamMovers
                 visibilityField.choices = new List<string> { "친구만", "초대만" };
                 visibilityField.index = 0;
             }
+            joinDuringRoundField = create?.Q<Toggle>("join-during-round");
             OnClick(create, "back", () => Show(DMOutGameScreen.Menu));
             OnClick(create, "create", CreateRoom);
 
@@ -229,12 +230,10 @@ namespace DreamMovers
 
             // Pause
             pauseKeys = pause?.Q<Label>("keys");
-            pausePlayers = pause?.Q<Label>("players");
+            participants = pause != null ? new DMParticipantList(pause, AskKick) : null;
             OnClick(pause, "resume", Resume);
             OnClick(pause, "settings", () => OpenSettings(DMOutGameScreen.Pause));
             OnClick(pause, "show-keys", ToggleKeyList);
-            OnClick(pause, "invite", DMSteamLobby.OpenInvite);
-            inviteButton = pause?.Q<Button>("invite");
             OnClick(pause, "leave", AskLeave);
 
             // Character select (the clowns themselves are on the waiting room's stage)
@@ -378,9 +377,7 @@ namespace DreamMovers
                         SetVisible(pauseKeys, false);
                     }
                     SetText(screens[screen], "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 꿈도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
-                    // Only rooms with a Steam lobby can invite (not solo, not dev rooms by address).
-                    SetVisible(inviteButton, DMSteamLobby.CanInvite);
-                    RefreshPlayers();
+                    participants?.Refresh();
                     break;
                 case DMOutGameScreen.CharacterSelect:
                     characterSelectView?.Open();
@@ -477,7 +474,7 @@ namespace DreamMovers
             int players = maxPlayersField != null && maxPlayersField.index >= 0 ? maxPlayersField.index + 2 : DMSession.MaxRoomSize;
             bool inviteOnly = visibilityField != null && visibilityField.index == 1;
             Show(DMOutGameScreen.None);
-            DMSession.HostWithFriends(players, inviteOnly);
+            DMSession.HostWithFriends(players, inviteOnly, joinDuringRoundField != null && joinDuringRoundField.value);
         }
 
         void OpenSteamFriends()
@@ -552,34 +549,9 @@ namespace DreamMovers
             }
         }
 
-        void RefreshPlayers()
+        void AskKick(ulong clientId, string name)
         {
-            if (pausePlayers == null)
-            {
-                return;
-            }
-            DMGameState state = DMGameState.Instance;
-            if (state == null)
-            {
-                pausePlayers.text = string.Empty;
-                return;
-            }
-            var lines = new StringBuilder();
-            NetworkManager net = NetworkManager.Singleton;
-            foreach (DMPlayerEntry entry in state.Players)
-            {
-                lines.Append(entry.Name.ToString()).Append(" · ").Append(DMCharacters.Get(entry.Character).Name);
-                if (entry.ClientId == NetworkManager.ServerClientId)
-                {
-                    lines.Append(" (방장)");
-                }
-                if (net != null && entry.ClientId == net.LocalClientId)
-                {
-                    lines.Append(" (나)");
-                }
-                lines.Append('\n');
-            }
-            pausePlayers.text = lines.ToString().TrimEnd();
+            ShowPopup("내보내기", $"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.", "내보내기", () => DMSession.Kick(clientId), "취소", null);
         }
 
         /// <summary>The player pressed the interact key at the waiting room's wardrobe.</summary>
@@ -660,8 +632,11 @@ namespace DreamMovers
             UpdateCharacterSelect(inRoom);
             if (current == DMOutGameScreen.Pause)
             {
-                RefreshPlayers();
-                SetVisible(inviteButton, DMSteamLobby.CanInvite);
+                participants?.Tick();
+            }
+            else
+            {
+                participants?.SaveChanges();
             }
             HandleKeys();
 
@@ -808,6 +783,20 @@ namespace DreamMovers
                     Show(DMOutGameScreen.Menu);
                 }
                 return;
+            }
+            // The people in the room are on the pause screen; a key of their own is there for who sets one.
+            if (DMControls.People.WasPressedThisFrame() && !PopupOpen)
+            {
+                if (current == DMOutGameScreen.None && DMSession.IsListening && !LoadingVisible)
+                {
+                    OpenPause();
+                    return;
+                }
+                if (current == DMOutGameScreen.Pause)
+                {
+                    Resume();
+                    return;
+                }
             }
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || (settingsView != null && settingsView.EatsEscape))
             {

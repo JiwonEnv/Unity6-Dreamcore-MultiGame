@@ -59,6 +59,10 @@ namespace DreamMovers
             }
             builtBuild = state.LevelBuild;
             generator.ApplyServerSeed(state.LevelSeed);
+            if (DMConnectionWatch.Instance != null)
+            {
+                DMConnectionWatch.Instance.ReportMapBuilt(builtBuild);
+            }
             Debug.Log($"[DreamMovers] client built seed {state.LevelSeed} (build {builtBuild}), layout hash {generator.LayoutHash:x8}");
         }
     }

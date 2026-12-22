@@ -23,6 +23,18 @@ namespace DreamMovers.Editor
             return view;
         }
 
+        /// <summary>Who is speaking and the connection notice, over the HUD and under the menus.</summary>
+        public static void AddFriendsTo(Transform parent)
+        {
+            var ui = new GameObject("FriendsUI");
+            ui.transform.SetParent(parent, false);
+            var document = ui.AddComponent<UIDocument>();
+            document.panelSettings = OutGameUIBuilder.PanelSettings();
+            document.visualTreeAsset = Layout("UI_Friends.uxml");
+            document.sortingOrder = -5f;
+            ui.AddComponent<DMFriendsHud>();
+        }
+
         static VisualTreeAsset Layout(string file)
         {
             var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{Folder}/{file}");

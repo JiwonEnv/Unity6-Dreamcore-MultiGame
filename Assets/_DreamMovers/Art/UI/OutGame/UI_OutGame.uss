@@ -331,3 +331,8 @@
     width: 220px;
     -unity-text-align: middle-center;
 }
+
+/* 일시정지: 왼쪽 메뉴, 오른쪽 방에 있는 사람 */
+.pause-panel { flex-direction: row; max-width: 1200px; min-width: 0; }
+.pause-menu { width: 380px; }
+.pause-people { width: 700px; margin-left: 36px; }

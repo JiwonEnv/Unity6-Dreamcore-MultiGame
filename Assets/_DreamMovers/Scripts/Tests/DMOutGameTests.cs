@@ -108,9 +108,17 @@ namespace DreamMovers.Tests
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
             DMControls.LoadOverrides(saved);
             Assert.AreEqual("F", DMControls.Jump.GetBindingDisplayString(0));
+            DMControls.Rebindable people = DMControls.Rebindables().Find(k => k.Action == DMControls.People);
+            Assert.AreEqual("없음", DMControls.KeyName(people), "the list of people has no key of its own at first");
+            DMControls.People.ApplyBindingOverride(people.BindingIndex, "<Keyboard>/p");
+            Assert.AreEqual("P", DMControls.KeyName(people), "but can get one");
+            DMControls.People.ApplyBindingOverride(people.BindingIndex, "<Keyboard>/v");
+            Assert.IsNotNull(DMSettingsScreen.ResolveDuplicate(people, string.Empty), "a key in use is refused");
+            Assert.AreEqual("없음", DMControls.KeyName(people));
+            Assert.AreEqual("V", DMControls.Talk.GetBindingDisplayString(0), "and talking keeps its key");
             DMControls.LoadOverrides(string.Empty);
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
-            Assert.AreEqual(10, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, crouch, interact");
+            Assert.AreEqual(12, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact");
         }
 
         [Test]

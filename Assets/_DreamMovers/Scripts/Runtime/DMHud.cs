@@ -274,7 +274,7 @@ namespace DreamMovers
                 }
                 if (DMSteamLobby.CanInvite)
                 {
-                    Text("Esc 메뉴의 친구 초대로 친구를 부를 수 있습니다", new Vector2(centerX, Screen.height - 40f), Paper, 14);
+                    Text("Esc 화면의 초대 대기를 눌러 친구를 부를 수 있습니다", new Vector2(centerX, Screen.height - 40f), Paper, 14);
                 }
             }
             else

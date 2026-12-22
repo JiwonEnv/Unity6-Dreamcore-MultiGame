@@ -40,7 +40,7 @@ namespace DreamMovers.Editor
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                GetOrMake(GameStatePath, MakeGameState),
+                WithFriends(GetOrMake(GameStatePath, MakeGameState)),
                 GetOrMake(DollPath, MakeDoll),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
@@ -115,6 +115,32 @@ namespace DreamMovers.Editor
             Reference(root.AddComponent<DMDreamStir>(), "settings", GameDataBuilder.Stir());
             Reference(root.AddComponent<DMRoundEffects>(), "shardMaterial", GameDataBuilder.ShardMaterial());
             return root;
+        }
+
+        /// <summary>
+        /// Voice, pings and their corner of the screen on the room's state. A prefab made before them gets only what is
+        /// missing; everything set by hand stays.
+        /// </summary>
+        static GameObject WithFriends(GameObject prefab)
+        {
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                GameObject root = scope.prefabContentsRoot;
+                if (root.GetComponent<DMVoiceChat>() == null)
+                {
+                    Reference(root.AddComponent<DMVoiceChat>(), "settings", GameDataBuilder.Voice());
+                }
+                if (root.GetComponent<DMConnectionWatch>() == null)
+                {
+                    Reference(root.AddComponent<DMConnectionWatch>(), "settings", GameDataBuilder.Connection());
+                }
+                if (root.GetComponentInChildren<DMFriendsHud>(true) == null)
+                {
+                    HudUIBuilder.AddFriendsTo(root.transform);
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
         static void Reference(Component target, string field, Object value)

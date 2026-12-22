@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -24,6 +25,8 @@ namespace DreamMovers
         /// <summary>-1 = the project's default quality level.</summary>
         public int qualityLevel = -1;
         public bool vSync = true;
+        /// <summary>The number of people at the bottom of the screen.</summary>
+        public bool showRoomBar = true;
         /// <summary>Frames per second, 0 = no limit.</summary>
         public int frameLimit;
 
@@ -39,10 +42,12 @@ namespace DreamMovers
         /// <summary>Input System binding overrides (JSON), empty = default keys.</summary>
         public string bindingOverrides = string.Empty;
 
-        // Voice chat (saved for when voice chat exists).
-        /// <summary>Empty = the system default microphone.</summary>
-        public string microphone = string.Empty;
-        public bool pushToTalk = true;
+        // Voice chat.
+        public DMVoiceMode voiceMode = DMVoiceMode.PushToTalk;
+        /// <summary>How loud the others hear this player, 0..2.</summary>
+        public float micVolume = 1f;
+        /// <summary>Players whose own volume was changed.</summary>
+        public List<DMVoicePerson> voicePeople = new List<DMVoicePerson>();
 
         // Accessibility.
         public bool reduceShake;
@@ -167,7 +172,8 @@ namespace DreamMovers
                 lastAddress = lastAddress,
                 character = character,
                 outfit = outfit,
-                hat = hat
+                hat = hat,
+                voicePeople = voicePeople
             };
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(defaults), this);
         }
@@ -187,8 +193,50 @@ namespace DreamMovers
             }
             nickname = CleanNickname(nickname);
             bindingOverrides ??= string.Empty;
-            microphone ??= string.Empty;
+            micVolume = Mathf.Clamp(micVolume, 0f, 2f);
+            voicePeople ??= new List<DMVoicePerson>();
             lastAddress = string.IsNullOrWhiteSpace(lastAddress) ? "127.0.0.1" : lastAddress.Trim();
+        }
+
+        /// <summary>Volume of one player's voice, 0..2 (0 when muted). People not changed are at 1.</summary>
+        public float VolumeOf(string person) => IsMuted(person) ? 0f : SavedVolumeOf(person);
+
+        /// <summary>The volume set for a player, also while they are muted.</summary>
+        public float SavedVolumeOf(string person)
+        {
+            DMVoicePerson entry = FindPerson(person);
+            return entry != null ? Mathf.Clamp(entry.volume, 0f, 2f) : 1f;
+        }
+
+        public bool IsMuted(string person)
+        {
+            DMVoicePerson entry = FindPerson(person);
+            return entry != null && entry.muted;
+        }
+
+        DMVoicePerson FindPerson(string person)
+        {
+            for (int i = 0; i < voicePeople.Count; i++)
+            {
+                if (voicePeople[i].id == person)
+                {
+                    return voicePeople[i];
+                }
+            }
+            return null;
+        }
+
+        /// <summary>The saved entry of one player, made when there is none yet.</summary>
+        public DMVoicePerson PersonFor(string person)
+        {
+            DMVoicePerson known = FindPerson(person);
+            if (known != null)
+            {
+                return known;
+            }
+            var added = new DMVoicePerson { id = person };
+            voicePeople.Add(added);
+            return added;
         }
 
         /// <summary>Trimmed, one line, at most <see cref="MaxNicknameLength"/> characters (empty stays empty).</summary>

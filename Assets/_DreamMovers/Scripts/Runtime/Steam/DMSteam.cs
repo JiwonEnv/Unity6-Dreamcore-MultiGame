@@ -74,6 +74,7 @@ namespace DreamMovers
                 {
                     SteamClient.RunCallbacks();
                     DMSteamTransport.CloseOldSockets(false);
+                    DMSteamPresence.Tick(Time.unscaledTime);
                 }
             }
 

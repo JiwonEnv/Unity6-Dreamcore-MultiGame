@@ -27,6 +27,8 @@ namespace DreamMovers.Editor
             Stir();
             Escape();
             Appraisal();
+            Voice();
+            Connection();
             ChapterOne();
             AssetDatabase.SaveAssets();
         }
@@ -38,6 +40,9 @@ namespace DreamMovers.Editor
         public static DMStirSettings Stir() => Get<DMStirSettings>(Rules + "/DMStirSettings_Default.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
+
+        public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
+        public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
 
         /// <summary>Shards differ in color, so their material must read the particle's color.</summary>
         public static Material ShardMaterial()

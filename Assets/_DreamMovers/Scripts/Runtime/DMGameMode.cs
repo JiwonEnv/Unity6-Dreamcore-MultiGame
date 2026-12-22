@@ -208,6 +208,12 @@ namespace DreamMovers
                 float waited = Time.time - since;
                 if (readyPolls >= 2)
                 {
+                    // Everyone goes in together: the clock and the monsters wait for the slowest PC, within reason.
+                    DMConnectionWatch watch = DMConnectionWatch.Instance;
+                    if (watch != null && watch.Settings != null && !watch.EveryoneBuilt(State.LevelBuild) && waited < watch.Settings.mapWaitSeconds)
+                    {
+                        continue;
+                    }
                     Debug.Log($"[DreamMovers] generated level ready after {waited:0.00} s: starting the round");
                     SpawnGeneratedMonsters();
                     BeginRound();
@@ -229,6 +235,8 @@ namespace DreamMovers
                 Debug.LogWarning("[DreamMovers] round started with no active objectives");
             }
             State.StartRound(roundSeconds);
+            // Friends may walk in during the dream only if the host said so when making the room.
+            DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
             MeasureObjectives();
             if (check != null)
             {

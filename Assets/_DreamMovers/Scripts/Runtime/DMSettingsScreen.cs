@@ -24,7 +24,6 @@ namespace DreamMovers
 
         readonly VisualElement root;
         readonly List<Vector2Int> resolutions = new List<Vector2Int>();
-        readonly List<string> microphones = new List<string>();
         InputActionRebindingExtensions.RebindingOperation rebinding;
         int rebindEndedFrame = -10;
         /// <summary>Something changed since the last save (saved on close, and on scene change or quit if still open).</summary>
@@ -45,9 +44,10 @@ namespace DreamMovers
         SliderInt voiceVolume;
         Slider sensitivity;
         Toggle invertY;
-        DropdownField microphone;
-        Toggle pushToTalk;
+        DropdownField voiceMode;
+        SliderInt micVolume;
         Toggle reduceShake;
+        Toggle showRoomBar;
         Slider collapseIntensity;
         Toggle subtitles;
         DropdownField language;
@@ -78,6 +78,7 @@ namespace DreamMovers
             vSync = Bind<Toggle, bool>("vsync", v => { Settings.vSync = v; Changed(); });
             frameLimit = Bind<DropdownField, string>("frame-limit", _ => { Settings.frameLimit = DMSettings.FrameLimits[Mathf.Max(0, frameLimit.index)]; Changed(); });
 
+            showRoomBar = Bind<Toggle, bool>("show-room-bar", v => { Settings.showRoomBar = v; Changed(); });
             masterVolume = Bind<SliderInt, int>("master-volume", v => { Settings.masterVolume = v / 100f; Changed(); });
             musicVolume = Bind<SliderInt, int>("music-volume", v => { Settings.musicVolume = v / 100f; Changed(); });
             effectsVolume = Bind<SliderInt, int>("effects-volume", v => { Settings.effectsVolume = v / 100f; Changed(); });
@@ -93,8 +94,8 @@ namespace DreamMovers
                 resetBindings.clicked += ResetBindings;
             }
 
-            microphone = Bind<DropdownField, string>("microphone", _ => { Settings.microphone = microphone.index <= 0 ? string.Empty : microphones[microphone.index - 1]; Changed(); });
-            pushToTalk = Bind<Toggle, bool>("push-to-talk", v => { Settings.pushToTalk = v; Changed(); });
+            voiceMode = Bind<DropdownField, string>("voice-mode", _ => { Settings.voiceMode = (DMVoiceMode)Mathf.Max(0, voiceMode.index); Changed(); });
+            micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
 
             reduceShake = Bind<Toggle, bool>("reduce-shake", v => { Settings.reduceShake = v; Changed(); });
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
@@ -181,14 +182,11 @@ namespace DreamMovers
             invertY?.SetValueWithoutNotify(settings.invertY);
             RefreshBindings();
 
-            microphones.Clear();
-            microphones.AddRange(Microphone.devices);
-            var micChoices = new List<string> { "기본 장치" };
-            micChoices.AddRange(microphones);
-            int micIndex = microphones.IndexOf(settings.microphone);
-            SetChoices(microphone, micChoices, micIndex < 0 ? 0 : micIndex + 1);
-            pushToTalk?.SetValueWithoutNotify(settings.pushToTalk);
+            // In the order of DMVoiceMode.
+            SetChoices(voiceMode, new List<string> { "누르고 말하기", "항상 켜기", "끄기" }, (int)settings.voiceMode);
+            micVolume?.SetValueWithoutNotify(Mathf.RoundToInt(settings.micVolume * 100f));
 
+            showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
             reduceShake?.SetValueWithoutNotify(settings.reduceShake);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
             subtitles?.SetValueWithoutNotify(settings.subtitles);
@@ -375,6 +373,12 @@ namespace DreamMovers
                 {
                     changed.Action.ApplyBindingOverride(changed.BindingIndex, oldPath);
                     return $"'{other.Label}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요";
+                }
+                if (string.IsNullOrEmpty(oldPath))
+                {
+                    // Nothing to give in exchange: the other action would be left without a key.
+                    changed.Action.ApplyBindingOverride(changed.BindingIndex, string.Empty);
+                    return $"'{other.Label}'이(가) 쓰는 키입니다. 다른 키를 눌러 주세요";
                 }
                 other.Action.ApplyBindingOverride(other.BindingIndex, oldPath);
                 string oldName = InputControlPath.ToHumanReadableString(oldPath, InputControlPath.HumanReadableStringOptions.OmitDevice);
