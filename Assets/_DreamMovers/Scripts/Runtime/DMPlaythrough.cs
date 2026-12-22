@@ -114,8 +114,9 @@ namespace DreamMovers
         {
             DMDoll doll = DMDoll.Local;
             Transform start = DMGameMode.Instance.Generator.transform;
-            doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -0.4f)), start.eulerAngles.y + 180f);
-            Vector3 place = start.TransformPoint(new Vector3(0f, Mathf.Max(item.Size.y * 0.5f + 0.02f, height), -2.2f));
+            // On the far side from the delivery spot: anything lying there is banked at once.
+            doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), start.eulerAngles.y);
+            Vector3 place = start.TransformPoint(new Vector3(0f, Mathf.Max(item.Size.y * 0.5f + 0.02f, height), 2f));
             item.Body.linearVelocity = Vector3.zero;
             item.Body.angularVelocity = Vector3.zero;
             item.Body.position = place;
@@ -169,6 +170,7 @@ namespace DreamMovers
             yield return Capture("shards");
 
             // Deliver until the task is done.
+            Transform start = DMGameMode.Instance.Generator.transform;
             int stirs = 0;
             for (int i = 0; i < 12 && !State.EscapeOpen; i++)
             {
@@ -178,9 +180,20 @@ namespace DreamMovers
                     break;
                 }
                 yield return TakeInHall(item, 0.6f);
+                Check(doll.Grab.HeldValuable == item, "carry", item.DisplayName);
+                // Turn around with it, then let go over the delivery spot.
+                for (float turned = 0f; turned < 180f; turned += 180f * Time.deltaTime)
+                {
+                    doll.OwnerTeleport(doll.transform.position, start.eulerAngles.y + turned);
+                    yield return null;
+                }
+                yield return new WaitForSeconds(0.7f);
+                int collected = State.CollectedValue;
                 doll.ScriptedInput = new DMDollInput { GrabReleased = true };
                 yield return null;
                 doll.ScriptedInput = new DMDollInput();
+                yield return WaitFor(() => State.CollectedValue > collected, 2f);
+                Check(State.CollectedValue > collected, "deliver", $"collected {State.CollectedValue}");
                 yield return new WaitForSeconds(1f);
                 if (DMDreamStir.Instance.StirCount > stirs)
                 {
@@ -190,7 +203,6 @@ namespace DreamMovers
             }
             Check(State.EscapeOpen, "escape_opens", $"collected {State.CollectedValue}");
             // Out of the box, so the count shows 0/1 first.
-            Transform start = DMGameMode.Instance.Generator.transform;
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 2.5f)), start.eulerAngles.y + 180f);
             doll.OwnerSetPitch(10f);
             yield return new WaitForSeconds(2f);
