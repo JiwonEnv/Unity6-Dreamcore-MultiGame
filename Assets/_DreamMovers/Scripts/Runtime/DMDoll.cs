@@ -92,6 +92,7 @@ namespace DreamMovers
         public bool IsCrouched => crouched.Value;
         public bool IsDowned => downed;
         public bool IsHiding => HidingSpot != null;
+        public bool IsGrounded => grounded.Value;
         public float Height => crouched.Value ? CrouchedHeight : StandingHeight;
         /// <summary>Horizontal speed the server measured from the synced position (m/s).</summary>
         public float ServerSpeed => serverSpeed;
@@ -614,6 +615,7 @@ namespace DreamMovers
                 return;
             }
             downed = true;
+            DMSounds.PlayForEveryone(DMSoundCue.Caught, Center);
             Debug.Log($"[DreamMovers] {name} (client {OwnerClientId}) was caught");
             DMHidingSpot spot = HidingSpot;
             if (spot != null)

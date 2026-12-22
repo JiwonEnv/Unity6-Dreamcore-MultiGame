@@ -43,13 +43,15 @@ namespace DreamMovers.Editor
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState))),
-                GetOrMake(DollPath, MakeDoll),
+                WithPart<DMRoundSounds>(WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState)))),
+                WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
-                GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
+                WithPart<DMMonsterSounds>(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
+                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)),
+                WithPart<DMMonsterSounds>(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
+                    s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f, DMMonsterState.Charge, DMSoundCue.HorseRear)),
                 bucket,
             };
 
@@ -164,6 +166,34 @@ namespace DreamMovers.Editor
                 }
             }
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>Adds a part to a prefab made before the part existed. One that is there already stays as it is.</summary>
+        static GameObject WithPart<T>(GameObject prefab, System.Action<T> fill = null) where T : Component
+        {
+            if (prefab.GetComponent<T>() != null)
+            {
+                return prefab;
+            }
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                T part = scope.prefabContentsRoot.AddComponent<T>();
+                fill?.Invoke(part);
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, float stride, DMMonsterState state, DMSoundCue stateCue)
+        {
+            var serialized = new SerializedObject(sounds);
+            serialized.FindProperty("step").intValue = (int)step;
+            serialized.FindProperty("stride").floatValue = stride;
+            SerializedProperty states = serialized.FindProperty("states");
+            states.arraySize = 1;
+            states.GetArrayElementAtIndex(0).FindPropertyRelative("state").intValue = (int)state;
+            states.GetArrayElementAtIndex(0).FindPropertyRelative("cue").intValue = (int)stateCue;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void Reference(Component target, string field, Object value)

@@ -164,6 +164,7 @@ namespace DreamMovers
             built = true;
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            DMUISounds.Attach(root);
             // Drop-down lists open on the panel's own top element, above this root, and would fall back to the theme's
             // font, which has no Hangul ("친구만", "전체 화면" ...): give the whole panel the Korean font.
             if (root.panel != null)

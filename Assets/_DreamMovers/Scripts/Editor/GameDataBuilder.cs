@@ -31,6 +31,7 @@ namespace DreamMovers.Editor
             Connection();
             ChapterOne();
             Workshop();
+            Sounds();
             AssetDatabase.SaveAssets();
         }
 
@@ -44,6 +45,63 @@ namespace DreamMovers.Editor
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
+
+        // ---- Sound (placeholder recordings, Audio/**/Temp_*) ----
+
+        const string SoundData = Folder + "/Sounds";
+        const string SoundListPath = ProjectFolders.Root + "/Resources/" + DMSoundList.ResourceName + ".asset";
+
+        /// <summary>The game's sound list, with an entry and a sound asset for every cue that has none yet.</summary>
+        public static DMSoundList Sounds()
+        {
+            DMSoundList list = Get<DMSoundList>(SoundListPath);
+            foreach (DMSoundCue cue in System.Enum.GetValues(typeof(DMSoundCue)))
+            {
+                bool listed = false;
+                foreach (DMSoundList.Entry entry in list.Entries)
+                {
+                    listed |= entry.cue == cue;
+                }
+                if (cue != DMSoundCue.None && !listed)
+                {
+                    list.Set(cue, Get<DMSound>($"{SoundData}/DMSound_{cue}.asset", sound => FirstSound(sound, cue)));
+                    EditorUtility.SetDirty(list);
+                }
+            }
+            return list;
+        }
+
+        static void FirstSound(DMSound sound, DMSoundCue cue)
+        {
+            foreach (string guid in AssetDatabase.FindAssets($"Temp_{cue} t:AudioClip", new[] { ProjectFolders.Root + "/Audio" }))
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid));
+                if (clip.name == $"Temp_{cue}" || clip.name.StartsWith($"Temp_{cue}_"))
+                {
+                    sound.clips.Add(clip);
+                }
+            }
+            sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicDream;
+            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Banked || cue >= DMSoundCue.DreamStirs && cue <= DMSoundCue.Repair;
+            if (sound.flat)
+            {
+                sound.pitch = Vector2.one;
+                sound.atOnce = 2;
+            }
+            // How far players hear it: about as far as monsters do.
+            sound.silentFrom = cue switch
+            {
+                DMSoundCue.StepWalk => 10f,
+                DMSoundCue.StepRun => 14f,
+                DMSoundCue.Grab => 8f,
+                DMSoundCue.Mop => 8f,
+                DMSoundCue.Break => 30f,
+                DMSoundCue.ButlerBell => 45f,
+                DMSoundCue.HorseStep => 25f,
+                DMSoundCue.HorseRear => 30f,
+                _ => 18f
+            };
+        }
 
         // ---- Workshop (first values, for testing) ----
 

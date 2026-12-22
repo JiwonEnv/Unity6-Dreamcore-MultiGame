@@ -17,6 +17,9 @@ namespace DreamMovers
         [Tooltip("소리와 소리 사이의 최소 간격(초).")]
         [Min(0f)] public float cooldownSeconds = 0.3f;
 
+        [Tooltip("부딪힐 때 플레이어가 듣는 소리 (소리 목록의 이름). 세게 부딪힐수록 크다.")]
+        public DMSoundCue bumpSound = DMSoundCue.Bump;
+
         static DMNoisePreset fallback;
 
         public static DMNoisePreset Default => fallback != null ? fallback : fallback = CreateInstance<DMNoisePreset>();

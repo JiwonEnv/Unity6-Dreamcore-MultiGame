@@ -15,6 +15,10 @@ namespace DreamMovers
         [Tooltip("깨지는 소리가 들리는 거리(m).")]
         [Min(0f)] public float breakNoiseRadius = 25f;
 
+        [Tooltip("금이 갈 때 / 깨질 때 나는 소리 (소리 목록의 이름).")]
+        public DMSoundCue crackSound = DMSoundCue.Crack;
+        public DMSoundCue breakSound = DMSoundCue.Break;
+
         static DMBreakPreset fallback;
 
         /// <summary>The default numbers, for an object with no preset assigned.</summary>

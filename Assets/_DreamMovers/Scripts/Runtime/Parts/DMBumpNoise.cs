@@ -26,7 +26,13 @@ namespace DreamMovers
                 return;
             }
             lastNoiseTime = Time.time;
-            float radius = Mathf.Lerp(p.radius.x, p.radius.y, Mathf.InverseLerp(p.quietSpeed, p.loudSpeed, speed));
+            float strength = Mathf.InverseLerp(p.quietSpeed, p.loudSpeed, speed);
+            float radius = Mathf.Lerp(p.radius.x, p.radius.y, strength);
+            if (!cracked)
+            {
+                // A crack has a sound of its own (DMBreakable).
+                DMSounds.PlayForEveryone(p.bumpSound, point, Mathf.Lerp(0.3f, 1f, strength));
+            }
             DMNoise.Report(point, cracked ? radius * p.crackMultiplier : radius, gameObject);
         }
 

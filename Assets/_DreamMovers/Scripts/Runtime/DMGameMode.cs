@@ -517,6 +517,7 @@ namespace DreamMovers
                 return;
             }
             SpawnDoll(clientId, location + Vector3.up * 1f, StartRotation());
+            DMSounds.PlayForEveryone(DMSoundCue.Revived, location);
         }
 
         // ---- Round ----

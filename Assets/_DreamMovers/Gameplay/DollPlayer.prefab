@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5649652986354873174}
   - component: {fileID: 7782429867373689246}
   - component: {fileID: 4966452362536590164}
+  - component: {fileID: 3374289415194699535}
   m_Layer: 0
   m_Name: DollPlayer
   m_TagString: Player
@@ -152,6 +153,7 @@ MonoBehaviour:
   airControl: 0.35
   lookSensitivity: 0.1
   sprintNoiseRadius: 8
+  walkNoiseRadius: 4
   landingNoiseRadius: 5
 --- !u!114 &4966452362536590164
 MonoBehaviour:
@@ -176,3 +178,18 @@ MonoBehaviour:
   springDampingRatio: 0.9
   breakDistance: 2.5
   threadColor: {r: 1, g: 0.35, b: 0.55, a: 1}
+--- !u!114 &3374289415194699535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834347706784982921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4141782d4169694c8d9617582978ec8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDollSounds
+  stride: 1.1
+  quietSpeed: 1.8
+  runSpeed: 4

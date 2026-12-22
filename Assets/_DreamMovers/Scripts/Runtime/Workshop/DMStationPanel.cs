@@ -32,6 +32,7 @@ namespace DreamMovers
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            DMUISounds.Attach(root);
             list = root.Q("station-cards");
             title = root.Q<Label>("station-title");
             body = root.Q<Label>("station-body");
