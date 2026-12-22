@@ -22,24 +22,19 @@ namespace DreamMovers
         static readonly Color Bronze = new Color(0.45f, 0.3f, 0.16f);
         static readonly Color BellBrass = new Color(0.85f, 0.62f, 0.26f);
 
-        [SerializeField] float chargeSpeed = 6f;
-        [SerializeField] float returnSpeed = 1.7f;
-        [SerializeField] float searchSeconds = 3f;
         [Tooltip("Things clattering closer than this (m) are ignored, so it does not chase what it knocks over itself. A doll's own steps always count.")]
         [SerializeField] float ignoreNoiseWithin = 2.5f;
         [Tooltip("A noise this loud (its reach, m) or louder sends it charging; fainter ones only turn its head.")]
         [SerializeField] float loudRadius = 7.5f;
         [Tooltip("Two faint noises within this many seconds send it charging.")]
         [SerializeField] float faintMemorySeconds = 4f;
-        [Tooltip("How long it stands turned toward a faint noise before going back to its post.")]
-        [SerializeField] float alertSeconds = 2.5f;
         [Tooltip("Something solid between the noise and the horse makes it sound this much farther away.")]
         [SerializeField] float wallMuffle = 1.6f;
         [Tooltip("How far off it may aim, as a share of the distance the noise came from (at most Max Aim Error).")]
         [SerializeField] float aimErrorShare = 0.12f;
         [SerializeField] float maxAimError = 2f;
-        [Tooltip("Seconds it rears and clangs before running: the warning to get out of the way.")]
-        [SerializeField] float chargeWindup = 0.6f;
+
+        DMBellHorseProfile Own => (DMBellHorseProfile)Profile;
 
         Vector3 post;
         Vector3 noiseLocation;
@@ -134,7 +129,7 @@ namespace DreamMovers
             if (State == DMMonsterState.Charge && running)
             {
                 // Already running: just turn toward the newer sound.
-                MoveTo(noiseLocation, chargeSpeed);
+                MoveTo(noiseLocation, Own.chargeSpeed);
                 return;
             }
             if (State != DMMonsterState.Charge)
@@ -142,7 +137,7 @@ namespace DreamMovers
                 // Rear up first: bells clanging, then run.
                 StopMoving();
                 SetState(DMMonsterState.Charge);
-                runAt = Time.time + chargeWindup;
+                runAt = Time.time + Own.chargeWindup;
                 running = false;
             }
         }
@@ -222,10 +217,10 @@ namespace DreamMovers
                     // Head turned toward the faint sound, listening; nothing more: back to its post.
                     TryCatch();
                     TurnToward(noiseLocation, deltaTime);
-                    if (StateAge > alertSeconds)
+                    if (StateAge > Own.alertSeconds)
                     {
                         SetState(DMMonsterState.Return);
-                        MoveTo(post, returnSpeed);
+                        MoveTo(post, Own.returnSpeed);
                     }
                     break;
 
@@ -237,7 +232,7 @@ namespace DreamMovers
                         if (Time.time >= runAt)
                         {
                             running = true;
-                            MoveTo(noiseLocation, chargeSpeed);
+                            MoveTo(noiseLocation, Own.chargeSpeed);
                         }
                         break;
                     }
@@ -253,10 +248,10 @@ namespace DreamMovers
                     // Standing where the sound was; anyone who bumps into it now is caught.
                     TryCatch();
                     transform.Rotate(0f, 60f * deltaTime, 0f, Space.World);
-                    if (StateAge > searchSeconds)
+                    if (StateAge > Own.searchSeconds)
                     {
                         SetState(DMMonsterState.Return);
-                        MoveTo(post, returnSpeed);
+                        MoveTo(post, Own.returnSpeed);
                     }
                     break;
 

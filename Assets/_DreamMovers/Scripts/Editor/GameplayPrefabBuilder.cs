@@ -52,9 +52,9 @@ namespace DreamMovers.Editor
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                WithPart<DMMonsterSounds>(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
+                WithPart<DMMonsterSounds>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()),
                     s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)),
-                WithPart<DMMonsterSounds>(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
+                WithPart<DMMonsterSounds>(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse()),
                     s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f, DMMonsterState.Charge, DMSoundCue.HorseRear)),
                 bucket,
                 cart,
@@ -290,6 +290,18 @@ namespace DreamMovers.Editor
             root.AddComponent<NetworkObject>();
             root.AddComponent<DMHidingSpot>();
             return root;
+        }
+
+        /// <summary>Its numbers, unless it has some already.</summary>
+        static GameObject WithProfile(GameObject prefab, DMMonsterProfile profile)
+        {
+            var monster = prefab.GetComponent<DMMonster>();
+            if (monster.Profile == null)
+            {
+                Reference(monster, "profile", profile);
+                PrefabUtility.SavePrefabAsset(prefab);
+            }
+            return prefab;
         }
 
         static GameObject MakeMonster<T>(string name) where T : DMMonster

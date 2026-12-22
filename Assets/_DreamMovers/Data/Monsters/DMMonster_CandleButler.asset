@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73e3985fad8932a47b7a694082607c75, type: 3}
+  m_Name: DMMonster_CandleButler
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMButlerProfile
+  catchRadius: 0.4
+  catchWindup: 0.3
+  awareness: {fileID: 11400000, guid: 64094574141d5554a985ce8e888ab326, type: 2}
+  search: {fileID: 11400000, guid: be034acb65bb29b4285121305a0afef4, type: 2}
+  patrolSpeed: 1.4
+  chaseSpeed: 2.7
+  pausePerPoint: 1.5
+  searchTurnSpeed: 90
+  glanceAngle: 55
+  glanceHoldSeconds: 1.5
+  glanceTurnSpeed: 150
+  bellRadius: 40
+  bellInterval: 5
+  inspectSeconds: 2
+  breatherAbove: 0.7
+  breatherSeconds: 25
+  quietSeconds: 60

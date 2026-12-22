@@ -34,6 +34,8 @@ namespace DreamMovers.Editor
             Workshop();
             Sounds();
             Wardrobe();
+            Butler();
+            BellHorse();
             AssetDatabase.SaveAssets();
         }
 
@@ -47,6 +49,18 @@ namespace DreamMovers.Editor
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
+
+        // ---- Monsters ----
+
+        const string Monsters = Folder + "/Monsters";
+
+        public static DMButlerProfile Butler() => Get<DMButlerProfile>(Monsters + "/DMMonster_CandleButler.asset", p =>
+        {
+            p.awareness = Get<DMAwarenessSettings>(Monsters + "/DMAwareness_Butler.asset");
+            p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
+        });
+
+        public static DMBellHorseProfile BellHorse() => Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset");
 
         // ---- The wardrobe (simple shapes until the models are in) ----
 

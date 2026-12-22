@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb4a2e20c80f9664e864c95cf961557d, type: 3}
+  m_Name: DMAwareness_Butler
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMAwarenessSettings
+  spotSeconds: 0.6
+  forgetPerSecond: 0.5
+  loseSightSeconds: 3
+  unreachableRadius: 1
+  unreachableSeconds: 10

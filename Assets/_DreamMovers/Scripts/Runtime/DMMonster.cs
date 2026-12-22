@@ -15,10 +15,8 @@ namespace DreamMovers
     {
         public static readonly List<DMMonster> All = new List<DMMonster>();
 
-        [Tooltip("Extra reach (m) beyond the two capsules touching.")]
-        [SerializeField] protected float catchRadius = 0.4f;
-        [Tooltip("Seconds between reaching for a doll and the grab: it only lands if the doll is still in reach then.")]
-        [SerializeField] protected float catchWindup = 0.3f;
+        [Tooltip("이 몬스터의 모든 숫자. 변형을 만들려면 에셋과 프리팹을 복제한다.")]
+        [SerializeField] DMMonsterProfile profile;
 
         readonly NetworkVariable<DMMonsterState> monsterState = new NetworkVariable<DMMonsterState>(DMMonsterState.Idle);
         /// <summary>
@@ -40,6 +38,7 @@ namespace DreamMovers
         Vector3 lastMoveGoal;
         bool lastMoveAccepted;
 
+        public DMMonsterProfile Profile => profile;
         public DMMonsterState State => monsterState.Value;
         /// <summary>Reaching for a doll (about to grab): the players' cue to get away.</summary>
         public bool IsReaching => reachingFor.Value != NobodyReached;
@@ -242,7 +241,7 @@ namespace DreamMovers
                 return false;
             }
             Vector3 delta = doll.transform.position - transform.position;
-            float reach = Radius + DMDoll.Radius + catchRadius;
+            float reach = Radius + DMDoll.Radius + profile.catchRadius;
             if (new Vector2(delta.x, delta.z).sqrMagnitude > reach * reach || Mathf.Abs(delta.y) >= 1.5f)
             {
                 return false;
@@ -279,7 +278,7 @@ namespace DreamMovers
                     // Downed by another monster, or the player left: the reach is over.
                     StopReaching();
                 }
-                else if (Time.time - reachStartedAt < catchWindup)
+                else if (Time.time - reachStartedAt < profile.catchWindup)
                 {
                     // Planted, turning to the doll, arms out: the moment to get away.
                     Vector3 toward = doll.transform.position - transform.position;
