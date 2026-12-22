@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Hud.uss" />
+    <ui:VisualElement name="tag" class="tag">
+        <ui:Label name="tag-text" text="1,200" class="tag-text" />
+        <ui:Label name="tag-cracks" text="×" class="tag-cracks" />
+    </ui:VisualElement>
+</ui:UXML>

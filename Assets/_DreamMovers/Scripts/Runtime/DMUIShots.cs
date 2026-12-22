@@ -63,14 +63,14 @@ namespace DreamMovers
                 ui.PlaySolo();
             }
             yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect);
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSecondsRealtime(1f);
             yield return Capture("08_character_select");
             DMCharacterSelect.Step(1);
-            yield return new WaitForSeconds(1.2f);
+            yield return new WaitForSecondsRealtime(1.2f);
             yield return Capture("08b_character_select_next");
             DMCharacterSelect.Confirm();
             yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSecondsRealtime(1f);
             yield return Capture("09_waiting_room");
             // The wardrobe: clothes only, seen on the own doll.
             DMOutfitWardrobe wardrobe = FindAnyObjectByType<DMOutfitWardrobe>();
@@ -78,21 +78,21 @@ namespace DreamMovers
             {
                 Vector3 stand = wardrobe.transform.position + wardrobe.transform.forward * 1.2f;
                 DMDoll.Local.OwnerTeleport(new Vector3(stand.x, DMDoll.Local.transform.position.y, stand.z), wardrobe.transform.eulerAngles.y + 180f);
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSecondsRealtime(0.5f);
                 yield return Capture("09b_wardrobe_prompt");
             }
             DMOutGameUI.Instance.OpenOutfit();
             DMCharacterSelect.StepOutfit(1);
             DMCharacterSelect.StepHat(1);
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSecondsRealtime(1f);
             yield return Capture("09c_outfit");
             DMOutGameUI.Instance.CloseOutfit();
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSecondsRealtime(0.5f);
             DMDoll.Local.ServerInteract();
             yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible);
             yield return Capture("10_loading");
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing);
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSecondsRealtime(1f);
             DMOutGameUI.Instance.OpenPause();
             yield return Capture("11_pause");
             // An open drop-down list with Korean choices (it opens above the screen's own root): checks it gets the Korean font too.
@@ -100,7 +100,7 @@ namespace DreamMovers
             DMOutGameUI.Instance.Show(DMOutGameScreen.Settings);
             DMOutGameUI.Instance.SettingsView.ShowTab("graphics");
             yield return null;
-            DropdownField dropdown = FindAnyObjectByType<UIDocument>().rootVisualElement.Q<DropdownField>("window-mode");
+            DropdownField dropdown = DMOutGameUI.Instance.GetComponent<UIDocument>().rootVisualElement.Q<DropdownField>("window-mode");
             if (dropdown != null)
             {
                 using (var submit = NavigationSubmitEvent.GetPooled())
@@ -126,7 +126,7 @@ namespace DreamMovers
             yield return new WaitForEndOfFrame();
             yield return null;
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
-            yield return new WaitForSeconds(0.3f);
+            yield return new WaitForSecondsRealtime(0.3f);
         }
     }
 }

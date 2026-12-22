@@ -1,0 +1,39 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Hud.uss" />
+    <ui:VisualElement name="hud" class="hud">
+        <ui:VisualElement name="tags" class="layer" />
+        <ui:VisualElement class="top">
+            <ui:VisualElement name="round" class="dm-label round">
+                <dm:DMStitchBorder class="dm-stitch">
+                    <ui:VisualElement name="tasks" />
+                    <ui:Label name="stability-text" text="꿈 안정도 100%  ·  깨기까지 12:00" class="stability-text" />
+                    <ui:VisualElement class="bar">
+                        <ui:VisualElement name="stability-fill" class="bar-fill" />
+                    </ui:VisualElement>
+                    <ui:Label name="broken-text" text="깨뜨린 금액 0" class="broken-text" />
+                </dm:DMStitchBorder>
+            </ui:VisualElement>
+            <ui:VisualElement name="escape" class="dm-label escape">
+                <dm:DMStitchBorder class="dm-stitch escape-stitch">
+                    <ui:Label name="escape-text" text="오르골로 모이세요  0/1" class="escape-text" />
+                </dm:DMStitchBorder>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="card-anchor">
+            <ui:VisualElement name="card" class="dm-label">
+                <dm:DMStitchBorder class="dm-stitch">
+                    <ui:Label name="card-name" text="골동품" class="card-name" />
+                    <ui:VisualElement class="card-row">
+                        <ui:Label name="card-value" text="1,000" class="card-value" />
+                        <ui:Label name="card-cracks" text="금 0/3" class="card-cracks" />
+                    </ui:VisualElement>
+                    <ui:Label name="card-heavy" text="무거움: 2명 필요 (지금 0명)" class="card-heavy" />
+                    <ui:Label name="card-keys" text="R 누르고 마우스: 돌리기" class="card-keys" />
+                </dm:DMStitchBorder>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="stir" class="stir">
+            <ui:Label name="stir-text" text="꿈이 뒤척인다…" class="stir-text" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
