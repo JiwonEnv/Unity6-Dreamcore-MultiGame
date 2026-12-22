@@ -1,0 +1,54 @@
+namespace DreamMovers
+{
+    /// <summary>
+    /// Every moment that makes a sound. What it sounds like is in the sound list (<see cref="DMSoundList"/>).
+    /// The numbers are saved in assets and sent over the network: add new ones, never renumber.
+    /// </summary>
+    public enum DMSoundCue : byte
+    {
+        None = 0,
+
+        // Screens
+        Click = 1,
+
+        // Dolls
+        StepWalk = 10,
+        StepRun = 11,
+        Land = 12,
+        Grab = 13,
+        Caught = 14,
+        Revived = 15,
+
+        // Things
+        Bump = 20,
+        Crack = 21,
+        Break = 22,
+        Banked = 23,
+        WardrobeDoor = 24,
+        Mop = 25,
+
+        // Monsters
+        ButlerStep = 30,
+        ButlerBell = 31,
+        HorseStep = 32,
+        HorseRear = 33,
+        Spotted = 34,
+        Reach = 35,
+
+        // The round
+        DreamStirs = 40,
+        EscapeOpens = 41,
+        Success = 42,
+        Failure = 43,
+
+        // The workshop
+        Coins = 50,
+        Repair = 51,
+
+        // Music and room tone
+        MusicMenu = 60,
+        MusicWaitingRoom = 61,
+        MusicWorkshop = 62,
+        MusicDream = 63,
+    }
+}

@@ -6,14 +6,15 @@ using UnityEngine.SceneManagement;
 namespace DreamMovers
 {
     /// <summary>
-    /// The loop between the waiting room and the dream: the host starts a dream from the waiting room, and every round
-    /// ends back there. Scenes change through Netcode's scene manager, so every player follows the host and a player
-    /// who joins later lands in whatever scene the host is in. Players are only let in while the host sits in the
-    /// waiting room and no scene change is under way (<see cref="InWaitingRoom"/>).
+    /// The loop waiting room, workshop, dream: the host opens the workshop from the waiting room, leaves for dreams from
+    /// there, and every round ends back in the workshop (in the waiting room once the run is over, see <see cref="DMWorkshop"/>). Scenes change through Netcode's scene manager, so every player follows the host and a player
+    /// who joins later lands in whatever scene the host is in. Players are only let in while the host sits between dreams,
+    /// in the waiting room or the workshop, and no scene change is under way (<see cref="InWaitingRoom"/>).
     /// </summary>
     public static class DMRoomFlow
     {
         public const string WaitingRoomScene = "WaitingRoom";
+        public const string WorkshopScene = "Workshop";
         public const string DreamScene = DMSession.GameScene;
 
         static NetworkManager hooked;
@@ -26,8 +27,18 @@ namespace DreamMovers
         /// <summary>The scene change under way heads into the dream (otherwise back to the waiting room).</summary>
         public static bool GoingToDream => changing && target == DreamScene;
 
-        /// <summary>This machine is in the waiting room and staying there: the only time the room takes new players.</summary>
-        public static bool InWaitingRoom => !changing && SceneManager.GetActiveScene().name == WaitingRoomScene;
+        public static bool GoingToWorkshop => changing && target == WorkshopScene;
+
+        /// <summary>
+        /// This machine is between dreams and staying there, in the waiting room or the workshop: the only time the room
+        /// takes new players and clothes can change.
+        /// </summary>
+        public static bool InWaitingRoom => !changing && IsBetweenDreams(SceneManager.GetActiveScene().name);
+
+        /// <summary>This machine is in the workshop and staying there.</summary>
+        public static bool InWorkshop => !changing && SceneManager.GetActiveScene().name == WorkshopScene;
+
+        static bool IsBetweenDreams(string scene) => scene == WaitingRoomScene || scene == WorkshopScene;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -61,19 +72,18 @@ namespace DreamMovers
             target = null;
         }
 
-        /// <summary>Host: from the waiting room into a new dream. False when not possible right now (someone still coming
-        /// in or choosing a character).</summary>
-        public static bool StartDream()
-        {
-            if (!InWaitingRoom || DMSession.HasPendingJoins || (DMGameState.Instance != null && !DMGameState.Instance.EveryoneReady))
-            {
-                return false;
-            }
-            return Load(DreamScene);
-        }
+        /// <summary>Everyone is here.</summary>
+        static bool CanMoveOn => InWaitingRoom && !DMSession.HasPendingJoins;
 
-        /// <summary>Host: the round is over, everyone back to the waiting room.</summary>
-        public static bool ReturnToWaitingRoom() => Load(WaitingRoomScene);
+        /// <summary>Host: from the workshop (or straight from the waiting room) into a new dream. False when not possible
+        /// right now (someone still coming in).</summary>
+        public static bool StartDream() => CanMoveOn && Load(DreamScene);
+
+        /// <summary>Host: from the waiting room to the workshop, with the same conditions.</summary>
+        public static bool EnterWorkshop() => CanMoveOn && !InWorkshop && Load(WorkshopScene);
+
+        /// <summary>Host: the round is over; everyone back to the workshop, or to the waiting room when no run is under way.</summary>
+        public static bool LeaveDream() => Load(DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen ? WorkshopScene : WaitingRoomScene);
 
         static bool Load(string scene)
         {
@@ -116,7 +126,7 @@ namespace DreamMovers
                 case SceneEventType.LoadEventCompleted when net.IsServer:
                     changing = false;
                     DropPlayersWhoTimedOut(net, sceneEvent.ClientsThatTimedOut);
-                    if (sceneEvent.SceneName == WaitingRoomScene)
+                    if (IsBetweenDreams(sceneEvent.SceneName))
                     {
                         DMSteamLobby.SetPhase(true);
                     }

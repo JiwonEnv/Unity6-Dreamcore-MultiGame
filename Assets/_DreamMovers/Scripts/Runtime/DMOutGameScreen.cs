@@ -11,9 +11,7 @@ namespace DreamMovers
         Settings,
         Credits,
         Pause,
-        /// <summary>In the waiting room, choosing a character (opens by itself, see <see cref="DMCharacterSelectView"/>).</summary>
-        CharacterSelect,
-        /// <summary>In the waiting room, at the wardrobe: clothes only (<see cref="DMOutfitView"/>).</summary>
+        /// <summary>At the wardrobe between dreams: clothes, color, hat and name (<see cref="DMOutfitView"/>).</summary>
         Outfit
     }
 }

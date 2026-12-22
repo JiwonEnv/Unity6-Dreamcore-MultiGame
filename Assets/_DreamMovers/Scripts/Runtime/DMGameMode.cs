@@ -11,7 +11,7 @@ namespace DreamMovers
     /// One dream run, server only: the dream's tasks (<see cref="DMObjectiveSet"/>, carrying for now) are measured and
     /// synced, the timer is the dream's stability. Completing every task opens the way out (<see cref="DMEscapePoint"/>), and
     /// everyone still on their feet gathering there wins; a dream without an escape point is won right away. Running out
-    /// of stability (or everyone caught) fails; after a short summary everyone goes back to the waiting room (<see cref="DMRoomFlow"/>).
+    /// of stability (or everyone caught) fails; after a short summary everyone goes back to the workshop (<see cref="DMRoomFlow"/>).
     /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the monsters and
     /// starts the timer. Ported from the UE5 ADMGameMode.
     /// </summary>
@@ -55,6 +55,8 @@ namespace DreamMovers
         Coroutine prepare;
         Coroutine check;
         Coroutine returning;
+        /// <summary>Set when the dream was picked on the workshop's quest board; its numbers replace the scene's.</summary>
+        DMQuestData quest;
         readonly List<DMObjective> activeObjectives = new List<DMObjective>();
         /// <summary>Players who are disconnecting: Netcode still lists them for a moment, but they no longer count.</summary>
         readonly HashSet<ulong> leaving = new HashSet<ulong>();
@@ -143,6 +145,7 @@ namespace DreamMovers
                 // This scene was played directly (editor, tests): the room's state starts here and stays for the session.
                 Instantiate(gameStatePrefab).Spawn();
             }
+            quest = DMWorkshop.Instance != null ? DMWorkshop.Instance.ActiveQuest : null;
 
             if (generator == null)
             {
@@ -160,6 +163,10 @@ namespace DreamMovers
                 yield break;
             }
             generator.IsAuthority = true;
+            if (quest != null)
+            {
+                generator.FixSeed(DMWorkshop.Instance.ActiveSeed);
+            }
             generator.Generated += OnGenerated;
             // Start runs now: it picks the seed (or -plgseed) and builds; OnGenerated takes it from there.
             generator.enabled = true;
@@ -208,6 +215,12 @@ namespace DreamMovers
                 float waited = Time.time - since;
                 if (readyPolls >= 2)
                 {
+                    // Everyone goes in together: the clock and the monsters wait for the slowest PC, within reason.
+                    DMConnectionWatch watch = DMConnectionWatch.Instance;
+                    if (watch != null && watch.Settings != null && !watch.EveryoneBuilt(State.LevelBuild) && waited < watch.Settings.mapWaitSeconds)
+                    {
+                        continue;
+                    }
                     Debug.Log($"[DreamMovers] generated level ready after {waited:0.00} s: starting the round");
                     SpawnGeneratedMonsters();
                     BeginRound();
@@ -223,12 +236,14 @@ namespace DreamMovers
 
         void BeginRound()
         {
-            objectiveSet.GetActive(activeObjectives);
+            Tasks.GetActive(activeObjectives);
             if (activeObjectives.Count == 0)
             {
                 Debug.LogWarning("[DreamMovers] round started with no active objectives");
             }
-            State.StartRound(roundSeconds);
+            State.StartRound(quest != null ? quest.roundSeconds : roundSeconds);
+            // Friends may walk in during the dream only if the host said so when making the room.
+            DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
             MeasureObjectives();
             if (check != null)
             {
@@ -241,12 +256,12 @@ namespace DreamMovers
         {
             Debug.LogError($"[DreamMovers] round aborted: {reason}");
             State.AbortRound(reason);
-            // No round to play: show why for a moment, then everyone goes back to the waiting room (and the Steam
-            // lobby says so, so friends waiting there come in).
-            ReturnToWaitingRoomSoon();
+            // No round to play: show why for a moment, then everyone goes back to where they came from (and the
+            // Steam lobby says so, so friends waiting there come in).
+            LeaveSoon();
         }
 
-        void ReturnToWaitingRoomSoon()
+        void LeaveSoon()
         {
             if (returning == null)
             {
@@ -258,11 +273,13 @@ namespace DreamMovers
         {
             yield return new WaitForSeconds(summarySeconds);
             // Refused while another scene change is under way (that one leaves this scene anyway): otherwise try again.
-            while (Net != null && Net.IsServer && !DMRoomFlow.IsChangingScene && !DMRoomFlow.ReturnToWaitingRoom())
+            while (Net != null && Net.IsServer && !DMRoomFlow.IsChangingScene && !DMRoomFlow.LeaveDream())
             {
                 yield return new WaitForSeconds(1f);
             }
         }
+
+        DMObjectiveSet Tasks => quest != null ? quest.objectives : objectiveSet;
 
         // ---- Content ----
 
@@ -300,11 +317,12 @@ namespace DreamMovers
 
             // Antiques: the chapter's set, each once, on shuffled floor spots.
             List<PLGSpawnSlot> itemSlots = generator.GetSpawnSlots("Item");
-            if (valuableSet == null)
+            DMValuableSet set = quest != null && quest.valuables != null ? quest.valuables : valuableSet;
+            if (set == null)
             {
                 Debug.LogError("[DreamMovers] this dream has no valuable set: no antiques to place");
             }
-            List<DMValuableData> antiques = valuableSet != null ? valuableSet.CopyItems() : new List<DMValuableData>();
+            List<DMValuableData> antiques = set != null ? set.CopyItems() : new List<DMValuableData>();
             Shuffle(itemSlots, rng);
             Shuffle(antiques, rng);
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
@@ -329,13 +347,46 @@ namespace DreamMovers
             }
             Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {count} of {expectedAntiques} antiques on {itemSlots.Count} spots " +
                 $"({blockedAntiqueSpawns} spots blocked), {wardrobes} wardrobes");
+            PlaceQuestThings(itemSlots, count);
+        }
+
+        /// <summary>What only this quest has: tools beside the starts, and stains on the spots the antiques left free.</summary>
+        void PlaceQuestThings(List<PLGSpawnSlot> spots, int usedSpots)
+        {
+            if (quest == null)
+            {
+                return;
+            }
+            for (int i = 0; i < quest.startProps.Count; i++)
+            {
+                if (quest.startProps[i] != null)
+                {
+                    // Along the wall behind the starts' line, clear of the delivery spot in the middle.
+                    Vector3 at = generator.transform.TransformPoint(new Vector3(3.6f, 1f, -1.5f + i * 1.2f));
+                    Instantiate(quest.startProps[i], at, generator.transform.rotation).Spawn(true);
+                }
+            }
+            if (quest.stainField == null)
+            {
+                return;
+            }
+            NetworkObject field = Instantiate(quest.stainField, generator.transform.position, generator.transform.rotation);
+            for (int i = usedSpots; i < spots.Count; i++)
+            {
+                var point = new GameObject("StainSpot").AddComponent<DMStainSpawnPoint>();
+                point.transform.SetParent(field.transform, false);
+                point.transform.SetPositionAndRotation(spots[i].Pose.position + Vector3.up, Quaternion.identity);
+            }
+            field.Spawn(true);
+            field.GetComponent<DMStainField>().ServerSpawnRandom(Net.ConnectedClientsIds.Count);
         }
 
         void SpawnGeneratedMonsters()
         {
             // Bell horse waits on the hub's post.
             List<PLGSpawnSlot> posts = generator.GetSpawnSlots("Guard");
-            if (posts.Count > 0)
+            bool horse = posts.Count > 0 && (quest == null || quest.bellHorse);
+            if (horse)
             {
                 Instantiate(bellHorsePrefab, posts[0].Pose.position, posts[0].Pose.rotation).Spawn(true);
             }
@@ -370,7 +421,8 @@ namespace DreamMovers
                     }
                 }
             }
-            if (butlerRoom != PLG.IndexNone)
+            bool butlerWalks = butlerRoom != PLG.IndexNone && (quest == null || quest.butler);
+            if (butlerWalks)
             {
                 // Start the loop at the butler's own room.
                 int first = route.IndexOf(butlerRoom);
@@ -383,7 +435,7 @@ namespace DreamMovers
                 butler.GetComponent<DMButler>().SetPatrolPoints(patrol);
                 butler.Spawn(true);
             }
-            Debug.Log($"[DreamMovers] generated level monsters: horse {(posts.Count > 0 ? "yes" : "no")}, butler patrols {(butlerRoom != PLG.IndexNone ? route.Count : 0)} rooms");
+            Debug.Log($"[DreamMovers] generated level monsters: horse {(horse ? "yes" : "no")}, butler patrols {(butlerWalks ? route.Count : 0)} rooms");
         }
 
         // ---- Players ----
@@ -465,6 +517,7 @@ namespace DreamMovers
                 return;
             }
             SpawnDoll(clientId, location + Vector3.up * 1f, StartRotation());
+            DMSounds.PlayForEveryone(DMSoundCue.Revived, location);
         }
 
         // ---- Round ----
@@ -484,7 +537,7 @@ namespace DreamMovers
             DMStainField field = DMStainField.Instance;
             var context = new DMObjectiveContext(players, mapValue, State.CollectedValue,
                 field != null ? field.Count : 0, field != null ? field.CleanedCount : 0);
-            objectiveSet.GetActive(activeObjectives);
+            Tasks.GetActive(activeObjectives);
             measured.Clear();
             foreach (DMObjective objective in activeObjectives)
             {
@@ -574,7 +627,11 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                ReturnToWaitingRoomSoon();
+                if (DMWorkshop.Instance != null)
+                {
+                    DMWorkshop.Instance.FinishRound(State.RoundState == DMRoundState.Success);
+                }
+                LeaveSoon();
                 yield break;
             }
         }

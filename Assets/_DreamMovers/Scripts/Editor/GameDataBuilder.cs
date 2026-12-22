@@ -27,7 +27,12 @@ namespace DreamMovers.Editor
             Stir();
             Escape();
             Appraisal();
+            Voice();
+            Connection();
             ChapterOne();
+            Workshop();
+            Sounds();
+            Wardrobe();
             AssetDatabase.SaveAssets();
         }
 
@@ -38,6 +43,296 @@ namespace DreamMovers.Editor
         public static DMStirSettings Stir() => Get<DMStirSettings>(Rules + "/DMStirSettings_Default.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
+
+        public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
+        public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
+
+        // ---- The wardrobe (simple shapes until the models are in) ----
+
+        /// <summary>Animal ears and clothes in the order of GDD 5.1.</summary>
+        public static DMWardrobeData Wardrobe() => Get<DMWardrobeData>(ProjectFolders.Root + "/Resources/" + DMWardrobeData.ResourceName + ".asset", all =>
+        {
+            var pink = new Color(0.95f, 0.7f, 0.72f);
+            var dark = new Color(0.14f, 0.11f, 0.12f);
+            var cream = new Color(1f, 0.95f, 0.86f);
+            all.costumes.Add(Clothes("여우 옷",
+                Pair(Ear("Ear", DMShape.Cone, new Vector3(0.28f, 0.5f, 0f), new Vector3(0.34f, 0.5f, 0.16f), 14f)),
+                Pair(Ear("EarTip", DMShape.Cone, new Vector3(0.33f, 0.66f, 0f), new Vector3(0.14f, 0.2f, 0.17f), 14f, dark)),
+                new[] { Tail(DMShape.Sphere, new Vector3(0.34f, 0.5f, 0.34f), -0.75f), Tail(DMShape.Sphere, new Vector3(0.2f, 0.2f, 0.2f), -0.95f, cream) }));
+            all.costumes.Add(Clothes("곰 옷",
+                Pair(Ear("Ear", DMShape.Sphere, new Vector3(0.34f, 0.4f, 0f), new Vector3(0.3f, 0.3f, 0.2f), 0f)),
+                Pair(Ear("EarInside", DMShape.Sphere, new Vector3(0.34f, 0.4f, 0.07f), new Vector3(0.17f, 0.17f, 0.1f), 0f, cream)),
+                new[] { Tail(DMShape.Sphere, Vector3.one * 0.26f, -0.55f) }));
+            all.costumes.Add(Clothes("토끼 옷",
+                Pair(Ear("Ear", DMShape.Cylinder, new Vector3(0.17f, 0.8f, 0f), new Vector3(0.18f, 0.75f, 0.1f), 0f)),
+                Pair(Ear("EarInside", DMShape.Cylinder, new Vector3(0.17f, 0.82f, 0.04f), new Vector3(0.1f, 0.6f, 0.06f), 0f, pink)),
+                new[] { Tail(DMShape.Sphere, Vector3.one * 0.32f, -0.55f, cream) }));
+            all.costumes.Add(Clothes("원숭이 옷",
+                Pair(Ear("Ear", DMShape.Sphere, new Vector3(0.52f, 0.05f, 0f), new Vector3(0.32f, 0.36f, 0.12f), 0f)),
+                Pair(Ear("EarInside", DMShape.Sphere, new Vector3(0.53f, 0.05f, 0.04f), new Vector3(0.18f, 0.22f, 0.08f), 0f, cream)),
+                new[] { Tail(DMShape.Cylinder, new Vector3(0.12f, 0.9f, 0.12f), -0.75f) }));
+            all.costumes.Add(Clothes("쥐 옷",
+                Pair(Ear("Ear", DMShape.Sphere, new Vector3(0.4f, 0.42f, 0f), new Vector3(0.5f, 0.5f, 0.12f), 0f)),
+                Pair(Ear("EarInside", DMShape.Sphere, new Vector3(0.4f, 0.42f, 0.04f), new Vector3(0.32f, 0.32f, 0.08f), 0f, pink)),
+                new[] { Tail(DMShape.Cylinder, new Vector3(0.05f, 1f, 0.05f), -0.75f, pink) }));
+
+            // The first five are the knit colors of the Tripo test dolls, in the same order as the animals.
+            all.colors.Add(Colors("주황", 0xE0602F, 0xF4E3C1));
+            all.colors.Add(Colors("갈색", 0x8A5638, 0x6FA8DC));
+            all.colors.Add(Colors("분홍", 0xD0708C, 0xF7E9EE));
+            all.colors.Add(Colors("노랑", 0xE2A23A, 0x7A3C5C));
+            all.colors.Add(Colors("회색", 0xBDB9BC, 0xC44838));
+            all.colors.Add(Colors("남색", 0x2F3B69, 0xE2A23A));
+            all.colors.Add(Colors("초록", 0x4E7F55, 0xF4E3C1));
+
+            all.hats.Add(new DMWardrobeData.Piece { displayName = "모자 없음" });
+            all.hats.Add(Clothes("고깔모자", new[] { Hat("Cone", DMShape.Cone, new Vector3(0.04f, 0.7f, -0.04f), new Vector3(0.42f, 0.5f, 0.42f)) }));
+            all.hats.Add(Clothes("중절모", new[]
+            {
+                Hat("Brim", DMShape.Cylinder, new Vector3(0f, 0.43f, 0f), new Vector3(0.72f, 0.04f, 0.72f)),
+                Hat("Crown", DMShape.Cylinder, new Vector3(0f, 0.57f, 0f), new Vector3(0.46f, 0.26f, 0.46f)),
+                Hat("Band", DMShape.Cylinder, new Vector3(0f, 0.47f, 0f), new Vector3(0.47f, 0.06f, 0.47f), dark)
+            }));
+            all.hats.Add(Clothes("털모자", new[]
+            {
+                Hat("Cap", DMShape.Sphere, new Vector3(0f, 0.2f, -0.03f), new Vector3(1.02f, 0.75f, 1.02f)),
+                Hat("Bobble", DMShape.Sphere, new Vector3(0f, 0.62f, -0.03f), Vector3.one * 0.22f, cream)
+            }));
+        });
+
+        static DMWardrobeData.Piece Clothes(string name, params DMLookPiece[][] shapes)
+        {
+            var piece = new DMWardrobeData.Piece { displayName = name };
+            foreach (DMLookPiece[] group in shapes)
+            {
+                piece.shapes.AddRange(group);
+            }
+            return piece;
+        }
+
+        static DMLookPiece[] Pair(DMLookPiece right)
+        {
+            DMLookPiece left = right;
+            left.position.x = -right.position.x;
+            left.euler.z = -right.euler.z;
+            right.name += "_R";
+            left.name += "_L";
+            return new[] { left, right };
+        }
+
+        static DMLookPiece Shape(string name, DMShape shape, Vector3 position, Vector3 size, Color? own, DMLookPiece.Paint paint) => new DMLookPiece
+        {
+            name = name,
+            shape = shape,
+            position = position,
+            size = size,
+            paint = own.HasValue ? DMLookPiece.Paint.Own : paint,
+            ownColor = own ?? Color.white
+        };
+
+        /// <summary>The right one; leans outwards by this many degrees.</summary>
+        static DMLookPiece Ear(string name, DMShape shape, Vector3 position, Vector3 size, float lean, Color? own = null)
+        {
+            DMLookPiece ear = Shape(name, shape, position, size, own, DMLookPiece.Paint.Clothes);
+            ear.euler = new Vector3(0f, 0f, -lean);
+            return ear;
+        }
+
+        static DMLookPiece Hat(string name, DMShape shape, Vector3 position, Vector3 size, Color? own = null) => Shape(name, shape, position, size, own, DMLookPiece.Paint.Trim);
+
+        /// <summary>On the back of the clothes, low down.</summary>
+        static DMLookPiece Tail(DMShape shape, Vector3 size, float back, Color? own = null)
+        {
+            DMLookPiece tail = Shape("Tail", shape, new Vector3(0f, -0.45f, back), size, own, DMLookPiece.Paint.Clothes);
+            tail.onBody = true;
+            tail.euler = shape == DMShape.Cylinder ? new Vector3(-55f, 0f, 0f) : Vector3.zero;
+            return tail;
+        }
+
+        static DMWardrobeData.ColorSet Colors(string name, int clothes, int trim) => new DMWardrobeData.ColorSet { displayName = name, clothes = Hex(clothes), trim = Hex(trim) };
+
+        static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+
+        // ---- Sound (placeholder recordings, Audio/**/Temp_*) ----
+
+        const string SoundData = Folder + "/Sounds";
+        const string SoundListPath = ProjectFolders.Root + "/Resources/" + DMSoundList.ResourceName + ".asset";
+
+        /// <summary>The game's sound list, with an entry and a sound asset for every cue that has none yet.</summary>
+        public static DMSoundList Sounds()
+        {
+            DMSoundList list = Get<DMSoundList>(SoundListPath);
+            foreach (DMSoundCue cue in System.Enum.GetValues(typeof(DMSoundCue)))
+            {
+                bool listed = false;
+                foreach (DMSoundList.Entry entry in list.Entries)
+                {
+                    listed |= entry.cue == cue;
+                }
+                if (cue != DMSoundCue.None && !listed)
+                {
+                    list.Set(cue, Get<DMSound>($"{SoundData}/DMSound_{cue}.asset", sound => FirstSound(sound, cue)));
+                    EditorUtility.SetDirty(list);
+                }
+            }
+            return list;
+        }
+
+        static void FirstSound(DMSound sound, DMSoundCue cue)
+        {
+            foreach (string guid in AssetDatabase.FindAssets($"Temp_{cue} t:AudioClip", new[] { ProjectFolders.Root + "/Audio" }))
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid));
+                if (clip.name == $"Temp_{cue}" || clip.name.StartsWith($"Temp_{cue}_"))
+                {
+                    sound.clips.Add(clip);
+                }
+            }
+            sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicDream;
+            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Banked || cue >= DMSoundCue.DreamStirs && cue <= DMSoundCue.Repair;
+            if (sound.flat)
+            {
+                sound.pitch = Vector2.one;
+                sound.atOnce = 2;
+            }
+            // How far players hear it: about as far as monsters do.
+            sound.silentFrom = cue switch
+            {
+                DMSoundCue.StepWalk => 10f,
+                DMSoundCue.StepRun => 14f,
+                DMSoundCue.Grab => 8f,
+                DMSoundCue.Mop => 8f,
+                DMSoundCue.Break => 30f,
+                DMSoundCue.ButlerBell => 45f,
+                DMSoundCue.HorseStep => 25f,
+                DMSoundCue.HorseRear => 30f,
+                _ => 18f
+            };
+        }
+
+        // ---- Workshop (first values, for testing) ----
+
+        const string WorkshopData = Folder + "/Workshop";
+
+        public static DMFacilityData Workbench() => Get<DMFacilityData>(WorkshopData + "/DMFacility_Workbench.asset", data =>
+        {
+            data.displayName = "작업장";
+            data.description = "번개에 부서진 별채. 고칠수록 더 좋은 장비를 살 수 있다.";
+            data.levels.Add(new DMFacilityLevel { cost = 1500, unlocks = "장비 1단계" });
+            data.levels.Add(new DMFacilityLevel { cost = 4000, unlocks = "장비 2단계" });
+        });
+
+        public static DMFacilityData Dispatch() => Get<DMFacilityData>(WorkshopData + "/DMFacility_Dispatch.asset", data =>
+        {
+            data.displayName = "출동 장치";
+            data.description = "꿈으로 데려다주는 장치. 고칠수록 더 깊은 꿈에 갈 수 있다.";
+            data.levels.Add(new DMFacilityLevel { cost = 2000, unlocks = "깊은 저택 의뢰" });
+            data.levels.Add(new DMFacilityLevel { cost = 5000, unlocks = "가장 깊은 저택 의뢰" });
+        });
+
+        public static DMWorkshopRules Workshop()
+        {
+            DMWorkshopRules rules = NewWorkshop();
+            if (rules.equipment == null)
+            {
+                rules.equipment = Equipment();
+                EditorUtility.SetDirty(rules);
+            }
+            return rules;
+        }
+
+        static DMWorkshopRules NewWorkshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>
+        {
+            rules.appraisal = Appraisal();
+            rules.facilities.Add(Workbench());
+            rules.facilities.Add(Dispatch());
+            rules.questBoard = QuestBoard();
+        });
+
+        /// <summary>The seven kinds; prices, numbers and levels are first values for testing.</summary>
+        static DMEquipmentCatalog Equipment() => Get<DMEquipmentCatalog>(WorkshopData + "/DMEquipmentCatalog_Default.asset", catalog =>
+        {
+            var bench1 = Get<DMFacilityCondition>(WorkshopData + "/DMCondition_Workbench1.asset", c => Set(c, ("facility", Workbench()), ("level", 1)));
+            var bench2 = Get<DMFacilityCondition>(WorkshopData + "/DMCondition_Workbench2.asset", c => Set(c, ("facility", Workbench()), ("level", 2)));
+            catalog.items.Add(Item("Padding", "완충 포장지", "물건을 감싸 금이 덜 가게 한다.", 200, 8));
+            catalog.items.Add(Item("Socks", "조용한 양말", "발소리를 줄인다.", 500, 4));
+            catalog.items.Add(Item("Flashlight", "손전등", "어두운 방을 비춘다.", 300, 4));
+            catalog.items.Add(Item("Cart", "손수레", "무거운 것을 혼자서도 옮긴다.", 1200, 2, bench1));
+            catalog.items.Add(Item("Needle", "응급 바늘", "솜뭉치가 된 친구를 그 자리에서 살린다.", 800, 4, bench1));
+            catalog.items.Add(Item("Strap", "담요 끈", "큰 물건을 옮기기 쉽게 묶는다.", 900, 2, bench2));
+            catalog.items.Add(Item("Decoy", "미끼 오르골", "소리로 몬스터를 꾀어낸다.", 600, 4, bench2));
+        });
+
+        static DMEquipmentData Item(string file, string name, string description, int price, int most, params DMQuestCondition[] conditions) =>
+            Get<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset", item =>
+            {
+                item.displayName = name;
+                item.description = description;
+                item.price = price;
+                item.most = most;
+                item.conditions.AddRange(conditions);
+            });
+
+        static DMQuestBoardSettings QuestBoard() => Get<DMQuestBoardSettings>(WorkshopData + "/DMQuestBoard_Default.asset", board =>
+        {
+            var facility = Get<DMFacilityCondition>(WorkshopData + "/DMCondition_Dispatch1.asset", c => Set(c, ("facility", Dispatch()), ("level", 1)));
+            var facility2 = Get<DMFacilityCondition>(WorkshopData + "/DMCondition_Dispatch2.asset", c => Set(c, ("facility", Dispatch()), ("level", 2)));
+            var reputation = Get<DMReputationCondition>(WorkshopData + "/DMCondition_Reputation20.asset", c => Set(c, ("reputation", 20)));
+            var players = Get<DMPlayerCountCondition>(WorkshopData + "/DMCondition_Players2.asset", c => Set(c, ("atLeast", 2)));
+            var quests = new List<Object>
+            {
+                Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 780f, 0.15f, 500, 10),
+                Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 780f, 0.1f, 900, 12, true),
+                Quest("ShallowSleep", "얕은 잠 저택", "꿈이 금방 깰 것 같다. 짧고 빠르게.", 3, 480f, 0.15f, 1500, 15, false, reputation),
+                Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 720f, 0.25f, 1800, 15, false, players),
+                Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 720f, 0.35f, 2500, 20, false, facility),
+                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 짧고, 많고, 위험하다.", 5, 600f, 0.4f, 4000, 30, false, facility2, reputation),
+            };
+            Set(board, ("quests", quests));
+        });
+
+        static DMQuestData Quest(string file, string name, string description, int difficulty, float seconds, float baseShare, int reward, int reputation,
+            bool cleaning = false, params DMQuestCondition[] conditions) => Get<DMQuestData>($"{WorkshopData}/DMQuest_{file}.asset", quest =>
+        {
+            quest.displayName = name;
+            quest.description = description;
+            quest.difficulty = difficulty;
+            quest.roundSeconds = seconds;
+            quest.reward = reward;
+            quest.reputationOnSuccess = reputation;
+            quest.conditions.AddRange(conditions);
+            if (cleaning)
+            {
+                quest.stainField = AssetDatabase.LoadAssetAtPath<Unity.Netcode.NetworkObject>(GameplayPrefabBuilder.Folder + "/StainField.prefab");
+                quest.startProps.Add(AssetDatabase.LoadAssetAtPath<Unity.Netcode.NetworkObject>(GameplayPrefabBuilder.Folder + "/Mop.prefab"));
+                quest.startProps.Add(AssetDatabase.LoadAssetAtPath<Unity.Netcode.NetworkObject>(GameplayPrefabBuilder.SpawnedBucketPath));
+            }
+            Set(quest, ("objectives.carry.baseTargetShare", baseShare), ("objectives.clean.active", cleaning));
+        });
+
+        static void Set(ScriptableObject target, params (string Field, object Value)[] values)
+        {
+            var serialized = new SerializedObject(target);
+            foreach ((string field, object value) in values)
+            {
+                SerializedProperty property = serialized.FindProperty(field);
+                switch (value)
+                {
+                    case int number: property.intValue = number; break;
+                    case float number: property.floatValue = number; break;
+                    case bool flag: property.boolValue = flag; break;
+                    case Object asset: property.objectReferenceValue = asset; break;
+                    case List<Object> assets:
+                        property.arraySize = assets.Count;
+                        for (int i = 0; i < assets.Count; ++i)
+                        {
+                            property.GetArrayElementAtIndex(i).objectReferenceValue = assets[i];
+                        }
+                        break;
+                }
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         /// <summary>Shards differ in color, so their material must read the particle's color.</summary>
         public static Material ShardMaterial()

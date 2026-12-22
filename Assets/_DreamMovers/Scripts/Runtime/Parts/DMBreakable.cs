@@ -76,6 +76,7 @@ namespace DreamMovers
             lastCrackTime = Time.time;
             broken = cracks.Value + 1 >= MaxCracks;
             cracks.Value++;
+            DMSounds.PlayForEveryone(broken ? Preset.breakSound : Preset.crackSound, transform.position);
             if (!broken)
             {
                 // A hit twice as hard as Crack Speed costs twice as much.

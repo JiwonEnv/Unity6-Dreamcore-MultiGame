@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8967516618864647132}
   - component: {fileID: 5645001081569550627}
   - component: {fileID: 6599928332428615500}
+  - component: {fileID: 5724536623117064550}
   m_Layer: 0
   m_Name: BellHorse
   m_TagString: Untagged
@@ -142,7 +143,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellHorse
   ShowTopMostFoldoutHeaderGroup: 1
   catchRadius: 0.4
+  catchWindup: 0.3
   chargeSpeed: 6
   returnSpeed: 1.7
   searchSeconds: 3
   ignoreNoiseWithin: 2.5
+  loudRadius: 7.5
+  faintMemorySeconds: 4
+  alertSeconds: 2.5
+  wallMuffle: 1.6
+  aimErrorShare: 0.12
+  maxAimError: 2
+  chargeWindup: 0.6
+--- !u!114 &5724536623117064550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56826591aca363459fd2985bf95ed35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
+  step: 32
+  stride: 1.4
+  states:
+  - state: 3
+    cue: 33
+  reach: 35

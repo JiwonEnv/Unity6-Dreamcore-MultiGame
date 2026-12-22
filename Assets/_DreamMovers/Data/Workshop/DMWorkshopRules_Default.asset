@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 250a1d19129e0d74bb566bca61935f48, type: 3}
+  m_Name: DMWorkshopRules_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMWorkshopRules
+  currencyName: "\uC7AC\uD654"
+  startMoney: 1000
+  merchantEveryRounds: 2
+  merchantArrivesAt: 0
+  merchantLeavesAt: 180
+  appraisal: {fileID: 11400000, guid: 11641444662ebba43b0b0f87c45e664a, type: 2}
+  paymentEveryRounds: 3
+  firstPayment: 3000
+  paymentIncrease: 1500
+  repairFee: 800
+  facilities:
+  - {fileID: 11400000, guid: 05f270f971d09a84f8eb992a4f349bca, type: 2}
+  - {fileID: 11400000, guid: 95654f559bd8b2047bc6799e5db3bb21, type: 2}
+  questBoard: {fileID: 11400000, guid: 2de30ace07f35184998207d1f2e915a7, type: 2}
+  equipment: {fileID: 11400000, guid: a260f2b7fee658442ab19f47e222ca08, type: 2}

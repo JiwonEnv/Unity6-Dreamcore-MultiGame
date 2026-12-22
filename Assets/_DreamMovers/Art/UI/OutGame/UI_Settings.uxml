@@ -18,6 +18,7 @@
                 <ui:DropdownField name="quality" label="품질" class="field" />
                 <ui:Toggle name="vsync" label="수직 동기화" class="field" />
                 <ui:DropdownField name="frame-limit" label="프레임 제한" class="field" />
+                <ui:Toggle name="show-room-bar" label="화면 아래에 인원 표시" class="field" />
             </ui:VisualElement>
 
             <ui:VisualElement name="page-audio" class="tab-page">
@@ -25,7 +26,7 @@
                 <ui:SliderInt name="music-volume" label="음악" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="effects-volume" label="효과음" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="voice-volume" label="보이스챗" low-value="0" high-value="100" show-input-field="true" class="field" />
-                <ui:Label text="음악 · 효과음 · 보이스챗 볼륨은 사운드가 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
+                <ui:Label text="음악 · 효과음 볼륨은 사운드가 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
             </ui:VisualElement>
 
             <ui:VisualElement name="page-controls" class="tab-page">
@@ -39,9 +40,9 @@
             </ui:VisualElement>
 
             <ui:VisualElement name="page-voice" class="tab-page">
-                <ui:DropdownField name="microphone" label="마이크" class="field" />
-                <ui:Toggle name="push-to-talk" label="눌러서 말하기 (끄면 항상 켜짐)" class="field" />
-                <ui:Label text="보이스챗이 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
+                <ui:DropdownField name="voice-mode" label="마이크 켜기" class="field" />
+                <ui:SliderInt name="mic-volume" label="내 목소리 크기" low-value="0" high-value="200" show-input-field="true" class="field" />
+                <ui:Label text="말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다. 친구마다 소리 크기는 게임 중 Esc 화면에서 바꿉니다." class="hint" />
             </ui:VisualElement>
 
             <ui:VisualElement name="page-accessibility" class="tab-page">

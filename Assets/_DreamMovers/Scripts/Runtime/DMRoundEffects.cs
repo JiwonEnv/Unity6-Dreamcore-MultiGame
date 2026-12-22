@@ -43,6 +43,19 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: a sound on every machine (<see cref="DMSounds.PlayForEveryone"/>).</summary>
+        public static void Sound(DMSoundCue cue, Vector3 position, float loudness)
+        {
+            if (instance != null && instance.IsServer)
+            {
+                instance.SoundRpc(cue, position, (byte)Mathf.RoundToInt(Mathf.Clamp01(loudness) * 255f));
+            }
+        }
+
+        // A late or lost bump is worth nothing: no resending.
+        [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
+        void SoundRpc(DMSoundCue cue, Vector3 position, byte loudness) => DMSounds.Play(cue, position, loudness / 255f);
+
         [Rpc(SendTo.ClientsAndHost)]
         void ShatterRpc(DMShardBurstData burst) => shards.Emit(burst);
     }

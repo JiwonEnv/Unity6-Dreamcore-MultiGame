@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6478237653469335620}
   - component: {fileID: 8668322305455082949}
   - component: {fileID: 2606570653324859715}
+  - component: {fileID: 3970773305390802999}
   m_Layer: 0
   m_Name: CandleButler
   m_TagString: Untagged
@@ -142,8 +143,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMButler
   ShowTopMostFoldoutHeaderGroup: 1
   catchRadius: 0.4
+  catchWindup: 0.3
   sightRange: 10
   sightHalfAngle: 32
+  peripheralHalfAngle: 60
+  peripheralRange: 6
+  peripheralRate: 0.35
+  nearRadius: 1.5
+  nearHalfAngle: 100
+  nearCrouchedRate: 0.5
+  lookDownLimit: 75
+  lookUpLimit: 35
+  glanceAngle: 55
+  glanceHoldSeconds: 1.5
+  glanceTurnSpeed: 150
   spotSeconds: 0.6
   loseSightSeconds: 3
   patrolSpeed: 1.4
@@ -153,5 +166,30 @@ MonoBehaviour:
   pausePerPoint: 1.5
   searchSeconds: 3
   maxSearchSeconds: 12
-  unreachableIgnoreSeconds: 10
+  searchSecondsPerSpot: 1.5
+  searchAhead: 3
+  searchAside: 2.5
+  inspectSeconds: 2
+  breatherAbove: 0.7
+  breatherSeconds: 25
+  quietSeconds: 60
+  searchTurnSpeed: 90
   patrolPoints: []
+--- !u!114 &3970773305390802999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56826591aca363459fd2985bf95ed35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
+  step: 30
+  stride: 0.8
+  states:
+  - state: 2
+    cue: 34
+  reach: 35

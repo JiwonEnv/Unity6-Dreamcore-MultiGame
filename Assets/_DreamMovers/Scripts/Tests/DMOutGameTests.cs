@@ -108,9 +108,17 @@ namespace DreamMovers.Tests
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
             DMControls.LoadOverrides(saved);
             Assert.AreEqual("F", DMControls.Jump.GetBindingDisplayString(0));
+            DMControls.Rebindable people = DMControls.Rebindables().Find(k => k.Action == DMControls.People);
+            Assert.AreEqual("없음", DMControls.KeyName(people), "the list of people has no key of its own at first");
+            DMControls.People.ApplyBindingOverride(people.BindingIndex, "<Keyboard>/p");
+            Assert.AreEqual("P", DMControls.KeyName(people), "but can get one");
+            DMControls.People.ApplyBindingOverride(people.BindingIndex, "<Keyboard>/v");
+            Assert.IsNotNull(DMSettingsScreen.ResolveDuplicate(people, string.Empty), "a key in use is refused");
+            Assert.AreEqual("없음", DMControls.KeyName(people));
+            Assert.AreEqual("V", DMControls.Talk.GetBindingDisplayString(0), "and talking keeps its key");
             DMControls.LoadOverrides(string.Empty);
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
-            Assert.AreEqual(10, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, crouch, interact");
+            Assert.AreEqual(12, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact");
         }
 
         [Test]
@@ -187,15 +195,31 @@ namespace DreamMovers.Tests
         }
 
         [Test]
-        public void CharacterStepsSkipTakenOnes()
+        public void WardrobeHasWholePiecesAndForgetsMissingOnes()
         {
-            Assert.AreEqual(1, DMCharacters.NextFree(0, 1, c => false), "next one");
-            Assert.AreEqual(3, DMCharacters.NextFree(0, -1, c => false), "wraps to the last going left");
-            Assert.AreEqual(2, DMCharacters.NextFree(0, 1, c => c == 1), "skips a character someone else has");
-            Assert.AreEqual(0, DMCharacters.NextFree(3, 1, c => c == 1 || c == 2), "wraps to the first going right");
-            Assert.AreEqual(2, DMCharacters.NextFree(2, 1, c => c != 2), "stays when every other one is taken");
-            Assert.AreEqual(2, DMCharacters.FirstFree(c => c < 2), "a new player gets the first free one");
-            Assert.AreEqual(DMCharacters.Count, DMCharacters.All.Length);
+            DMWardrobeData all = DMWardrobeData.Current;
+            Assert.AreEqual(5, all.costumes.Count, "fox, bear, rabbit, monkey, mouse");
+            Assert.Greater(all.colors.Count, 1);
+            Assert.AreEqual(0, all.hats[0].shapes.Count, "the first hat is none");
+            foreach (DMWardrobeData.Piece piece in all.costumes)
+            {
+                Assert.IsNotEmpty(piece.displayName);
+                Assert.IsNotEmpty(piece.shapes);
+            }
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.IsTrue(all.Has(all.Random()));
+            }
+            Assert.IsFalse(all.Has(new DMLook(all.costumes.Count, 0, 0)));
+
+            DMSettings settings = DMSettings.Current;
+            settings.SetLook(new DMLook(0, 0, 200));
+            Assert.IsTrue(all.Has(settings.EnsureLook()), "a hat that is gone: something else to wear");
+            settings.SetLook(new DMLook(3, 2, 1));
+            settings.ResetOptions();
+            Assert.AreEqual(new DMLook(3, 2, 1), settings.EnsureLook(), "resetting the options keeps the clothes");
+            Assert.AreEqual(4, DMMyLook.Wrap(-1, 5));
+            Assert.AreEqual(0, DMMyLook.Wrap(5, 5));
         }
 
         [UnityTest]
@@ -267,44 +291,20 @@ namespace DreamMovers.Tests
                 Assert.AreEqual(DMConnection.Address, DMSession.Connection, "no Steam needed alone");
                 Assert.AreEqual("127.0.0.1", NetworkManager.Singleton.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData.ServerListenAddress, "listens on this PC only");
 
-                // Every room opens in the waiting room: a doll to walk around, no map, no timer. First the character select.
+                // Every room opens in the waiting room: a doll to walk around, no map, no timer, nothing to pick first.
                 Assert.AreEqual(DMSession.RoomScene, SceneManager.GetActiveScene().name, "room opens in the waiting room");
-                yield return WaitFor(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect && DMDoll.Local != null, 30f);
-                Assert.AreEqual(DMOutGameScreen.CharacterSelect, DMOutGameUI.Instance.Current, "character select opens on entering the room");
-                Assert.IsTrue(DMOutGameUI.BlocksGameInput, "the doll waits while choosing");
-                Assert.IsNotNull(DMCharacterStage.Instance, "the waiting room has the stage of clowns");
-                Assert.Less(DMCharacterStage.Instance.transform.position.y, -10f, "the stage is out of the waiting room's sight, far below it");
-                yield return null;
-                Assert.IsTrue(DMCharacterStage.Instance.Showing, "the stage camera shows the clowns");
-                Assert.IsFalse(DMWaitingRoom.Instance.CanStart, "no dream while someone is choosing");
-                Assert.IsFalse(DMRoomFlow.StartDream(), "not even asked directly");
-                int first = DMCharacterSelect.Current;
-                Assert.IsTrue(DMCharacters.IsValid(first), "a character from the start");
-                DMCharacterSelect.Step(1);
-                yield return WaitFor(() => DMCharacterSelect.Current != first, 5f);
-                Assert.AreEqual((first + 1) % DMCharacters.Count, DMCharacterSelect.Current, "the arrow steps to the next character");
-                int picked = DMCharacterSelect.Current;
-                DMCharacterSelect.Confirm();
-                yield return WaitFor(() => DMOutGameUI.Instance.Current == DMOutGameScreen.None, 5f);
-                Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "ready closes the select screen");
-                yield return null; // the stage follows the screen at the end of a frame
-                Assert.IsFalse(DMCharacterStage.Instance.Showing, "back to the doll's own view");
-                Assert.AreEqual(picked, DMSettings.Current.character, "the pick is remembered for the next room");
+                yield return WaitFor(() => DMDoll.Local != null && DMMyLook.CanChange && !DMOutGameUI.Instance.LoadingVisible, 30f);
+                Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "no screen in the way");
+                Assert.IsTrue(DMMyLook.TryGetLocal(out DMPlayerEntry first) && first.Look.Equals(DMSettings.Current.look) && DMSettings.Current.lookPicked, "in the saved clothes from the start");
 
-                // The character stays for the rest of the room: even asking the server directly changes nothing.
-                DMGameState.Instance.PickCharacterRpc((byte)((picked + 1) % DMCharacters.Count));
-                yield return null;
-                yield return null;
-                Assert.AreEqual(picked, DMCharacterSelect.Current, "no character change in the waiting room");
-
-                // The wardrobe changes the clothes only: walk up to it, press the interact key.
+                // The wardrobe: walk up to it, press the interact key.
                 DMOutfitWardrobe wardrobe = Object.FindAnyObjectByType<DMOutfitWardrobe>();
                 Assert.IsNotNull(wardrobe, "the waiting room has a wardrobe");
                 Vector3 stand = wardrobe.transform.position + wardrobe.transform.forward * 1.2f;
                 DMDoll.Local.OwnerTeleport(new Vector3(stand.x, DMDoll.Local.transform.position.y, stand.z), wardrobe.transform.eulerAngles.y + 180f);
                 yield return new WaitForSeconds(0.3f);
                 Assert.IsNotNull(DMOutfitWardrobe.InReach(DMDoll.Local), "standing at the wardrobe, facing it");
-                Assert.IsTrue(DMCharacterSelect.CanChangeOutfit, "clothes can change in the waiting room");
+                Assert.IsTrue(DMMyLook.CanChange, "clothes can change in the waiting room");
                 // Press the interact key as the player would (the doll reads it; the host's dream start must not fire).
                 DMDoll.Local.ScriptedInput = new DMDollInput { Interact = true };
                 yield return null;
@@ -317,31 +317,46 @@ namespace DreamMovers.Tests
                 Assert.IsTrue(DMDressingRoom.Instance.Showing, "the outfit screen shows the dressing room");
                 Assert.IsNotNull(DMOutfitWardrobe.InReach(DMDoll.Local), "the doll itself stays at the wardrobe, facing it");
                 Assert.IsTrue(DMOutGameUI.BlocksGameInput, "the doll waits while dressing");
-                DMCharacterSelect.StepOutfit(1);
-                DMCharacterSelect.StepHat(1);
-                DMCharacterSelect.StepHat(1);
-                yield return WaitFor(() => DMCharacterSelect.TryGetLocal(out DMPlayerEntry dressed) && dressed.Outfit == 1 && dressed.Hat == 2, 5f);
-                Assert.IsTrue(DMCharacterSelect.TryGetLocal(out DMPlayerEntry worn) && worn.Outfit == 1 && worn.Hat == 2,
-                    $"second color set, no hat (outfit {worn.Outfit}, hat {worn.Hat})");
-                Assert.AreEqual(picked, worn.Character, "still the same character");
+                DMWardrobeData all = DMWardrobeData.Current;
+                DMLook wanted = new DMLook(DMMyLook.Wrap(first.Look.costume + 2, all.costumes.Count), DMMyLook.Wrap(first.Look.color - 1, all.colors.Count), DMMyLook.Wrap(first.Look.hat + 1, all.hats.Count));
+                // Quick presses add up before the room has answered.
+                DMMyLook.Step(1, 0, 0);
+                DMMyLook.Step(1, 0, 0);
+                DMMyLook.Step(0, -1, 0);
+                DMMyLook.Step(0, 0, 1);
+                Assert.IsTrue(DMMyLook.Rename("  새 이름  "));
+                Assert.IsFalse(DMMyLook.Rename("   "), "an empty name changes nothing");
+                yield return WaitFor(() => DMMyLook.TryGetLocal(out DMPlayerEntry now) && now.Look.Equals(wanted) && now.Name.ToString() == "새 이름", 5f);
+                Assert.IsTrue(DMMyLook.TryGetLocal(out DMPlayerEntry worn));
+                Assert.AreEqual(wanted, worn.Look, "clothes, color and hat change on their own");
+                Assert.AreEqual("새 이름", worn.Name.ToString(), "the name over the head");
+                // Straight to the server: something that is not in the wardrobe.
+                DMGameState.Instance.WearRpc(new DMLook(250, 0, 0));
+                yield return null;
+                yield return null;
+                Assert.IsTrue(DMMyLook.TryGetLocal(out worn) && worn.Look.Equals(wanted), "the server takes only what is there");
                 DMOutGameUI.Instance.CloseOutfit();
                 yield return null;
                 Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "done closes the outfit screen");
                 yield return null; // the dressing room follows the screen at the end of a frame
                 Assert.IsFalse(DMDressingRoom.Instance.Showing, "back from the dressing room to the doll's own view");
                 Assert.IsNotNull(DMOutfitWardrobe.InReach(DMDoll.Local), "facing the wardrobe again, so the next press opens it (not the dream)");
-                Assert.AreEqual(1, DMSettings.Current.outfit, "the clothes are remembered for the next room");
-                Assert.AreEqual(2, DMSettings.Current.hat);
+                Assert.AreEqual(wanted, DMSettings.Current.look, "the clothes are remembered for the next room");
+                Assert.AreEqual("새 이름", DMSettings.Current.nickname);
                 yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 30f);
                 Assert.IsTrue(DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart, "waiting room ready to start");
                 Assert.IsNotNull(DMDoll.Local, "a doll in the waiting room");
                 Assert.AreEqual(DMRoundState.Waiting, DMGameState.Instance.RoundState);
                 Assert.IsTrue(DMRoomFlow.InWaitingRoom, "players may come in now");
 
-                // The host starts the dream as its interact key does.
+                // The host's interact key opens the workshop; the dream starts from its quest board.
                 DMDoll.Local.ServerInteract();
-                Assert.IsTrue(DMRoomFlow.IsChangingScene, "into the dream");
+                Assert.IsTrue(DMRoomFlow.GoingToWorkshop, "to the workshop");
                 Assert.IsFalse(DMRoomFlow.InWaitingRoom, "nobody comes in during the change");
+                yield return WaitFor(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 30f);
+                Assert.IsTrue(DMRoomFlow.InWorkshop && DMRoomFlow.InWaitingRoom, "in the workshop, where players may come in, too");
+                Assert.IsTrue(DMWorkshop.Instance.Depart(0), "off to the first quest");
+                Assert.IsTrue(DMRoomFlow.GoingToDream, "into the dream");
                 yield return WaitFor(() => SceneManager.GetActiveScene().name == DMSession.GameScene && DMGameMode.Instance != null, 30f);
                 Assert.AreEqual(DMSession.GameScene, SceneManager.GetActiveScene().name);
                 ui = DMOutGameUI.Instance;

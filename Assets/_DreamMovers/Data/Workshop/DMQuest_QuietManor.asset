@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef7dfff9518be034696b7c11a8dd9f11, type: 3}
+  m_Name: DMQuest_QuietManor
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuestData
+  displayName: "\uC870\uC6A9\uD55C \uC800\uD0DD"
+  description: "\uC624\uB798 \uC7A0\uB4E0 \uC800\uD0DD. \uC11C\uB450\uB974\uC9C0
+    \uC54A\uC544\uB3C4 \uB41C\uB2E4."
+  difficulty: 1
+  roundSeconds: 780
+  objectives:
+    carry:
+      active: 1
+      baseTargetShare: 0.15
+      targetSharePerPlayer: 0.1
+    clean:
+      active: 0
+      targetRatio: 0.8
+  valuables: {fileID: 0}
+  butler: 1
+  bellHorse: 1
+  stainField: {fileID: 0}
+  startProps: []
+  reward: 500
+  reputationOnSuccess: 10
+  reputationLossOnFailure: 4
+  conditions: []

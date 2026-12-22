@@ -58,6 +58,14 @@ namespace DreamMovers.Editor
         [MenuItem("Dream Movers/Build Workshop Blockout (Test)")]
         public static void Build()
         {
+            Scene scene = Assemble();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Debug.Log($"[DreamMovers] built {ScenePath}");
+        }
+
+        /// <summary>Opens the waiting room and swaps its room for the workshop; the caller saves it under its own name.</summary>
+        public static Scene Assemble()
+        {
             materials.Clear();
             Scene scene = EditorSceneManager.OpenScene(WaitingRoomSceneBuilder.ScenePath, OpenSceneMode.Single);
             // The waiting room's own 12 x 10 graybox room (a root "Room" with walls) goes; everything else stays.
@@ -102,9 +110,7 @@ namespace DreamMovers.Editor
             {
                 camera.transform.SetPositionAndRotation(new Vector3(1.5f, 1.6f, -12f), Quaternion.identity);
             }
-
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log($"[DreamMovers] built {ScenePath}");
+            return scene;
         }
 
         // ---------------------------------------------------------------- island
@@ -796,7 +802,7 @@ namespace DreamMovers.Editor
             return material;
         }
 
-        static void Label(GameObject parent, string text, Vector3 position, float size = 0.6f)
+        public static void Label(GameObject parent, string text, Vector3 position, float size = 0.6f)
         {
             var label = new GameObject($"Label · {text}");
             label.transform.SetParent(parent.transform, false);

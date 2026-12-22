@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d512495d45c42624caa98368f7f84d2d, type: 3}
+  m_Name: DMEquipment_Cart
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
+  displayName: "\uC190\uC218\uB808"
+  description: "\uBB34\uAC70\uC6B4 \uAC83\uC744 \uD63C\uC790\uC11C\uB3C4 \uC62E\uAE34\uB2E4."
+  forSale: 1
+  price: 1200
+  most: 2
+  conditions:
+  - {fileID: 11400000, guid: cd47c5b2c038c1d4589fb2b0fb72dbf6, type: 2}

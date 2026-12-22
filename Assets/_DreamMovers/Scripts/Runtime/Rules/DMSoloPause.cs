@@ -3,8 +3,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Playing alone, the pause menu (or another window in front) really stops the dream: physics, monsters and the
-    /// stability clock. With friends in the room nothing stops. On the game state's object.
+    /// Playing alone, the pause menu (or another window in front) really stops the game: physics, monsters and the
+    /// stability clock in a dream, the merchant's visit in the workshop. With friends in the room nothing stops. On the game state's object.
     /// </summary>
     [RequireComponent(typeof(DMGameState))]
     public class DMSoloPause : MonoBehaviour
@@ -13,8 +13,9 @@ namespace DreamMovers
         bool paused;
         bool lostFocus;
 
-        /// <summary>Pausing stops time right now (a solo round is being played).</summary>
-        public static bool StopsTime => DMSession.IsSolo && !DMSession.IsClosing && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
+        /// <summary>Pausing stops time right now (alone, in a running round or in the workshop).</summary>
+        public static bool StopsTime => DMSession.IsSolo && !DMSession.IsClosing && DMGameState.Instance != null
+            && (DMGameState.Instance.RoundState == DMRoundState.Playing || DMRoomFlow.InWorkshop);
 
         void Awake() => state = GetComponent<DMGameState>();
 

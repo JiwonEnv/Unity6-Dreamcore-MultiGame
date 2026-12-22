@@ -84,6 +84,7 @@ namespace DreamMovers
             if (settings.noiseEnabled && Time.time >= nextNoise)
             {
                 DMNoise.Report(head, settings.noiseRadius, gameObject);
+                DMSounds.PlayForEveryone(DMSoundCue.Mop, head);
                 nextNoise = Time.time + Mathf.Max(0.01f, settings.noiseInterval);
             }
             if (settings.dirtEnabled && dirty.Value)

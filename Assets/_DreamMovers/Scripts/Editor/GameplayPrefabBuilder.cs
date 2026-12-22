@@ -27,6 +27,7 @@ namespace DreamMovers.Editor
         public const string CottonBallPath = Folder + "/CottonBall.prefab";
         public const string HidingSpotPath = Folder + "/HidingSpot.prefab";
         public const string ButlerPath = Folder + "/CandleButler.prefab";
+        public const string SpawnedBucketPath = Folder + "/BucketSpawned.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
         [MenuItem("Dream Movers/Build Gameplay Prefabs")]
@@ -37,16 +38,21 @@ namespace DreamMovers.Editor
                 ProjectFolders.Create();
             }
             StopDefaultPrefabList();
+            // Quests point at it, so it is made before the data.
+            GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                GetOrMake(GameStatePath, MakeGameState),
-                GetOrMake(DollPath, MakeDoll),
+                WithPart<DMRoundSounds>(WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState)))),
+                WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
-                GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
+                WithPart<DMMonsterSounds>(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
+                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)),
+                WithPart<DMMonsterSounds>(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
+                    s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f, DMMonsterState.Charge, DMSoundCue.HorseRear)),
+                bucket,
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -117,6 +123,84 @@ namespace DreamMovers.Editor
             return root;
         }
 
+        /// <summary>
+        /// Voice, pings and their corner of the screen on the room's state. A prefab made before them gets only what is
+        /// missing; everything set by hand stays.
+        /// </summary>
+        static GameObject WithFriends(GameObject prefab)
+        {
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                GameObject root = scope.prefabContentsRoot;
+                if (root.GetComponent<DMVoiceChat>() == null)
+                {
+                    Reference(root.AddComponent<DMVoiceChat>(), "settings", GameDataBuilder.Voice());
+                }
+                if (root.GetComponent<DMConnectionWatch>() == null)
+                {
+                    Reference(root.AddComponent<DMConnectionWatch>(), "settings", GameDataBuilder.Connection());
+                }
+                if (root.GetComponentInChildren<DMFriendsHud>(true) == null)
+                {
+                    HudUIBuilder.AddFriendsTo(root.transform);
+                }
+                GameObject friends = root.GetComponentInChildren<DMFriendsHud>(true).gameObject;
+                if (friends.GetComponent<DMNameTags>() == null)
+                {
+                    friends.AddComponent<DMNameTags>();
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>The run between dreams and its settlement screen, in the same way.</summary>
+        static GameObject WithWorkshop(GameObject prefab)
+        {
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                GameObject root = scope.prefabContentsRoot;
+                if (root.GetComponent<DMWorkshop>() == null)
+                {
+                    Reference(root.AddComponent<DMWorkshop>(), "rules", GameDataBuilder.Workshop());
+                }
+                if (root.GetComponentInChildren<DMResultView>(true) == null)
+                {
+                    WorkshopUIBuilder.AddResultTo(root.transform);
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>Adds a part to a prefab made before the part existed. One that is there already stays as it is.</summary>
+        static GameObject WithPart<T>(GameObject prefab, System.Action<T> fill = null) where T : Component
+        {
+            if (prefab.GetComponent<T>() != null)
+            {
+                return prefab;
+            }
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                T part = scope.prefabContentsRoot.AddComponent<T>();
+                fill?.Invoke(part);
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, float stride, DMMonsterState state, DMSoundCue stateCue)
+        {
+            var serialized = new SerializedObject(sounds);
+            serialized.FindProperty("step").intValue = (int)step;
+            serialized.FindProperty("stride").floatValue = stride;
+            SerializedProperty states = serialized.FindProperty("states");
+            states.arraySize = 1;
+            states.GetArrayElementAtIndex(0).FindPropertyRelative("state").intValue = (int)state;
+            states.GetArrayElementAtIndex(0).FindPropertyRelative("cue").intValue = (int)stateCue;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         static void Reference(Component target, string field, Object value)
         {
             var serialized = new SerializedObject(target);
@@ -159,6 +243,14 @@ namespace DreamMovers.Editor
             root.AddComponent<DMCottonBall>();
             root.AddComponent<DMDeliverable>();
             root.AddComponent<DMStirReaction>();
+            return root;
+        }
+
+        /// <summary>The cleaning scenes' bucket, for a dream that puts it in while playing. A variant, so its look follows the original.</summary>
+        static GameObject MakeSpawnedBucket()
+        {
+            var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Bucket.prefab"));
+            root.AddComponent<NetworkObject>();
             return root;
         }
 

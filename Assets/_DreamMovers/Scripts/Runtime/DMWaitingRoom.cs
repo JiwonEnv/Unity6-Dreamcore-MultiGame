@@ -5,8 +5,9 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// The waiting room between dreams, server only: every player walks around as a doll here, friends can come in,
-    /// and the host presses the interact key to take everyone into a new dream (<see cref="DMRoomFlow"/>).
+    /// A place between dreams, server only: every player walks around as a doll here and friends can come in. In the
+    /// waiting room the host presses the interact key to take everyone to the workshop (<see cref="DMRoomFlow"/>); the
+    /// workshop has this too, and dreams start from its quest board (<see cref="DMWorkshop"/>).
     /// The room's game state (players, round) lives on across scenes; here it is set to "waiting".
     /// </summary>
     public class DMWaitingRoom : MonoBehaviour
@@ -26,9 +27,9 @@ namespace DreamMovers
         /// <summary>Host: the room is set up (state waiting, dolls out).</summary>
         public bool IsReady => ready;
 
-        /// <summary>Host: a dream can start now (nobody still coming in or choosing a character, no scene change under way).</summary>
+        /// <summary>Host: everyone can move on now (nobody still coming in, no scene change under way).</summary>
         public bool CanStart => ready && Net != null && Net.IsServer && DMRoomFlow.InWaitingRoom && !DMSession.HasPendingJoins
-            && DMGameState.Instance != null && DMGameState.Instance.EveryoneReady;
+            && DMGameState.Instance != null;
 
         static NetworkManager Net => NetworkManager.Singleton;
 
@@ -92,7 +93,18 @@ namespace DreamMovers
                 Instantiate(gameStatePrefab).Spawn();
             }
             DMGameState.Instance.EnterWaiting();
-            DMGameState.Instance.RestartChoosingClock();
+            DMWorkshop workshop = DMWorkshop.Instance;
+            if (workshop != null)
+            {
+                if (DMRoomFlow.InWorkshop)
+                {
+                    workshop.EnterWorkshop();
+                }
+                else
+                {
+                    workshop.EnterWaitingRoom();
+                }
+            }
             int index = 0;
             foreach (ulong clientId in Net.ConnectedClientsIds)
             {
@@ -153,12 +165,12 @@ namespace DreamMovers
             doll.SpawnAsPlayerObject(clientId, true);
         }
 
-        /// <summary>Server: the host pressed the interact key here.</summary>
+        /// <summary>Server: the host pressed the interact key here. The workshop has its quest board for that.</summary>
         public void TryStart()
         {
             if (CanStart)
             {
-                DMRoomFlow.StartDream();
+                DMRoomFlow.EnterWorkshop();
             }
         }
     }

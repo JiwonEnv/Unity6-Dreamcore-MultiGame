@@ -24,7 +24,6 @@ namespace DreamMovers.Editor
             ("settingsScreen", "UI_Settings.uxml"),
             ("creditsScreen", "UI_Credits.uxml"),
             ("pauseScreen", "UI_Pause.uxml"),
-            ("characterSelectScreen", "UI_CharacterSelect.uxml"),
             ("outfitScreen", "UI_Outfit.uxml"),
             ("loadingScreen", "UI_Loading.uxml"),
             ("popupScreen", "UI_Popup.uxml"),
@@ -84,7 +83,7 @@ namespace DreamMovers.Editor
         [MenuItem("Dream Movers/Refresh Out-Game Layouts In Scenes")]
         public static void RefreshSceneLayouts()
         {
-            string[] scenes = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
+            string[] scenes = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, WorkshopSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
             foreach (string path in scenes)
             {
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
@@ -106,11 +105,11 @@ namespace DreamMovers.Editor
             }
         }
 
-        /// <summary>Menu scene first (the game starts there), then the waiting room and the dream, then anything else listed.</summary>
+        /// <summary>Menu scene first (the game starts there), then the waiting room, the workshop and the dream, then anything else listed.</summary>
         public static void OrderBuildScenes()
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            string[] order = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
+            string[] order = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, WorkshopSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
             for (int i = order.Length - 1; i >= 0; --i)
             {
                 string path = order[i];

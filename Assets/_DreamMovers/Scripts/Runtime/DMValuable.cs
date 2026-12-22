@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -62,6 +63,25 @@ namespace DreamMovers
         public bool IsExtracted => extracted;
         /// <summary>Full size of the shape in meters (for price tags and spawn checks).</summary>
         public Vector3 Size => size;
+
+        /// <summary>Name, look, weight and full value as they are now (also for one placed by hand).</summary>
+        public DMValuableSpec CurrentSpec
+        {
+            get
+            {
+                if (spec.Value.IsSet)
+                {
+                    return spec.Value;
+                }
+                var fixedName = new FixedString64Bytes();
+                fixedName.CopyFromTruncated(displayName);
+                return new DMValuableSpec
+                {
+                    Name = fixedName, Shape = shape, Size = size, MassKg = massKg, Value = baseValue,
+                    Tint = tint, Roughness = roughness, Metallic = metallic
+                };
+            }
+        }
 
         protected virtual void Awake()
         {
@@ -221,7 +241,7 @@ namespace DreamMovers
             extracted = true;
             if (DMGameState.Instance != null)
             {
-                DMGameState.Instance.AddCollected(currentValue.Value);
+                DMGameState.Instance.Bank(this);
             }
             NetworkObject.Despawn(true);
         }

@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Workshop.uss" />
+    <ui:VisualElement picking-mode="Ignore" class="result-holder">
+        <ui:VisualElement picking-mode="Ignore" class="dm-label result-panel">
+            <dm:DMStitchBorder picking-mode="Ignore" class="dm-stitch result-inner">
+                <ui:Label name="result-title" picking-mode="Ignore" text="수거 성공!" class="result-title" />
+                <ui:Label name="result-lines" picking-mode="Ignore" text="정산" class="result-lines" />
+                <ui:Label name="result-footer" picking-mode="Ignore" text="잠시 후 공방으로 돌아갑니다" class="result-footer" />
+            </dm:DMStitchBorder>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

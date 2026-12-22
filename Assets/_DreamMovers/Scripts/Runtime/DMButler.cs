@@ -431,6 +431,7 @@ namespace DreamMovers
         {
             lastBellTime = Time.time;
             DMNoise.Report(transform.position, bellRadius, gameObject);
+            DMSounds.PlayForEveryone(DMSoundCue.ButlerBell, transform.position + Vector3.up);
         }
 
         /// <summary>

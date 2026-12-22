@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Merchant.uss" />
+    <ui:VisualElement name="shop" class="shop">
+        <ui:VisualElement name="window" class="window">
+            <ui:VisualElement class="moon" />
+            <ui:VisualElement class="carriage" />
+            <ui:VisualElement class="carriage-roof" />
+            <ui:VisualElement name="merchant" class="merchant">
+                <ui:VisualElement class="merchant-hat" />
+                <ui:VisualElement class="merchant-brim" />
+                <ui:VisualElement class="merchant-face">
+                    <ui:VisualElement class="merchant-eye" />
+                    <ui:VisualElement class="merchant-eye" />
+                </ui:VisualElement>
+                <ui:VisualElement class="merchant-body" />
+            </ui:VisualElement>
+            <ui:VisualElement class="sill" />
+            <ui:VisualElement class="dm-label speech-anchor">
+                <dm:DMStitchBorder class="dm-stitch">
+                    <ui:Label name="speech" text="오늘은 어떤 꿈을 건져 왔나?" class="speech" />
+                </dm:DMStitchBorder>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="dm-label counter">
+            <dm:DMStitchBorder class="dm-stitch counter-inner">
+                <ui:VisualElement class="head">
+                    <ui:Label text="꿈 마차 골동품상" class="head-title" />
+                    <ui:Label name="time-left" class="time-left" />
+                    <ui:VisualElement class="money-row">
+                        <ui:VisualElement class="coin" />
+                        <ui:Label name="money" text="0" class="money" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:ScrollView name="items" class="items" />
+                <ui:VisualElement class="foot">
+                    <ui:Button name="select-all" text="모두 고르기" class="shop-button" />
+                    <ui:Label name="count" text="0개 고름" class="count" />
+                    <ui:Label text="받을 돈" class="total-label" />
+                    <ui:Label name="total" text="0" class="total" />
+                    <ui:Button name="sell" text="팔기" class="shop-button shop-button--main" />
+                    <ui:Button name="close" text="창문 닫기" class="shop-button" />
+                </ui:VisualElement>
+            </dm:DMStitchBorder>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

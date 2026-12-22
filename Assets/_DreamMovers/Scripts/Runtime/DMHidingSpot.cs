@@ -154,10 +154,17 @@ namespace DreamMovers
             }
             occupants.Add(doll);
             numOccupants.Value = occupants.Count;
-            DMNoise.Report(transform.position, doorNoiseRadius, gameObject);
+            OpenDoors();
             // Facing out through the doors, the way you would peek through the gap.
             doll.EnterHiding(this, SlotLocation(slot), transform.eulerAngles.y);
             return true;
+        }
+
+        /// <summary>Server: heard by players and by monsters.</summary>
+        void OpenDoors()
+        {
+            DMNoise.Report(transform.position, doorNoiseRadius, gameObject);
+            DMSounds.PlayForEveryone(DMSoundCue.WardrobeDoor, transform.position + Vector3.up);
         }
 
         /// <summary>Room for a standing doll and floor under it.</summary>
@@ -216,7 +223,7 @@ namespace DreamMovers
             }
             occupants.RemoveAt(index);
             numOccupants.Value = occupants.Count;
-            DMNoise.Report(transform.position, doorNoiseRadius, gameObject);
+            OpenDoors();
             doll.LeaveHiding(exit.Value);
             return true;
         }

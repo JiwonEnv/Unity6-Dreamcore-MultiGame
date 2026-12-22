@@ -24,6 +24,8 @@ namespace DreamMovers
             { "Sprint", "달리기" },
             { "Grab", "잡기 (누르고 있기)" },
             { "Rotate", "잡은 물건 돌리기 (누르고 마우스)" },
+            { "Talk", "말하기 (누르고 있기)" },
+            { "People", "참가자 목록 (Esc 화면)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
             { "Interact", "서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
         };
@@ -58,6 +60,8 @@ namespace DreamMovers
         public static InputAction Grab => Map["Grab"];
         public static InputAction HoldDistance => Map["HoldDistance"];
         public static InputAction Rotate => Map["Rotate"];
+        public static InputAction Talk => Map["Talk"];
+        public static InputAction People => Map["People"];
         public static InputAction Crouch => Map["Crouch"];
         public static InputAction Interact => Map["Interact"];
 
@@ -72,6 +76,9 @@ namespace DreamMovers
             actions.AddAction("Grab", InputActionType.Button, "<Mouse>/leftButton");
             actions.AddAction("HoldDistance", InputActionType.Value, "<Mouse>/scroll/y");
             actions.AddAction("Rotate", InputActionType.Button, "<Keyboard>/r");
+            actions.AddAction("Talk", InputActionType.Button, "<Keyboard>/v");
+            // No key at first: the list is on the pause screen. The empty binding is there for the settings screen to fill.
+            actions.AddAction("People", InputActionType.Button).AddBinding(string.Empty);
             actions.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
             actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
             return actions;
@@ -126,7 +133,8 @@ namespace DreamMovers
             return list;
         }
 
-        public static string KeyName(Rebindable key) => key.Action.GetBindingDisplayString(key.BindingIndex);
+        public static string KeyName(Rebindable key) =>
+            string.IsNullOrEmpty(key.Action.bindings[key.BindingIndex].effectivePath) ? "없음" : key.Action.GetBindingDisplayString(key.BindingIndex);
 
         /// <summary>One line per key, for the pause menu's key list.</summary>
         public static string Summary()

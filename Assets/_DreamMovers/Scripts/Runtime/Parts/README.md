@@ -43,9 +43,86 @@
 
 탈출 지점을 다른 것으로 바꾸려면 `DMEscapeSettings`의 말과 모델만 바꾸면 돼요. 코드에는 "오르골"이 없어요.
 
+## 친구와 하기 (`Gameplay/GameState.prefab`에 붙어 있음)
+
+| 부품 | 하는 일 | 숫자를 바꾸는 SO |
+|---|---|---|
+| `DMVoiceChat` | 목소리. 가까우면 크고 멀면 작다. 벽 뒤는 먹먹하다 | `DMVoiceSettings_Default` |
+| `DMConnectionWatch` | 핑, 연결 안내, 모두의 맵이 만들어질 때까지 기다리기 | `DMConnectionSettings_Default` |
+| `DMFriendsHud` | 말하는 사람 이름, 인원 n/4, 연결 안내 | 모양은 `Art/UI/Hud/UI_Friends.uxml` |
+
+- 참가자 목록(음량·음소거·내보내기·초대)은 Esc 화면 오른쪽에 있어요. 한 줄의 모양은 `Art/UI/OutGame/UI_Participant.uxml`이에요. 바로 여는 키는 처음엔 비어 있고, 설정 > 조작에서 정할 수 있어요.
+- 셋 중 하나를 **빼면** 그 기능만 사라져요.
+- 목소리는 무료인 Steam Voice를 써요. 다른 것으로 바꾸려면 `IDMVoiceBackend`를 새로 만들어 `DMVoiceChat`에서 갈아 끼우면 돼요.
+- 개발용 IP 방에서는 목소리가 꺼져 있어요. IP 방의 강퇴와 재접속은 닉네임으로 구분하고, Steam 방은 계정으로 구분해요.
+- 혼자 점검하기: 한 PC에서 `-dmnettest -dmfakevoice`에 `-dmhost`와 `-dmclient=127.0.0.1`을 붙여 두 번 실행해요. `-dmkick`을 더하면 강퇴를 봐요.
+
+## 공방 (`Scenes/Workshop.unity`, 숫자는 `Data/Workshop`)
+
+**아래 숫자는 모두 시험용 첫 값이에요.** 해 보면서 SO에서 바꾸면 돼요.
+
+| 에셋 | 바꿀 수 있는 것 | 지금 값 |
+|---|---|---|
+| `DMWorkshopRules_Default` | 재화 이름 | "재화" (이 칸 하나만 바꾸면 모든 화면이 바뀜) |
+| | 시작 재화 / 수선비 | 1,000 / 800 |
+| | 골동품상이 오는 간격 / 공방에 돌아온 뒤 도착·떠나는 시각 | 2판마다 / 0초·180초 (떠나는 시각이 0이면 다음 꿈까지) |
+| | 납부 간격 / 첫 금액 / 오르는 폭 | 3판마다 / 3,000 / +1,500 |
+| `DMFacility_Workbench`, `DMFacility_Dispatch` | 수리 단계마다 값과 설명 | 작업장 1,500 · 4,000 / 출동 장치 2,000 · 5,000 |
+| `DMQuestBoard_Default` | 나올 수 있는 의뢰, 한 번에 거는 개수 | 6종, 2~3개 |
+| `DMQuest_…` | 의뢰 하나: 시간, 할 일, 목표 비율, 몬스터, 보수, 평판, 조건 | 의뢰마다 다름 |
+| `DMCondition_…` | 조건 하나: 시설 단계, 평판, 인원 수 | 의뢰의 조건 목록에 끌어다 넣기 |
+
+| 부품 | 하는 일 |
+|---|---|
+| `DMInteractable` | 아무 오브젝트에나 붙이면 앞에 서서 E로 쓸 수 있다 (거리·각도·안내 말). `Used`에 할 일을 연결 |
+| `DMWorkshopStation` | `DMInteractable` 옆에 붙이면 공방 화면이 열린다 (거래 창문, 게시판, 시설 수리, 장부 중 고르기) |
+| `DMStorageDisplay` | 바닥에 놓으면 가져온 회수품이 제 모양대로 쌓인다 |
+| `DMShowWithMerchant` | 골동품상이 와 있을 때만 보이는 것 |
+| `DMWorkshop` | `GameState.prefab`에 붙어 있음. 돈·평판·재고·수리·의뢰를 모두에게 맞춘다. 빼면 꿈이 끝나고 대기실로 돌아간다 |
+
+- 새 의뢰: Create → Dream Movers → Workshop → **Quest**, 숫자를 적고 `DMQuestBoard_Default` 목록에 넣어요. **조건 없는 의뢰가 하나는 있어야** 막히지 않아요.
+- 새 조건 종류: `DMQuestCondition`을 물려받은 클래스 하나. 새 화면: `IDMStationPage` 하나.
+- 의뢰·시설 에셋의 **파일 이름**은 저장 파일이 쓰는 이름이에요. 나온 뒤에는 바꾸지 마세요.
+- 저장은 방장 PC의 설정 파일 옆 `…_workshop.json` 하나예요. 꿈 도중에 끄면 떠나기 전 공방부터 이어져요.
+
+## 소리 (`Data/Sounds`)
+
+소리 하나 = 에셋 하나(`DMSound_…`)예요. **지금 소리는 모두 임시**라서, 에셋의 `clips` 칸에 새 파일을 끌어다 넣으면 게임 전체에서 바뀌어요.
+
+| 바꾸고 싶은 것 | 어디서 |
+|---|---|
+| 소리 파일, 크기, 높낮이, 들리는 거리, 동시에 나는 수 | `DMSound_…` 에셋 |
+| 어떤 순간에 어떤 소리가 나는지 | `Resources/DMSoundList` (순간과 소리를 짝지은 표) |
+| 물건마다 다른 금 가는·깨지는·부딪히는 소리 | `DMBreak_…`의 `crackSound`, `breakSound` / `DMNoise_…`의 `bumpSound` (비우면 기본 소리) |
+
+| 부품 | 하는 일 |
+|---|---|
+| `DMSoundSource` | 아무 오브젝트에나 붙이면 그 자리에서 소리가 난다 (등불, 시계처럼 계속 나거나 한 번) |
+| `DMDollSounds` | 인형의 발소리, 착지, 잡는 소리 |
+| `DMMonsterSounds` | 몬스터의 발소리와 들켰을 때 소리 |
+| `DMRoundSounds` | 꿈이 흔들림, 탈출구 열림, 성공, 실패, 정산 |
+
+- 떼어 내면 그 소리만 없어지고 게임은 그대로 돌아가요.
+- 들리는 소리와 몬스터가 듣는 소리(소음)는 따로예요. 몬스터가 듣는 거리는 `DMNoise_…`에서 바꿔요.
+
+## 옷장 (`Resources/DMWardrobe`)
+
+| 바꾸고 싶은 것 | 어디서 |
+|---|---|
+| 동물 옷, 색, 모자 (이름, 모양, 색) | `DMWardrobe`의 세 목록. **새 것은 맨 아래에** 더하기 (저장된 옷은 순서로 기억돼요) |
+| 이름이 보이는 거리, 벽 뒤에서도 보일지 | `GameState.prefab` → `FriendsUI`의 `DMNameTags` |
+
+| 부품 | 하는 일 |
+|---|---|
+| `DMOutfitWardrobe` | 아무 가구에나 붙이면 그 앞에서 E로 옷장 화면이 열린다 (씬에 `DMDressingRoom`이 있어야 모습이 보임) |
+| `DMNameTags` | 친구 머리 위 이름. 빼면 이름만 안 보인다 |
+
+- 모양 하나는 도형 + 위치 + 크기 + 색이에요. 색은 고른 옷 색, 짝 색, 정해진 색 중에 골라요.
+
 ## 화면 (UI Toolkit)
 
 - 꿈속 화면: `Art/UI/Hud/UI_Hud.uxml`, 가격표 `UI_PriceTag.uxml`
-- 상인 창문: `Assets/_Sandbox/AntiqueShop/UI_Merchant.uxml`
+- 상인 창문: `Art/UI/Workshop/UI_Merchant.uxml`
+- 공방 화면: `Art/UI/Workshop`의 `UI_Station`(게시판·수리·장부 공통), `UI_StationCard`(카드 한 장), `UI_WorkshopHud`(왼쪽 위 숫자), `UI_Result`(정산)
 - **색과 글자 크기는 `Art/UI/Hud/UI_Palette.uss` 한 곳**에서 바꿔요.
 - UI Builder로 열어 배치를 바꿔도 되지만, 코드가 찾는 **요소 이름(name)은 그대로** 두세요.

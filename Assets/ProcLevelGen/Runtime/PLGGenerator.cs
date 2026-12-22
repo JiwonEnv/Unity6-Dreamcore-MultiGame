@@ -158,6 +158,13 @@ namespace ProcLevelGen
             }
         }
 
+        /// <summary>Server, before Start: use this seed for the run instead of picking one.</summary>
+        public void FixSeed(int fixedSeed)
+        {
+            seed = fixedSeed;
+            newSeedEachRun = false;
+        }
+
         /// <summary>Clients: build exactly the seed the server settled on.</summary>
         public void ApplyServerSeed(int serverSeed)
         {

@@ -60,7 +60,6 @@ namespace DreamMovers.Editor
 
             AddWardrobe(graybox);
             AddDressingRoom(graybox);
-            AddCharacterStage(graybox);
             AddNetwork();
 
             var logic = new GameObject("WaitingRoom");
@@ -112,7 +111,7 @@ namespace DreamMovers.Editor
 
         /// <summary>
         /// The wardrobe on the west wall, facing into the room: walk up to it and press the interact key to change
-        /// clothes. (The character itself is picked only on entering the room.)
+        /// clothes, color, hat and name.
         /// </summary>
         static void AddWardrobe(Material graybox)
         {
@@ -134,8 +133,7 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>
-        /// The dressing room the wardrobe opens: a small closed room far under the waiting room (beside the character
-        /// stage, out of everyone's sight) with a rug where the player's character stands, a mirror, a clothes rack, a
+        /// The dressing room the wardrobe opens: a small closed room far under the waiting room (out of everyone's sight) with a rug where the player's doll stands, a mirror, a clothes rack, a
         /// curtain, its own light and its own camera (off until the outfit screen is up).
         /// </summary>
         static void AddDressingRoom(Material graybox)
@@ -158,14 +156,14 @@ namespace DreamMovers.Editor
             Box(room, "Wall_Front", new Vector3(0f, roomHeight * 0.5f, frontZ - 0.1f), new Vector3(halfX * 2f + 0.4f, roomHeight + 0.4f, 0.2f), graybox);
             Box(room, "Curtain_Back", new Vector3(0f, roomHeight * 0.5f, backZ + 0.05f), new Vector3(halfX * 2f + 0.4f, roomHeight + 0.4f, 0.1f), graybox);
 
-            // A clothes rack with the three color sets on the left (the outfit panel covers the right side of the
+            // A clothes rack with three clothes on the left (the outfit panel covers the right side of the
             // screen), a tall standing mirror on the right, a round rug in the middle.
             Box(room, "Rack_Base_L", new Vector3(-2.35f, 0.85f, 1.7f), new Vector3(0.06f, 1.7f, 0.06f), graybox);
             Box(room, "Rack_Base_R", new Vector3(-1.35f, 0.85f, 1.7f), new Vector3(0.06f, 1.7f, 0.06f), graybox);
             Box(room, "Rack_Bar", new Vector3(-1.85f, 1.65f, 1.7f), new Vector3(1.1f, 0.05f, 0.05f), graybox);
             for (int i = 0; i < 3; ++i)
             {
-                // One hanging piece per color set (tinted at runtime to the character's sets; hooks in brass).
+                // Tinted at runtime: the picked color and its neighbors; hooks in brass.
                 Box(room, $"Hook_{i}", new Vector3(-2.15f + i * 0.3f, 1.58f, 1.7f), new Vector3(0.04f, 0.12f, 0.04f), graybox);
                 Box(room, $"Cloth_{i}", new Vector3(-2.15f + i * 0.3f, 1.25f, 1.7f), new Vector3(0.24f, 0.55f, 0.06f), graybox);
             }
@@ -208,86 +206,6 @@ namespace DreamMovers.Editor
             var serialized = new SerializedObject(component);
             serialized.FindProperty("spot").objectReferenceValue = spot;
             serialized.FindProperty("roomCamera").objectReferenceValue = view;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        /// <summary>
-        /// The character select stage: four podiums, one per character, in a closed room of its own far under the
-        /// waiting room (nobody walking around can see it), with its own light and the camera the select screen
-        /// shows it through (off until then).
-        /// </summary>
-        static void AddCharacterStage(Material graybox)
-        {
-            const float podiumHeight = 0.3f;
-            const float podiumX = 4.6f;
-            var stage = new GameObject("CharacterStage");
-            stage.transform.position = new Vector3(0f, -40f, 0f);
-
-            // The closed room around it (floor, walls, ceiling), so no outside light or view gets in.
-            var walls = new GameObject("StageRoom");
-            walls.transform.SetParent(stage.transform, false);
-            const float minX = -2.6f;
-            const float maxX = 5.8f;
-            const float halfZ = 3.6f;
-            const float roomHeight = 3.4f;
-            float centerX = (minX + maxX) * 0.5f;
-            float sizeX = maxX - minX;
-            // Overlapping at the edges, so no light gets in through the seams.
-            Box(walls, "Floor", new Vector3(centerX, -0.1f, 0f), new Vector3(sizeX + 0.8f, 0.2f, halfZ * 2f + 0.8f), graybox);
-            Box(walls, "Ceiling", new Vector3(centerX, roomHeight + 0.1f, 0f), new Vector3(sizeX + 0.8f, 0.2f, halfZ * 2f + 0.8f), graybox);
-            Box(walls, "Wall_Back", new Vector3(maxX + 0.1f, roomHeight * 0.5f, 0f), new Vector3(0.2f, roomHeight + 0.4f, halfZ * 2f + 0.4f), graybox);
-            Box(walls, "Wall_Front", new Vector3(minX - 0.1f, roomHeight * 0.5f, 0f), new Vector3(0.2f, roomHeight + 0.4f, halfZ * 2f + 0.4f), graybox);
-            Box(walls, "Wall_Left", new Vector3(centerX, roomHeight * 0.5f, halfZ + 0.1f), new Vector3(sizeX + 0.4f, roomHeight + 0.4f, 0.2f), graybox);
-            Box(walls, "Wall_Right", new Vector3(centerX, roomHeight * 0.5f, -halfZ - 0.1f), new Vector3(sizeX + 0.4f, roomHeight + 0.4f, 0.2f), graybox);
-
-            var podiums = new Transform[DMCharacters.Count];
-            for (int i = 0; i < podiums.Length; ++i)
-            {
-                var podium = new GameObject($"Podium_{DMCharacters.All[i].Id}");
-                podium.transform.SetParent(stage.transform, false);
-                // Left to right as the stage camera sees them.
-                podium.transform.localPosition = new Vector3(podiumX, 0f, 1.875f - i * 1.25f);
-                GameObject top = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                top.name = "Base";
-                top.transform.SetParent(podium.transform, false);
-                top.transform.localPosition = new Vector3(0f, podiumHeight * 0.5f, 0f);
-                top.transform.localScale = new Vector3(0.9f, podiumHeight * 0.5f, 0.9f);
-                top.GetComponent<MeshRenderer>().sharedMaterial = graybox;
-                top.isStatic = true;
-                podiums[i] = podium.transform;
-            }
-
-            var lampObject = new GameObject("StageLight", typeof(Light));
-            lampObject.transform.SetParent(stage.transform, false);
-            lampObject.transform.localPosition = new Vector3(podiumX - 2f, 2.9f, 0f);
-            Light lamp = lampObject.GetComponent<Light>();
-            lamp.type = LightType.Point;
-            lamp.range = 9f;
-            lamp.intensity = 3f;
-            lamp.color = new Color(1f, 0.92f, 0.8f);
-            lamp.shadows = LightShadows.Soft;
-
-            var cameraObject = new GameObject("StageCamera", typeof(Camera));
-            cameraObject.transform.SetParent(stage.transform, false);
-            cameraObject.transform.localPosition = new Vector3(-1.2f, 1.55f, 0f);
-            cameraObject.transform.localRotation = Quaternion.Euler(4f, 90f, 0f);
-            Camera view = cameraObject.GetComponent<Camera>();
-            view.fieldOfView = 40f;
-            view.nearClipPlane = 0.1f;
-            // Drawn after the player's view, so it covers it while the select screen is up.
-            view.depth = 10f;
-            view.enabled = false;
-
-            var component = stage.AddComponent<DMCharacterStage>();
-            var serialized = new SerializedObject(component);
-            SerializedProperty list = serialized.FindProperty("podiums");
-            list.arraySize = podiums.Length;
-            for (int i = 0; i < podiums.Length; ++i)
-            {
-                list.GetArrayElementAtIndex(i).objectReferenceValue = podiums[i];
-            }
-            serialized.FindProperty("stageCamera").objectReferenceValue = view;
-            serialized.FindProperty("podiumHeight").floatValue = podiumHeight;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
