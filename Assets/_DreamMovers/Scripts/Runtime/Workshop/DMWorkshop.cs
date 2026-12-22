@@ -25,6 +25,8 @@ namespace DreamMovers
         NetworkList<DMQuestOffer> offers;
         /// <summary>One entry per facility in the rules, in their order.</summary>
         NetworkList<byte> levels;
+        /// <summary>How many of each item in the equipment catalog, in its order.</summary>
+        NetworkList<byte> equipment;
 
         readonly List<DMMerchantItem> items = new List<DMMerchantItem>();
         readonly List<DMStoredItem> loot = new List<DMStoredItem>();
@@ -65,6 +67,12 @@ namespace DreamMovers
             return index >= 0 && index < levels.Count ? levels[index] : 0;
         }
 
+        public int CountOf(DMEquipmentData item)
+        {
+            int index = rules.equipment != null ? rules.equipment.items.IndexOf(item) : -1;
+            return index >= 0 && index < equipment.Count ? equipment[index] : 0;
+        }
+
         public DMQuestData QuestOf(DMQuestOffer offer) => rules.questBoard != null ? rules.questBoard.Find(offer.Key.ToString()) : null;
 
         void Awake()
@@ -72,6 +80,7 @@ namespace DreamMovers
             stock = new NetworkList<DMStoredEntry>();
             offers = new NetworkList<DMQuestOffer>();
             levels = new NetworkList<byte>();
+            equipment = new NetworkList<byte>();
             state = GetComponent<DMGameState>();
         }
 
@@ -82,6 +91,7 @@ namespace DreamMovers
             stock.OnListChanged += OnStockChanged;
             offers.OnListChanged += OnOffersChanged;
             levels.OnListChanged += OnLevelsChanged;
+            equipment.OnListChanged += OnLevelsChanged;
             if (IsServer)
             {
                 state.Banked += OnBanked;
@@ -101,6 +111,7 @@ namespace DreamMovers
             stock.OnListChanged -= OnStockChanged;
             offers.OnListChanged -= OnOffersChanged;
             levels.OnListChanged -= OnLevelsChanged;
+            equipment.OnListChanged -= OnLevelsChanged;
             state.Banked -= OnBanked;
             state.Players.OnListChanged -= OnPlayersChanged;
             if (Instance == this)
@@ -234,6 +245,10 @@ namespace DreamMovers
             Match(stock, book.Save.items, DMStoredEntry.From);
             Match(offers, book.Save.offers, offer => new DMQuestOffer { Key = new FixedString64Bytes(offer.quest), Seed = offer.seed });
             Match(levels, rules.facilities, facility => (byte)book.LevelOf(facility));
+            if (rules.equipment != null)
+            {
+                Match(equipment, rules.equipment.items, item => (byte)Mathf.Min(book.CountOf(item), byte.MaxValue));
+            }
             status.Value = book.Status(open);
             ShowMerchantTime();
         }
@@ -321,6 +336,15 @@ namespace DreamMovers
         {
             // Two players pressing at once buy one level, not two.
             if (Trading && facility < rules.facilities.Count && book.LevelOf(rules.facilities[facility]) == fromLevel && book.Repair(rules.facilities[facility]))
+            {
+                Commit();
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        public void BuyRpc(byte item)
+        {
+            if (Trading && rules.equipment != null && item < rules.equipment.items.Count && book.Buy(rules.equipment.items[item], this))
             {
                 Commit();
             }

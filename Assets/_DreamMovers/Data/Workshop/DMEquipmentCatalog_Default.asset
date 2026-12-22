@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b19f07010e81044b994236ddc925dd9, type: 3}
+  m_Name: DMEquipmentCatalog_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentCatalog
+  items:
+  - {fileID: 11400000, guid: 217680f2ae5bf194f980c578eb47ccc7, type: 2}
+  - {fileID: 11400000, guid: cd5e020fab11e7b4e9f79a98ebc9d3e3, type: 2}
+  - {fileID: 11400000, guid: d0b3de51dfeb69b47a12356ebe6d363d, type: 2}
+  - {fileID: 11400000, guid: 4d15932fa642bc94cae328f05e87e3ce, type: 2}
+  - {fileID: 11400000, guid: b4c553fe197fe19439705a7ec9ff79ff, type: 2}
+  - {fileID: 11400000, guid: a858bc141ffb3ad4c8f67d520e75b740, type: 2}
+  - {fileID: 11400000, guid: cb1917a1cf0041c4f90a9b0a9d468721, type: 2}

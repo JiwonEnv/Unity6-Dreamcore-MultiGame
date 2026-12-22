@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// The workshop's bookkeeping: the only place that changes money, reputation, stock and repairs. Plain code on the save's
+    /// The workshop's bookkeeping: the only place that changes money, reputation, stock, repairs and equipment. Plain code on the save's
     /// data and the rules asset, with no scene or network, so every rule can be tested by itself. The host keeps it
     /// (<see cref="DMWorkshop"/>).
     /// </summary>
@@ -171,6 +171,31 @@ namespace DreamMovers
                 Save.facilities.Add(saved);
             }
             saved.level = level + 1;
+            return true;
+        }
+
+        public int CountOf(DMEquipmentData item)
+        {
+            DMSavedEquipment saved = item != null ? Save.equipment.Find(e => e.key == item.name) : null;
+            return saved != null ? Mathf.Max(0, saved.count) : 0;
+        }
+
+        /// <summary>One more for everyone's shelf. The context answers the item's conditions.</summary>
+        public bool Buy(DMEquipmentData item, IDMQuestContext context)
+        {
+            if (item == null || rules.equipment == null || !rules.equipment.items.Contains(item) || !item.forSale
+                || CountOf(item) >= item.most || !CanSpend(item.price) || !DMQuestCondition.AllMet(item.conditions, context))
+            {
+                return false;
+            }
+            Save.money -= item.price;
+            DMSavedEquipment saved = Save.equipment.Find(e => e.key == item.name);
+            if (saved == null)
+            {
+                saved = new DMSavedEquipment { key = item.name };
+                Save.equipment.Add(saved);
+            }
+            saved.count = CountOf(item) + 1;
             return true;
         }
 

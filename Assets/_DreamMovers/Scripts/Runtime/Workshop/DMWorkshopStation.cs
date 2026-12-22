@@ -38,6 +38,8 @@ namespace DreamMovers
                         return status.Bill > 0 ? "의뢰 보기 (먼저 낼 돈이 있다)" : "의뢰 고르기";
                     case DMStationKind.Ledger:
                         return status.Bill > 0 ? $"돈 내기 ({workshop.Rules.Money(status.Bill)})" : "장부 보기";
+                    case DMStationKind.Equipment:
+                        return status.Bill > 0 ? "장비 보기 (먼저 낼 돈이 있다)" : "장비 사기";
                     default:
                         return facility != null ? $"{facility.displayName} 고치기 ({workshop.LevelOf(facility)}단계)" : "";
                 }

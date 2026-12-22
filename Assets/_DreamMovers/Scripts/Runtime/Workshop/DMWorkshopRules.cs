@@ -33,9 +33,11 @@ namespace DreamMovers
         [Tooltip("판에 실패하면 내는 수선비.")]
         [Min(0)] public int repairFee = 800;
 
-        [Header("시설과 의뢰")]
+        [Header("시설, 의뢰, 장비")]
         public List<DMFacilityData> facilities = new List<DMFacilityData>();
         public DMQuestBoardSettings questBoard;
+        [Tooltip("장비 선반에서 파는 것. 비우면 선반이 빈다.")]
+        public DMEquipmentCatalog equipment;
 
         public int PaymentAmount(int paymentsMade) => firstPayment + paymentIncrease * paymentsMade;
         public string Money(int amount) => $"{amount:N0} {currencyName}";

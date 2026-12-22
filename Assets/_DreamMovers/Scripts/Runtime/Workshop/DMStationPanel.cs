@@ -67,6 +67,7 @@ namespace DreamMovers
             cards.Clear();
             Page.GetCards(cards);
             list.Clear();
+            list.EnableInClassList("station-cards--many", cards.Count > 4);
             for (int i = 0; i < cards.Count; i++)
             {
                 list.Add(MakeCard(cards[i], i));

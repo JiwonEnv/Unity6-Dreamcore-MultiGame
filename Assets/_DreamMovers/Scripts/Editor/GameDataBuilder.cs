@@ -230,13 +230,48 @@ namespace DreamMovers.Editor
             data.levels.Add(new DMFacilityLevel { cost = 5000, unlocks = "가장 깊은 저택 의뢰" });
         });
 
-        public static DMWorkshopRules Workshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>
+        public static DMWorkshopRules Workshop()
+        {
+            DMWorkshopRules rules = NewWorkshop();
+            if (rules.equipment == null)
+            {
+                rules.equipment = Equipment();
+                EditorUtility.SetDirty(rules);
+            }
+            return rules;
+        }
+
+        static DMWorkshopRules NewWorkshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>
         {
             rules.appraisal = Appraisal();
             rules.facilities.Add(Workbench());
             rules.facilities.Add(Dispatch());
             rules.questBoard = QuestBoard();
         });
+
+        /// <summary>The seven kinds; prices, numbers and levels are first values for testing.</summary>
+        static DMEquipmentCatalog Equipment() => Get<DMEquipmentCatalog>(WorkshopData + "/DMEquipmentCatalog_Default.asset", catalog =>
+        {
+            var bench1 = Get<DMFacilityCondition>(WorkshopData + "/DMCondition_Workbench1.asset", c => Set(c, ("facility", Workbench()), ("level", 1)));
+            var bench2 = Get<DMFacilityCondition>(WorkshopData + "/DMCondition_Workbench2.asset", c => Set(c, ("facility", Workbench()), ("level", 2)));
+            catalog.items.Add(Item("Padding", "완충 포장지", "물건을 감싸 금이 덜 가게 한다.", 200, 8));
+            catalog.items.Add(Item("Socks", "조용한 양말", "발소리를 줄인다.", 500, 4));
+            catalog.items.Add(Item("Flashlight", "손전등", "어두운 방을 비춘다.", 300, 4));
+            catalog.items.Add(Item("Cart", "손수레", "무거운 것을 혼자서도 옮긴다.", 1200, 2, bench1));
+            catalog.items.Add(Item("Needle", "응급 바늘", "솜뭉치가 된 친구를 그 자리에서 살린다.", 800, 4, bench1));
+            catalog.items.Add(Item("Strap", "담요 끈", "큰 물건을 옮기기 쉽게 묶는다.", 900, 2, bench2));
+            catalog.items.Add(Item("Decoy", "미끼 오르골", "소리로 몬스터를 꾀어낸다.", 600, 4, bench2));
+        });
+
+        static DMEquipmentData Item(string file, string name, string description, int price, int most, params DMQuestCondition[] conditions) =>
+            Get<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset", item =>
+            {
+                item.displayName = name;
+                item.description = description;
+                item.price = price;
+                item.most = most;
+                item.conditions.AddRange(conditions);
+            });
 
         static DMQuestBoardSettings QuestBoard() => Get<DMQuestBoardSettings>(WorkshopData + "/DMQuestBoard_Default.asset", board =>
         {

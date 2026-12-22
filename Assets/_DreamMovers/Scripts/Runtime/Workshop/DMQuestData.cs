@@ -40,16 +40,6 @@ namespace DreamMovers
         [Header("조건 (모두 채워야 출발)")]
         public List<DMQuestCondition> conditions = new List<DMQuestCondition>();
 
-        public bool IsOpenTo(IDMQuestContext context)
-        {
-            foreach (DMQuestCondition condition in conditions)
-            {
-                if (condition != null && !condition.IsMet(context))
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
+        public bool IsOpenTo(IDMQuestContext context) => DMQuestCondition.AllMet(conditions, context);
     }
 }

@@ -47,6 +47,15 @@ namespace DreamMovers.Editor
             Station(stations, "Workbench (작업장 수리)", DMStationKind.Facility, new Vector3(-5.2f, Floor, 10f), new Vector3(-5.2f, Floor, 8.9f), GameDataBuilder.Workbench());
             Station(stations, "Dispatch (출동 장치 수리)", DMStationKind.Facility, new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f), GameDataBuilder.Dispatch());
 
+            // On the annex's west wall, beside the workbench that opens the better things on it.
+            GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            shelf.name = "EquipmentShelf (장비 선반)";
+            shelf.transform.position = new Vector3(-6.7f, Floor + 0.9f, 7.9f);
+            shelf.transform.localScale = new Vector3(0.4f, 1.8f, 2f);
+            shelf.GetComponent<Renderer>().sharedMaterial = GameObject.Find("Shelf_Storage").GetComponent<Renderer>().sharedMaterial;
+            Station(stations, "Equipment (장비 선반)", DMStationKind.Equipment, new Vector3(-6.5f, Floor, 7.9f), new Vector3(-5.6f, Floor, 7.9f));
+            WorkshopBlockoutBuilder.Label(signs, "장비 선반", new Vector3(-6.4f, Floor + 2.2f, 7.9f), 0.3f);
+
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");
             storage.transform.position = new Vector3(-5.2f, Floor, 3.9f);

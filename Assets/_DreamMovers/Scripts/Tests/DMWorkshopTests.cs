@@ -239,6 +239,58 @@ namespace DreamMovers.Tests
             public int PlayerCount { get; set; } = 1;
             public int Level;
             public int LevelOf(DMFacilityData facility) => Level;
+            public DMWorkshopBook Book;
+            public int CountOf(DMEquipmentData equipment) => Book != null ? Book.CountOf(equipment) : 0;
+        }
+
+        static T Condition<T>(params (string Field, object Value)[] values) where T : DMQuestCondition
+        {
+            T condition = ScriptableObject.CreateInstance<T>();
+            foreach ((string field, object value) in values)
+            {
+                typeof(T).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(condition, value);
+            }
+            return condition;
+        }
+
+        [Test]
+        public void ShelfSellsWhatIsOpenAndPaidFor()
+        {
+            var lamp = ScriptableObject.CreateInstance<DMEquipmentData>();
+            lamp.name = "Lamp";
+            lamp.price = 300;
+            lamp.most = 2;
+            lamp.conditions.Add(Condition<DMFacilityCondition>(("facility", bench), ("level", 1)));
+            rules.equipment = ScriptableObject.CreateInstance<DMEquipmentCatalog>();
+            rules.equipment.items.Add(lamp);
+            var book = new DMWorkshopBook(rules, new DMWorkshopSave());
+            book.StartOver();
+            var standing = new Standing { Book = book };
+            quest.conditions.Add(Condition<DMEquipmentCondition>(("equipment", lamp), ("count", 2)));
+
+            Assert.IsFalse(book.Buy(lamp, standing), "the workbench is still broken");
+            standing.Level = 1;
+            book.Save.bill = 1;
+            Assert.IsFalse(book.Buy(lamp, standing), "not while a bill is open");
+            book.Save.bill = 0;
+            lamp.forSale = false;
+            Assert.IsFalse(book.Buy(lamp, standing), "switched off");
+            lamp.forSale = true;
+            Assert.IsTrue(book.Buy(lamp, standing));
+            Assert.AreEqual(700, book.Save.money);
+            Assert.IsFalse(quest.IsOpenTo(standing), "the quest asks for two");
+            Assert.IsTrue(book.Buy(lamp, standing));
+            Assert.IsTrue(quest.IsOpenTo(standing));
+            Assert.IsFalse(book.Buy(lamp, standing), "no more than fit");
+            Assert.AreEqual(400, book.Save.money);
+            Assert.IsFalse(book.Buy(ScriptableObject.CreateInstance<DMEquipmentData>(), standing), "not from this shelf");
+
+            var loaded = JsonUtility.FromJson<DMWorkshopSave>(JsonUtility.ToJson(book.Save));
+            Assert.AreEqual(2, new DMWorkshopBook(rules, loaded).CountOf(lamp), "kept in the save file");
+            var old = JsonUtility.FromJson<DMWorkshopSave>("{\"version\":1,\"started\":true}");
+            Assert.AreEqual(0, new DMWorkshopBook(rules, old).CountOf(lamp), "a save from before the shelf");
+            book.StartOver();
+            Assert.AreEqual(0, book.CountOf(lamp), "gone with a full game over");
         }
 
         [Test]
@@ -363,6 +415,18 @@ namespace DreamMovers.Tests
             screens.Close();
             yield return Use(DMStationKind.Facility, workshop.Rules.facilities[1]);
             Assert.IsTrue(screens.Panel.IsOpen);
+            screens.Close();
+
+            // The shelf: one thing bought, the best ones still locked behind the workbench.
+            int moneyBefore = workshop.Money;
+            List<DMEquipmentData> goods = workshop.Rules.equipment.items;
+            yield return Use(DMStationKind.Equipment);
+            Assert.AreEqual(goods.Count(g => g.forSale), screens.Panel.Cards.Count);
+            Assert.IsTrue(screens.Panel.Cards.Any(c => !c.Enabled && c.Notes.Any(n => n.StartsWith("!작업장"))), "something needs a better workbench");
+            screens.Panel.Page.Press(0);
+            yield return null;
+            Assert.AreEqual(1, workshop.CountOf(goods[0]));
+            Assert.AreEqual(moneyBefore - goods[0].price, workshop.Money);
             screens.Close();
 
             // Only a quest for two hangs there and one player is left: something else has to turn up.

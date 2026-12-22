@@ -63,6 +63,12 @@ namespace DreamMovers
                 case DMStationKind.Ledger:
                     panel.Open(new DMLedgerPage(current, AskStartOver));
                     break;
+                case DMStationKind.Equipment:
+                    if (current.Rules.equipment != null)
+                    {
+                        panel.Open(new DMEquipmentPage(current));
+                    }
+                    break;
                 case DMStationKind.Facility:
                     if (station.Facility != null)
                     {

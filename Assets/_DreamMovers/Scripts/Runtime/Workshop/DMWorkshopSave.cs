@@ -29,6 +29,7 @@ namespace DreamMovers
         public int nextItemId = 1;
         public List<DMStoredItem> items = new List<DMStoredItem>();
         public List<DMSavedFacility> facilities = new List<DMSavedFacility>();
+        public List<DMSavedEquipment> equipment = new List<DMSavedEquipment>();
         public List<DMSavedOffer> offers = new List<DMSavedOffer>();
     }
 }

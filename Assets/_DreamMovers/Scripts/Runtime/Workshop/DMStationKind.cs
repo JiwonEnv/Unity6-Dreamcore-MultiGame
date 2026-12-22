@@ -6,6 +6,7 @@ namespace DreamMovers
         Merchant,
         QuestBoard,
         Facility,
-        Ledger
+        Ledger,
+        Equipment
     }
 }
