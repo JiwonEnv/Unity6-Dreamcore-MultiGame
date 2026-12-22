@@ -32,15 +32,26 @@ namespace DreamMovers.Editor
 
         public static void AddResultTo(Transform parent) => Document(parent, "ResultUI", "UI_Result.uxml", -6f).AddComponent<DMResultView>();
 
+        /// <summary>The list of people on a board of its own; the object carries its layout with it.</summary>
+        public static void AddPeopleTo(GameObject board)
+        {
+            Fill(board.AddComponent<UIDocument>(), "UI_People.uxml", -3f);
+            board.AddComponent<DMPeopleBoard>();
+        }
+
         static GameObject Document(Transform parent, string name, string file, float order)
         {
             var ui = new GameObject(name);
             ui.transform.SetParent(parent, false);
-            var document = ui.AddComponent<UIDocument>();
+            Fill(ui.AddComponent<UIDocument>(), file, order);
+            return ui;
+        }
+
+        static void Fill(UIDocument document, string file, float order)
+        {
             document.panelSettings = OutGameUIBuilder.PanelSettings();
             document.visualTreeAsset = Layout(file);
             document.sortingOrder = order;
-            return ui;
         }
 
         static VisualTreeAsset Layout(string file)

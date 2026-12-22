@@ -328,11 +328,15 @@ namespace DreamMovers.Tests
         static IEnumerator Use(DMStationKind kind, DMFacilityData facility = null)
         {
             DMWorkshopStation station = Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).Single(s => s.Kind == kind && s.Facility == facility);
-            DMInteractable spot = station.Interactable;
+            yield return Use(station.Interactable);
+        }
+
+        static IEnumerator Use(DMInteractable spot)
+        {
             Vector3 to = spot.transform.position - spot.Front;
             DMDoll.Local.OwnerTeleport(spot.Front + Vector3.up * 0.05f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             yield return new WaitForSeconds(0.3f);
-            Assert.AreSame(spot, DMInteractable.InReach(DMDoll.Local), $"{station.name} is in reach from its spot");
+            Assert.AreSame(spot, DMInteractable.InReach(DMDoll.Local), $"{spot.name} is in reach from its spot");
             DMDoll.Local.ScriptedInput = new DMDollInput { Interact = true };
             yield return null;
             DMDoll.Local.ScriptedInput = null;
@@ -416,6 +420,14 @@ namespace DreamMovers.Tests
             yield return Use(DMStationKind.Facility, workshop.Rules.facilities[1]);
             Assert.IsTrue(screens.Panel.IsOpen);
             screens.Close();
+
+            // The people board, and the workshop without it.
+            var people = Object.FindAnyObjectByType<DMPeopleBoard>();
+            yield return Use(people.Interactable);
+            Assert.IsTrue(people.IsOpen && DMStationScreens.IsAnyOpen);
+            Object.Destroy(people.gameObject);
+            yield return null;
+            Assert.IsFalse(DMStationScreens.IsAnyOpen, "taken away while open: nothing is left blocking");
 
             // The shelf: one thing bought, the best ones still locked behind the workbench.
             int moneyBefore = workshop.Money;

@@ -56,6 +56,8 @@ namespace DreamMovers.Editor
             Station(stations, "Equipment (장비 선반)", DMStationKind.Equipment, new Vector3(-6.5f, Floor, 7.9f), new Vector3(-5.6f, Floor, 7.9f));
             WorkshopBlockoutBuilder.Label(signs, "장비 선반", new Vector3(-6.4f, Floor + 2.2f, 7.9f), 0.3f);
 
+            PeopleBoard(shelf.GetComponent<Renderer>().sharedMaterial);
+
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");
             storage.transform.position = new Vector3(-5.2f, Floor, 3.9f);
@@ -77,10 +79,36 @@ namespace DreamMovers.Editor
 
         static GameObject Find(string name) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(t => t.name == name).gameObject;
 
+        /// <summary>The people in the room, left of the quest board. This one object is all of it: delete it to do without.</summary>
+        static void PeopleBoard(Material wood)
+        {
+            GameObject board = Spot("PeopleBoard (인원 명단, 지우면 빠짐)", new Vector3(0.3f, Floor, 0.8f), new Vector3(0.3f, Floor, -0.2f));
+            GameObject plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            plank.name = "Board";
+            plank.transform.SetParent(board.transform, false);
+            plank.transform.position = new Vector3(0.3f, Floor + 1.15f, 0.82f);
+            plank.transform.localScale = new Vector3(1f, 1.3f, 0.1f);
+            plank.GetComponent<Renderer>().sharedMaterial = wood;
+            WorkshopBlockoutBuilder.Label(board, "인원 명단", Vector3.zero, 0.3f);
+            // The board faces the hall, so its children are placed in the world.
+            board.GetComponentInChildren<TextMesh>().transform.SetPositionAndRotation(new Vector3(0.3f, Floor + 2.1f, 0.7f), Quaternion.identity);
+            WorkshopUIBuilder.AddPeopleTo(board);
+        }
+
         static void Station(GameObject parent, string name, DMStationKind kind, Vector3 position, Vector3 front, DMFacilityData facility = null)
         {
+            GameObject station = Spot(name, position, front);
+            station.transform.SetParent(parent.transform, true);
+            var settings = new SerializedObject(station.AddComponent<DMWorkshopStation>());
+            settings.FindProperty("kind").enumValueIndex = (int)kind;
+            settings.FindProperty("facility").objectReferenceValue = facility;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Something to use, and where a doll stands to use it.</summary>
+        static GameObject Spot(string name, Vector3 position, Vector3 front)
+        {
             var station = new GameObject(name);
-            station.transform.SetParent(parent.transform, false);
             station.transform.SetPositionAndRotation(position, Quaternion.LookRotation(front - position));
             var stand = new GameObject("Front").transform;
             stand.SetParent(station.transform, false);
@@ -88,10 +116,7 @@ namespace DreamMovers.Editor
             var interactable = new SerializedObject(station.AddComponent<DMInteractable>());
             interactable.FindProperty("front").objectReferenceValue = stand;
             interactable.ApplyModifiedPropertiesWithoutUndo();
-            var settings = new SerializedObject(station.AddComponent<DMWorkshopStation>());
-            settings.FindProperty("kind").enumValueIndex = (int)kind;
-            settings.FindProperty("facility").objectReferenceValue = facility;
-            settings.ApplyModifiedPropertiesWithoutUndo();
+            return station;
         }
     }
 }

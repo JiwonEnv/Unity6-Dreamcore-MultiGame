@@ -14,8 +14,12 @@ namespace DreamMovers
         [SerializeField] DMStationPanel panel;
 
         DMWorkshop workshop;
+        /// <summary>One that brings its own layout, while it is open.</summary>
+        DMWorkshopScreen other;
 
-        public static bool IsAnyOpen => Instance != null && (Instance.merchant.IsOpen || Instance.panel.IsOpen);
+        public static bool IsAnyOpen => Instance != null && (Instance.merchant.IsOpen || Instance.panel.IsOpen || Instance.OtherOpen);
+
+        bool OtherOpen => other != null && other.IsOpen;
 
         public DMMerchantView Merchant => merchant;
         public DMStationPanel Panel => panel;
@@ -78,6 +82,16 @@ namespace DreamMovers
             }
         }
 
+        public void Open(DMWorkshopScreen screen)
+        {
+            if (DMWorkshop.Instance == null || !DMWorkshop.Instance.IsOpen || IsAnyOpen)
+            {
+                return;
+            }
+            other = screen;
+            other.Open();
+        }
+
         void AskStartOver()
         {
             DMOutGameUI ui = DMOutGameUI.Instance;
@@ -96,6 +110,11 @@ namespace DreamMovers
             else if (panel.IsOpen)
             {
                 panel.Close();
+                GiveMouseBack();
+            }
+            else if (OtherOpen)
+            {
+                other.Close();
                 GiveMouseBack();
             }
         }

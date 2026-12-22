@@ -537,7 +537,7 @@ namespace DreamMovers
             }
         }
 
-        void AskKick(ulong clientId, string name)
+        public void AskKick(ulong clientId, string name)
         {
             ShowPopup("내보내기", $"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.", "내보내기", () => DMSession.Kick(clientId), "취소", null);
         }

@@ -10,6 +10,8 @@
     background-color: var(--dm-shade);
 }
 .station-panel { width: 1320px; max-height: 88%; }
+.people-panel { width: 860px; }
+.people-title { margin-bottom: 14px; }
 .station-inner { padding: 24px 32px; }
 .station-head { flex-direction: row; justify-content: space-between; align-items: center; }
 .station-title { font-size: var(--dm-size-huge); color: var(--dm-ink); -unity-font-style: bold; }
