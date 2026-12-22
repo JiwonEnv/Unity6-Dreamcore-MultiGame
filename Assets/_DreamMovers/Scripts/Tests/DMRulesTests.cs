@@ -198,6 +198,8 @@ namespace DreamMovers.Tests
             yield return StartDream();
             DMDreamStir stir = DMDreamStir.Instance;
             DMValuable globe = Antique(v => v.DisplayName == "별자리 지구본");
+            // It rolls a random way: not into the delivery spot next to it, where it would be banked and gone.
+            DMExtractionZone.Instance.enabled = false;
             Place(globe, InHall(0f, globe.Size.y * 0.5f + 0.01f, 1f));
             yield return new WaitForSeconds(1f);
             Assert.AreEqual(0, stir.StirCount);
