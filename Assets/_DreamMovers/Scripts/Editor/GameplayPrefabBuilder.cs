@@ -48,7 +48,8 @@ namespace DreamMovers.Editor
             var prefabs = new List<GameObject>
             {
                 WithPart<DMRoundSounds>(WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState)))),
-                WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)))),
+                WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)))),
+                    e => Reference(e, "settings", GameDataBuilder.Exposure())),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),

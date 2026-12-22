@@ -36,6 +36,7 @@ namespace DreamMovers.Editor
             Wardrobe();
             Butler();
             BellHorse();
+            Exposure();
             AssetDatabase.SaveAssets();
         }
 
@@ -56,9 +57,12 @@ namespace DreamMovers.Editor
 
         public static DMButlerProfile Butler() => Get<DMButlerProfile>(Monsters + "/DMMonster_CandleButler.asset", p =>
         {
+            p.sight = Get<DMSightSettings>(Monsters + "/DMSight_Butler.asset");
             p.awareness = Get<DMAwarenessSettings>(Monsters + "/DMAwareness_Butler.asset");
             p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
         });
+
+        public static DMExposureSettings Exposure() => Get<DMExposureSettings>(Monsters + "/DMExposure_Doll.asset");
 
         public static DMBellHorseProfile BellHorse() => Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
             p.hearing = Get<DMHearingSettings>(Monsters + "/DMHearing_BellHorse.asset", h =>

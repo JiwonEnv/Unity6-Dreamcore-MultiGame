@@ -89,6 +89,36 @@ namespace DreamMovers
         public DMGrab Grab => grab;
         /// <summary>What it took along, or null on a doll without that part.</summary>
         public DMDollEquipment Equipment { get; private set; }
+
+        IDMExposure[] exposures;
+
+        /// <summary>Server: how fast eyes notice it, everything about it together (1: plain).</summary>
+        public float SpotScale
+        {
+            get
+            {
+                float scale = 1f;
+                foreach (IDMExposure exposure in exposures)
+                {
+                    scale *= exposure.SpotScale;
+                }
+                return scale;
+            }
+        }
+
+        /// <summary>Server: how far its footsteps are heard, everything about it together (1: plain).</summary>
+        public float FootstepScale
+        {
+            get
+            {
+                float scale = 1f;
+                foreach (IDMExposure exposure in exposures)
+                {
+                    scale *= exposure.FootstepScale;
+                }
+                return scale;
+            }
+        }
         public float Pitch => pitch.Value;
         public float Yaw => transform.eulerAngles.y;
         public bool IsCrouched => crouched.Value;
@@ -126,6 +156,7 @@ namespace DreamMovers
             networkTransform = GetComponent<NetworkTransform>();
             grab = GetComponent<DMGrab>();
             Equipment = GetComponent<DMDollEquipment>();
+            exposures = GetComponents<IDMExposure>();
             controller.radius = Radius;
             controller.stepOffset = 0.3f;
             controller.skinWidth = 0.02f;
@@ -545,8 +576,7 @@ namespace DreamMovers
             if ((sprinting || walking) && footstepTimer <= 0f)
             {
                 footstepTimer = sprinting ? 0.35f : 0.5f;
-                float quiet = Equipment != null ? Equipment.FootstepScale : 1f;
-                DMNoise.Report(position, (sprinting ? sprintNoiseRadius : walkNoiseRadius) * quiet, gameObject, DMNoiseKind.Footstep);
+                DMNoise.Report(position, (sprinting ? sprintNoiseRadius : walkNoiseRadius) * FootstepScale, gameObject, DMNoiseKind.Footstep);
             }
         }
 

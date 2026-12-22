@@ -143,16 +143,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMButler
   ShowTopMostFoldoutHeaderGroup: 1
   profile: {fileID: 11400000, guid: d5733297951f35d4ba10dc31b8430a7c, type: 2}
-  sightRange: 10
-  sightHalfAngle: 32
-  peripheralHalfAngle: 60
-  peripheralRange: 6
-  peripheralRate: 0.35
-  nearRadius: 1.5
-  nearHalfAngle: 100
-  nearCrouchedRate: 0.5
-  lookDownLimit: 75
-  lookUpLimit: 35
   patrolPoints: []
 --- !u!114 &3970773305390802999
 MonoBehaviour:

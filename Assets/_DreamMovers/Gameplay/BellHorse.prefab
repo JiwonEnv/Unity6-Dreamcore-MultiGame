@@ -143,12 +143,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellHorse
   ShowTopMostFoldoutHeaderGroup: 1
   profile: {fileID: 11400000, guid: 984b0c7a6587830408b8c0ad182929d9, type: 2}
-  ignoreNoiseWithin: 2.5
-  loudRadius: 7.5
-  faintMemorySeconds: 4
-  wallMuffle: 1.6
-  aimErrorShare: 0.12
-  maxAimError: 2
 --- !u!114 &5724536623117064550
 MonoBehaviour:
   m_ObjectHideFlags: 0

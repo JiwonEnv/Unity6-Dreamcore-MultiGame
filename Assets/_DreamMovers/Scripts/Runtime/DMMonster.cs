@@ -34,6 +34,8 @@ namespace DreamMovers
         readonly List<Vector3> exposed = new List<Vector3>();
 
         protected NavMeshAgent agent;
+        /// <summary>Null when its profile gives it no eyes.</summary>
+        protected DMSightSense sight;
         /// <summary>Null when its profile gives it no ears.</summary>
         protected DMHearingSense hearing;
         float stateStartTime;
@@ -52,6 +54,8 @@ namespace DreamMovers
         public abstract float Radius { get; }
         public abstract float Height { get; }
         public Vector3 Velocity => agent != null && agent.enabled ? agent.velocity : Vector3.zero;
+        /// <summary>Flat direction it looks; a monster that turns its head says so here.</summary>
+        public virtual Vector3 LookDirection => transform.forward;
         public float StateAge => Time.time - stateStartTime;
 
         /// <summary>Builds the placeholder body from parts. Called from Awake on every machine.</summary>
@@ -82,6 +86,11 @@ namespace DreamMovers
             parts.SetParent(transform, false);
             BuildBody();
 
+            if (profile.sight != null)
+            {
+                sight = gameObject.AddComponent<DMSightSense>();
+                sight.Settings = profile.sight;
+            }
             if (profile.hearing != null)
             {
                 hearing = gameObject.AddComponent<DMHearingSense>();

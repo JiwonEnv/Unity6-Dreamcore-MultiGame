@@ -26,33 +26,12 @@ namespace DreamMovers
         static readonly Color CalmLight = new Color(1f, 0.72f, 0.42f);
         static readonly Color AlarmLight = new Color(1f, 0.3f, 0.15f);
 
-        [SerializeField] float sightRange = 10f;
-        [Tooltip("Half angle of the light cone, in degrees (left and right of where its head looks).")]
-        [SerializeField] float sightHalfAngle = 32f;
-        [Header("Sight around the light")]
-        [Tooltip("Half angle (degrees) of the side vision outside the light: it notices there, but slowly.")]
-        [SerializeField] float peripheralHalfAngle = 60f;
-        [Tooltip("How far (m) the side vision reaches.")]
-        [SerializeField] float peripheralRange = 6f;
-        [Tooltip("How fast the side vision fills the spot meter, against the light (1).")]
-        [SerializeField] float peripheralRate = 0.35f;
-        [Tooltip("Closer than this (m, flat) it senses a doll in front of it or at its side, unless something is in between.")]
-        [SerializeField] float nearRadius = 1.5f;
-        [Tooltip("Half angle (degrees) of that close sense from where its head looks: the sides count, behind it does not.")]
-        [SerializeField] float nearHalfAngle = 100f;
-        [Tooltip("How fast it notices a crouched doll that close, against a standing one (1).")]
-        [SerializeField] float nearCrouchedRate = 0.5f;
-        [Tooltip("How far down (degrees) it can look from its eyes: down to its own feet.")]
-        [SerializeField] float lookDownLimit = 75f;
-        [Tooltip("How far up (degrees) it can look from its eyes.")]
-        [SerializeField] float lookUpLimit = 35f;
         [Tooltip("World patrol loop; set by the game mode on generated maps.")]
         [SerializeField] List<Vector3> patrolPoints = new List<Vector3>();
 
         readonly NetworkVariable<byte> suspicion = new NetworkVariable<byte>();
         /// <summary>Head (and candle) yaw against the body, degrees; the server turns it, everyone shows it.</summary>
         readonly NetworkVariable<float> lookYaw = new NetworkVariable<float>();
-        readonly List<Vector3> points = new List<Vector3>();
 
         DMButlerProfile Own => (DMButlerProfile)Profile;
 
@@ -97,8 +76,6 @@ namespace DreamMovers
         /// <summary>Where in the glance cycle (ahead, left, ahead, right) the head is, in seconds.</summary>
         float glanceClock;
 
-        /// <summary>Its eyes, just under the top of its head: it looks from there, the candle only lights the way.</summary>
-        const float EyeHeight = 1.78f;
         /// <summary>The light leans this far down from where the head looks.</summary>
         const float LightPitch = 14f;
 
@@ -109,7 +86,6 @@ namespace DreamMovers
         /// <summary>0..1, how close it is to spotting someone. Drives the "?" over its head.</summary>
         public float Suspicion => suspicion.Value / 255f;
         public Light Candlelight => candlelight;
-        public float SightRange => sightRange;
         /// <summary>Director pressure, 0..1 (tests and traces).</summary>
         public float Menace => menace;
         /// <summary>On a breather after a hard chase: patrolling away and noticing slower.</summary>
@@ -121,9 +97,7 @@ namespace DreamMovers
         /// <summary>Head yaw against the body, degrees (left is negative).</summary>
         public float LookYaw => lookYaw.Value;
         /// <summary>Flat direction its head faces.</summary>
-        public Vector3 LookDirection => Quaternion.Euler(0f, transform.eulerAngles.y + lookYaw.Value, 0f) * Vector3.forward;
-        /// <summary>Its eyes in the world.</summary>
-        public Vector3 EyePosition => transform.position + Vector3.up * EyeHeight + LookDirection * 0.1f;
+        public override Vector3 LookDirection => Quaternion.Euler(0f, transform.eulerAngles.y + lookYaw.Value, 0f) * Vector3.forward;
 
         protected override void Awake()
         {
@@ -151,16 +125,17 @@ namespace DreamMovers
             AddPart("Candle", DMShape.Cylinder, new Vector3(0f, 0f, 100f), new Vector3(0.1f, 0.1f, 0.25f), Wax, 0.5f);
             AddPart("Flame", DMShape.Sphere, new Vector3(0f, 0f, 118f), new Vector3(0.07f, 0.07f, 0.13f), new Color(1f, 0.65f, 0.2f), 0.9f);
 
-            // The light is the sight: keep them in sync with the tuning values.
+            // The light is the sight: its first layer.
+            DMSightSettings.Layer lit = Profile.sight.layers[0];
             var lightObject = new GameObject("Candlelight");
             lightObject.transform.SetParent(transform, false);
             lightObject.transform.localPosition = new Vector3(0f, 0.95f + 1.12f, 0.12f);
             lightObject.transform.localRotation = Quaternion.Euler(LightPitch, 0f, 0f);
             candlelight = lightObject.AddComponent<Light>();
             candlelight.type = LightType.Spot;
-            candlelight.range = sightRange;
-            candlelight.spotAngle = sightHalfAngle * 2f;
-            candlelight.innerSpotAngle = sightHalfAngle * 1.2f;
+            candlelight.range = lit.range;
+            candlelight.spotAngle = lit.halfAngle * 2f;
+            candlelight.innerSpotAngle = lit.halfAngle * 1.2f;
             candlelight.color = CalmLight;
             candlelight.intensity = 3f;
             candlelight.shadows = LightShadows.Soft;
@@ -231,122 +206,12 @@ namespace DreamMovers
         /// Senses the doll at all: in the light, in its side vision, or right next to it (not behind); and not blocked (walls,
         /// furniture, carried antiques).
         /// </summary>
-        public bool CanSee(DMDoll doll) => SightRate(doll, out _, out _, false) > 0f;
+        public bool CanSee(DMDoll doll) => SightRateOf(doll) > 0f;
 
-        public bool CanSee(DMDoll doll, out float distance, out string why) => SightRate(doll, out distance, out why, true) > 0f;
+        public bool CanSee(DMDoll doll, out float distance, out string why) => sight.RateOf(doll, LookDirection, out distance, out why, true) > 0f;
 
         /// <summary>How fast it would notice the doll: 1 in the light, less at the side or crouched next to it, 0 unseen (tests).</summary>
-        public float SightRateOf(DMDoll doll) => SightRate(doll, out _, out _, false);
-
-        /// <summary>
-        /// How fast the doll fills its spot meter: 1 in the light, Peripheral Rate in its side vision, 1 (or Near
-        /// Crouched Rate) within Near Radius in front or at its side (Near Half Angle; behind it is safe); 0 when it
-        /// cannot see any exposed point of the doll.
-        /// It looks from its eyes, from Look Down Limit below to Look Up Limit above, so a doll at its feet is no longer
-        /// under the light. explain: build the reason text (traces and tests only; it allocates).
-        /// </summary>
-        float SightRate(DMDoll doll, out float distance, out string why, bool explain)
-        {
-            distance = 0f;
-            why = null;
-            if (doll == null || doll.IsDowned || doll.IsHiding)
-            {
-                if (explain)
-                {
-                    why = "no doll, down or in a wardrobe";
-                }
-                return 0f; // a closed wardrobe blocks the candlelight
-            }
-            if (DMSafeZone.Contains(doll.Center))
-            {
-                if (explain)
-                {
-                    why = "in a safe zone";
-                }
-                return 0f;
-            }
-            Vector3 eye = EyePosition;
-            float reach = Mathf.Max(sightRange, peripheralRange, nearRadius);
-            // Cheap first: a doll well beyond its sight needs no body points or rays.
-            if ((doll.Center - eye).sqrMagnitude > (reach + 1f) * (reach + 1f))
-            {
-                if (explain)
-                {
-                    why = $"out of range {(doll.Center - eye).magnitude:0.0}";
-                }
-                return 0f;
-            }
-            Vector3 look = LookDirection;
-            // The eyes, and any part of the body that is not under something (a doll half under a desk shows the other half).
-            doll.GetExposedPoints(points);
-            string last = string.Empty;
-            string how = null;
-            float best = 0f;
-            foreach (Vector3 point in points)
-            {
-                Vector3 toTarget = point - eye;
-                float d = toTarget.magnitude;
-                Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
-                float flatDistance = flat.magnitude;
-                float aside = flatDistance < 0.01f ? 0f : Vector3.Angle(flat, look);
-                float pitch = Mathf.Atan2(toTarget.y, flatDistance) * Mathf.Rad2Deg;
-                bool inView = pitch >= -lookDownLimit && pitch <= lookUpLimit;
-                float rate = 0f;
-                string kind = null;
-                if (inView && d <= sightRange && aside <= sightHalfAngle)
-                {
-                    rate = 1f;
-                    kind = "light";
-                }
-                else if (inView && d <= peripheralRange && aside <= peripheralHalfAngle)
-                {
-                    rate = peripheralRate;
-                    kind = "side";
-                }
-                Vector3 fromFeet = point - transform.position;
-                fromFeet.y = 0f;
-                // Next to it, in front or at its side (measured from its feet, so a doll at its toes counts); not behind.
-                if (fromFeet.magnitude <= nearRadius && (fromFeet.sqrMagnitude < 0.0001f || Vector3.Angle(fromFeet, look) <= nearHalfAngle))
-                {
-                    float near = doll.IsCrouched ? nearCrouchedRate : 1f;
-                    if (near > rate)
-                    {
-                        rate = near;
-                        kind = "near";
-                    }
-                }
-                if (rate <= best)
-                {
-                    if (explain && rate == 0f)
-                    {
-                        last = d > reach ? $"out of range {d:0.0}" : $"outside its view ({aside:0} deg aside, {pitch:0} deg up, {d:0.0} m)";
-                    }
-                    continue;
-                }
-                if (DMPhysics.Linecast(eye, point, transform, out RaycastHit hit) && !hit.collider.transform.IsChildOf(doll.transform))
-                {
-                    if (explain)
-                    {
-                        last = $"blocked by {hit.collider.name} at {hit.point}";
-                    }
-                    continue; // behind a wall, furniture or a carried antique
-                }
-                best = rate;
-                distance = d;
-                how = kind;
-                if (best >= 1f)
-                {
-                    break;
-                }
-            }
-            if (explain)
-            {
-                why = best > 0f
-                    ? $"visible ({how}, rate {best:0.00}): eyes {eye}, {distance:0.0} m ({points.Count} points exposed)"
-                    : points.Count == 0 ? "fully under cover (no exposed point)" : $"{last} ({points.Count} points exposed)";
-            }
-            return best;
-        }
+        public float SightRateOf(DMDoll doll) => sight.RateOf(doll, LookDirection, out _);
 
         /// <summary>The doll it notices fastest (rate, then nearest), or null.</summary>
         DMDoll FindVisibleDoll(out float distance, out float rate)
@@ -368,7 +233,7 @@ namespace DreamMovers
                     anyoneOnSpot = true;
                     continue;
                 }
-                float r = SightRate(doll, out float d, out _, false);
+                float r = sight.RateOf(doll, LookDirection, out float d);
                 if (r > 0f && (r > rate || (r == rate && d < distance)))
                 {
                     best = doll;
@@ -598,8 +463,8 @@ namespace DreamMovers
                     {
                         // Up close it notices about twice as fast; at the side of its eye or crouched at its feet, slower;
                         // on a breather, half as fast.
-                        spotProgress += deltaTime * rate * (2f - Mathf.Min(distance, sightRange) / sightRange) * (OnBreather ? 0.5f : 1f)
-                            * (seen.Equipment != null ? seen.Equipment.SpotScale : 1f);
+                        spotProgress += deltaTime * rate * (2f - Mathf.Min(distance, Profile.sight.Reach) / Profile.sight.Reach) * (OnBreather ? 0.5f : 1f)
+                            * seen.SpotScale;
                         if (spotProgress >= Profile.awareness.spotSeconds)
                         {
                             target = seen;

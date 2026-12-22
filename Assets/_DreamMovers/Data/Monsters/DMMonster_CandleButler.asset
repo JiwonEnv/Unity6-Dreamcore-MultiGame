@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMButlerProfile
   catchRadius: 0.4
   catchWindup: 0.3
+  sight: {fileID: 11400000, guid: 5b7a3ed978ad2f9499c2b5c50d9c2da1, type: 2}
+  hearing: {fileID: 0}
   awareness: {fileID: 11400000, guid: 64094574141d5554a985ce8e888ab326, type: 2}
   search: {fileID: 11400000, guid: be034acb65bb29b4285121305a0afef4, type: 2}
   patrolSpeed: 1.4
