@@ -218,7 +218,7 @@ namespace DreamMovers
         {
             if (IsServer && current && !previous && !IsHiding)
             {
-                DMNoise.Report(transform.position, landingNoiseRadius, gameObject);
+                DMNoise.Report(transform.position, landingNoiseRadius, gameObject, DMNoiseKind.Landing);
             }
         }
 
@@ -546,7 +546,7 @@ namespace DreamMovers
             {
                 footstepTimer = sprinting ? 0.35f : 0.5f;
                 float quiet = Equipment != null ? Equipment.FootstepScale : 1f;
-                DMNoise.Report(position, (sprinting ? sprintNoiseRadius : walkNoiseRadius) * quiet, gameObject);
+                DMNoise.Report(position, (sprinting ? sprintNoiseRadius : walkNoiseRadius) * quiet, gameObject, DMNoiseKind.Footstep);
             }
         }
 

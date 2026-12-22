@@ -394,7 +394,7 @@ namespace DreamMovers
         void RingBell()
         {
             lastBellTime = Time.time;
-            DMNoise.Report(transform.position, Own.bellRadius, gameObject);
+            DMNoise.Report(transform.position, Own.bellRadius, gameObject, DMNoiseKind.Bell);
             DMSounds.PlayForEveryone(DMSoundCue.ButlerBell, transform.position + Vector3.up);
         }
 

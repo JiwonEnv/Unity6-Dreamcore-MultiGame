@@ -34,6 +34,8 @@ namespace DreamMovers
         readonly List<Vector3> exposed = new List<Vector3>();
 
         protected NavMeshAgent agent;
+        /// <summary>Null when its profile gives it no ears.</summary>
+        protected DMHearingSense hearing;
         float stateStartTime;
         Vector3 lastMoveGoal;
         bool lastMoveAccepted;
@@ -79,7 +81,22 @@ namespace DreamMovers
             var parts = new GameObject("Body").transform;
             parts.SetParent(transform, false);
             BuildBody();
+
+            if (profile.hearing != null)
+            {
+                hearing = gameObject.AddComponent<DMHearingSense>();
+                hearing.Settings = profile.hearing;
+                hearing.AreaMask = agent.areaMask;
+                hearing.Listens = () => IsSpawned && IsServer && !ThinkPaused && agent.isOnNavMesh && RoundIsOn;
+                hearing.Heard += OnHeard;
+            }
         }
+
+        /// <summary>Not in the seconds of the summary (success, failure): then nobody is chased or caught.</summary>
+        static bool RoundIsOn => DMGameState.Instance == null || DMGameState.Instance.RoundState == DMRoundState.Playing;
+
+        /// <summary>Server: its ears caught something. Without hearing in the profile this never comes.</summary>
+        protected virtual void OnHeard(DMHeardNoise noise) { }
 
         /// <summary>
         /// A placeholder part from UE5 numbers: location (cm) from the capsule center (X forward, Y right, Z up),
@@ -133,9 +150,7 @@ namespace DreamMovers
                 }
                 return;
             }
-            // Only while the round runs: in the seconds of the summary (success, failure) nobody is chased or caught.
-            DMGameState state = DMGameState.Instance;
-            if (state != null && state.RoundState != DMRoundState.Playing)
+            if (!RoundIsOn)
             {
                 if (agent.hasPath)
                 {

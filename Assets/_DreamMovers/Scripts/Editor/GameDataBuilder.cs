@@ -60,7 +60,15 @@ namespace DreamMovers.Editor
             p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
         });
 
-        public static DMBellHorseProfile BellHorse() => Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset");
+        public static DMBellHorseProfile BellHorse() => Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
+            p.hearing = Get<DMHearingSettings>(Monsters + "/DMHearing_BellHorse.asset", h =>
+            {
+                // A doll's own steps count however close: walking right past it is the last thing to get away with.
+                h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Footstep, evenWhenClose = true });
+                h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Landing, evenWhenClose = true });
+                // The butler's bell is the call it waits for.
+                h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Bell, throughWalls = true, alwaysLoud = true });
+            }));
 
         // ---- The wardrobe (simple shapes until the models are in) ----
 

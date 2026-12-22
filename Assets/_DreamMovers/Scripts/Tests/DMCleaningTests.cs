@@ -23,7 +23,7 @@ namespace DreamMovers.Tests
         float originalCapacity;
         bool originalDirt, originalNoise, originalFootprints;
 
-        void OnNoise(Vector3 position, float radius, GameObject source)
+        void OnNoise(Vector3 position, float radius, GameObject source, DMNoiseKind kind)
         {
             if (noiseMop != null && source == noiseMop.gameObject) mopNoises++;
         }

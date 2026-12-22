@@ -17,6 +17,8 @@ namespace DreamMovers
         [Min(0f)] public float catchWindup = 0.3f;
 
         [Header("감각과 기억")]
+        [Tooltip("귀. 비우면 못 듣는다.")]
+        public DMHearingSettings hearing;
         [Tooltip("얼마나 빨리 알아채고 얼마나 오래 기억하는지.")]
         public DMAwarenessSettings awareness;
         [Tooltip("놓친 인형을 찾는 방법.")]

@@ -54,7 +54,7 @@ namespace DreamMovers.Tests
             }
         }
 
-        void OnNoise(Vector3 location, float radius, GameObject source)
+        void OnNoise(Vector3 location, float radius, GameObject source, DMNoiseKind kind)
         {
             if (Doll != null && source == Doll.gameObject)
             {

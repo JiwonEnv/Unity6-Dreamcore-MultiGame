@@ -37,7 +37,7 @@ namespace DreamMovers.Tests
             DMNoise.Heard += OnNoise;
         }
 
-        void OnNoise(Vector3 at, float radius, GameObject source)
+        void OnNoise(Vector3 at, float radius, GameObject source, DMNoiseKind kind)
         {
             heardRadius = radius;
             heardSource = source;

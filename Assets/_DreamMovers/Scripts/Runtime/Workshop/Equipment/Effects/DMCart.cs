@@ -97,7 +97,7 @@ namespace DreamMovers
             if (Time.time >= nextNoise && speed.magnitude > settings.quietSpeed)
             {
                 nextNoise = Time.time + settings.noiseInterval;
-                DMNoise.Report(transform.position, settings.noiseRadius, gameObject);
+                DMNoise.Report(transform.position, settings.noiseRadius, gameObject, DMNoiseKind.Cart);
                 DMSounds.PlayForEveryone(DMSoundCue.CartRoll, transform.position);
             }
         }
