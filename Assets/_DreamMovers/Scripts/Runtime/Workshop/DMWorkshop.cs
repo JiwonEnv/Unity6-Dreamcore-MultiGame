@@ -92,6 +92,11 @@ namespace DreamMovers
 
         public override void OnNetworkDespawn()
         {
+            if (IsOpen && book != null)
+            {
+                // The merchant's clock is only written along with other changes: keep what has passed since.
+                DMWorkshopSaveFile.Write(book.Save);
+            }
             status.OnValueChanged -= OnStatusChanged;
             stock.OnListChanged -= OnStockChanged;
             offers.OnListChanged -= OnOffersChanged;
