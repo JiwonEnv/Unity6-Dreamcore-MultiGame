@@ -1,0 +1,40 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>Every number of the workshop's economy. First values are for testing; tune them by playing.</summary>
+    [CreateAssetMenu(menuName = "Dream Movers/Workshop/Rules (공방 규칙)", fileName = "DMWorkshopRules_New")]
+    public class DMWorkshopRules : ScriptableObject
+    {
+        [Header("재화")]
+        [Tooltip("재화의 이름. 화면의 모든 곳이 이 글자를 쓴다.")]
+        public string currencyName = "재화";
+        [Min(0)] public int startMoney = 1000;
+
+        [Header("창문 거래인")]
+        [Tooltip("몇 판마다 오는지.")]
+        [Min(1)] public int merchantEveryRounds = 2;
+        [Tooltip("값을 매기는 규칙. 다른 규칙 에셋으로 바꿔 끼울 수 있다.")]
+        public DMAppraisalRule appraisal;
+
+        [Header("납부일")]
+        [Tooltip("몇 판마다 내는지.")]
+        [Min(1)] public int paymentEveryRounds = 3;
+        [Min(0)] public int firstPayment = 3000;
+        [Tooltip("낼 때마다 다음 금액이 이만큼 오른다.")]
+        [Min(0)] public int paymentIncrease = 1500;
+
+        [Header("실패")]
+        [Tooltip("판에 실패하면 내는 수선비.")]
+        [Min(0)] public int repairFee = 800;
+
+        [Header("시설과 의뢰")]
+        public List<DMFacilityData> facilities = new List<DMFacilityData>();
+        public DMQuestBoardSettings questBoard;
+
+        public int PaymentAmount(int paymentsMade) => firstPayment + paymentIncrease * paymentsMade;
+        public string Money(int amount) => $"{amount:N0} {currencyName}";
+        public int PriceOf(in DMMerchantItem item) => appraisal != null ? appraisal.Appraise(item) : item.RemainingValue;
+    }
+}

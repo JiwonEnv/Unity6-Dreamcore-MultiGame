@@ -1,0 +1,61 @@
+@import url("../Hud/UI_Palette.uss");
+
+/* 공방 화면: 게시판·수리·장부 패널, 왼쪽 위 숫자, 정산. 색은 UI_Palette.uss에서 바꾼다. */
+
+.station-shade {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--dm-shade);
+}
+.station-panel { width: 1320px; max-height: 88%; }
+.station-inner { padding: 24px 32px; }
+.station-head { flex-direction: row; justify-content: space-between; align-items: center; }
+.station-title { font-size: var(--dm-size-huge); color: var(--dm-ink); -unity-font-style: bold; }
+.station-money { font-size: var(--dm-size-title); color: var(--dm-plum); -unity-font-style: bold; }
+.station-body { font-size: var(--dm-size-body); color: var(--dm-ink-soft); white-space: normal; margin: 6px 0 16px 0; }
+.station-cards { flex-direction: row; justify-content: center; align-items: stretch; }
+.station-card-holder { flex-grow: 1; flex-basis: 0; margin: 0 8px; }
+.station-card {
+    flex-grow: 1;
+    min-height: 340px;
+    padding: 18px 20px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: var(--dm-label-dim);
+    background-color: var(--dm-paper);
+}
+.station-card-title { font-size: var(--dm-size-title); color: var(--dm-ink); -unity-font-style: bold; white-space: normal; }
+.station-card-detail { font-size: var(--dm-size-body); color: var(--dm-ink); white-space: normal; margin: 8px 0 12px 0; }
+.station-card-notes { flex-grow: 1; }
+.station-note { font-size: 18px; color: var(--dm-good); white-space: normal; margin: 2px 0; }
+.station-note--missing { color: var(--dm-warn); }
+.station-button {
+    height: 52px;
+    margin-top: 12px;
+    font-size: var(--dm-size-body);
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: var(--dm-plum);
+    background-color: var(--dm-plum);
+    color: var(--dm-label);
+    -unity-font-style: bold;
+}
+.station-button:hover { background-color: var(--dm-plum-light); }
+.station-button:disabled { opacity: 0.45; }
+.station-button--quiet { align-self: flex-end; min-width: 180px; background-color: var(--dm-label-dim); border-color: var(--dm-stitch); color: var(--dm-ink); }
+.station-button--quiet:hover { background-color: var(--dm-paper); }
+
+.workshop-corner { position: absolute; left: 32px; top: 28px; min-width: 300px; }
+.workshop-money { font-size: 30px; color: var(--dm-ink); -unity-font-style: bold; }
+.workshop-line { font-size: 18px; color: var(--dm-ink-soft); }
+.workshop-line--due { color: var(--dm-warn); -unity-font-style: bold; }
+
+.result-holder { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
+.result-panel { min-width: 680px; }
+.result-inner { padding: 26px 48px; align-items: center; }
+.result-title { font-size: 48px; color: var(--dm-good); -unity-font-style: bold; }
+.result-title--bad { color: var(--dm-warn); }
+.result-lines { font-size: 24px; color: var(--dm-ink); white-space: normal; -unity-text-align: middle-center; margin: 14px 0; }
+.result-footer { font-size: 18px; color: var(--dm-ink-soft); white-space: normal; -unity-text-align: middle-center; }

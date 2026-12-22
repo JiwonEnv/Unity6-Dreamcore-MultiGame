@@ -429,6 +429,19 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: an antique was handed over during the round, still as it was (its value counts already).</summary>
+        public event System.Action<DMValuable> Banked;
+
+        /// <summary>Server: an antique was handed over.</summary>
+        public void Bank(DMValuable valuable)
+        {
+            AddCollected(valuable.CurrentValue);
+            if (roundState.Value == DMRoundState.Playing)
+            {
+                Banked?.Invoke(valuable);
+            }
+        }
+
         /// <summary>Banks value and drains Drain Seconds Per 1000 of stability for every 1,000 of it.</summary>
         public void AddCollected(int value)
         {

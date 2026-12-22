@@ -6,10 +6,11 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// -dmplaythrough=FOLDER (dev builds and the editor only): plays whole solo rounds by itself, from the main menu
-    /// through the waiting room into the dream and back, and quits (exit code 1 when something did not happen). First
-    /// round: break one antique, turn one, deliver until the task is done, feel the dream stir, leave through the escape
-    /// point. Second round: let the dream wake up. A screenshot of every step goes to FOLDER.
+    /// -dmplaythrough=FOLDER (dev builds and the editor only): plays a whole solo run by itself, from the main menu
+    /// through the waiting room and the workshop into dreams and back, and quits (exit code 1 when something did not
+    /// happen). First round: break one antique, turn one, deliver until the task is done, feel the dream stir, leave
+    /// through the escape point. Second round: let the dream wake up, then sell to the merchant and repair. Third round:
+    /// fail without money, so the workshop closes. A screenshot of every step goes to FOLDER.
     /// The doll jumps instead of walking; everything after that (grab, letting go, counting) is the real game.
     /// </summary>
     public class DMPlaythrough : MonoBehaviour
@@ -70,23 +71,43 @@ namespace DreamMovers
             yield return Capture("main_menu");
             DMOutGameUI.Instance.PlaySolo();
 
-            yield return EnterDream(true);
+            yield return EnterWorkshop();
             if (failures == 0)
             {
-                yield return WinRound();
-                yield return BackToWaitingRoom("after_success");
+                yield return LookAround();
+                yield return EnterDream("DMQuest_QuietManor");
             }
             if (failures == 0)
             {
-                yield return EnterDream(false);
-                yield return LoseRound();
-                yield return BackToWaitingRoom("after_failure");
+                yield return WinRound();
+                yield return BackToWorkshop("after_success");
+                Check(DMWorkshop.Instance.Items.Count > 0, "loot_is_in_the_store", $"{DMWorkshop.Instance.Items.Count} items");
+                yield return CaptureStore();
+            }
+            if (failures == 0)
+            {
+                yield return EnterDream("DMQuest_StainedManor");
+                yield return Capture("stained_manor");
+                yield return LoseRound("result_failure");
+                yield return BackToWorkshop("after_failure");
+            }
+            if (failures == 0)
+            {
+                yield return SellAndRepair();
+                DMWorkshop.Instance.DebugBook.Save.money = 0;
+                yield return EnterDream("DMQuest_QuietManor");
+                yield return LoseRound("result_workshop_closed");
+                yield return WaitFor(() => DMRoomFlow.InWaitingRoom && !DMRoomFlow.InWorkshop && DMDoll.Local != null, 40f);
+                Check(DMRoomFlow.InWaitingRoom && !DMRoomFlow.InWorkshop, "closed_workshop_leads_to_waiting_room");
+                Check(!DMWorkshop.Instance.Status.Started, "next_run_starts_over");
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Capture("waiting_room_after_closing");
             }
             Debug.Log($"[DMPlay] {(failures == 0 ? "ALL PASS" : failures + " FAILED")}");
             Application.Quit(failures == 0 ? 0 : 1);
         }
 
-        IEnumerator EnterDream(bool first)
+        IEnumerator EnterWorkshop()
         {
             yield return WaitFor(() =>
             {
@@ -99,11 +120,109 @@ namespace DreamMovers
                 yield break;
             }
             yield return new WaitForSecondsRealtime(1f);
-            if (first)
-            {
-                yield return Capture("waiting_room");
-            }
+            yield return Capture("waiting_room");
             DMDoll.Local.ServerInteract();
+            yield return WaitFor(WorkshopReady, 60f);
+            Check(WorkshopReady(), "workshop");
+        }
+
+        static bool WorkshopReady() => DMRoomFlow.InWorkshop && DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen
+            && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null;
+
+        /// <summary>Every station of the workshop: its prompt from the spot in front of it, then its screen.</summary>
+        IEnumerator LookAround()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("workshop");
+            foreach (DMWorkshopStation station in FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.InstanceID))
+            {
+                string name = station.Facility != null ? station.Facility.name : station.Kind.ToString();
+                yield return StandAt(station);
+                yield return Capture("at_" + name);
+                if (station.Kind == DMStationKind.Merchant)
+                {
+                    continue;
+                }
+                yield return Press();
+                Check(DMStationScreens.Instance.Panel.IsOpen, "opens_" + name);
+                yield return Capture("screen_" + name);
+                DMStationScreens.Instance.Close();
+            }
+        }
+
+        IEnumerator StandAt(DMWorkshopStation station)
+        {
+            Vector3 to = station.transform.position - station.Interactable.Front;
+            DMDoll.Local.OwnerTeleport(station.Interactable.Front + Vector3.up * 0.05f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            DMDoll.Local.OwnerSetPitch(0f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(DMInteractable.InReach(DMDoll.Local) == station.Interactable, "reach_" + station.name);
+        }
+
+        static IEnumerator Press()
+        {
+            DMDoll.Local.ScriptedInput = new DMDollInput { Interact = true };
+            yield return null;
+            DMDoll.Local.ScriptedInput = new DMDollInput();
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        IEnumerator CaptureStore()
+        {
+            DMStorageDisplay store = FindFirstObjectByType<DMStorageDisplay>();
+            Check(store.ShownCount == DMWorkshop.Instance.Items.Count, "store_shows_every_item");
+            DMDoll.Local.OwnerTeleport(store.transform.position + new Vector3(0.6f, 0.05f, -2.4f), -10f);
+            DMDoll.Local.OwnerSetPitch(25f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("store_room");
+        }
+
+        IEnumerator SellAndRepair()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            Check(workshop.Status.MerchantHere, "merchant_comes_after_two_rounds");
+            DMWorkshopStation[] stations = FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.InstanceID);
+            DMWorkshopStation window = stations.First(s => s.Kind == DMStationKind.Merchant);
+            yield return StandAt(window);
+            yield return Capture("merchant_at_the_window");
+            yield return Press();
+            DMMerchantView view = DMStationScreens.Instance.Merchant;
+            Check(view.IsOpen, "merchant_screen");
+            foreach (DMMerchantItem item in workshop.Items)
+            {
+                view.SetSelected(item.Id, true);
+            }
+            yield return null;
+            yield return Capture("merchant_screen");
+            int before = workshop.Money;
+            int price = view.SelectedTotal;
+            view.SellSelected();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(workshop.Money == before + price && workshop.Items.Count == 0, "sell_everything", $"{before} + {price} = {workshop.Money}");
+            yield return Capture("merchant_sold");
+            DMStationScreens.Instance.Close();
+
+            // Enough for one repair and the bill, whatever the antiques brought.
+            workshop.DebugBook.Save.money = Mathf.Max(workshop.Money, 6000);
+            workshop.DebugCommit();
+            DMWorkshopStation dispatch = stations.First(s => s.Kind == DMStationKind.Facility && s.Facility == workshop.Rules.facilities[1]);
+            yield return StandAt(dispatch);
+            yield return Press();
+            DMStationScreens.Instance.Panel.Page.Press(0);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(workshop.LevelOf(dispatch.Facility) == 1, "repair");
+            yield return Capture("repaired");
+            DMStationScreens.Instance.Close();
+        }
+
+        /// <summary>Hangs this quest on the board first, so every run plays the same ones.</summary>
+        IEnumerator EnterDream(string quest)
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            workshop.DebugBook.Save.offers[0].quest = quest;
+            workshop.DebugCommit();
+            yield return null;
+            Check(workshop.Depart(0), "depart_" + quest);
             yield return WaitFor(() => InState(DMRoundState.Playing) && DMDoll.Local != null, 60f);
             Check(InState(DMRoundState.Playing) && DMDoll.Local != null, "dream_starts");
             yield return new WaitForSecondsRealtime(1f);
@@ -220,22 +339,22 @@ namespace DreamMovers
             yield return Capture("result_success");
         }
 
-        IEnumerator LoseRound()
+        IEnumerator LoseRound(string shotName)
         {
-            Check(!State.EscapeOpen && State.CollectedValue == 0, "second_round_starts_fresh");
+            Check(!State.EscapeOpen && State.CollectedValue == 0, "round_starts_fresh");
             State.DebugDrainStability(State.RemainingSeconds - 2f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 10f);
             Check(InState(DMRoundState.Failed), "time_out_fails", $"state {State.RoundState}");
             yield return new WaitForSecondsRealtime(0.5f);
-            yield return Capture("result_failure");
+            yield return Capture(shotName);
         }
 
-        IEnumerator BackToWaitingRoom(string name)
+        IEnumerator BackToWorkshop(string name)
         {
-            yield return WaitFor(() => InState(DMRoundState.Waiting) && DMDoll.Local != null, 40f);
-            Check(InState(DMRoundState.Waiting) && DMDoll.Local != null, "back_in_waiting_room_" + name);
+            yield return WaitFor(WorkshopReady, 40f);
+            Check(WorkshopReady(), "back_in_workshop_" + name);
             yield return new WaitForSecondsRealtime(1f);
-            yield return Capture("waiting_room_" + name);
+            yield return Capture("workshop_" + name);
         }
     }
 }

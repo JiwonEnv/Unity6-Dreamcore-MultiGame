@@ -132,6 +132,8 @@ namespace DreamMovers
 
         static DMDoll RemoteDoll => DMDoll.All.FirstOrDefault(d => !d.IsOwner);
 
+        const int WorkshopMoney = 5000;
+
         IEnumerator RunHost()
         {
             NetworkManager net = NetworkManager.Singleton;
@@ -158,7 +160,17 @@ namespace DreamMovers
             Check(seen && characters.CharacterOf(RemoteDoll.OwnerClientId) == clientCharacter, "host_sees_client_outfit");
             // The client sees its own doll a moment after the host spawns it: let it log its waiting room check first.
             yield return new WaitForSeconds(2f);
-            Check(DMRoomFlow.StartDream(), "host_starts_dream");
+            Check(DMRoomFlow.EnterWorkshop(), "host_opens_workshop");
+            yield return WaitFor(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMWorkshop.Instance.IsOpen, 60f);
+            Check(DMRoomFlow.InWorkshop && RemoteDoll != null, "both_in_workshop");
+            // Money to repair with; the client presses the button.
+            DMWorkshop workshop = DMWorkshop.Instance;
+            workshop.DebugBook.Save.money = WorkshopMoney;
+            workshop.DebugCommit();
+            yield return WaitFor(() => workshop.LevelOf(workshop.Rules.facilities[0]) == 1, 20f);
+            Check(workshop.LevelOf(workshop.Rules.facilities[0]) == 1 && workshop.Money == WorkshopMoney - workshop.Rules.facilities[0].levels[0].cost, "client_repairs_workbench", $"money {workshop.Money}");
+            yield return new WaitForSeconds(2f);
+            Check(workshop.Depart(0), "host_starts_quest");
             yield return WaitFor(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && RemoteDoll != null && DMDoll.Local != null, 90f);
             DMGameState state = DMGameState.Instance;
@@ -170,14 +182,14 @@ namespace DreamMovers
             }
             Debug.Log($"[DMNetTest] host layout seed {DMGameMode.Instance.Generator.Seed} hash {DMGameMode.Instance.Generator.LayoutHash:x8}");
             state.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
-            Check(carry.Target == Mathf.RoundToInt(DMGameMode.Instance.MapValue * 0.4f), "target_40_percent_for_two", $"carry target {carry.Target}, map {DMGameMode.Instance.MapValue}");
+            Check(carry.Target > 0 && carry.Target < DMGameMode.Instance.MapValue, "quest_sets_carry_target", $"carry target {carry.Target}, map {DMGameMode.Instance.MapValue}");
             foreach (DMMonster monster in DMMonster.All)
             {
                 monster.ThinkPaused = true;
             }
 
             // The heaviest one-piece job: needs two holders (more than 20 kg).
-            heavy = DMValuable.All.Where(v => !(v is DMCottonBall) && v.MassKg > 20f).OrderBy(v => v.MassKg).First();
+            heavy = DMValuable.All.Where(v => !(v is DMCottonBall) && !(v is DMMop) && v.MassKg > 20f).OrderBy(v => v.MassKg).First();
             Transform origin = DMGameMode.Instance.Generator.transform;
             Vector3 itemAt = origin.TransformPoint(new Vector3(0f, heavy.Size.y * 0.5f + 0.02f, 2f));
             heavy.Body.linearVelocity = Vector3.zero;
@@ -213,9 +225,11 @@ namespace DreamMovers
             // Let go, give the client time to log, then everyone back to the waiting room.
             DMDoll.Local.Grab.ServerDropHeld();
             yield return new WaitForSeconds(3f);
-            Check(DMRoomFlow.ReturnToWaitingRoom(), "host_returns_to_waiting_room");
-            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMDoll.Local != null, 30f);
-            Check(DMWaitingRoom.Instance != null && RemoteDoll != null && DMGameState.Instance.Players.Count == 2, "both_back_in_waiting_room",
+            state.DebugDrainStability(state.RemainingSeconds);
+            yield return WaitFor(() => workshop.LastRound.IsSet, 5f);
+            Check(workshop.LastRound.IsSet && !workshop.LastRound.Success && workshop.LastRound.RepairFee == workshop.Rules.repairFee, "failed_round_is_settled", $"money {workshop.Money}");
+            yield return WaitFor(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMDoll.Local != null, 45f);
+            Check(DMRoomFlow.InWorkshop && RemoteDoll != null && DMGameState.Instance.Players.Count == 2, "both_back_in_workshop",
                 $"{(DMGameState.Instance != null ? DMGameState.Instance.Players.Count : 0)} players");
             // The client drops out and comes back.
             yield return WaitFor(() => net.ConnectedClientsIds.Count == 1, 20f);
@@ -272,6 +286,15 @@ namespace DreamMovers
             bool dressedOk = DMCharacterSelect.TryGetLocal(out DMPlayerEntry wears) && wears.Outfit == 2 && wears.Hat == 1;
             Check(dressedOk, "client_outfit_changed", $"outfit {wears.Outfit}, hat {wears.Hat}");
             Check(DMCharacterSelect.Current == picked, "no_character_change_after_ready", $"have {DMCharacterSelect.Current}, picked {picked}, asked {other}");
+            yield return WaitFor(() => DMRoomFlow.InWorkshop && DMDoll.Local != null && DMWorkshop.Instance != null && DMWorkshop.Instance.Money == WorkshopMoney, 60f);
+            DMWorkshop workshop = DMWorkshop.Instance;
+            Check(DMRoomFlow.InWorkshop && workshop.Money == WorkshopMoney && workshop.Offers.Count >= 2, "client_sees_workshop", $"money {workshop.Money}, {workshop.Offers.Count} quests");
+            Check(!workshop.Depart(0), "client_cannot_start_quest");
+            workshop.RepairRpc(0, 0);
+            // Pressed twice in the same moment: one level, one price.
+            workshop.RepairRpc(0, 0);
+            yield return WaitFor(() => workshop.LevelOf(workshop.Rules.facilities[0]) == 1, 10f);
+            Check(workshop.LevelOf(workshop.Rules.facilities[0]) == 1, "client_sees_repair");
             yield return WaitFor(() => net.IsConnectedClient && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && DMDoll.Local != null && DMLevelSync.Ready, 90f);
             Check(net.IsConnectedClient, "client_connected");
@@ -279,7 +302,7 @@ namespace DreamMovers
             var generator = FindAnyObjectByType<ProcLevelGen.PLGGenerator>();
             Debug.Log($"[DMNetTest] client layout seed {generator.Seed} hash {generator.LayoutHash:x8}");
             Check(generator.IsGenerated && generator.Seed == DMGameState.Instance.LevelSeed, "client_built_server_seed", $"seed {generator.Seed}");
-            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall));
+            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && !(v is DMMop));
             Check(antiques == 15, "client_sees_antiques", $"{antiques}");
             Check(DMHidingSpot.All.Count > 0 && DMMonster.All.Count == 2, "client_sees_wardrobes_and_monsters", $"{DMHidingSpot.All.Count} wardrobes, {DMMonster.All.Count} monsters");
             if (DMDoll.Local == null)
@@ -314,8 +337,10 @@ namespace DreamMovers
             float startY = heavy.transform.position.y;
             yield return new WaitForSeconds(2f);
             Check(heavy.transform.position.y - startY > 0.2f || heavy.transform.position.y > 0.8f, "client_sees_item_lifted", $"item at y {heavy.transform.position.y:0.00}");
-            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 40f);
-            Check(DMRoomFlow.InWaitingRoom && DMDoll.Local != null, "client_back_in_waiting_room");
+            yield return WaitFor(() => workshop.LastRound.IsSet, 40f);
+            Check(workshop.LastRound.IsSet && !workshop.LastRound.Success, "client_sees_settlement");
+            yield return WaitFor(() => DMRoomFlow.InWorkshop && DMDoll.Local != null, 45f);
+            Check(DMRoomFlow.InWorkshop && DMDoll.Local != null, "client_back_in_workshop");
             yield return new WaitForSeconds(2f);
             yield return ComeBack(true);
             Check(DMCharacterSelect.TryGetLocal(out DMPlayerEntry again) && again.Ready && again.Character == picked && again.Outfit == 2 && again.Hat == 1,

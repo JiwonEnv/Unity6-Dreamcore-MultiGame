@@ -1,0 +1,346 @@
+using System;
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// The run between dreams, on the room's state object (it lives across scenes). The host keeps the book
+    /// (<see cref="DMWorkshopBook"/>) and saves it after every change; everyone sees the synced copy and asks through the
+    /// RPCs below. Remove this part and dreams simply end in the waiting room again.
+    /// </summary>
+    public class DMWorkshop : NetworkBehaviour, IDMMerchantStock, IDMMerchantTill, IDMQuestContext
+    {
+        public static DMWorkshop Instance { get; private set; }
+
+        [SerializeField] DMWorkshopRules rules;
+
+        readonly NetworkVariable<DMWorkshopStatus> status = new NetworkVariable<DMWorkshopStatus>();
+        readonly NetworkVariable<DMRoundSettlement> lastRound = new NetworkVariable<DMRoundSettlement>();
+        NetworkList<DMStoredEntry> stock;
+        NetworkList<DMQuestOffer> offers;
+        /// <summary>One entry per facility in the rules, in their order.</summary>
+        NetworkList<byte> levels;
+
+        readonly List<DMMerchantItem> items = new List<DMMerchantItem>();
+        readonly List<DMStoredItem> loot = new List<DMStoredItem>();
+        readonly System.Random random = new System.Random();
+        DMWorkshopBook book;
+        DMGameState state;
+
+        /// <summary>Anything the screens show changed.</summary>
+        public event Action Changed;
+        public event Action StockChanged;
+        public event Action MoneyChanged;
+
+        public DMWorkshopRules Rules => rules;
+        public DMWorkshopStatus Status => status.Value;
+        public DMRoundSettlement LastRound => lastRound.Value;
+        /// <summary>A run is under way: a dream that ends leads to the workshop.</summary>
+        public bool IsOpen => status.Value.Open;
+        public NetworkList<DMStoredEntry> Stock => stock;
+        public NetworkList<DMQuestOffer> Offers => offers;
+
+        /// <summary>Server: the quest the current dream was started with (none when a dream scene is played directly).</summary>
+        public DMQuestData ActiveQuest { get; private set; }
+        public int ActiveSeed { get; private set; }
+
+        // ---- What the merchant's screen and the conditions ask for ----
+
+        public IReadOnlyList<DMMerchantItem> Items => items;
+        public int Money => status.Value.Money;
+        public int PriceOf(in DMMerchantItem item) => rules.PriceOf(item);
+        public int Reputation => status.Value.Reputation;
+        public int PlayerCount => DMGameState.Instance != null ? DMGameState.Instance.Players.Count : 1;
+
+        public int LevelOf(DMFacilityData facility)
+        {
+            int index = rules.facilities.IndexOf(facility);
+            return index >= 0 && index < levels.Count ? levels[index] : 0;
+        }
+
+        public DMQuestData QuestOf(DMQuestOffer offer) => rules.questBoard != null ? rules.questBoard.Find(offer.Key.ToString()) : null;
+
+        void Awake()
+        {
+            stock = new NetworkList<DMStoredEntry>();
+            offers = new NetworkList<DMQuestOffer>();
+            levels = new NetworkList<byte>();
+            state = GetComponent<DMGameState>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            status.OnValueChanged += OnStatusChanged;
+            stock.OnListChanged += OnStockChanged;
+            offers.OnListChanged += OnOffersChanged;
+            levels.OnListChanged += OnLevelsChanged;
+            if (IsServer)
+            {
+                state.Banked += OnBanked;
+                state.Players.OnListChanged += OnPlayersChanged;
+            }
+            ReadStock();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            status.OnValueChanged -= OnStatusChanged;
+            stock.OnListChanged -= OnStockChanged;
+            offers.OnListChanged -= OnOffersChanged;
+            levels.OnListChanged -= OnLevelsChanged;
+            state.Banked -= OnBanked;
+            state.Players.OnListChanged -= OnPlayersChanged;
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        void OnStatusChanged(DMWorkshopStatus before, DMWorkshopStatus now)
+        {
+            if (before.Money != now.Money)
+            {
+                MoneyChanged?.Invoke();
+            }
+            Changed?.Invoke();
+        }
+
+        void OnStockChanged(NetworkListEvent<DMStoredEntry> change)
+        {
+            ReadStock();
+            StockChanged?.Invoke();
+            Changed?.Invoke();
+        }
+
+        void OnOffersChanged(NetworkListEvent<DMQuestOffer> change) => Changed?.Invoke();
+
+        void OnLevelsChanged(NetworkListEvent<byte> change) => Changed?.Invoke();
+
+        void ReadStock()
+        {
+            items.Clear();
+            for (int i = 0; i < stock.Count; i++)
+            {
+                items.Add(stock[i].ToMerchantItem());
+            }
+        }
+
+        // ---- Server: the places ----
+
+        /// <summary>The waiting room is up: no run under way, but show what can be gone on with.</summary>
+        public void EnterWaitingRoom()
+        {
+            ActiveQuest = null;
+            loot.Clear();
+            book ??= new DMWorkshopBook(rules, DMWorkshopSaveFile.Load());
+            Publish(false);
+        }
+
+        /// <summary>The workshop is up: go on with the saved run, or begin one.</summary>
+        public void EnterWorkshop()
+        {
+            ActiveQuest = null;
+            loot.Clear();
+            book ??= new DMWorkshopBook(rules, DMWorkshopSaveFile.Load());
+            if (!book.Save.started)
+            {
+                book.StartOver();
+            }
+            Publish(true);
+            // Quests that no longer exist (an asset was removed) do not hang on the board as blanks.
+            book.Save.offers.RemoveAll(offer => rules.questBoard == null || rules.questBoard.Find(offer.quest) == null);
+            if (!HasOpenQuest)
+            {
+                RollOffers();
+            }
+            Commit();
+        }
+
+        bool HasOpenQuest => book.Save.offers.Exists(offer => rules.questBoard.Find(offer.quest) is DMQuestData quest && quest.IsOpenTo(this));
+
+        /// <summary>Someone left, and nothing on the board can be done by the ones still here: hang up new quests.</summary>
+        void OnPlayersChanged(NetworkListEvent<DMPlayerEntry> change)
+        {
+            if (Trading && state.Players.Count > 0 && rules.questBoard != null && !HasOpenQuest)
+            {
+                RollOffers();
+                Commit();
+            }
+        }
+
+        void OnBanked(DMValuable valuable)
+        {
+            if (IsOpen)
+            {
+                loot.Add(DMStoredItem.From(valuable));
+            }
+        }
+
+        /// <summary>The dream is over. A full game over closes the run, so the room goes back to the waiting room.</summary>
+        public void FinishRound(bool success)
+        {
+            if (!IsServer || !IsOpen)
+            {
+                return;
+            }
+            DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest);
+            loot.Clear();
+            ActiveQuest = null;
+            if (result.GameOver != DMGameOverReason.None)
+            {
+                Debug.Log($"[DreamMovers] full game over after {result.Round} rounds: {result.GameOver}");
+                book = new DMWorkshopBook(rules, new DMWorkshopSave());
+                lastRound.Value = result;
+                DMWorkshopSaveFile.Write(book.Save);
+                Publish(false);
+                return;
+            }
+            lastRound.Value = result;
+            Publish(true);
+            RollOffers();
+            Commit();
+        }
+
+        void RollOffers()
+        {
+            if (rules.questBoard != null)
+            {
+                rules.questBoard.Roll(this, random, book.Save.offers);
+            }
+        }
+
+        void Commit()
+        {
+            DMWorkshopSaveFile.Write(book.Save);
+            Publish(true);
+        }
+
+        /// <summary>Copies the book into the synced values; what did not change sends nothing.</summary>
+        void Publish(bool open)
+        {
+            Match(stock, book.Save.items, DMStoredEntry.From);
+            Match(offers, book.Save.offers, offer => new DMQuestOffer { Key = new FixedString64Bytes(offer.quest), Seed = offer.seed });
+            Match(levels, rules.facilities, facility => (byte)book.LevelOf(facility));
+            status.Value = book.Status(open);
+        }
+
+        static void Match<TSaved, TSynced>(NetworkList<TSynced> list, List<TSaved> wanted, Func<TSaved, TSynced> convert)
+            where TSynced : unmanaged, IEquatable<TSynced>
+        {
+            while (list.Count > wanted.Count)
+            {
+                list.RemoveAt(list.Count - 1);
+            }
+            for (int i = 0; i < wanted.Count; i++)
+            {
+                TSynced value = convert(wanted[i]);
+                if (i >= list.Count)
+                {
+                    list.Add(value);
+                }
+                else if (!list[i].Equals(value))
+                {
+                    list[i] = value;
+                }
+            }
+        }
+
+        // ---- Anyone in the workshop ----
+
+        /// <summary>Asks the host to sell these. True: asked; the stock changes once the host agreed.</summary>
+        public bool Sell(IReadOnlyList<int> itemIds)
+        {
+            if (!status.Value.MerchantHere || itemIds.Count == 0)
+            {
+                return false;
+            }
+            var ids = new int[itemIds.Count];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                ids[i] = itemIds[i];
+            }
+            SellRpc(ids);
+            return true;
+        }
+
+        bool Trading => IsOpen && DMRoomFlow.InWorkshop;
+
+        [Rpc(SendTo.Server)]
+        void SellRpc(int[] ids)
+        {
+            if (Trading && book.Sell(ids))
+            {
+                Commit();
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        public void PayBillRpc()
+        {
+            if (Trading && book.PayBill())
+            {
+                Commit();
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        public void RepairRpc(byte facility, byte fromLevel)
+        {
+            // Two players pressing at once buy one level, not two.
+            if (Trading && facility < rules.facilities.Count && book.LevelOf(rules.facilities[facility]) == fromLevel && book.Repair(rules.facilities[facility]))
+            {
+                Commit();
+            }
+        }
+
+        // ---- Host only ----
+
+        /// <summary>Host: off to this quest's dream. False when the bill is open, a condition is not met or someone is not ready.</summary>
+        public bool Depart(int offer)
+        {
+            if (!IsServer || !Trading || offer < 0 || offer >= offers.Count || status.Value.Bill > 0)
+            {
+                return false;
+            }
+            DMQuestData quest = QuestOf(offers[offer]);
+            if (quest == null || !quest.IsOpenTo(this))
+            {
+                return false;
+            }
+            ActiveQuest = quest;
+            ActiveSeed = offers[offer].Seed;
+            lastRound.Value = default;
+            if (DMRoomFlow.StartDream())
+            {
+                return true;
+            }
+            ActiveQuest = null;
+            return false;
+        }
+
+        /// <summary>Host: throw this run away and begin again.</summary>
+        public bool StartOver()
+        {
+            if (!IsServer || !Trading)
+            {
+                return false;
+            }
+            book.StartOver();
+            lastRound.Value = default;
+            Publish(true);
+            RollOffers();
+            Commit();
+            return true;
+        }
+
+        /// <summary>Tests and automatic play only.</summary>
+        public DMWorkshopBook DebugBook => book;
+
+        /// <summary>Tests and automatic play only: shows and saves what was changed in <see cref="DebugBook"/>.</summary>
+        public void DebugCommit() => Commit();
+    }
+}

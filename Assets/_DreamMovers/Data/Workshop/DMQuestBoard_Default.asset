@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ec5cacb970ed4b49be3add642ec2df3, type: 3}
+  m_Name: DMQuestBoard_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuestBoardSettings
+  quests:
+  - {fileID: 11400000, guid: c9e37f683f6b853499daa08152fdeb2b, type: 2}
+  - {fileID: 11400000, guid: c5490ef3bd4bfad4981a881a98365911, type: 2}
+  - {fileID: 11400000, guid: 6d2f487e8efba1a469e562d4ae709d62, type: 2}
+  - {fileID: 11400000, guid: 266e6bc9a00f8fd47818bdbfb79225c7, type: 2}
+  - {fileID: 11400000, guid: 6f76b6dfcec127f4db6a5ddf791ad196, type: 2}
+  - {fileID: 11400000, guid: c87983790d7f64841943b0eb671f7d06, type: 2}
+  fewest: 2
+  most: 3

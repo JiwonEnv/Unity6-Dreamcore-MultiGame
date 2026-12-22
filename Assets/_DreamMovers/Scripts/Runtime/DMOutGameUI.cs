@@ -90,7 +90,8 @@ namespace DreamMovers
         public bool PopupOpen { get; private set; }
         public bool LoadingVisible { get; private set; }
         public string PopupText => popupMessage != null ? popupMessage.text : string.Empty;
-        public bool Blocking => current != DMOutGameScreen.None || PopupOpen || LoadingVisible;
+        /// <summary>The workshop's own screens count, too: they need the mouse as much.</summary>
+        public bool Blocking => current != DMOutGameScreen.None || PopupOpen || LoadingVisible || DMStationScreens.IsAnyOpen;
         public DMSettingsScreen SettingsView => settingsView;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -718,12 +719,12 @@ namespace DreamMovers
             {
                 // Accepted an invite while the friends were in a dream: in the Steam lobby, not in the room yet.
                 text = "친구들이 꿈에서 돌아오기를 기다리는 중…";
-                detail = "판이 끝나고 대기실로 돌아오면 자동으로 들어갑니다";
+                detail = "판이 끝나고 모두 돌아오면 자동으로 들어갑니다";
                 canCancel = true;
             }
             else if (DMRoomFlow.IsChangingScene)
             {
-                text = DMRoomFlow.GoingToDream ? "꿈에 들어가는 중…" : "대기실로 돌아가는 중…";
+                text = DMRoomFlow.GoingToDream ? "꿈에 들어가는 중…" : DMRoomFlow.GoingToWorkshop ? "공방으로 가는 중…" : "대기실로 돌아가는 중…";
                 detail = Tips[tip % Tips.Length];
             }
             else if (DMSession.IsConnecting)
@@ -787,7 +788,7 @@ namespace DreamMovers
             // The people in the room are on the pause screen; a key of their own is there for who sets one.
             if (DMControls.People.WasPressedThisFrame() && !PopupOpen)
             {
-                if (current == DMOutGameScreen.None && DMSession.IsListening && !LoadingVisible)
+                if (current == DMOutGameScreen.None && DMSession.IsListening && !LoadingVisible && !DMStationScreens.IsAnyOpen)
                 {
                     OpenPause();
                     return;
@@ -826,6 +827,9 @@ namespace DreamMovers
                     break;
                 case DMOutGameScreen.Outfit:
                     CloseOutfit();
+                    break;
+                case DMOutGameScreen.None when DMStationScreens.IsAnyOpen:
+                    DMStationScreens.Instance.Close();
                     break;
                 case DMOutGameScreen.None:
                     if (DMSession.IsListening && !LoadingVisible)

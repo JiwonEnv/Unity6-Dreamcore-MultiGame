@@ -91,6 +91,9 @@ namespace DreamMovers
             DMDoll.Local.ServerInteract();
             yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible);
             yield return Capture("10_loading");
+            yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
+            yield return Capture("10b_workshop");
+            DMWorkshop.Instance.Depart(0);
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing);
             yield return new WaitForSecondsRealtime(1f);
             DMOutGameUI.Instance.OpenPause();

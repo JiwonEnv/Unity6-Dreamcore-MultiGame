@@ -54,6 +54,11 @@ namespace DreamMovers
                 Vector3 to = wardrobe.transform.position - at;
                 to.y = 0f;
                 Vector3 toFront = wardrobe.Front - at;
+                // The workshop has one upstairs, right above the merchant's window.
+                if (Mathf.Abs(toFront.y) > 1.5f)
+                {
+                    continue;
+                }
                 toFront.y = 0f;
                 if (toFront.magnitude <= Reach && Vector3.Angle(facing, to) <= FacingAngle)
                 {

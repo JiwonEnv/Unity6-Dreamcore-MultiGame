@@ -365,13 +365,17 @@ namespace DreamMovers
             {
                 grab.AdjustHoldDistance(input.HoldDistance);
             }
-            if (input.Interact)
+            if (input.Interact && !DMOutGameUI.BlocksGameInput)
             {
                 // In front of the waiting room's wardrobe the key changes clothes (this machine only); otherwise the
                 // server decides (wardrobes in the dream, the host's "into the dream" in the waiting room).
                 if (DMOutfitWardrobe.InReach(this) != null && DMCharacterSelect.CanChangeOutfit && DMOutGameUI.Instance != null)
                 {
                     DMOutGameUI.Instance.OpenOutfit();
+                }
+                else if (DMInteractable.InReach(this) is DMInteractable usable)
+                {
+                    usable.Use();
                 }
                 else
                 {
@@ -540,7 +544,7 @@ namespace DreamMovers
 
         /// <summary>
         /// Server: E pressed. Out of the wardrobe if inside, else into the closest reachable one (empty hands only).
-        /// In the waiting room the host's press starts the dream.
+        /// In the waiting room the host's press opens the workshop.
         /// </summary>
         public void ServerInteract()
         {
@@ -550,7 +554,7 @@ namespace DreamMovers
             }
             if (DMWaitingRoom.Instance != null)
             {
-                // No hiding in the waiting room: here the key is the host's "into the dream" (its clothes wardrobe is
+                // No hiding in the waiting room: here the key is the host's "to the workshop" (its clothes wardrobe is
                 // handled on the player's own machine before anything is sent, see OwnerUpdate).
                 if (IsOwnedByServer)
                 {

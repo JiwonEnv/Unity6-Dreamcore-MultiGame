@@ -57,9 +57,38 @@
 - 개발용 IP 방에서는 목소리가 꺼져 있어요. IP 방의 강퇴와 재접속은 닉네임으로 구분하고, Steam 방은 계정으로 구분해요.
 - 혼자 점검하기: 한 PC에서 `-dmnettest -dmfakevoice`에 `-dmhost`와 `-dmclient=127.0.0.1`을 붙여 두 번 실행해요. `-dmkick`을 더하면 강퇴를 봐요.
 
+## 공방 (`Scenes/Workshop.unity`, 숫자는 `Data/Workshop`)
+
+**아래 숫자는 모두 시험용 첫 값이에요.** 해 보면서 SO에서 바꾸면 돼요.
+
+| 에셋 | 바꿀 수 있는 것 | 지금 값 |
+|---|---|---|
+| `DMWorkshopRules_Default` | 재화 이름 | "재화" (이 칸 하나만 바꾸면 모든 화면이 바뀜) |
+| | 시작 재화 / 수선비 | 1,000 / 800 |
+| | 골동품상이 오는 간격 | 2판마다 |
+| | 납부 간격 / 첫 금액 / 오르는 폭 | 3판마다 / 3,000 / +1,500 |
+| `DMFacility_Workbench`, `DMFacility_Dispatch` | 수리 단계마다 값과 설명 | 작업장 1,500 · 4,000 / 출동 장치 2,000 · 5,000 |
+| `DMQuestBoard_Default` | 나올 수 있는 의뢰, 한 번에 거는 개수 | 6종, 2~3개 |
+| `DMQuest_…` | 의뢰 하나: 시간, 할 일, 목표 비율, 몬스터, 보수, 평판, 조건 | 의뢰마다 다름 |
+| `DMCondition_…` | 조건 하나: 시설 단계, 평판, 인원 수 | 의뢰의 조건 목록에 끌어다 넣기 |
+
+| 부품 | 하는 일 |
+|---|---|
+| `DMInteractable` | 아무 오브젝트에나 붙이면 앞에 서서 E로 쓸 수 있다 (거리·각도·안내 말). `Used`에 할 일을 연결 |
+| `DMWorkshopStation` | `DMInteractable` 옆에 붙이면 공방 화면이 열린다 (거래 창문, 게시판, 시설 수리, 장부 중 고르기) |
+| `DMStorageDisplay` | 바닥에 놓으면 가져온 회수품이 제 모양대로 쌓인다 |
+| `DMShowWithMerchant` | 골동품상이 와 있을 때만 보이는 것 |
+| `DMWorkshop` | `GameState.prefab`에 붙어 있음. 돈·평판·재고·수리·의뢰를 모두에게 맞춘다. 빼면 꿈이 끝나고 대기실로 돌아간다 |
+
+- 새 의뢰: Create → Dream Movers → Workshop → **Quest**, 숫자를 적고 `DMQuestBoard_Default` 목록에 넣어요. **조건 없는 의뢰가 하나는 있어야** 막히지 않아요.
+- 새 조건 종류: `DMQuestCondition`을 물려받은 클래스 하나. 새 화면: `IDMStationPage` 하나.
+- 의뢰·시설 에셋의 **파일 이름**은 저장 파일이 쓰는 이름이에요. 나온 뒤에는 바꾸지 마세요.
+- 저장은 방장 PC의 설정 파일 옆 `…_workshop.json` 하나예요. 꿈 도중에 끄면 떠나기 전 공방부터 이어져요.
+
 ## 화면 (UI Toolkit)
 
 - 꿈속 화면: `Art/UI/Hud/UI_Hud.uxml`, 가격표 `UI_PriceTag.uxml`
-- 상인 창문: `Assets/_Sandbox/AntiqueShop/UI_Merchant.uxml`
+- 상인 창문: `Art/UI/Workshop/UI_Merchant.uxml`
+- 공방 화면: `Art/UI/Workshop`의 `UI_Station`(게시판·수리·장부 공통), `UI_StationCard`(카드 한 장), `UI_WorkshopHud`(왼쪽 위 숫자), `UI_Result`(정산)
 - **색과 글자 크기는 `Art/UI/Hud/UI_Palette.uss` 한 곳**에서 바꿔요.
 - UI Builder로 열어 배치를 바꿔도 되지만, 코드가 찾는 **요소 이름(name)은 그대로** 두세요.

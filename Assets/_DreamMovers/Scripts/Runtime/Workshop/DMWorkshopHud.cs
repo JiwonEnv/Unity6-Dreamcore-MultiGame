@@ -1,0 +1,54 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace DreamMovers
+{
+    /// <summary>The workshop's corner of the screen: money, reputation, and when the merchant and the payment come.</summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class DMWorkshopHud : MonoBehaviour
+    {
+        VisualElement root;
+        Label money;
+        Label reputation;
+        Label merchant;
+        Label payment;
+        DMWorkshopStatus shown;
+        bool filled;
+
+        void Awake()
+        {
+            root = GetComponent<UIDocument>().rootVisualElement;
+            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root.pickingMode = PickingMode.Ignore;
+            money = root.Q<Label>("workshop-money");
+            reputation = root.Q<Label>("workshop-reputation");
+            merchant = root.Q<Label>("workshop-merchant");
+            payment = root.Q<Label>("workshop-payment");
+            root.style.display = DisplayStyle.None;
+        }
+
+        void LateUpdate()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            bool visible = workshop != null && workshop.IsOpen && !DMOutGameUI.CoversScreen && !DMStationScreens.IsAnyOpen
+                && (DMOutGameUI.Instance == null || DMOutGameUI.Instance.Current == DMOutGameScreen.None);
+            DisplayStyle display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (root.style.display != display)
+            {
+                root.style.display = display;
+            }
+            if (!visible || (filled && shown.Equals(workshop.Status)))
+            {
+                return;
+            }
+            filled = true;
+            shown = workshop.Status;
+            money.text = workshop.Rules.Money(shown.Money);
+            reputation.text = $"평판 {shown.Reputation} · {shown.RoundsPlayed}판";
+            merchant.text = shown.MerchantHere ? "골동품상이 창밖에 와 있다" : $"골동품상 {shown.RoundsToMerchant}판 뒤";
+            payment.text = shown.Bill > 0 ? $"{(shown.PaymentDay ? "납부일" : "밀린 수선비")}: {workshop.Rules.Money(shown.Bill)}"
+                : $"납부일 {shown.RoundsToPayment}판 뒤 · {workshop.Rules.Money(shown.NextPayment)}";
+            payment.EnableInClassList("workshop-line--due", shown.Bill > 0);
+        }
+    }
+}

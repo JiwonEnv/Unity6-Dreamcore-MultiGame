@@ -1,4 +1,4 @@
-@import url("../../_DreamMovers/Art/UI/Hud/UI_Palette.uss");
+@import url("../Hud/UI_Palette.uss");
 
 /* 이 화면에만 쓰는 색. 글자, 단추, 강조색은 UI_Palette.uss에서 바꾼다. */
 :root {

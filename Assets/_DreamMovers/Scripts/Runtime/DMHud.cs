@@ -218,6 +218,10 @@ namespace DreamMovers
                     break;
                 case DMRoundState.Success:
                 case DMRoundState.Failed:
+                    if (DMResultView.IsShowing)
+                    {
+                        break;
+                    }
                     bool won = state.RoundState == DMRoundState.Success;
                     Text(won ? "수거 성공!" : "꿈이 깨버렸다...", new Vector2(centerX, y), won ? Good : Warning, 48);
                     Text("잠시 후 대기실로 돌아갑니다", new Vector2(centerX, y + 50f), Paper, 18);
@@ -247,8 +251,37 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>In the workshop: what the key does here. Its numbers are on their own panel (<see cref="DMWorkshopHud"/>).</summary>
+        void DrawWorkshop(DMGameState state, bool topOnly)
+        {
+            if (DMStationScreens.IsAnyOpen)
+            {
+                return;
+            }
+            float centerX = Screen.width * 0.5f;
+            Text("공방", new Vector2(centerX, 40f), Paper, 26);
+            if (topOnly)
+            {
+                return;
+            }
+            DMInteractable usable = DMInteractable.InReach(DMDoll.Local);
+            string prompt = DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMCharacterSelect.CanChangeOutfit ? $"{InteractKey}: 옷 갈아입기"
+                : usable != null ? $"{InteractKey}: {usable.Prompt}"
+                : !state.EveryoneReady ? "캐릭터를 고르는 사람이 있습니다..."
+                : null;
+            if (prompt != null)
+            {
+                Text(prompt, new Vector2(centerX, Screen.height * 0.8f), Good, 20);
+            }
+        }
+
         void DrawWaitingRoom(DMGameState state, bool topOnly)
         {
+            if (DMRoomFlow.InWorkshop)
+            {
+                DrawWorkshop(state, topOnly);
+                return;
+            }
             float centerX = Screen.width * 0.5f;
             Text("대기실", new Vector2(centerX, 40f), Paper, 26);
             Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, 74f), Paper, 16);
@@ -260,11 +293,16 @@ namespace DreamMovers
             DMWaitingRoom room = DMWaitingRoom.Instance;
             string key = InteractKey;
             string prompt;
+            DMWorkshop workshop = DMWorkshop.Instance;
+            if (workshop != null && workshop.Status.Started && workshop.Status.RoundsPlayed > 0)
+            {
+                Text($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}", new Vector2(centerX, 102f), Paper, 16);
+            }
             if (manager != null && manager.IsServer)
             {
                 if (room != null && room.CanStart)
                 {
-                    prompt = $"{key}: 꿈에 들어가기";
+                    prompt = $"{key}: 공방으로 가기";
                 }
                 else
                 {
@@ -279,7 +317,7 @@ namespace DreamMovers
             }
             else
             {
-                prompt = state.EveryoneReady ? "방장이 꿈에 들어가기를 기다리는 중" : "캐릭터를 고르는 사람이 있습니다...";
+                prompt = state.EveryoneReady ? "방장이 공방으로 가기를 기다리는 중" : "캐릭터를 고르는 사람이 있습니다...";
             }
             if (DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMCharacterSelect.CanChangeOutfit)
             {
