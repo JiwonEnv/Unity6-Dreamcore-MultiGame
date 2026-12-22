@@ -14,6 +14,14 @@ GameObject:
   - component: {fileID: 1883566642007426723}
   - component: {fileID: 9016680504038328452}
   - component: {fileID: 7272686283550462532}
+  - component: {fileID: 6869460723743621908}
+  - component: {fileID: 7392279194936580364}
+  - component: {fileID: 8126235121358157542}
+  - component: {fileID: 1884811008274769680}
+  - component: {fileID: 8759360129355418225}
+  - component: {fileID: 3642712666336554168}
+  - component: {fileID: 4413095107137328074}
+  - component: {fileID: 1306812428524568490}
   m_Layer: 0
   m_Name: Valuable
   m_TagString: Untagged
@@ -167,14 +175,115 @@ MonoBehaviour:
   displayName: "\uACE8\uB3D9\uD488"
   baseValue: 1000
   massKg: 2
-  crackSpeed: 3.5
-  lossPerCrack: 0.15
-  maxCracks: 3
+  keepOwnModel: 0
   shape: 0
   size: {x: 0.3, y: 0.3, z: 0.3}
   tint: {r: 0.9, g: 0.75, b: 0.45, a: 1}
   roughness: 0.6
   metallic: 0
-  quietSpeed: 1.5
-  bumpNoiseRadius: {x: 3, y: 15}
-  breakNoiseRadius: 25
+--- !u!114 &6869460723743621908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a70e2b21f5ce6d4c9e2fb1ea9e49a25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMImpactSensor
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &7392279194936580364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 402e7d2c89b563346b131f28afdc866e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBreakable
+  ShowTopMostFoldoutHeaderGroup: 1
+  preset: {fileID: 11400000, guid: c6b14403b3dd85c4cbef71d590944618, type: 2}
+  crackSpeedOverride: 0
+--- !u!114 &8126235121358157542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b88dd2589284667439d453acd39002e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBumpNoise
+  preset: {fileID: 11400000, guid: aa9dc7be8e6c2a441b399d6e279f148f, type: 2}
+--- !u!114 &1884811008274769680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0186c87d45a4409498dc49faea752da1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMShardBurst
+  preset: {fileID: 11400000, guid: 87b9687849cf87a4fa10d0a802656cde, type: 2}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  size: {x: 0, y: 0, z: 0}
+--- !u!114 &8759360129355418225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa058284f31d100438d25570fa025a08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRotatable
+  preset: {fileID: 11400000, guid: 0b80967f589b31d469e36b8981d04ec9, type: 2}
+--- !u!114 &3642712666336554168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71f464f053369614c8ea4993e8dbd062, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPriceTag
+--- !u!114 &4413095107137328074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69ea59f70c74eef45b81e1824b127145, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDeliverable
+--- !u!114 &1306812428524568490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbf7e5ef33b687a419491d6dcfd53671, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMStirReaction
+  push: 0

@@ -11,6 +11,9 @@ GameObject:
   - component: {fileID: 6833525501857741777}
   - component: {fileID: 3670707628085723451}
   - component: {fileID: 4900792336725325000}
+  - component: {fileID: 2897107744120915285}
+  - component: {fileID: 6954802791137543221}
+  - component: {fileID: 6115680202711876510}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -72,3 +75,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMGameState
   ShowTopMostFoldoutHeaderGroup: 1
   drainSecondsPer1000: 20
+--- !u!114 &2897107744120915285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519e7b26c22cd5a4fad6dd28944fd0e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMSoloPause
+--- !u!114 &6954802791137543221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5541ecbea3ec8740aeb14d303ef6452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDreamStir
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: ad2fe87fbf101054bab9d407246bf1d8, type: 2}
+--- !u!114 &6115680202711876510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe4a3a0f3fac777499aae7143a2577cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRoundEffects
+  ShowTopMostFoldoutHeaderGroup: 1
+  shardMaterial: {fileID: 2100000, guid: 920e7c8e8d1c8834a830906aa528816b, type: 2}
