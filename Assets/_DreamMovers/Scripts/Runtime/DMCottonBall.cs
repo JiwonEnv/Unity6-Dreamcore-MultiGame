@@ -37,8 +37,7 @@ namespace DreamMovers
             shape = DMShape.Sphere;
             size = Vector3.one * 0.45f;
             massKg = 3f;
-            crackSpeed = 1000f; // never cracks
-            quietSpeed = 1000f; // and lands softly
+            // No breaking or noise parts on its prefab: it never cracks and lands softly.
             tint = new Color(0.96f, 0.94f, 0.9f);
             roughness = 0.95f;
             base.Awake();

@@ -228,11 +228,13 @@ namespace DreamMovers.Editor
                 serialized.FindProperty("displayName").stringValue = item.name;
                 serialized.FindProperty("baseValue").intValue = 0;
                 serialized.FindProperty("massKg").floatValue = item.kg;
-                serialized.FindProperty("crackSpeed").floatValue = 100f;
-                serialized.FindProperty("maxCracks").intValue = 99;
                 serialized.FindProperty("size").vector3Value = item.size;
                 serialized.FindProperty("tint").colorValue = item.tint;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
+                // For measuring doors, not for breaking.
+                var breakable = new SerializedObject(go.GetComponent<DMBreakable>());
+                breakable.FindProperty("crackSpeedOverride").floatValue = 100f;
+                breakable.ApplyModifiedPropertiesWithoutUndo();
                 Label(group, item.name, item.position + Vector3.up * (item.size.y + 0.6f), 0.35f);
             }
         }

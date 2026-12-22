@@ -1,0 +1,56 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// Measures how hard this object hits things (server only) and passes it to the parts beside it: first
+    /// <see cref="DMBreakable"/> decides whether it cracks, then <see cref="DMBumpNoise"/> makes the sound (louder for a
+    /// crack), then the crack happens. Either part may be missing. One place for this keeps their order and the
+    /// "just spawned" grace the same for every object.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Rigidbody))]
+    public class DMImpactSensor : NetworkBehaviour
+    {
+        // Settling into place after spawning produces small hits that should not count.
+        const float GraceSeconds = 1f;
+
+        DMBreakable breakable;
+        DMBumpNoise bumpNoise;
+        float hitsEnabledTime;
+
+        void Awake()
+        {
+            breakable = GetComponent<DMBreakable>();
+            bumpNoise = GetComponent<DMBumpNoise>();
+        }
+
+        public override void OnNetworkSpawn() => hitsEnabledTime = Time.time + GraceSeconds;
+
+        void OnCollisionEnter(Collision collision)
+        {
+            if (!IsSpawned || !IsServer || Time.time < hitsEnabledTime || collision.contactCount == 0)
+            {
+                return;
+            }
+            // One collision usually reports several contacts over a few frames: right after a crack nothing counts.
+            if (breakable != null && breakable.JustCracked)
+            {
+                return;
+            }
+            ContactPoint contact = collision.GetContact(0);
+            // Relative velocity before the hit, along the contact normal.
+            float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
+            bool cracks = breakable != null && breakable.WouldCrack(speed);
+            if (bumpNoise != null)
+            {
+                bumpNoise.Report(speed, contact.point, cracks);
+            }
+            if (cracks)
+            {
+                breakable.ServerCrack(speed);
+            }
+        }
+    }
+}

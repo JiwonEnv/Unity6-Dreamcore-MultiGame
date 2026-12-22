@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Merchant.uss" />
+    <ui:Button name="item" class="item">
+        <ui:Label name="item-name" text="골동품" class="item-name" />
+        <ui:Label name="item-state" text="온전함" class="item-state" />
+        <ui:Label name="item-full" text="" class="item-full" />
+        <ui:Label name="item-price" text="1,000" class="item-price" />
+    </ui:Button>
+</ui:UXML>

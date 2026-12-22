@@ -7,7 +7,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// Everything that makes one antique spawned at runtime (a generated map). Set on the server before spawning and
-    /// sent to clients with the spawn. Meters and kilograms; speeds in m/s.
+    /// sent to clients with the spawn (<see cref="DMValuableData"/> is the asset it comes from). Meters and kilograms; speeds in m/s.
     /// </summary>
     [Serializable]
     public struct DMValuableSpec : INetworkSerializable, IEquatable<DMValuableSpec>
@@ -17,8 +17,6 @@ namespace DreamMovers
         /// <summary>Full size in meters.</summary>
         public Vector3 Size;
         public float MassKg;
-        /// <summary>Impact speed (m/s) along the contact normal that starts cracking it. Lower = more fragile.</summary>
-        public float CrackSpeed;
         public int Value;
         public Color Tint;
         /// <summary>Glass and polished brass are glossy (low roughness): the oil pastel shader turns those into star glints.</summary>
@@ -33,7 +31,6 @@ namespace DreamMovers
             serializer.SerializeValue(ref Shape);
             serializer.SerializeValue(ref Size);
             serializer.SerializeValue(ref MassKg);
-            serializer.SerializeValue(ref CrackSpeed);
             serializer.SerializeValue(ref Value);
             serializer.SerializeValue(ref Tint);
             serializer.SerializeValue(ref Roughness);
@@ -42,7 +39,7 @@ namespace DreamMovers
 
         public bool Equals(DMValuableSpec other)
         {
-            return Name.Equals(other.Name) && Shape == other.Shape && Size == other.Size && MassKg == other.MassKg && CrackSpeed == other.CrackSpeed
+            return Name.Equals(other.Name) && Shape == other.Shape && Size == other.Size && MassKg == other.MassKg
                 && Value == other.Value && Tint == other.Tint && Roughness == other.Roughness && Metallic == other.Metallic;
         }
     }

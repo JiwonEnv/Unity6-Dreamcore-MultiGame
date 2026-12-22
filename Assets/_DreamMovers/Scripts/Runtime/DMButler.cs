@@ -293,6 +293,14 @@ namespace DreamMovers
                 }
                 return 0f; // a closed wardrobe blocks the candlelight
             }
+            if (DMSafeZone.Contains(doll.Center))
+            {
+                if (explain)
+                {
+                    why = "in a safe zone";
+                }
+                return 0f;
+            }
             Vector3 eye = EyePosition;
             float reach = Mathf.Max(sightRange, peripheralRange, nearRadius);
             // Cheap first: a doll well beyond its sight needs no body points or rays.
@@ -467,13 +475,13 @@ namespace DreamMovers
         /// <summary>Adds a spot to search if it can be walked to (not behind a wall, no long detour) and is not a repeat.</summary>
         void AddSearchSpot(Vector3 wanted)
         {
-            if (!UnityEngine.AI.NavMesh.SamplePosition(wanted, out UnityEngine.AI.NavMeshHit hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas))
+            if (!UnityEngine.AI.NavMesh.SamplePosition(wanted, out UnityEngine.AI.NavMeshHit hit, 1.5f, agent.areaMask))
             {
                 return;
             }
             Vector3 spot = hit.position;
             searchPath ??= new UnityEngine.AI.NavMeshPath();
-            if (!UnityEngine.AI.NavMesh.CalculatePath(searchSpots[0], spot, UnityEngine.AI.NavMesh.AllAreas, searchPath)
+            if (!UnityEngine.AI.NavMesh.CalculatePath(searchSpots[0], spot, agent.areaMask, searchPath)
                 || searchPath.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
             {
                 return;

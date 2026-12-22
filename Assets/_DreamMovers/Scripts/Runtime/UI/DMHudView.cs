@@ -1,0 +1,272 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// The in-game HUD's UI Toolkit part: tasks, stability and the way out at the top, a tag on every antique nearby, a
+    /// card for the one in hand or aimed at, and the dream stir warning. Layouts are UI_Hud.uxml and UI_PriceTag.uxml,
+    /// colors and fonts UI_Palette.uss (Art/UI/Hud); this only finds elements by name, so they can be redesigned in
+    /// UI Builder. Texts are rewritten only when their numbers change.
+    /// After the camera has moved (order), so tags do not trail behind it.
+    /// </summary>
+    [DefaultExecutionOrder(100)]
+    [RequireComponent(typeof(UIDocument))]
+    public class DMHudView : MonoBehaviour
+    {
+        static DMHudView instance;
+
+        [SerializeField] VisualTreeAsset priceTagLayout;
+        [Tooltip("이 거리(m)보다 가까운 골동품에만 가격표가 보인다.")]
+        [SerializeField] float tagDistance = 7f;
+        [Tooltip("남은 시간이 이보다 적으면(초) 붉게 바뀐다.")]
+        [SerializeField] int hurrySeconds = 60;
+
+        readonly List<DMTaskRow> tasks = new List<DMTaskRow>();
+        readonly List<DMPriceTagView> tags = new List<DMPriceTagView>();
+        VisualElement root;
+        VisualElement roundPanel;
+        VisualElement taskList;
+        VisualElement stabilityFill;
+        Label stabilityText;
+        Label brokenText;
+        VisualElement escapePanel;
+        Label escapeText;
+        VisualElement tagLayer;
+        VisualElement card;
+        Label cardName;
+        Label cardValue;
+        Label cardCracks;
+        Label cardHeavy;
+        Label cardKeys;
+        VisualElement stir;
+        Label stirText;
+
+        int shownSeconds = -1;
+        int shownPercent = -1;
+        int shownBroken = -1;
+        int shownEscape = -1;
+        int shownCard;
+        string rotateKey;
+        float rotateKeyAt = -10f;
+        bool wasEscapeOpen;
+
+        /// <summary>The toolkit HUD is in this scene and drawing, so the IMGUI one leaves those parts to it.</summary>
+        public static bool IsShowing => instance != null && instance.root != null;
+
+        /// <summary>The layout's root (tests).</summary>
+        public VisualElement Root => root;
+
+        void Awake() => instance = this;
+
+        void OnDestroy()
+        {
+            if (instance == this)
+            {
+                instance = null;
+            }
+        }
+
+        void Start()
+        {
+            root = GetComponent<UIDocument>().rootVisualElement;
+            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root.pickingMode = PickingMode.Ignore;
+            // Never in the way of a menu's buttons.
+            root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
+            roundPanel = root.Q("round");
+            taskList = root.Q("tasks");
+            stabilityFill = root.Q("stability-fill");
+            stabilityText = root.Q<Label>("stability-text");
+            brokenText = root.Q<Label>("broken-text");
+            escapePanel = root.Q("escape");
+            escapeText = root.Q<Label>("escape-text");
+            tagLayer = root.Q("tags");
+            card = root.Q("card");
+            cardName = root.Q<Label>("card-name");
+            cardValue = root.Q<Label>("card-value");
+            cardCracks = root.Q<Label>("card-cracks");
+            cardHeavy = root.Q<Label>("card-heavy");
+            cardKeys = root.Q<Label>("card-keys");
+            stir = root.Q("stir");
+            stirText = root.Q<Label>("stir-text");
+        }
+
+        static void Show(VisualElement element, bool visible)
+        {
+            DisplayStyle wanted = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (element.style.display != wanted)
+            {
+                element.style.display = wanted;
+            }
+        }
+
+        void LateUpdate()
+        {
+            DMGameState state = DMGameState.Instance;
+            bool playing = state != null && state.RoundState == DMRoundState.Playing;
+            // The tasks stay up under the result, too.
+            bool inDream = playing || (state != null && (state.RoundState == DMRoundState.Success || state.RoundState == DMRoundState.Failed));
+            // Behind a pop-up the HUD stays (it is drawn below it); behind a menu screen it does not.
+            bool menu = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current != DMOutGameScreen.None;
+            bool visible = inDream && !menu && !DMOutGameUI.CoversScreen;
+            Show(root, visible);
+            if (!visible)
+            {
+                wasEscapeOpen &= playing;
+                return;
+            }
+            UpdateRound(state);
+            UpdateEscape(state);
+            UpdateTags();
+            UpdateCard();
+            DMDreamStir dream = DMDreamStir.Instance;
+            bool stirring = playing && dream != null && dream.IsStirring;
+            Show(stir, stirring);
+            if (stirring && stirText.text != dream.Settings.warningText)
+            {
+                stirText.text = dream.Settings.warningText;
+            }
+        }
+
+        void UpdateRound(DMGameState state)
+        {
+            while (tasks.Count < state.Objectives.Count)
+            {
+                var row = new DMTaskRow();
+                tasks.Add(row);
+                taskList.Add(row);
+            }
+            for (int i = 0; i < tasks.Count; i++)
+            {
+                bool used = i < state.Objectives.Count;
+                Show(tasks[i], used);
+                if (used)
+                {
+                    tasks[i].Set(state.Objectives[i]);
+                }
+            }
+            int seconds = Mathf.CeilToInt(state.RemainingSeconds);
+            int percent = Mathf.CeilToInt(state.Stability * 100f);
+            // Once the round is over the clock reads 0: keep what was left when it ended.
+            bool counting = state.RoundState == DMRoundState.Playing || shownSeconds <= 1;
+            if (counting && (seconds != shownSeconds || percent != shownPercent))
+            {
+                shownSeconds = seconds;
+                shownPercent = percent;
+                stabilityText.text = $"꿈 안정도 {percent}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}";
+                stabilityFill.style.width = Length.Percent(percent);
+                roundPanel.EnableInClassList("round--hurry", seconds <= hurrySeconds);
+            }
+            if (state.BrokenValue != shownBroken)
+            {
+                shownBroken = state.BrokenValue;
+                brokenText.text = $"깨뜨린 금액 {shownBroken:N0}";
+                Show(brokenText, shownBroken > 0);
+            }
+        }
+
+        void UpdateEscape(DMGameState state)
+        {
+            DMEscapePoint point = DMEscapePoint.Instance;
+            bool open = state.RoundState == DMRoundState.Playing && state.EscapeOpen && point != null && point.Settings != null;
+            Show(escapePanel, open);
+            if (open && !wasEscapeOpen)
+            {
+                DMHud.ShowMessage(point.Settings.openedText);
+                shownEscape = -1;
+            }
+            wasEscapeOpen = open;
+            int counts = state.EscapeInside * 100 + state.EscapeNeeded;
+            if (open && counts != shownEscape)
+            {
+                shownEscape = counts;
+                escapeText.text = $"{point.Settings.gatherText}  {state.EscapeInside}/{state.EscapeNeeded}";
+            }
+        }
+
+        void UpdateTags()
+        {
+            Camera view = DMViewCamera.Instance != null ? DMViewCamera.Instance.Camera : null;
+            int used = 0;
+            if (view != null && root.panel != null)
+            {
+                Vector3 eye = view.transform.position;
+                Vector3 ahead = view.transform.forward;
+                for (int i = 0; i < DMValuable.All.Count; i++)
+                {
+                    DMValuable item = DMValuable.All[i];
+                    Vector3 at = item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.2f);
+                    Vector3 to = at - eye;
+                    if (to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f)
+                    {
+                        continue;
+                    }
+                    if (used == tags.Count)
+                    {
+                        tags.Add(new DMPriceTagView(priceTagLayout, tagLayer));
+                    }
+                    DMPriceTagView tag = tags[used++];
+                    tag.Set(item);
+                    tag.MoveTo(RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, view));
+                }
+            }
+            for (int i = used; i < tags.Count; i++)
+            {
+                tags[i].Hide();
+            }
+        }
+
+        void UpdateCard()
+        {
+            DMDoll doll = DMDoll.Local;
+            DMValuable item = doll != null ? doll.Grab.HeldValuable : null;
+            bool held = item != null;
+            if (!held && doll != null)
+            {
+                item = doll.Grab.TraceForValuable();
+            }
+            Show(card, item != null);
+            if (item == null)
+            {
+                shownCard = 0;
+                return;
+            }
+            // Everything the card shows, in one number: rewritten only when one of them changes.
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice);
+            if (now == shownCard && (!held || Time.unscaledTime - rotateKeyAt < 1f))
+            {
+                return;
+            }
+            shownCard = now;
+            bool ball = item is DMCottonBall;
+            cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : item.DisplayName;
+            bool priced = !ball && item.ShowsPrice;
+            Show(cardValue, priced);
+            Show(cardCracks, priced && item.MaxCracks > 0);
+            if (priced)
+            {
+                cardValue.text = item.CurrentValue.ToString("N0");
+                cardCracks.text = $"금 {item.Cracks}/{item.MaxCracks}";
+                cardCracks.EnableInClassList("card-cracks--hurt", item.Cracks > 0);
+            }
+            // Tell players up front that one of them cannot lift it alone.
+            int needed = Mathf.CeilToInt(item.MassKg / doll.Grab.MaxLiftKg);
+            Show(cardHeavy, needed > 1);
+            if (needed > 1)
+            {
+                cardHeavy.text = $"무거움: {needed}명 필요 (지금 {item.NumHolders}명)";
+            }
+            bool turns = held && doll.Grab.CanRotateHeld;
+            Show(cardKeys, turns);
+            if (turns)
+            {
+                // Rebindable: looked up once a second, not every frame.
+                rotateKeyAt = Time.unscaledTime;
+                rotateKey = UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(DMControls.Rotate);
+                cardKeys.text = $"{rotateKey} 누르고 마우스: 돌리기";
+            }
+        }
+    }
+}

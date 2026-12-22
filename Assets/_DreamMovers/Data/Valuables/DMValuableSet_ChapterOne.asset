@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9640bbcf3a26164b972a95cf7ed14b7, type: 3}
+  m_Name: DMValuableSet_ChapterOne
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMValuableSet
+  items:
+  - {fileID: 11400000, guid: e179b39adbcb5d944800878784b0bc7c, type: 2}
+  - {fileID: 11400000, guid: 03a30011c362d9d4c94ec36219d7834d, type: 2}
+  - {fileID: 11400000, guid: 8c384536bad2fed49bb472e5351912fa, type: 2}
+  - {fileID: 11400000, guid: e43585df03469ea4c88c59f6726ad07e, type: 2}
+  - {fileID: 11400000, guid: d6999bb4dfd284b41a21620fbb2b7a55, type: 2}
+  - {fileID: 11400000, guid: 81a299a17aca8be4686d862dffe1ab76, type: 2}
+  - {fileID: 11400000, guid: d73d461904278a54e9e2740688212714, type: 2}
+  - {fileID: 11400000, guid: 0cfd16376fca1e7499e26bc3b6c80f05, type: 2}
+  - {fileID: 11400000, guid: 9fe97d9df085a2c4881b4e6be3132325, type: 2}
+  - {fileID: 11400000, guid: 869028e7fbb0d1e4dab334e4a09a0a29, type: 2}
+  - {fileID: 11400000, guid: c485a6daf4a8afb4690e2a0204065066, type: 2}
+  - {fileID: 11400000, guid: 15ff6ea3075d7c145956d9f1762a09d0, type: 2}
+  - {fileID: 11400000, guid: a2058ef525f22b34b985e4468b6dc26a, type: 2}
+  - {fileID: 11400000, guid: 529fd837b601bfa49a5e6456bcaa2378, type: 2}
+  - {fileID: 11400000, guid: 9c4645c99e9992e4191e5364b71067df, type: 2}

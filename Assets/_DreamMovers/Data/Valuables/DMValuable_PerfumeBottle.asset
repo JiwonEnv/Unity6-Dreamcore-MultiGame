@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b695af35bdd6184d9911a3cb4515c1f, type: 3}
+  m_Name: DMValuable_PerfumeBottle
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMValuableData
+  displayName: "\uD5A5\uC218\uBCD1"
+  value: 900
+  massKg: 0.4
+  crackSpeed: 2
+  shape: 1
+  size: {x: 0.14, y: 0.25, z: 0.14}
+  tint: {r: 1, g: 0.6, b: 0.75, a: 1}
+  roughness: 0.05
+  metallic: 0
+  breakPreset: {fileID: 0}
+  noisePreset: {fileID: 0}
+  shardPreset: {fileID: 0}

@@ -23,7 +23,6 @@ namespace DreamMovers
         public override string DisplayName => "대걸레";
         public override bool CanExtract => false;
         public override bool ShowsPrice => false;
-        protected override bool CanBreak => false;
         protected override int InitialValue => 0;
         public float Dirt01 => dirt01.Value;
         public bool IsDirty => dirty.Value;
@@ -35,7 +34,6 @@ namespace DreamMovers
             shape = DMShape.Cylinder;
             size = new Vector3(0.06f, 1.2f, 0.06f);
             massKg = 2f;
-            quietSpeed = 1000f;
             tint = new Color(0.55f, 0.36f, 0.2f);
             base.Awake();
             headRenderer = DMShapes.AddPart(transform, "MopHead", DMShape.Cube, headOffset,

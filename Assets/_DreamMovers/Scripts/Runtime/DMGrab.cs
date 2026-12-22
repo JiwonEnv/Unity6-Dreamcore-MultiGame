@@ -33,7 +33,18 @@ namespace DreamMovers
         /// <summary>Grab point in the item's local space, synced so every machine draws the thread to the same spot.</summary>
         readonly NetworkVariable<Vector3> localGrabOffset = new NetworkVariable<Vector3>();
 
+        /// <summary>Turning messages per second at most; the mouse moves add up in between.</summary>
+        const float RotateSendInterval = 1f / 30f;
+        /// <summary>A single message may not turn it further than this (degrees).</summary>
+        const float MaxRotatePerMessage = 180f;
+
         DMDoll doll;
+        /// <summary>Owner: degrees turned but not sent yet.</summary>
+        Vector2 pendingRotation;
+        float lastRotateSent;
+        /// <summary>Server: the holder turned it, so it keeps this rotation against the holder's facing.</summary>
+        bool orienting;
+        Quaternion heldRotation;
         float holdDistance = 2f;
         LineRenderer thread;
         DMValuable serverHeld;
@@ -138,6 +149,40 @@ namespace DreamMovers
             SetHoldDistanceRpc(holdDistance);
         }
 
+        /// <summary>This doll holds something that has the <see cref="DMRotatable"/> part.</summary>
+        public bool CanRotateHeld
+        {
+            get
+            {
+                DMValuable item = HeldValuable;
+                return item != null && item.Rotatable != null && item.Rotatable.enabled;
+            }
+        }
+
+        /// <summary>Owner: turn the held item by this much look (degrees; x right, y up).</summary>
+        public void RotateHeld(Vector2 look)
+        {
+            DMValuable item = HeldValuable;
+            if (item != null && item.Rotatable != null)
+            {
+                pendingRotation += look * item.Rotatable.Preset.degreesPerLookDegree;
+            }
+        }
+
+        void SendRotation()
+        {
+            if (pendingRotation == Vector2.zero || Time.unscaledTime - lastRotateSent < RotateSendInterval)
+            {
+                return;
+            }
+            lastRotateSent = Time.unscaledTime;
+            RotateRpc(pendingRotation);
+            pendingRotation = Vector2.zero;
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void RotateRpc(Vector2 degrees) => ServerRotate(degrees);
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void GrabRpc(NetworkObjectReference target, Vector3 worldGrabPoint)
         {
@@ -202,12 +247,43 @@ namespace DreamMovers
             held.Value = target.NetworkObject;
             localGrabOffset.Value = target.transform.InverseTransformPoint(worldGrabPoint);
             holdDistance = Mathf.Clamp(distance, minHoldDistance, maxHoldDistance);
+            orienting = false;
             target.AddHolder();
             return true;
         }
 
         /// <summary>Server: tests set the hold distance directly.</summary>
         public void ServerSetHoldDistance(float distance) => holdDistance = Mathf.Clamp(distance, minHoldDistance, maxHoldDistance);
+
+        /// <summary>
+        /// Server: turn the held item as its holder sees it. From the first turn on it keeps that side toward the holder
+        /// (walking around carries it along) until it is let go; before that it just hangs on the thread. With two
+        /// holders the last one to turn it decides.
+        /// </summary>
+        public void ServerRotate(Vector2 degrees)
+        {
+            if (!IsServer || !CanRotateHeld || !float.IsFinite(degrees.x) || !float.IsFinite(degrees.y))
+            {
+                return;
+            }
+            degrees = Vector2.ClampMagnitude(degrees, MaxRotatePerMessage);
+            if (!orienting)
+            {
+                foreach (DMDoll other in DMDoll.All)
+                {
+                    if (other.Grab != this && other.Grab.serverHeld == serverHeld)
+                    {
+                        other.Grab.orienting = false;
+                    }
+                }
+                heldRotation = Quaternion.Inverse(HolderFacing) * serverHeld.Body.rotation;
+                orienting = true;
+            }
+            // The side facing the holder follows the mouse: right turns it right, up rolls it up.
+            heldRotation = Quaternion.AngleAxis(-degrees.x, Vector3.up) * Quaternion.AngleAxis(degrees.y, Vector3.right) * heldRotation;
+        }
+
+        Quaternion HolderFacing => Quaternion.Euler(0f, doll.Yaw, 0f);
 
         public void ServerDropHeld()
         {
@@ -220,6 +296,7 @@ namespace DreamMovers
                 serverHeld.RemoveHolder();
             }
             serverHeld = null;
+            orienting = false;
             if (IsSpawned)
             {
                 held.Value = default;
@@ -238,6 +315,7 @@ namespace DreamMovers
             if (serverHeld == null || !serverHeld.IsSpawned || serverHeld.IsExtracted)
             {
                 serverHeld = null;
+                orienting = false;
                 held.Value = default;
                 return;
             }
@@ -266,8 +344,17 @@ namespace DreamMovers
                 - Physics.gravity / holders;
 
             // The cap is what makes heavy items a two-person job.
-            Vector3 force = Vector3.ClampMagnitude(accel * mass, maxLiftKg * -Physics.gravity.y);
-            body.AddForceAtPosition(force, grabPoint, ForceMode.Force);
+            Vector3 force = Vector3.ClampMagnitude(accel * mass, maxLiftKg * Physics.gravity.magnitude);
+            if (orienting)
+            {
+                // Pulled as a whole: a pull at the grab point would keep twisting it out of the rotation it is held at.
+                body.AddForce(force, ForceMode.Force);
+                ApplyTurn(body, mass, holders);
+            }
+            else
+            {
+                body.AddForceAtPosition(force, grabPoint, ForceMode.Force);
+            }
             if (trace && Time.time - lastTrace > 0.5f)
             {
                 lastTrace = Time.time;
@@ -276,11 +363,33 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>A capped, damped turn toward the rotation it is held at. Too heavy to lift alone also turns slowly alone.</summary>
+        void ApplyTurn(Rigidbody body, float mass, int holders)
+        {
+            DMRotatePreset preset = serverHeld.Rotatable.Preset;
+            Quaternion delta = HolderFacing * heldRotation * Quaternion.Inverse(body.rotation);
+            if (delta.w < 0f)
+            {
+                delta = new Quaternion(-delta.x, -delta.y, -delta.z, -delta.w);
+            }
+            delta.ToAngleAxis(out float degrees, out Vector3 axis);
+            Vector3 error = degrees < 0.01f ? Vector3.zero : axis * (degrees * Mathf.Deg2Rad);
+            float w = preset.frequency;
+            Vector3 accel = error * (w * w) - body.angularVelocity * (2f * preset.dampingRatio * w);
+            float strength = Mathf.Min(1f, maxLiftKg * holders / mass);
+            body.AddTorque(Vector3.ClampMagnitude(accel, preset.maxAcceleration * strength), ForceMode.Acceleration);
+        }
+
         void LateUpdate()
         {
+            if (IsSpawned && IsOwner)
+            {
+                SendRotation();
+            }
             DMValuable item = HeldValuable;
             if (item == null)
             {
+                pendingRotation = Vector2.zero;
                 thread.enabled = false;
                 return;
             }

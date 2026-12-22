@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b8f1d7c8c3c4e8419e33df0c74bdacd, type: 3}
+  m_Name: DMShard_Antique
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMShardPreset
+  count: {x: 10, y: 32}
+  lifetime: 4
+  speed: 2
+  pieceShare: 0.16

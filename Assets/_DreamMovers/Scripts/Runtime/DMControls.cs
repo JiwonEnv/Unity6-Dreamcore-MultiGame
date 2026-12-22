@@ -23,6 +23,7 @@ namespace DreamMovers
             { "Jump", "점프" },
             { "Sprint", "달리기" },
             { "Grab", "잡기 (누르고 있기)" },
+            { "Rotate", "잡은 물건 돌리기 (누르고 마우스)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
             { "Interact", "서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
         };
@@ -56,6 +57,7 @@ namespace DreamMovers
         public static InputAction Sprint => Map["Sprint"];
         public static InputAction Grab => Map["Grab"];
         public static InputAction HoldDistance => Map["HoldDistance"];
+        public static InputAction Rotate => Map["Rotate"];
         public static InputAction Crouch => Map["Crouch"];
         public static InputAction Interact => Map["Interact"];
 
@@ -69,6 +71,7 @@ namespace DreamMovers
             actions.AddAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
             actions.AddAction("Grab", InputActionType.Button, "<Mouse>/leftButton");
             actions.AddAction("HoldDistance", InputActionType.Value, "<Mouse>/scroll/y");
+            actions.AddAction("Rotate", InputActionType.Button, "<Keyboard>/r");
             actions.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
             actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
             return actions;

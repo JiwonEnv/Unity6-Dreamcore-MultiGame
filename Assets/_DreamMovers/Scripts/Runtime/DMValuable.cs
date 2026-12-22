@@ -5,20 +5,15 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// A fragile antique the players carry to the extraction zone. Physics and value live on the server; clients only
-    /// see the synced result (NetworkTransform + NetworkRigidbody make the body kinematic there). Every hard impact
-    /// cracks it and costs value, and the last crack breaks it. Ported from the UE5 ADMValuable.
+    /// Something the players carry on the thread: a name, a weight, a look and a value. Physics and value live on the
+    /// server; clients only see the synced result (NetworkTransform + NetworkRigidbody make the body kinematic there).
+    /// Everything else is a part beside it, and each may be missing (Scripts/Runtime/Parts/README.md): cracking and
+    /// breaking, bump noise, shards, being turned, a price tag, being banked. Ported from the UE5 ADMValuable.
     /// The look is a child "Shape" sized from the spec, so the root stays unscaled for the network transform.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class DMValuable : NetworkBehaviour
     {
-        // Settling into place after spawning produces small hits that should not count.
-        const float HitGraceSeconds = 1f;
-        // One collision usually reports several contacts over a few frames.
-        const float CrackCooldownSeconds = 0.25f;
-        const float NoiseCooldownSeconds = 0.3f;
-        const float LoudBumpSpeed = 8f;
         // Angular damping while held keeps an off-center grab from spinning the item like a propeller.
         const float HeldAngularDamping = 8f;
         const float FreeAngularDamping = 0.1f;
@@ -31,47 +26,37 @@ namespace DreamMovers
         [SerializeField, Min(0)] int baseValue = 1000;
         [Tooltip("Heavier than one player's grab strength (DMGrab.MaxLiftKg) means it needs two.")]
         [SerializeField, Min(0.1f)] protected float massKg = 2f;
-        [Tooltip("Impact speed (m/s) along the contact normal that starts cracking it. Lower = more fragile.")]
-        [SerializeField, Min(0.5f)] protected float crackSpeed = 3.5f;
-        [Tooltip("Fraction of the base value lost by a crack right at Crack Speed; harder hits lose more.")]
-        [SerializeField, Range(0f, 1f)] float lossPerCrack = 0.15f;
-        [SerializeField, Min(1)] int maxCracks = 3;
+        [Tooltip("이미 모델과 콜라이더가 있는 오브젝트: 도형을 만들지 않고 그대로 쓴다.")]
+        [SerializeField] bool keepOwnModel;
         [SerializeField] protected DMShape shape = DMShape.Cube;
         [SerializeField] protected Vector3 size = new Vector3(0.3f, 0.3f, 0.3f);
         [SerializeField] protected Color tint = new Color(0.9f, 0.75f, 0.45f);
         [SerializeField, Range(0f, 1f)] protected float roughness = 0.6f;
         [SerializeField, Range(0f, 1f)] protected float metallic;
 
-        [Header("Noise")]
-        [Tooltip("Bumps slower than this (m/s) are silent.")]
-        [SerializeField] protected float quietSpeed = 1.5f;
-        [Tooltip("How far a bump carries (m): from a soft knock at Quiet Speed up to a clatter at 8 m/s. Cracks are louder.")]
-        [SerializeField] Vector2 bumpNoiseRadius = new Vector2(3f, 15f);
-        [SerializeField] float breakNoiseRadius = 25f;
-
         readonly NetworkVariable<int> currentValue = new NetworkVariable<int>();
-        readonly NetworkVariable<int> cracks = new NetworkVariable<int>();
         readonly NetworkVariable<int> numHolders = new NetworkVariable<int>();
         /// <summary>Unset for items placed by hand, which carry their look in the fields above.</summary>
         readonly NetworkVariable<DMValuableSpec> spec = new NetworkVariable<DMValuableSpec>();
 
         Rigidbody body;
-        MeshRenderer shapeRenderer;
+        DMBreakable breakable;
+        DMDeliverable deliverable;
+        DMPriceTag priceTag;
+        Renderer[] looks = System.Array.Empty<Renderer>();
         Transform shapeTransform;
         bool extracted;
-        float hitsEnabledTime;
-        float lastCrackTime = -10f;
-        float lastNoiseTime = -10f;
 
         public Rigidbody Body => body;
         public virtual string DisplayName => displayName;
-        public virtual bool CanExtract => true;
-        public virtual bool ShowsPrice => true;
-        protected virtual bool CanBreak => true;
+        public virtual bool CanExtract => deliverable != null && deliverable.enabled;
+        public virtual bool ShowsPrice => priceTag != null && priceTag.enabled;
         protected virtual int InitialValue => baseValue;
         public int CurrentValue => currentValue.Value;
-        public int Cracks => cracks.Value;
-        public int MaxCracks => maxCracks;
+        public int Cracks => breakable != null ? breakable.Cracks : 0;
+        public int MaxCracks => breakable != null ? breakable.MaxCracks : 0;
+        /// <summary>How a holder may turn it, or null when it cannot be turned.</summary>
+        public DMRotatable Rotatable { get; private set; }
         public int NumHolders => numHolders.Value;
         public float MassKg => massKg;
         public bool IsExtracted => extracted;
@@ -84,12 +69,37 @@ namespace DreamMovers
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             body.angularDamping = FreeAngularDamping;
+            breakable = GetComponent<DMBreakable>();
+            deliverable = GetComponent<DMDeliverable>();
+            priceTag = GetComponent<DMPriceTag>();
+            Rotatable = GetComponent<DMRotatable>();
+            if (breakable != null)
+            {
+                breakable.Cracked += OnCracked;
+                breakable.Broke += OnBroke;
+                breakable.CracksChanged += ApplyLook;
+            }
         }
 
-        /// <summary>Server, before Spawn: turns a default item into this antique.</summary>
-        public void InitFromSpec(DMValuableSpec value)
+        /// <summary>
+        /// Server, before Spawn: turns a default item into this antique. The look and weight go to everyone with the
+        /// spawn; break, noise and shard numbers are only needed here, where they are decided.
+        /// </summary>
+        public void InitFromData(DMValuableData data)
         {
-            spec.Value = value;
+            spec.Value = data.ToSpec();
+            if (breakable != null)
+            {
+                breakable.Configure(data.breakPreset, data.crackSpeed);
+            }
+            if (data.noisePreset != null && TryGetComponent(out DMBumpNoise bumpNoise))
+            {
+                bumpNoise.Preset = data.noisePreset;
+            }
+            if (TryGetComponent(out DMShardBurst shards))
+            {
+                shards.Configure(data.shardPreset, data.tint, data.size);
+            }
             ApplySpec();
         }
 
@@ -97,12 +107,10 @@ namespace DreamMovers
         {
             All.Add(this);
             spec.OnValueChanged += OnSpecChanged;
-            cracks.OnValueChanged += OnCracksChanged;
             ApplySpec();
             if (IsServer)
             {
                 currentValue.Value = InitialValue;
-                hitsEnabledTime = Time.time + HitGraceSeconds;
             }
         }
 
@@ -110,12 +118,9 @@ namespace DreamMovers
         {
             All.Remove(this);
             spec.OnValueChanged -= OnSpecChanged;
-            cracks.OnValueChanged -= OnCracksChanged;
         }
 
         void OnSpecChanged(DMValuableSpec previous, DMValuableSpec current) => ApplySpec();
-
-        void OnCracksChanged(int previous, int current) => ApplyLook();
 
         void ApplySpec()
         {
@@ -125,7 +130,6 @@ namespace DreamMovers
                 displayName = s.Name.ToString();
                 baseValue = s.Value;
                 massKg = s.MassKg;
-                crackSpeed = s.CrackSpeed;
                 shape = s.Shape;
                 size = s.Size;
                 tint = s.Tint;
@@ -139,14 +143,21 @@ namespace DreamMovers
         /// <summary>The child that holds the mesh and the collider, rebuilt when the shape changes.</summary>
         void BuildShape()
         {
+            body.mass = massKg;
+            if (keepOwnModel)
+            {
+                looks = GetComponentsInChildren<Renderer>();
+                return;
+            }
             if (shapeTransform == null)
             {
                 var child = new GameObject("Shape");
                 child.transform.SetParent(transform, false);
                 shapeTransform = child.transform;
                 child.AddComponent<MeshFilter>();
-                shapeRenderer = child.AddComponent<MeshRenderer>();
+                var shapeRenderer = child.AddComponent<MeshRenderer>();
                 shapeRenderer.sharedMaterial = DMShapes.SharedMaterial;
+                looks = new Renderer[] { shapeRenderer };
             }
             shapeTransform.localScale = DMShapes.ScaleFor(shape, size);
             Mesh mesh = DMShapes.GetMesh(shape);
@@ -165,19 +176,22 @@ namespace DreamMovers
                 hull.sharedMesh = mesh;
                 hull.convex = true;
             }
-            body.mass = massKg;
         }
 
         void ApplyLook()
         {
-            if (shapeRenderer == null)
+            // Each crack darkens it, so damage reads at a glance before the HUD number does. A cracked surface loses its shine.
+            float damage = breakable != null ? breakable.Damage : 0f;
+            if (keepOwnModel && damage <= 0f)
             {
+                // A model with its own materials keeps them as they are until it cracks.
                 return;
             }
-            // Each crack darkens it, so damage reads at a glance before the HUD number does. A cracked surface loses its shine.
-            float damage = maxCracks > 0 ? (float)cracks.Value / maxCracks : 0f;
-            Color color = Color.Lerp(tint, new Color(0.08f, 0.06f, 0.06f), damage * 0.8f);
-            DMShapes.Tint(shapeRenderer, color, Mathf.Lerp(roughness, 0.8f, damage), metallic);
+            Color color = Color.Lerp(keepOwnModel ? Color.white : tint, new Color(0.08f, 0.06f, 0.06f), damage * 0.8f);
+            foreach (Renderer look in looks)
+            {
+                DMShapes.Tint(look, color, Mathf.Lerp(roughness, 0.8f, damage), metallic);
+            }
         }
 
         /// <summary>Server: called by grabs as players start and stop holding this.</summary>
@@ -215,54 +229,21 @@ namespace DreamMovers
         /// <summary>For subclasses that leave through the extraction zone without banking value.</summary>
         protected void MarkExtracted() => extracted = true;
 
-        void OnCollisionEnter(Collision collision)
+        /// <summary>Server: a crack that did not break it costs this share of its full value.</summary>
+        void OnCracked(float loss)
         {
-            if (!IsSpawned || !IsServer || extracted)
-            {
-                return;
-            }
-            float now = Time.time;
-            if (now < hitsEnabledTime || now - lastCrackTime < CrackCooldownSeconds || collision.contactCount == 0)
-            {
-                return;
-            }
-            ContactPoint contact = collision.GetContact(0);
-            // Relative velocity before the hit, along the contact normal.
-            float impactSpeed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
-            bool crack = CanBreak && impactSpeed >= crackSpeed;
-            if (impactSpeed >= quietSpeed && (crack || now - lastNoiseTime >= NoiseCooldownSeconds))
-            {
-                lastNoiseTime = now;
-                float t = Mathf.InverseLerp(quietSpeed, LoudBumpSpeed, impactSpeed);
-                float radius = Mathf.Lerp(bumpNoiseRadius.x, bumpNoiseRadius.y, t);
-                DMNoise.Report(contact.point, crack ? radius * 1.5f : radius, gameObject);
-            }
-            if (crack)
-            {
-                lastCrackTime = now;
-                Crack(impactSpeed);
-            }
+            currentValue.Value = Mathf.Max(0, currentValue.Value - Mathf.RoundToInt(baseValue * loss));
         }
 
-        void Crack(float impactSpeed)
+        /// <summary>Server: gone for good; the part despawns it right after.</summary>
+        void OnBroke()
         {
-            cracks.Value++;
-            if (cracks.Value >= maxCracks)
+            currentValue.Value = 0;
+            extracted = true;
+            if (DMGameState.Instance != null)
             {
-                DMNoise.Report(transform.position, breakNoiseRadius, gameObject);
-                currentValue.Value = 0;
-                extracted = true;
-                if (DMGameState.Instance != null)
-                {
-                    DMGameState.Instance.AddBroken(baseValue);
-                }
-                NetworkObject.Despawn(true);
-                return;
+                DMGameState.Instance.AddBroken(baseValue);
             }
-            // A hit twice as hard as Crack Speed costs twice as much.
-            float loss = lossPerCrack * (impactSpeed / crackSpeed);
-            currentValue.Value = Mathf.Max(0, currentValue.Value - Mathf.RoundToInt(baseValue * loss));
-            ApplyLook();
         }
     }
 }

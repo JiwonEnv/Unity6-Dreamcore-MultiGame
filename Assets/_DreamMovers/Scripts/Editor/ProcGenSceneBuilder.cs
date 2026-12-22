@@ -1,8 +1,10 @@
 using ProcLevelGen;
+using Unity.AI.Navigation;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
@@ -91,6 +93,21 @@ namespace DreamMovers.Editor
             zone.transform.position = PLGSpace.ToUnity(new Vector3(-250f, 0f, 100f));
             zone.AddComponent<DMExtractionZone>();
 
+            // The way out once the tasks are done: the same spot here, but its own object, so either can move or change.
+            var escape = new GameObject("EscapePoint");
+            escape.transform.position = zone.transform.position;
+            var escapeSettings = new SerializedObject(escape.AddComponent<DMEscapePoint>());
+            escapeSettings.FindProperty("settings").objectReferenceValue = GameDataBuilder.Escape();
+            escapeSettings.ApplyModifiedPropertiesWithoutUndo();
+
+            // The entrance hall is safe (GDD 6.2). Under the generator, whose navmesh only reads its own children.
+            var safe = new GameObject("SafeZone", typeof(NavMeshModifierVolume), typeof(DMSafeZone));
+            safe.transform.SetParent(generatorObject.transform, false);
+            var safeVolume = safe.GetComponent<NavMeshModifierVolume>();
+            safeVolume.center = new Vector3(0f, 1.5f, 0f);
+            safeVolume.size = new Vector3(10f, 4f, 10f);
+            safeVolume.area = NavMesh.GetAreaFromName(DMSafeZone.AreaName);
+
             // Used only when this scene is played directly (editor, tests); a room coming from the waiting room keeps its own.
             WaitingRoomSceneBuilder.AddNetwork();
 
@@ -106,6 +123,7 @@ namespace DreamMovers.Editor
             Prefab("butlerPrefab", GameplayPrefabBuilder.ButlerPath);
             Prefab("bellHorsePrefab", GameplayPrefabBuilder.BellHorsePath);
             modeSettings.FindProperty("generator").objectReferenceValue = generator;
+            modeSettings.FindProperty("valuableSet").objectReferenceValue = GameDataBuilder.ChapterOne();
             SerializedProperty startList = modeSettings.FindProperty("playerStarts");
             startList.arraySize = startPoints.Length;
             for (int i = 0; i < startPoints.Length; ++i)
@@ -116,6 +134,7 @@ namespace DreamMovers.Editor
 
             var ui = new GameObject("UI");
             ui.AddComponent<DMHud>();
+            HudUIBuilder.AddTo();
             // Pause menu, loading screen and pop-ups in play (and the menus when this scene is played directly).
             OutGameUIBuilder.AddTo();
 

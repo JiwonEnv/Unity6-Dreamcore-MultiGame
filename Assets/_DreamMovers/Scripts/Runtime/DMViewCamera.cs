@@ -17,6 +17,8 @@ namespace DreamMovers
 
         public static DMViewCamera Instance { get; private set; }
         public Camera Camera => view;
+        /// <summary>Shakes this player's picture only.</summary>
+        public DMCameraShake Shake { get; } = new DMCameraShake();
         /// <summary>The cotton ball this camera follows (this player is caught), or null.</summary>
         public DMCottonBall FollowedBall { get; private set; }
 
@@ -38,23 +40,36 @@ namespace DreamMovers
 
         void LateUpdate()
         {
+            if (!Follow())
+            {
+                return;
+            }
+            // On top of where the player looks, so aim and the grab (doll view) are not affected.
+            Shake.Step(Time.deltaTime, DMSettings.Current.reduceShake, out Vector3 offset, out Quaternion shake);
+            Quaternion lean = DMDreamStir.Instance != null ? DMDreamStir.Instance.CameraTilt : Quaternion.identity;
+            transform.SetPositionAndRotation(transform.position + transform.rotation * offset, lean * transform.rotation * shake);
+        }
+
+        /// <summary>Puts the camera at what it follows; false when there is nothing to follow (it stays where it is).</summary>
+        bool Follow()
+        {
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(90f, Mathf.Max(0.1f, view.aspect));
             FollowedBall = null;
             DMDoll doll = DMDoll.Local;
             if (doll != null)
             {
                 transform.SetPositionAndRotation(doll.EyePosition, doll.ViewRotation);
-                return;
+                return true;
             }
             NetworkManager manager = NetworkManager.Singleton;
             if (manager == null || !manager.IsListening)
             {
-                return;
+                return false;
             }
             DMCottonBall ball = DMCottonBall.ForClient(manager.LocalClientId);
             if (ball == null)
             {
-                return;
+                return false;
             }
             FollowedBall = ball;
             // Fixed rotation, so the view does not tumble with the rolling ball; pulled in front of walls.
@@ -66,6 +81,7 @@ namespace DreamMovers
                 wanted = hit.point + hit.normal * 0.1f;
             }
             transform.SetPositionAndRotation(wanted, rotation);
+            return true;
         }
     }
 }

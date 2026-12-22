@@ -113,6 +113,8 @@ namespace DreamMovers.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single);
+            // The start room is this test's arena for monsters; DMRulesTests covers it being a safe zone.
+            Object.FindAnyObjectByType<DMSafeZone>().gameObject.SetActive(false);
             yield return null;
             typeof(PLGGenerator).GetField("seed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Generator, Seed);
             typeof(PLGGenerator).GetField("newSeedEachRun", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Generator, false);
@@ -222,6 +224,8 @@ namespace DreamMovers.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single);
+            // The start room is this test's arena for monsters; DMRulesTests covers it being a safe zone.
+            Object.FindAnyObjectByType<DMSafeZone>().gameObject.SetActive(false);
             yield return null;
             typeof(PLGGenerator).GetField("seed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Generator, Seed);
             typeof(PLGGenerator).GetField("newSeedEachRun", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Generator, false);

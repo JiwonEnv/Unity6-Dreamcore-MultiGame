@@ -26,6 +26,9 @@ namespace DreamMovers
             "촛대 집사의 촛불 빛 밖, 그림자로 다니세요",
             "골동품을 가져갈수록 꿈이 빨리 깹니다",
             "잡힌 친구는 솜뭉치가 됩니다. 오르골 침대로 데려가면 살아납니다",
+            "목표를 다 채우면 오르골이 열립니다. 모두 모여야 꿈에서 나갑니다",
+            "현관 홀에는 몬스터가 들어오지 못합니다",
+            "잡은 물건은 돌려서 좁은 문을 지날 수 있습니다",
         };
 
         static bool titleShown;
@@ -374,6 +377,7 @@ namespace DreamMovers
                         pauseKeys.text = DMControls.Summary();
                         SetVisible(pauseKeys, false);
                     }
+                    SetText(screens[screen], "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 꿈도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
                     // Only rooms with a Steam lobby can invite (not solo, not dev rooms by address).
                     SetVisible(inviteButton, DMSteamLobby.CanInvite);
                     RefreshPlayers();

@@ -1,0 +1,319 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using ProcLevelGen;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace DreamMovers.Tests
+{
+    /// <summary>
+    /// The rules around carrying, in the generated dream (UE5 test seed): the entrance hall is safe, a held antique can be
+    /// turned, breaking leaves shards, the dream stirs at 50% and 25%, playing alone really pauses, and finishing the task
+    /// opens a way out that everyone has to reach.
+    /// </summary>
+    public class DMRulesTests
+    {
+        const int Seed = 535117761;
+        const string ScenePath = "Assets/_DreamMovers/Scenes/ProcGen.unity";
+
+        string settingsPath;
+
+        static NetworkManager Net => NetworkManager.Singleton;
+        static DMGameState State => DMGameState.Instance;
+        static Transform Hall => DMGameMode.Instance.Generator.transform;
+        static DMDoll Doll => DMDoll.Local;
+
+        [SetUp]
+        public void UseTestSettings()
+        {
+            settingsPath = System.IO.Path.Combine(Application.temporaryCachePath, $"dm_settings_rules_{System.Guid.NewGuid():N}.json");
+            DMSettings.PathOverride = settingsPath;
+            DMSettings.Reload();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (Net != null)
+            {
+                Net.Shutdown();
+                Object.Destroy(Net.gameObject);
+            }
+            yield return null;
+            Assert.AreEqual(1f, Time.timeScale, "time runs again after the room closes");
+            Assert.Less(Vector3.Angle(Physics.gravity, Vector3.down), 0.01f, "gravity is level again after the room closes");
+            Scene empty = SceneManager.CreateScene("DMRulesTest Empty");
+            SceneManager.SetActiveScene(empty);
+            for (int i = SceneManager.sceneCount - 1; i >= 0; --i)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene != empty && scene.isLoaded)
+                {
+                    yield return SceneManager.UnloadSceneAsync(scene);
+                }
+            }
+            DMSettings.PathOverride = null;
+            DMSettings.Reload();
+            if (System.IO.File.Exists(settingsPath))
+            {
+                System.IO.File.Delete(settingsPath);
+            }
+        }
+
+        static IEnumerator StartDream()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single);
+            yield return null;
+            PLGGenerator generator = DMGameMode.Instance.Generator;
+            typeof(PLGGenerator).GetField("seed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(generator, Seed);
+            typeof(PLGGenerator).GetField("newSeedEachRun", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(generator, false);
+            Assert.IsTrue(Net.StartHost(), "host started");
+            yield return Until(() => State != null && State.RoundState == DMRoundState.Playing && Doll != null, 40f, "the dream starts");
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+        }
+
+        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (!done())
+            {
+                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
+                yield return null;
+            }
+        }
+
+        static void Place(DMValuable item, Vector3 position)
+        {
+            item.Body.linearVelocity = Vector3.zero;
+            item.Body.angularVelocity = Vector3.zero;
+            item.Body.position = position;
+            item.Body.rotation = Quaternion.identity;
+            item.transform.SetPositionAndRotation(position, Quaternion.identity);
+            Physics.SyncTransforms();
+        }
+
+        static Vector3 InHall(float x, float y, float z) => Hall.TransformPoint(new Vector3(x, y, z));
+
+        static DMValuable Antique(System.Func<DMValuable, bool> which) => DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall)).First(which);
+
+        /// <summary>Hands over enough antiques (no walking) to finish the carrying task.</summary>
+        static IEnumerator FinishTask()
+        {
+            while (!State.AreObjectivesComplete)
+            {
+                DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && !v.IsExtracted && v.MassKg < 20f).OrderByDescending(v => v.CurrentValue).First();
+                int before = State.CollectedValue;
+                Place(item, DMExtractionZone.Instance.transform.position + Vector3.down * 0.5f);
+                yield return Until(() => State.CollectedValue > before || State.RoundState != DMRoundState.Playing, 5f, $"{item.DisplayName} is banked");
+            }
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator EntranceHallIsSafe()
+        {
+            yield return StartDream();
+            Vector3 inside = InHall(0f, 0.05f, 0f);
+            Doll.OwnerTeleport(inside, 0f);
+            yield return new WaitForSeconds(0.2f);
+            DMButler butler = DMMonster.All.OfType<DMButler>().First();
+            butler.ServerPlace(InHall(0f, 0f, 1f), Hall.eulerAngles.y + 180f);
+            Assert.IsTrue(DMSafeZone.Contains(Doll.Center));
+            Assert.IsFalse(butler.CanSee(Doll), "not seen in the hall");
+            Assert.IsFalse(butler.CanCatch(Doll), "not caught in the hall");
+            // Players' side of the map stays walkable; only the monsters' mask leaves the hall out.
+            Assert.IsTrue(NavMesh.SamplePosition(inside, out _, 1f, NavMesh.AllAreas), "the hall has a navmesh");
+            Assert.IsFalse(NavMesh.SamplePosition(inside, out _, 1f, DMSafeZone.MonsterAreaMask), "but not for monsters");
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                Assert.AreEqual(DMSafeZone.MonsterAreaMask, monster.GetComponent<NavMeshAgent>().areaMask, monster.name);
+            }
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator HeldAntiqueTurnsAndKeepsItsSide()
+        {
+            yield return StartDream();
+            Doll.OwnerTeleport(InHall(0f, 0.05f, 0f), Hall.eulerAngles.y);
+            DMValuable item = Antique(v => v.MassKg < 1f);
+            Place(item, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.5f);
+            Assert.IsTrue(Doll.Grab.ServerGrab(item, item.transform.position), "grabbed");
+            Doll.Grab.ServerSetHoldDistance(1.5f);
+            yield return new WaitForSeconds(0.5f);
+            Quaternion before = item.Body.rotation;
+            Doll.Grab.ServerRotate(new Vector2(0f, 0.01f));
+            yield return new WaitForSeconds(0.3f);
+            Quaternion start = item.Body.rotation;
+            Assert.Less(Quaternion.Angle(before, start), 40f, "starting to turn does not make it jump");
+            Doll.Grab.ServerRotate(new Vector2(90f, 0f));
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(90f, Quaternion.Angle(start, item.Body.rotation), 8f, "turned a quarter");
+            float yaw = Doll.Yaw;
+            Quaternion side = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * item.Body.rotation;
+            Doll.OwnerTeleport(Doll.transform.position, yaw + 60f);
+            yield return new WaitForSeconds(1.2f);
+            Assert.Less(Quaternion.Angle(side, Quaternion.Inverse(Quaternion.Euler(0f, Doll.Yaw, 0f)) * item.Body.rotation), 10f, "keeps its side to the holder");
+            Assert.AreEqual(item, Doll.Grab.HeldValuable, "still held");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator BreakingCostsValueAndLeavesShards()
+        {
+            yield return StartDream();
+            DMValuable item = Antique(v => v.MassKg < 1f);
+            var breakable = item.GetComponent<DMBreakable>();
+            int full = item.CurrentValue;
+            Place(item, InHall(2f, 0.5f, 2f));
+            Assert.IsFalse(breakable.WouldCrack(breakable.CrackSpeed - 0.1f));
+            Assert.IsTrue(breakable.WouldCrack(breakable.CrackSpeed));
+            breakable.ServerCrack(breakable.CrackSpeed);
+            Assert.AreEqual(1, item.Cracks);
+            Assert.AreEqual(full - Mathf.RoundToInt(full * breakable.Preset.lossPerCrack), item.CurrentValue, "a crack right at crack speed costs the preset's share");
+            int alive = DMRoundEffects.Shards.AliveCount;
+            while (item != null && item.IsSpawned)
+            {
+                breakable.ServerCrack(breakable.CrackSpeed);
+            }
+            yield return null;
+            yield return null;
+            Assert.AreEqual(full, State.BrokenValue, "the whole value is counted as broken");
+            Assert.Greater(DMRoundEffects.Shards.AliveCount, alive, "shards");
+            yield return new WaitForSeconds(DMShardPreset.Default.lifetime + 0.5f);
+            Assert.AreEqual(0, DMRoundEffects.Shards.AliveCount, "shards go away by themselves");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator DreamStirsOnceAtEachThreshold()
+        {
+            yield return StartDream();
+            DMDreamStir stir = DMDreamStir.Instance;
+            DMValuable globe = Antique(v => v.DisplayName == "별자리 지구본");
+            // It rolls a random way: not into the delivery spot next to it, where it would be banked and gone.
+            DMExtractionZone.Instance.enabled = false;
+            Place(globe, InHall(0f, globe.Size.y * 0.5f + 0.01f, 1f));
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(0, stir.StirCount);
+            Vector3 rest = globe.transform.position;
+            float fastest = 0f;
+            State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.49f);
+            yield return Until(() => stir.IsStirring, 2f, "stirs at 50%");
+            bool tilted = false;
+            while (stir.IsStirring)
+            {
+                yield return new WaitForFixedUpdate();
+                float angle = Vector3.Angle(Physics.gravity, Vector3.down);
+                Assert.LessOrEqual(angle, stir.Settings.tiltDegrees + 0.1f);
+                tilted |= angle > stir.Settings.tiltDegrees * 0.5f;
+                fastest = Mathf.Max(fastest, globe.Body.linearVelocity.magnitude);
+            }
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            Assert.IsTrue(tilted, "gravity tilted");
+            Assert.Less(Vector3.Angle(Physics.gravity, Vector3.down), 0.01f, "and is level again");
+            float rolled = Vector3.Distance(rest, globe.transform.position);
+            Debug.Log($"[DMTest] stir rolled the globe {rolled:0.00} m, fastest {fastest:0.00} m/s, cracks {globe.Cracks}");
+            Assert.Greater(rolled, 0.2f, "round things roll");
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(1, stir.StirCount, "once");
+            State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.24f);
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(2, stir.StirCount, "once more at 25%");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator PausingAloneStopsTheClock()
+        {
+            yield return StartDream();
+            // The pause rule asks whether this is a solo room; the direct start of this scene is not marked as one.
+            PropertyInfo solo = typeof(DMSession).GetProperty(nameof(DMSession.IsSolo));
+            bool was = DMSession.IsSolo;
+            solo.SetValue(null, true);
+            try
+            {
+                DMOutGameUI.Instance.OpenPause();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(0f, Time.timeScale, "stopped");
+                float remaining = State.RemainingSeconds;
+                yield return new WaitForSecondsRealtime(1.5f);
+                Assert.AreEqual(remaining, State.RemainingSeconds, 0.001f, "the clock stands");
+                DMOutGameUI.Instance.Show(DMOutGameScreen.None);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(1f, Time.timeScale, "runs again");
+                Assert.AreEqual(remaining, State.RemainingSeconds, 0.2f, "from where it stood");
+                yield return new WaitForSeconds(1f);
+                Assert.AreEqual(remaining - 1f, State.RemainingSeconds, 0.35f, "and counts down again");
+
+                solo.SetValue(null, false);
+                DMOutGameUI.Instance.OpenPause();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(1f, Time.timeScale, "with friends nothing stops");
+            }
+            finally
+            {
+                solo.SetValue(null, was);
+            }
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator FinishedTaskOpensTheWayOut()
+        {
+            yield return StartDream();
+            Doll.OwnerTeleport(InHall(0f, 0.05f, 3f), 0f);
+            Assert.IsFalse(State.EscapeOpen);
+            yield return FinishTask();
+            yield return Until(() => State.EscapeOpen, 2f, "the way out opens");
+            yield return new WaitForSeconds(2f);
+            Assert.AreEqual(DMRoundState.Playing, State.RoundState, "the round waits for the doll");
+            Assert.AreEqual(0, State.EscapeInside);
+            Assert.AreEqual(1, State.EscapeNeeded);
+            Assert.AreEqual(1f, DMEscapePoint.Instance.LidOpen, 0.01f, "the lid is open");
+            VisualElement hud = Object.FindAnyObjectByType<DMHudView>().Root;
+            Assert.AreEqual(DisplayStyle.Flex, hud.Q("escape").resolvedStyle.display);
+            StringAssert.EndsWith("0/1", hud.Q<Label>("escape-text").text);
+            Doll.OwnerTeleport(DMEscapePoint.Instance.transform.position + Vector3.down * 0.95f, 0f);
+            yield return Until(() => State.RoundState != DMRoundState.Playing, 3f, "the round ends");
+            Assert.AreEqual(DMRoundState.Success, State.RoundState);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator LeavingTooLateStillFails()
+        {
+            yield return StartDream();
+            Doll.OwnerTeleport(InHall(0f, 0.05f, 3f), 0f);
+            yield return FinishTask();
+            yield return Until(() => State.EscapeOpen, 2f, "the way out opens");
+            State.DebugDrainStability(State.RemainingSeconds - 0.5f);
+            yield return Until(() => State.RoundState != DMRoundState.Playing, 5f, "the round ends");
+            Assert.AreEqual(DMRoundState.Failed, State.RoundState, "nobody was out in time");
+        }
+
+        /// <summary>The delivery that finishes the task also uses up the last of the stability: with everyone at the way out, that is a win.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator LastDeliveryAsTimeRunsOutWins()
+        {
+            yield return StartDream();
+            Doll.OwnerTeleport(DMEscapePoint.Instance.transform.position + Vector3.down * 0.95f, 0f);
+            yield return new WaitForSeconds(0.3f);
+            State.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
+            // All but the last delivery, then no time left in the very frame the last one lands.
+            State.AddCollected(carry.Target - 1);
+            State.DebugDrainStability(State.RemainingSeconds);
+            State.AddCollected(1);
+            yield return Until(() => State.RoundState != DMRoundState.Playing, 3f, "the round ends");
+            Assert.AreEqual(DMRoundState.Success, State.RoundState);
+        }
+    }
+}

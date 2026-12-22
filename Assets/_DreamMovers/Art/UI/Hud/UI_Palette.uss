@@ -1,0 +1,35 @@
+/* 색과 글자 크기는 모두 여기에서 바꾼다. HUD와 상인 창문 화면이 같이 쓴다.
+   느낌: 바느질 공방. 크림색 라벨, 점선 박음질, 자두색 강조. */
+
+:root {
+    --dm-label: rgb(255, 247, 230);          /* 크림색 라벨 바탕 */
+    --dm-label-dim: rgb(240, 226, 200);      /* 한 톤 어두운 라벨 */
+    --dm-paper: rgb(250, 238, 214);          /* 목록 한 줄, 단추에 올렸을 때 */
+    --dm-ink: rgb(58, 42, 46);               /* 글자 */
+    --dm-ink-soft: rgb(128, 108, 108);       /* 덜 중요한 글자 */
+    --dm-stitch: rgb(190, 160, 140);         /* 박음질 선 */
+    --dm-plum: rgb(122, 60, 92);             /* 자두색: 선택, 강조 */
+    --dm-plum-light: rgb(146, 78, 114);      /* 자두색 단추에 올렸을 때 */
+    --dm-plum-soft: rgb(196, 140, 168);
+    --dm-good: rgb(92, 140, 92);             /* 다 됨 */
+    --dm-warn: rgb(196, 72, 56);             /* 위험, 금 감 */
+    --dm-shade: rgba(40, 28, 34, 0.55);      /* 글자 뒤 그늘 */
+
+    --dm-size-small: 16px;
+    --dm-size-body: 20px;
+    --dm-size-title: 26px;
+    --dm-size-huge: 40px;
+}
+
+/* 라벨 한 장: 크림색 천 + 안쪽 박음질. 바깥에 dm-label, 안쪽에 dm-stitch. */
+.dm-label {
+    background-color: var(--dm-label);
+    border-radius: 8px;
+    padding: 5px;
+}
+
+/* UI Toolkit에는 점선 테두리가 없어서 DMStitchBorder가 이 색으로 땀을 그린다. */
+.dm-stitch {
+    --dm-stitch-color: rgb(190, 160, 140);
+    padding: 6px 14px;
+}

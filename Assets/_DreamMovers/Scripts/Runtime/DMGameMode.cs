@@ -9,8 +9,9 @@ namespace DreamMovers
 {
     /// <summary>
     /// One dream run, server only: the dream's tasks (<see cref="DMObjectiveSet"/>, carrying for now) are measured and
-    /// synced, the timer is the dream's stability. Completing every task wins, running out of stability (or everyone
-    /// caught) fails; after a short summary everyone goes back to the waiting room (<see cref="DMRoomFlow"/>).
+    /// synced, the timer is the dream's stability. Completing every task opens the way out (<see cref="DMEscapePoint"/>), and
+    /// everyone still on their feet gathering there wins; a dream without an escape point is won right away. Running out
+    /// of stability (or everyone caught) fails; after a short summary everyone goes back to the waiting room (<see cref="DMRoomFlow"/>).
     /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the monsters and
     /// starts the timer. Ported from the UE5 ADMGameMode.
     /// </summary>
@@ -37,6 +38,8 @@ namespace DreamMovers
 
         [Header("Round")]
         [SerializeField, Min(10f)] float roundSeconds = 720f;
+        [Tooltip("이 꿈에 놓이는 골동품 목록 (생성 맵).")]
+        [SerializeField] DMValuableSet valuableSet;
         [Tooltip("This dream's tasks. The round is won when every active one is complete.")]
         [SerializeField] DMObjectiveSet objectiveSet = new DMObjectiveSet();
         [SerializeField, Min(1f)] float summarySeconds = 8f;
@@ -53,6 +56,8 @@ namespace DreamMovers
         Coroutine check;
         Coroutine returning;
         readonly List<DMObjective> activeObjectives = new List<DMObjective>();
+        /// <summary>Players who are disconnecting: Netcode still lists them for a moment, but they no longer count.</summary>
+        readonly HashSet<ulong> leaving = new HashSet<ulong>();
         readonly List<DMObjectiveProgress> measured = new List<DMObjectiveProgress>();
 
         public int MapValue => mapValue;
@@ -295,26 +300,30 @@ namespace DreamMovers
 
             // Antiques: the chapter's set, each once, on shuffled floor spots.
             List<PLGSpawnSlot> itemSlots = generator.GetSpawnSlots("Item");
-            List<DMValuableSpec> specs = DMValuableCatalog.MakeChapterOne();
+            if (valuableSet == null)
+            {
+                Debug.LogError("[DreamMovers] this dream has no valuable set: no antiques to place");
+            }
+            List<DMValuableData> antiques = valuableSet != null ? valuableSet.CopyItems() : new List<DMValuableData>();
             Shuffle(itemSlots, rng);
-            Shuffle(specs, rng);
+            Shuffle(antiques, rng);
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
-            expectedAntiques = specs.Count;
+            expectedAntiques = antiques.Count;
             blockedAntiqueSpawns = 0;
-            int count = Mathf.Min(itemSlots.Count, specs.Count);
+            int count = Mathf.Min(itemSlots.Count, antiques.Count);
             for (int i = 0; i < count; ++i)
             {
-                DMValuableSpec spec = specs[i];
+                DMValuableData antique = antiques[i];
                 Quaternion rotation = Quaternion.Euler(0f, rng.FRand() * 360f, 0f) * itemSlots[i].Pose.rotation;
-                Vector3 position = itemSlots[i].Pose.position + Vector3.up * (spec.Size.y * 0.5f + 0.01f);
+                Vector3 position = itemSlots[i].Pose.position + Vector3.up * (antique.size.y * 0.5f + 0.01f);
                 // Something already there (a wall, a wardrobe, another antique) would push the item off its spot.
-                if (Physics.CheckBox(position, spec.Size * 0.5f - Vector3.one * 0.01f, rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (Physics.CheckBox(position, antique.size * 0.5f - Vector3.one * 0.01f, rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     ++blockedAntiqueSpawns;
                     Debug.LogWarning($"[DreamMovers] antique spot {i} ({position}) is already blocked");
                 }
                 NetworkObject item = Instantiate(valuablePrefab, position, rotation);
-                item.GetComponent<DMValuable>().InitFromSpec(spec);
+                item.GetComponent<DMValuable>().InitFromData(antique);
                 item.Spawn(true);
                 Physics.SyncTransforms();
             }
@@ -396,7 +405,8 @@ namespace DreamMovers
         {
             if (Net != null && Net.IsServer)
             {
-                MeasureObjectives(clientId);
+                leaving.Add(clientId);
+                MeasureObjectives();
             }
         }
 
@@ -459,15 +469,18 @@ namespace DreamMovers
 
         // ---- Round ----
 
-        /// <param name="leaving">A player who is disconnecting but still in the connected list.</param>
-        void MeasureObjectives(ulong? leaving = null)
+        void MeasureObjectives()
         {
             // Before the map is filled there is nothing to measure against. A map without antiques (a cleaning-only dream) is still measured.
             if (State == null || !mapReady)
             {
                 return;
             }
-            int players = Net.ConnectedClientsIds.Count(id => id != leaving);
+            if (leaving.Count > 0)
+            {
+                leaving.RemoveWhere(id => !Net.ConnectedClientsIds.Contains(id));
+            }
+            int players = Net.ConnectedClientsIds.Count - leaving.Count;
             DMStainField field = DMStainField.Instance;
             var context = new DMObjectiveContext(players, mapValue, State.CollectedValue,
                 field != null ? field.Count : 0, field != null ? field.CleanedCount : 0);
@@ -486,7 +499,54 @@ namespace DreamMovers
             if (Net != null && Net.IsServer && State != null && State.RoundState == DMRoundState.Playing)
             {
                 MeasureObjectives();
+                MeasureEscape();
             }
+        }
+
+        /// <summary>
+        /// Counts the dolls at the escape point once it is open. True when everyone still on their feet is there; caught
+        /// players (cotton balls) are not waited for.
+        /// </summary>
+        bool MeasureEscape()
+        {
+            DMEscapePoint escape = DMEscapePoint.Instance;
+            if (!State.EscapeOpen || escape == null)
+            {
+                return false;
+            }
+            int inside = 0;
+            int needed = 0;
+            foreach (ulong id in Net.ConnectedClientsIds)
+            {
+                DMDoll doll = DMDoll.ForClient(id);
+                bool caught = doll != null ? doll.IsDowned : DMCottonBall.ForClient(id) != null;
+                if (caught || leaving.Contains(id))
+                {
+                    continue;
+                }
+                // Someone whose doll is still on its way is waited for, too.
+                ++needed;
+                if (doll != null && !doll.IsHiding && escape.Contains(doll.Center))
+                {
+                    ++inside;
+                }
+            }
+            State.SetEscapeCount(inside, needed);
+            return needed > 0 && inside == needed;
+        }
+
+        /// <summary>The tasks are done: open the way out, or, in a dream without one, this is the win.</summary>
+        bool IsRoundWon()
+        {
+            if (State.AreObjectivesComplete && !State.EscapeOpen)
+            {
+                if (DMEscapePoint.Instance == null)
+                {
+                    return true;
+                }
+                State.OpenEscape();
+            }
+            return MeasureEscape();
         }
 
         IEnumerator CheckRound()
@@ -501,13 +561,13 @@ namespace DreamMovers
                 // Measure right here: an antique banked this frame (which also pulls the timer in) must count before
                 // the timer is looked at, or a last-second delivery could end in a failure.
                 MeasureObjectives();
-                if (State.AreObjectivesComplete)
+                if (IsRoundWon())
                 {
                     State.EndRound(DMRoundState.Success);
                 }
                 else if (State.RemainingSeconds <= 0f || AreAllPlayersDown())
                 {
-                    // The dream woke up (time and banking drained it) before the tasks were done, or nobody is left to do them.
+                    // The dream woke up (time and banking drained it) before everyone was out, or nobody is left to do them.
                     State.EndRound(DMRoundState.Failed);
                 }
                 else

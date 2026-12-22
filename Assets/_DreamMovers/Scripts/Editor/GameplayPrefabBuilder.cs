@@ -12,8 +12,8 @@ namespace DreamMovers.Editor
     /// <summary>
     /// Builds the network prefabs the game spawns (in Assets/_DreamMovers/Gameplay) and the prefab list the
     /// NetworkManager registers. Everything visual is made in code at runtime (placeholder shapes, like the UE5
-    /// version), so these prefabs only carry components. Safe to run again: prefabs are overwritten in place and
-    /// keep their GUIDs. Menu: Dream Movers/Build Gameplay Prefabs.
+    /// version), so these prefabs only carry components and their data assets (<see cref="GameDataBuilder"/>). Safe to run again: only missing prefabs are
+    /// made, so values changed in the inspector stay. Delete a prefab to get a fresh one. Menu: Dream Movers/Build Gameplay Prefabs.
     /// Batch: -executeMethod DreamMovers.Editor.GameplayPrefabBuilder.Build
     /// </summary>
     public static class GameplayPrefabBuilder
@@ -37,15 +37,16 @@ namespace DreamMovers.Editor
                 ProjectFolders.Create();
             }
             StopDefaultPrefabList();
+            GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                Save(GameStatePath, MakeGameState()),
-                Save(DollPath, MakeDoll()),
-                Save(ValuablePath, MakeValuable<DMValuable>("Valuable")),
-                Save(CottonBallPath, MakeValuable<DMCottonBall>("CottonBall")),
-                Save(HidingSpotPath, MakeHidingSpot()),
-                Save(ButlerPath, MakeMonster<DMButler>("CandleButler")),
-                Save(BellHorsePath, MakeMonster<DMBellHorse>("BellHorse")),
+                GetOrMake(GameStatePath, MakeGameState),
+                GetOrMake(DollPath, MakeDoll),
+                GetOrMake(ValuablePath, MakeAntique),
+                GetOrMake(CottonBallPath, MakeCottonBall),
+                GetOrMake(HidingSpotPath, MakeHidingSpot),
+                GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
+                GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -54,17 +55,17 @@ namespace DreamMovers.Editor
                 list = ScriptableObject.CreateInstance<NetworkPrefabsList>();
                 AssetDatabase.CreateAsset(list, PrefabListPath);
             }
-            foreach (NetworkPrefab existing in new List<NetworkPrefab>(list.PrefabList))
-            {
-                list.Remove(existing);
-            }
+            // Only what is missing: other builders and hand-made antiques add theirs to the same list.
             foreach (GameObject prefab in prefabs)
             {
-                list.Add(new NetworkPrefab { Prefab = prefab });
+                if (!list.Contains(prefab))
+                {
+                    list.Add(new NetworkPrefab { Prefab = prefab });
+                }
             }
             EditorUtility.SetDirty(list);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[DreamMovers] built {prefabs.Count} gameplay prefabs and {PrefabListPath}");
+            Debug.Log($"[DreamMovers] {prefabs.Count} gameplay prefabs ready and {PrefabListPath}");
         }
 
         /// <summary>
@@ -86,6 +87,12 @@ namespace DreamMovers.Editor
             }
         }
 
+        static GameObject GetOrMake(string path, System.Func<GameObject> make)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            return existing != null ? existing : Save(path, make());
+        }
+
         static GameObject Save(string path, GameObject root)
         {
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -104,7 +111,17 @@ namespace DreamMovers.Editor
             var root = new GameObject("GameState");
             root.AddComponent<NetworkObject>();
             root.AddComponent<DMGameState>();
+            root.AddComponent<DMSoloPause>();
+            Reference(root.AddComponent<DMDreamStir>(), "settings", GameDataBuilder.Stir());
+            Reference(root.AddComponent<DMRoundEffects>(), "shardMaterial", GameDataBuilder.ShardMaterial());
             return root;
+        }
+
+        static void Reference(Component target, string field, Object value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static GameObject MakeDoll()
@@ -125,16 +142,23 @@ namespace DreamMovers.Editor
             return root;
         }
 
-        static GameObject MakeValuable<T>(string name) where T : DMValuable
+        static GameObject MakeAntique()
         {
-            var root = new GameObject(name);
-            root.AddComponent<Rigidbody>();
-            root.AddComponent<NetworkObject>();
-            NetworkTransform sync = root.AddComponent<NetworkTransform>();
-            sync.SyncScaleX = sync.SyncScaleY = sync.SyncScaleZ = false;
-            // Physics runs on the server; clients get a kinematic body that follows.
-            root.AddComponent<NetworkRigidbody>();
-            root.AddComponent<T>();
+            var root = new GameObject("Valuable");
+            ValuableParts.AddCarryBase(root);
+            root.AddComponent<DMValuable>();
+            ValuableParts.AddAntiqueParts(root);
+            return root;
+        }
+
+        /// <summary>A caught player: carried and brought back like an antique, but soft, so it never cracks or makes a sound.</summary>
+        static GameObject MakeCottonBall()
+        {
+            var root = new GameObject("CottonBall");
+            ValuableParts.AddCarryBase(root);
+            root.AddComponent<DMCottonBall>();
+            root.AddComponent<DMDeliverable>();
+            root.AddComponent<DMStirReaction>();
             return root;
         }
 

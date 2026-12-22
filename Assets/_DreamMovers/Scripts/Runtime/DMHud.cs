@@ -6,6 +6,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// Prototype HUD drawn with IMGUI: score, stability timer, crosshair, price tags, monster cues, hiding prompts.
+    /// Antique tags, tasks and the stir warning are in UI Toolkit now (<see cref="DMHudView"/>); this draws them only in a
+    /// scene without that view.
     /// It also drives the dream collapse value (global shader float _DreamCollapse) the oil pastel shader will read:
     /// full color until stability falls to half, then fading toward a bare sketch. Ported from the UE5 ADMHUD.
     /// </summary>
@@ -146,7 +148,10 @@ namespace DreamMovers
                 }
                 return;
             }
-            DrawPriceTags(view);
+            if (!DMHudView.IsShowing)
+            {
+                DrawPriceTags(view);
+            }
             DrawMonsterCues(view);
             DrawCrosshairAndTarget();
             DrawDownedMessage();
@@ -191,24 +196,10 @@ namespace DreamMovers
                 DrawWaitingRoom(state, topOnly);
                 return;
             }
-            int seconds = Mathf.CeilToInt(state.RemainingSeconds);
             float centerX = Screen.width * 0.5f;
-            // One line per task, then stability below them (with the one carrying task the layout is as before).
-            float lineY = 40f;
-            for (int i = 0; i < state.Objectives.Count; i++)
+            if (!DMHudView.IsShowing)
             {
-                DMObjectiveProgress objective = state.Objectives[i];
-                Text(objective.Label, new Vector2(centerX, lineY), objective.IsComplete ? Good : Paper, 22);
-                lineY += 32f;
-            }
-            if (state.Objectives.Count == 0)
-            {
-                lineY += 32f;
-            }
-            Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, lineY), seconds <= 60 ? Warning : Paper, 18);
-            if (state.BrokenValue > 0)
-            {
-                Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, lineY + 28f), Warning, 14);
+                DrawTasksAndTimer(state, centerX);
             }
             if (topOnly)
             {
@@ -231,6 +222,28 @@ namespace DreamMovers
                     Text(won ? "수거 성공!" : "꿈이 깨버렸다...", new Vector2(centerX, y), won ? Good : Warning, 48);
                     Text("잠시 후 대기실로 돌아갑니다", new Vector2(centerX, y + 50f), Paper, 18);
                     break;
+            }
+        }
+
+        void DrawTasksAndTimer(DMGameState state, float centerX)
+        {
+            int seconds = Mathf.CeilToInt(state.RemainingSeconds);
+            // One line per task, then stability below them (with the one carrying task the layout is as before).
+            float lineY = 40f;
+            for (int i = 0; i < state.Objectives.Count; i++)
+            {
+                DMObjectiveProgress objective = state.Objectives[i];
+                Text(objective.Label, new Vector2(centerX, lineY), objective.IsComplete ? Good : Paper, 22);
+                lineY += 32f;
+            }
+            if (state.Objectives.Count == 0)
+            {
+                lineY += 32f;
+            }
+            Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, lineY), seconds <= 60 ? Warning : Paper, 18);
+            if (state.BrokenValue > 0)
+            {
+                Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, lineY + 28f), Warning, 14);
             }
         }
 
@@ -304,6 +317,10 @@ namespace DreamMovers
                 return;
             }
             Text("·", center, Paper, 20);
+            if (DMHudView.IsShowing)
+            {
+                return;
+            }
             DMGrab grab = doll.Grab;
             DMValuable valuable = grab.HeldValuable;
             if (valuable == null)

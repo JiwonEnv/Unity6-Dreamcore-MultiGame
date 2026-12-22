@@ -1,0 +1,214 @@
+@import url("UI_Palette.uss");
+
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ---- 위쪽 가운데: 할 일, 안정도, 탈출 ---- */
+
+.top {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.round {
+    width: 460px;
+}
+
+.task {
+    margin-bottom: 6px;
+}
+
+.task-text {
+    font-size: var(--dm-size-title);
+    color: var(--dm-ink);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.task--done > .task-text {
+    color: var(--dm-good);
+}
+
+.bar {
+    height: 10px;
+    border-radius: 5px;
+    background-color: var(--dm-label-dim);
+    border-width: 1px;
+    border-color: var(--dm-stitch);
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background-color: var(--dm-plum);
+}
+
+.task--done .bar-fill {
+    background-color: var(--dm-good);
+}
+
+.stability-text {
+    font-size: var(--dm-size-body);
+    color: var(--dm-ink);
+    -unity-text-align: middle-center;
+    margin-top: 2px;
+}
+
+#stability-fill {
+    background-color: var(--dm-plum-soft);
+}
+
+.round--hurry .stability-text {
+    color: var(--dm-warn);
+    -unity-font-style: bold;
+}
+
+.round--hurry #stability-fill {
+    background-color: var(--dm-warn);
+}
+
+.broken-text {
+    font-size: var(--dm-size-small);
+    color: var(--dm-warn);
+    -unity-text-align: middle-center;
+}
+
+.escape {
+    margin-top: 10px;
+    background-color: var(--dm-plum);
+}
+
+.escape-stitch {
+    --dm-stitch-color: rgb(255, 247, 230);
+    padding: 8px 24px;
+}
+
+.escape-text {
+    font-size: var(--dm-size-title);
+    color: var(--dm-label);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* ---- 가격표 ---- */
+
+/* translate로 옮기는 점 위에, 가운데 맞춰 얹는다. */
+.tag {
+    position: absolute;
+    translate: -50% -100%;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--dm-label);
+    border-radius: 5px;
+    border-width: 2px;
+    border-color: var(--dm-stitch);
+    padding: 1px 8px;
+}
+
+.tag-text {
+    font-size: var(--dm-size-small);
+    color: var(--dm-ink);
+    -unity-font-style: bold;
+}
+
+.tag-cracks {
+    font-size: var(--dm-size-small);
+    color: var(--dm-warn);
+    -unity-font-style: bold;
+    margin-left: 4px;
+}
+
+.tag--hurt .tag {
+    border-color: var(--dm-warn);
+}
+
+.tag--hurt .tag-text {
+    color: var(--dm-warn);
+}
+
+/* ---- 보고 있거나 잡은 물건 ---- */
+
+.card-anchor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 54%;
+    align-items: center;
+}
+
+.card-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-name {
+    font-size: var(--dm-size-body);
+    color: var(--dm-ink);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.card-value {
+    font-size: var(--dm-size-body);
+    color: var(--dm-plum);
+    -unity-font-style: bold;
+    margin-right: 12px;
+}
+
+.card-cracks {
+    font-size: var(--dm-size-small);
+    color: var(--dm-ink-soft);
+}
+
+.card-cracks--hurt {
+    color: var(--dm-warn);
+    -unity-font-style: bold;
+}
+
+.card-heavy {
+    font-size: var(--dm-size-small);
+    color: var(--dm-warn);
+    -unity-text-align: middle-center;
+}
+
+.card-keys {
+    font-size: var(--dm-size-small);
+    color: var(--dm-ink-soft);
+    -unity-text-align: middle-center;
+}
+
+/* ---- 꿈 뒤척임 ---- */
+
+.stir {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 26%;
+    align-items: center;
+}
+
+.stir-text {
+    font-size: var(--dm-size-huge);
+    color: var(--dm-label);
+    -unity-font-style: bold;
+    background-color: var(--dm-shade);
+    border-radius: 10px;
+    padding: 6px 30px;
+}

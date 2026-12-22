@@ -22,7 +22,7 @@ namespace DreamMovers
         /// <summary>Base value of everything that shattered, shown in the round summary.</summary>
         readonly NetworkVariable<int> brokenValue = new NetworkVariable<int>();
         /// <summary>This dream's tasks and how far along each is (measured by <see cref="DMGameMode"/>).</summary>
-        readonly NetworkList<DMObjectiveProgress> objectives = new NetworkList<DMObjectiveProgress>();
+        NetworkList<DMObjectiveProgress> objectives;
         /// <summary>Server time when the dream wakes up. Banking pulls it earlier.</summary>
         readonly NetworkVariable<double> roundEndTime = new NetworkVariable<double>();
         readonly NetworkVariable<float> roundDuration = new NetworkVariable<float>();
@@ -33,7 +33,14 @@ namespace DreamMovers
         readonly NetworkVariable<int> levelBuild = new NetworkVariable<int>();
         readonly NetworkVariable<FixedString128Bytes> abortReason = new NetworkVariable<FixedString128Bytes>();
         /// <summary>Who is in the room: the nickname each sent when joining, their character, whether they are done choosing.</summary>
-        readonly NetworkList<DMPlayerEntry> players = new NetworkList<DMPlayerEntry>();
+        NetworkList<DMPlayerEntry> players;
+        /// <summary>Every task is done and the way out is open; stays open for the rest of the round.</summary>
+        readonly NetworkVariable<bool> escapeOpen = new NetworkVariable<bool>();
+        /// <summary>Dolls at the escape point, and how many have to be (everyone still on their feet).</summary>
+        readonly NetworkVariable<byte> escapeInside = new NetworkVariable<byte>();
+        readonly NetworkVariable<byte> escapeNeeded = new NetworkVariable<byte>();
+        /// <summary>Solo pause: the server time the clock stands at, 0 while it runs. Not synced: nobody else is in the room.</summary>
+        double clockHeldAt;
 
         /// <summary>How long a player may take to choose a character before they are made ready with the one they have.</summary>
         public const float ChooseSeconds = 60f;
@@ -79,12 +86,25 @@ namespace DreamMovers
         public int LevelBuild => levelBuild.Value;
         public string AbortReason => abortReason.Value.ToString();
 
-        public float RemainingSeconds => roundState.Value == DMRoundState.Playing ? Mathf.Max(0f, (float)(roundEndTime.Value - DMNet.ServerTime)) : 0f;
+        public bool EscapeOpen => escapeOpen.Value;
+        public int EscapeInside => escapeInside.Value;
+        public int EscapeNeeded => escapeNeeded.Value;
+
+        double ClockTime => clockHeldAt > 0d ? clockHeldAt : DMNet.ServerTime;
+        public float RemainingSeconds => roundState.Value == DMRoundState.Playing ? Mathf.Max(0f, (float)(roundEndTime.Value - ClockTime)) : 0f;
 
         /// <summary>1 at the start of the round, 0 when the dream wakes.</summary>
         public float Stability => roundDuration.Value > 0f ? RemainingSeconds / roundDuration.Value : 0f;
 
         public NetworkList<DMPlayerEntry> Players => players;
+
+        void Awake()
+        {
+            // Not in field initializers: a NetworkList holds native memory, and Unity also runs those for the prefab
+            // itself, where nothing would ever free it.
+            objectives = new NetworkList<DMObjectiveProgress>();
+            players = new NetworkList<DMPlayerEntry>();
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -334,6 +354,7 @@ namespace DreamMovers
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             objectives.Clear();
+            CloseEscape();
             roundDuration.Value = 0f;
             abortReason.Value = default;
             roundState.Value = DMRoundState.Preparing;
@@ -347,6 +368,7 @@ namespace DreamMovers
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             objectives.Clear();
+            CloseEscape();
             roundDuration.Value = 0f;
             abortReason.Value = default;
             levelSeed.Value = 0;
@@ -358,6 +380,8 @@ namespace DreamMovers
         {
             collectedValue.Value = 0;
             brokenValue.Value = 0;
+            CloseEscape();
+            clockHeldAt = 0d;
             roundEndTime.Value = DMNet.ServerTime + durationSeconds;
             roundDuration.Value = durationSeconds;
             roundState.Value = DMRoundState.Playing;
@@ -407,6 +431,48 @@ namespace DreamMovers
             {
                 brokenValue.Value += value;
             }
+        }
+
+        /// <summary>Server: the way out opens (once per round).</summary>
+        public void OpenEscape()
+        {
+            if (roundState.Value == DMRoundState.Playing)
+            {
+                escapeOpen.Value = true;
+            }
+        }
+
+        /// <summary>Server: how many dolls are at the escape point, of how many needed. Unchanged numbers send nothing.</summary>
+        public void SetEscapeCount(int inside, int needed)
+        {
+            escapeInside.Value = (byte)inside;
+            escapeNeeded.Value = (byte)needed;
+        }
+
+        void CloseEscape()
+        {
+            escapeOpen.Value = false;
+            escapeInside.Value = 0;
+            escapeNeeded.Value = 0;
+        }
+
+        /// <summary>
+        /// Solo pause: the stability clock stands still. The network clock runs on, so on resuming the round's end moves
+        /// back by as long as it stood.
+        /// </summary>
+        public void HoldClock(bool hold)
+        {
+            if (!IsSpawned || !IsServer || hold == clockHeldAt > 0d)
+            {
+                return;
+            }
+            if (hold)
+            {
+                clockHeldAt = DMNet.ServerTime;
+                return;
+            }
+            roundEndTime.Value += DMNet.ServerTime - clockHeldAt;
+            clockHeldAt = 0d;
         }
 
         public void EndRound(DMRoundState result)
