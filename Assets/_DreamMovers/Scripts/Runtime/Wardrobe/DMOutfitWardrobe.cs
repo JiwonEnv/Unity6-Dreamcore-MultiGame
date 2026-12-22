@@ -4,9 +4,9 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// The waiting room's wardrobe: a player who walks up to it and presses the interact key changes clothes
-    /// (color set and hat) on the outfit screen. Purely local; the change itself goes to the server
-    /// (<see cref="DMCharacterSelect.ChangeOutfit"/>). Not the dream's hiding wardrobes (<see cref="DMHidingSpot"/>).
+    /// The wardrobe between dreams: a player who walks up to it and presses the interact key picks animal clothes,
+    /// color, hat and name on the outfit screen. Purely local; the change itself goes to the server
+    /// (<see cref="DMMyLook"/>). Not the dream's hiding wardrobes (<see cref="DMHidingSpot"/>).
     /// </summary>
     public class DMOutfitWardrobe : MonoBehaviour
     {

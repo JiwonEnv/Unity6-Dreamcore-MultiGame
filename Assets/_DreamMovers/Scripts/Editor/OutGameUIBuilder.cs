@@ -24,7 +24,6 @@ namespace DreamMovers.Editor
             ("settingsScreen", "UI_Settings.uxml"),
             ("creditsScreen", "UI_Credits.uxml"),
             ("pauseScreen", "UI_Pause.uxml"),
-            ("characterSelectScreen", "UI_CharacterSelect.uxml"),
             ("outfitScreen", "UI_Outfit.uxml"),
             ("loadingScreen", "UI_Loading.uxml"),
             ("popupScreen", "UI_Popup.uxml"),

@@ -27,9 +27,9 @@ namespace DreamMovers
         /// <summary>Host: the room is set up (state waiting, dolls out).</summary>
         public bool IsReady => ready;
 
-        /// <summary>Host: everyone can move on now (nobody still coming in or choosing a character, no scene change under way).</summary>
+        /// <summary>Host: everyone can move on now (nobody still coming in, no scene change under way).</summary>
         public bool CanStart => ready && Net != null && Net.IsServer && DMRoomFlow.InWaitingRoom && !DMSession.HasPendingJoins
-            && DMGameState.Instance != null && DMGameState.Instance.EveryoneReady;
+            && DMGameState.Instance != null;
 
         static NetworkManager Net => NetworkManager.Singleton;
 
@@ -93,7 +93,6 @@ namespace DreamMovers
                 Instantiate(gameStatePrefab).Spawn();
             }
             DMGameState.Instance.EnterWaiting();
-            DMGameState.Instance.RestartChoosingClock();
             DMWorkshop workshop = DMWorkshop.Instance;
             if (workshop != null)
             {

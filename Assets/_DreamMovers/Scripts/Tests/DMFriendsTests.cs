@@ -66,17 +66,10 @@ namespace DreamMovers.Tests
             var memory = new DMRoomMemory();
             string friend = DMRoomMemory.KeyFor(77, "토끼");
             Assert.AreEqual(friend, DMRoomMemory.KeyFor(77, "다른 이름"), "the account counts, not the nickname");
-            memory.Remember(friend, new DMPlayerEntry { Character = 3, Outfit = 2, Ready = true }, true);
+            memory.LeftDuringRound(friend);
             Assert.IsTrue(memory.MustWait(friend), "not back into the same dream");
             memory.RoundEnded();
             Assert.IsFalse(memory.MustWait(friend), "but into the next");
-            Assert.IsTrue(memory.TryRecall(friend, out DMPlayerEntry entry));
-            Assert.AreEqual(3, entry.Character);
-            Assert.AreEqual(2, entry.Outfit);
-            Assert.IsFalse(memory.TryRecall(friend, out _), "once");
-
-            memory.Remember(friend, new DMPlayerEntry { Character = 1 }, false);
-            Assert.IsFalse(memory.TryRecall(friend, out _), "had not chosen yet");
             memory.Kick(friend);
             Assert.IsTrue(memory.IsKicked(friend));
             memory.Clear();
@@ -88,6 +81,9 @@ namespace DreamMovers.Tests
         {
             Assert.AreEqual(76561190000000001ul, DMSession.ReadPayload(DMSession.Payload("0.1", "곰", 76561190000000001ul)).SteamId);
             Assert.AreEqual(0ul, DMSession.ReadPayload(DMSession.Payload("0.1", "곰")).SteamId);
+            var look = new DMLook(4, 6, 2);
+            Assert.AreEqual(look, DMSession.ReadPayload(DMSession.Payload("0.1", "곰", 5ul, look)).Look, "and the clothes");
+            Assert.AreEqual(default(DMLook), DMSession.ReadPayload(System.Text.Encoding.UTF8.GetBytes("0.1\n곰\n5\n999\nx")).Look, "nonsense is the first of everything");
         }
     }
 }

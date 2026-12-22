@@ -32,6 +32,7 @@ namespace DreamMovers.Editor
             ChapterOne();
             Workshop();
             Sounds();
+            Wardrobe();
             AssetDatabase.SaveAssets();
         }
 
@@ -45,6 +46,112 @@ namespace DreamMovers.Editor
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
+
+        // ---- The wardrobe (simple shapes until the models are in) ----
+
+        /// <summary>Animal ears and clothes in the order of GDD 5.1.</summary>
+        public static DMWardrobeData Wardrobe() => Get<DMWardrobeData>(ProjectFolders.Root + "/Resources/" + DMWardrobeData.ResourceName + ".asset", all =>
+        {
+            var pink = new Color(0.95f, 0.7f, 0.72f);
+            var dark = new Color(0.14f, 0.11f, 0.12f);
+            var cream = new Color(1f, 0.95f, 0.86f);
+            all.costumes.Add(Clothes("여우 옷",
+                Pair(Ear("Ear", DMShape.Cone, new Vector3(0.28f, 0.5f, 0f), new Vector3(0.34f, 0.5f, 0.16f), 14f)),
+                Pair(Ear("EarTip", DMShape.Cone, new Vector3(0.33f, 0.66f, 0f), new Vector3(0.14f, 0.2f, 0.17f), 14f, dark)),
+                new[] { Tail(DMShape.Sphere, new Vector3(0.34f, 0.5f, 0.34f), -0.75f), Tail(DMShape.Sphere, new Vector3(0.2f, 0.2f, 0.2f), -0.95f, cream) }));
+            all.costumes.Add(Clothes("곰 옷",
+                Pair(Ear("Ear", DMShape.Sphere, new Vector3(0.34f, 0.4f, 0f), new Vector3(0.3f, 0.3f, 0.2f), 0f)),
+                Pair(Ear("EarInside", DMShape.Sphere, new Vector3(0.34f, 0.4f, 0.07f), new Vector3(0.17f, 0.17f, 0.1f), 0f, cream)),
+                new[] { Tail(DMShape.Sphere, Vector3.one * 0.26f, -0.55f) }));
+            all.costumes.Add(Clothes("토끼 옷",
+                Pair(Ear("Ear", DMShape.Cylinder, new Vector3(0.17f, 0.8f, 0f), new Vector3(0.18f, 0.75f, 0.1f), 0f)),
+                Pair(Ear("EarInside", DMShape.Cylinder, new Vector3(0.17f, 0.82f, 0.04f), new Vector3(0.1f, 0.6f, 0.06f), 0f, pink)),
+                new[] { Tail(DMShape.Sphere, Vector3.one * 0.32f, -0.55f, cream) }));
+            all.costumes.Add(Clothes("원숭이 옷",
+                Pair(Ear("Ear", DMShape.Sphere, new Vector3(0.52f, 0.05f, 0f), new Vector3(0.32f, 0.36f, 0.12f), 0f)),
+                Pair(Ear("EarInside", DMShape.Sphere, new Vector3(0.53f, 0.05f, 0.04f), new Vector3(0.18f, 0.22f, 0.08f), 0f, cream)),
+                new[] { Tail(DMShape.Cylinder, new Vector3(0.12f, 0.9f, 0.12f), -0.75f) }));
+            all.costumes.Add(Clothes("쥐 옷",
+                Pair(Ear("Ear", DMShape.Sphere, new Vector3(0.4f, 0.42f, 0f), new Vector3(0.5f, 0.5f, 0.12f), 0f)),
+                Pair(Ear("EarInside", DMShape.Sphere, new Vector3(0.4f, 0.42f, 0.04f), new Vector3(0.32f, 0.32f, 0.08f), 0f, pink)),
+                new[] { Tail(DMShape.Cylinder, new Vector3(0.05f, 1f, 0.05f), -0.75f, pink) }));
+
+            // The first five are the knit colors of the Tripo test dolls, in the same order as the animals.
+            all.colors.Add(Colors("주황", 0xE0602F, 0xF4E3C1));
+            all.colors.Add(Colors("갈색", 0x8A5638, 0x6FA8DC));
+            all.colors.Add(Colors("분홍", 0xD0708C, 0xF7E9EE));
+            all.colors.Add(Colors("노랑", 0xE2A23A, 0x7A3C5C));
+            all.colors.Add(Colors("회색", 0xBDB9BC, 0xC44838));
+            all.colors.Add(Colors("남색", 0x2F3B69, 0xE2A23A));
+            all.colors.Add(Colors("초록", 0x4E7F55, 0xF4E3C1));
+
+            all.hats.Add(new DMWardrobeData.Piece { displayName = "모자 없음" });
+            all.hats.Add(Clothes("고깔모자", new[] { Hat("Cone", DMShape.Cone, new Vector3(0.04f, 0.7f, -0.04f), new Vector3(0.42f, 0.5f, 0.42f)) }));
+            all.hats.Add(Clothes("중절모", new[]
+            {
+                Hat("Brim", DMShape.Cylinder, new Vector3(0f, 0.43f, 0f), new Vector3(0.72f, 0.04f, 0.72f)),
+                Hat("Crown", DMShape.Cylinder, new Vector3(0f, 0.57f, 0f), new Vector3(0.46f, 0.26f, 0.46f)),
+                Hat("Band", DMShape.Cylinder, new Vector3(0f, 0.47f, 0f), new Vector3(0.47f, 0.06f, 0.47f), dark)
+            }));
+            all.hats.Add(Clothes("털모자", new[]
+            {
+                Hat("Cap", DMShape.Sphere, new Vector3(0f, 0.2f, -0.03f), new Vector3(1.02f, 0.75f, 1.02f)),
+                Hat("Bobble", DMShape.Sphere, new Vector3(0f, 0.62f, -0.03f), Vector3.one * 0.22f, cream)
+            }));
+        });
+
+        static DMWardrobeData.Piece Clothes(string name, params DMLookPiece[][] shapes)
+        {
+            var piece = new DMWardrobeData.Piece { displayName = name };
+            foreach (DMLookPiece[] group in shapes)
+            {
+                piece.shapes.AddRange(group);
+            }
+            return piece;
+        }
+
+        static DMLookPiece[] Pair(DMLookPiece right)
+        {
+            DMLookPiece left = right;
+            left.position.x = -right.position.x;
+            left.euler.z = -right.euler.z;
+            right.name += "_R";
+            left.name += "_L";
+            return new[] { left, right };
+        }
+
+        static DMLookPiece Shape(string name, DMShape shape, Vector3 position, Vector3 size, Color? own, DMLookPiece.Paint paint) => new DMLookPiece
+        {
+            name = name,
+            shape = shape,
+            position = position,
+            size = size,
+            paint = own.HasValue ? DMLookPiece.Paint.Own : paint,
+            ownColor = own ?? Color.white
+        };
+
+        /// <summary>The right one; leans outwards by this many degrees.</summary>
+        static DMLookPiece Ear(string name, DMShape shape, Vector3 position, Vector3 size, float lean, Color? own = null)
+        {
+            DMLookPiece ear = Shape(name, shape, position, size, own, DMLookPiece.Paint.Clothes);
+            ear.euler = new Vector3(0f, 0f, -lean);
+            return ear;
+        }
+
+        static DMLookPiece Hat(string name, DMShape shape, Vector3 position, Vector3 size, Color? own = null) => Shape(name, shape, position, size, own, DMLookPiece.Paint.Trim);
+
+        /// <summary>On the back of the clothes, low down.</summary>
+        static DMLookPiece Tail(DMShape shape, Vector3 size, float back, Color? own = null)
+        {
+            DMLookPiece tail = Shape("Tail", shape, new Vector3(0f, -0.45f, back), size, own, DMLookPiece.Paint.Clothes);
+            tail.onBody = true;
+            tail.euler = shape == DMShape.Cylinder ? new Vector3(-55f, 0f, 0f) : Vector3.zero;
+            return tail;
+        }
+
+        static DMWardrobeData.ColorSet Colors(string name, int clothes, int trim) => new DMWardrobeData.ColorSet { displayName = name, clothes = Hex(clothes), trim = Hex(trim) };
+
+        static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
 
         // ---- Sound (placeholder recordings, Audio/**/Temp_*) ----
 

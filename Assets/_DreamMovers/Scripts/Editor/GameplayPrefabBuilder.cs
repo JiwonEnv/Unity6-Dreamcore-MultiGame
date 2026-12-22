@@ -145,6 +145,11 @@ namespace DreamMovers.Editor
                 {
                     HudUIBuilder.AddFriendsTo(root.transform);
                 }
+                GameObject friends = root.GetComponentInChildren<DMFriendsHud>(true).gameObject;
+                if (friends.GetComponent<DMNameTags>() == null)
+                {
+                    friends.AddComponent<DMNameTags>();
+                }
             }
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }

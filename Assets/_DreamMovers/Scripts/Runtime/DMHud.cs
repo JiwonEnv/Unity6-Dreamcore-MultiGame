@@ -265,9 +265,8 @@ namespace DreamMovers
                 return;
             }
             DMInteractable usable = DMInteractable.InReach(DMDoll.Local);
-            string prompt = DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMCharacterSelect.CanChangeOutfit ? $"{InteractKey}: 옷 갈아입기"
+            string prompt = DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMMyLook.CanChange ? $"{InteractKey}: 옷 갈아입기"
                 : usable != null ? $"{InteractKey}: {usable.Prompt}"
-                : !state.EveryoneReady ? "캐릭터를 고르는 사람이 있습니다..."
                 : null;
             if (prompt != null)
             {
@@ -307,7 +306,6 @@ namespace DreamMovers
                 else
                 {
                     prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..."
-                        : !state.EveryoneReady ? "캐릭터를 고르는 사람이 있습니다..."
                         : "준비하는 중...";
                 }
                 if (DMSteamLobby.CanInvite)
@@ -317,9 +315,9 @@ namespace DreamMovers
             }
             else
             {
-                prompt = state.EveryoneReady ? "방장이 공방으로 가기를 기다리는 중" : "캐릭터를 고르는 사람이 있습니다...";
+                prompt = "방장이 공방으로 가기를 기다리는 중";
             }
-            if (DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMCharacterSelect.CanChangeOutfit)
+            if (DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMMyLook.CanChange)
             {
                 // At the wardrobe the key changes clothes instead.
                 prompt = $"{key}: 옷 갈아입기";

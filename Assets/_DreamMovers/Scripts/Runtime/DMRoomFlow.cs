@@ -72,11 +72,11 @@ namespace DreamMovers
             target = null;
         }
 
-        /// <summary>Everyone is here and done choosing.</summary>
-        static bool CanMoveOn => InWaitingRoom && !DMSession.HasPendingJoins && (DMGameState.Instance == null || DMGameState.Instance.EveryoneReady);
+        /// <summary>Everyone is here.</summary>
+        static bool CanMoveOn => InWaitingRoom && !DMSession.HasPendingJoins;
 
         /// <summary>Host: from the workshop (or straight from the waiting room) into a new dream. False when not possible
-        /// right now (someone still coming in or choosing a character).</summary>
+        /// right now (someone still coming in).</summary>
         public static bool StartDream() => CanMoveOn && Load(DreamScene);
 
         /// <summary>Host: from the waiting room to the workshop, with the same conditions.</summary>

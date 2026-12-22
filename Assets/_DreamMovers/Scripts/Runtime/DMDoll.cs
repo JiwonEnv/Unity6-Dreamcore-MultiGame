@@ -59,10 +59,10 @@ namespace DreamMovers
         Transform body;
         MeshRenderer bodyRenderer;
         MeshRenderer headRenderer;
-        /// <summary>The animal, collar and hat parts of the character this doll wears.</summary>
-        readonly List<Renderer> characterParts = new List<Renderer>();
-        /// <summary>Character, color set and hat last put on (one number), -1 for none yet.</summary>
-        int dressedAs = -1;
+        /// <summary>The ears, collar and hat this doll wears.</summary>
+        readonly List<Renderer> lookParts = new List<Renderer>();
+        /// <summary>What was last put on, none yet at first.</summary>
+        DMLook? dressedAs;
         Vector3 velocity;
         bool downed;
 
@@ -143,7 +143,7 @@ namespace DreamMovers
             crouched.OnValueChanged += OnCrouchedChanged;
             hidingSpot.OnValueChanged += OnHidingChanged;
             grounded.OnValueChanged += OnGroundedChanged;
-            dressedAs = -1;
+            dressedAs = null;
             UpdateLook();
             if (IsOwner)
             {
@@ -232,34 +232,24 @@ namespace DreamMovers
 
         // ---- Owner ----
 
-        /// <summary>Wear the owner's character (from the room's player list; picked in the waiting room).</summary>
+        /// <summary>Wear what the owner picked (from the room's player list; the first of everything until it is there).</summary>
         void UpdateLook()
         {
-            int character = -1;
-            int outfit = 0;
-            int hat = 0;
+            DMLook look = default;
             if (DMGameState.Instance != null && DMGameState.Instance.TryGetPlayer(OwnerClientId, out DMPlayerEntry entry))
             {
-                character = entry.Character;
-                outfit = entry.Outfit;
-                hat = entry.Hat;
+                look = entry.Look;
             }
-            if (!DMCharacters.IsValid(character))
-            {
-                // Not in the list yet (a frame after joining): a stand-in until it is.
-                character = (int)(OwnerClientId % DMCharacters.Count);
-            }
-            int look = (character * DMCharacters.OutfitCount + outfit) * DMCharacters.HatCount + hat;
-            if (look == dressedAs)
+            if (dressedAs.HasValue && dressedAs.Value.Equals(look))
             {
                 return;
             }
             dressedAs = look;
-            DMCharacters.Dress(character, outfit, hat, bodyRenderer, headRenderer, characterParts);
+            DMWardrobeData.Current.Dress(look, bodyRenderer, headRenderer, lookParts);
             if (IsOwner)
             {
                 // Only other players see the body; its shadow stays. (The dressing room shows a figure of its own.)
-                foreach (Renderer part in characterParts)
+                foreach (Renderer part in lookParts)
                 {
                     part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 }
@@ -370,7 +360,7 @@ namespace DreamMovers
             {
                 // In front of the waiting room's wardrobe the key changes clothes (this machine only); otherwise the
                 // server decides (wardrobes in the dream, the host's "into the dream" in the waiting room).
-                if (DMOutfitWardrobe.InReach(this) != null && DMCharacterSelect.CanChangeOutfit && DMOutGameUI.Instance != null)
+                if (DMOutfitWardrobe.InReach(this) != null && DMMyLook.CanChange && DMOutGameUI.Instance != null)
                 {
                     DMOutGameUI.Instance.OpenOutfit();
                 }

@@ -79,6 +79,7 @@ GameObject:
   - component: {fileID: 5905116694053681672}
   - component: {fileID: 2066853157181559010}
   - component: {fileID: 2596902278414708335}
+  - component: {fileID: 506805558797579510}
   m_Layer: 0
   m_Name: FriendsUI
   m_TagString: Untagged
@@ -136,6 +137,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75e1528a74be3314e810265f4db07d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMFriendsHud
+--- !u!114 &506805558797579510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177224861374828824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87133ea8a0c2c0842b094336730d9438, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMNameTags
+  distance: 12
+  throughWalls: 0
 --- !u!1 &4687913526299692993
 GameObject:
   m_ObjectHideFlags: 0

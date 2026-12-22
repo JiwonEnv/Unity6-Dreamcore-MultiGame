@@ -7,8 +7,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// -dmuishot=FOLDER (dev builds and the editor only): walks through every out-game screen, saves a screenshot of
-    /// each (title, menu, create and join room, settings tabs, credits, a pop-up, then hosts and shows the character
-    /// select, the waiting room, the wardrobe, loading and the pause menu) and quits. For checking the layouts and the Korean font without clicking through by hand.
+    /// each (title, menu, create and join room, settings tabs, credits, a pop-up, then hosts and shows
+    /// the waiting room, the wardrobe, loading and the pause menu) and quits. For checking the layouts and the Korean font without clicking through by hand.
     /// </summary>
     public class DMUIShots : MonoBehaviour
     {
@@ -19,7 +19,7 @@ namespace DreamMovers
         {
             if (DMArgs.TryGet("dmuishot=", out string path))
             {
-                // The walk-through picks a character and clothes, which are saved: keep that in the shot folder,
+                // The walk-through picks clothes, which are saved: keep that in the shot folder,
                 // not in the player's own settings.
                 Directory.CreateDirectory(path);
                 DMSettings.PathOverride = Path.Combine(path, "settings_uishots.json");
@@ -52,8 +52,8 @@ namespace DreamMovers
             yield return Capture("07_popup");
             ui.ClosePopup(false);
 
-            // A room with friends needs Steam; without it the shots go on alone (no invite button then).
-            if (DMSteam.TryStart())
+            // Alone by default. With -dmsteam a real room for friends is opened, seen by them on Steam (for the invite button).
+            if (DMArgs.Has("dmsteam") && DMSteam.TryStart())
             {
                 ui.Show(DMOutGameScreen.CreateRoom);
                 ui.CreateRoom();
@@ -62,17 +62,10 @@ namespace DreamMovers
             {
                 ui.PlaySolo();
             }
-            yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect);
-            yield return new WaitForSecondsRealtime(1f);
-            yield return Capture("08_character_select");
-            DMCharacterSelect.Step(1);
-            yield return new WaitForSecondsRealtime(1.2f);
-            yield return Capture("08b_character_select_next");
-            DMCharacterSelect.Confirm();
             yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("09_waiting_room");
-            // The wardrobe: clothes only, seen on the own doll.
+            // The wardrobe: every costume, each in another color.
             DMOutfitWardrobe wardrobe = FindAnyObjectByType<DMOutfitWardrobe>();
             if (wardrobe != null)
             {
@@ -82,10 +75,12 @@ namespace DreamMovers
                 yield return Capture("09b_wardrobe_prompt");
             }
             DMOutGameUI.Instance.OpenOutfit();
-            DMCharacterSelect.StepOutfit(1);
-            DMCharacterSelect.StepHat(1);
-            yield return new WaitForSecondsRealtime(1f);
-            yield return Capture("09c_outfit");
+            for (int i = 0; i < DMWardrobeData.Current.costumes.Count; i++)
+            {
+                DMMyLook.Wear(new DMLook(i, i, i % DMWardrobeData.Current.hats.Count));
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Capture($"09c_wardrobe_{i}");
+            }
             DMOutGameUI.Instance.CloseOutfit();
             yield return new WaitForSecondsRealtime(0.5f);
             DMDoll.Local.ServerInteract();

@@ -42,7 +42,6 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset settingsScreen;
         [SerializeField] VisualTreeAsset creditsScreen;
         [SerializeField] VisualTreeAsset pauseScreen;
-        [SerializeField] VisualTreeAsset characterSelectScreen;
         [SerializeField] VisualTreeAsset outfitScreen;
         [SerializeField] VisualTreeAsset loadingScreen;
         [SerializeField] VisualTreeAsset popupScreen;
@@ -64,7 +63,6 @@ namespace DreamMovers
         DropdownField visibilityField;
         Toggle joinDuringRoundField;
         Label pauseKeys;
-        DMCharacterSelectView characterSelectView;
         DMOutfitView outfitView;
         DMParticipantList participants;
         DMSettingsScreen settingsView;
@@ -82,6 +80,9 @@ namespace DreamMovers
 
         /// <summary>A screen, pop-up or the loading screen is up: the doll should not take the mouse.</summary>
         public static bool BlocksGameInput => Instance != null && Instance.Blocking;
+
+        /// <summary>Letters go into a name right now, so no key means anything else (push to talk).</summary>
+        public static bool IsTyping => Instance != null && Instance.current == DMOutGameScreen.Outfit && Instance.outfitView != null && Instance.outfitView.IsTyping;
 
         /// <summary>The loading screen covers everything (the HUD stays hidden).</summary>
         public static bool CoversScreen => Instance != null && Instance.LoadingVisible;
@@ -183,7 +184,6 @@ namespace DreamMovers
             VisualElement credits = Add(root, DMOutGameScreen.Credits, creditsScreen);
             VisualElement pause = Add(root, DMOutGameScreen.Pause, pauseScreen);
             VisualElement settings = Add(root, DMOutGameScreen.Settings, settingsScreen);
-            VisualElement characterSelect = Add(root, DMOutGameScreen.CharacterSelect, characterSelectScreen);
             VisualElement outfit = Add(root, DMOutGameScreen.Outfit, outfitScreen);
             loading = Holder(root, loadingScreen, "loading");
             popup = Holder(root, popupScreen, "popup");
@@ -238,12 +238,7 @@ namespace DreamMovers
             OnClick(pause, "show-keys", ToggleKeyList);
             OnClick(pause, "leave", AskLeave);
 
-            // Character select (the clowns themselves are on the waiting room's stage)
-            if (characterSelect != null)
-            {
-                characterSelectView = new DMCharacterSelectView(characterSelect);
-            }
-            // Wardrobe (clothes only; the doll itself is the preview)
+            // Wardrobe (the dressing room's figure is the preview)
             if (outfit != null)
             {
                 outfitView = new DMOutfitView(outfit, CloseOutfit);
@@ -380,9 +375,6 @@ namespace DreamMovers
                     }
                     SetText(screens[screen], "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 시간도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
                     participants?.Refresh();
-                    break;
-                case DMOutGameScreen.CharacterSelect:
-                    characterSelectView?.Open();
                     break;
                 case DMOutGameScreen.Outfit:
                     outfitView?.Open();
@@ -529,12 +521,6 @@ namespace DreamMovers
 
         public void Resume()
         {
-            if (DMCharacterSelect.IsChoosing && characterSelectView != null)
-            {
-                // Closing the pause menu over the select screen goes back to it (the mouse stays free).
-                Show(DMOutGameScreen.CharacterSelect);
-                return;
-            }
             Show(DMOutGameScreen.None);
             if (DMDoll.Local != null && Application.isFocused)
             {
@@ -559,7 +545,7 @@ namespace DreamMovers
         /// <summary>The player pressed the interact key at the waiting room's wardrobe.</summary>
         public void OpenOutfit()
         {
-            if (outfitView != null && current == DMOutGameScreen.None && !PopupOpen && !LoadingVisible && DMCharacterSelect.CanChangeOutfit)
+            if (outfitView != null && current == DMOutGameScreen.None && !PopupOpen && !LoadingVisible && DMMyLook.CanChange)
             {
                 // Into the dressing room (DMDressingRoom): the doll itself stays at the wardrobe, facing it.
                 Show(DMOutGameScreen.Outfit);
@@ -568,7 +554,7 @@ namespace DreamMovers
 
         /// <summary>
         /// Done at the wardrobe: back out of the dressing room, still facing the wardrobe, and play goes on (the clothes
-        /// are saved as the room takes them).
+        /// are saved as they are picked).
         /// </summary>
         public void CloseOutfit()
         {
@@ -576,6 +562,7 @@ namespace DreamMovers
             {
                 return;
             }
+            outfitView.Close();
             Resume();
         }
 
@@ -617,7 +604,7 @@ namespace DreamMovers
 
             // Menus close once a room is asked for; the pause menu only exists in a room.
             if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings
-                && current != DMOutGameScreen.CharacterSelect && current != DMOutGameScreen.Outfit)
+                && current != DMOutGameScreen.Outfit)
             {
                 Show(DMOutGameScreen.None);
             }
@@ -631,7 +618,7 @@ namespace DreamMovers
                 DMSession.Leave("이 PC에서 꿈(맵)을 만들지 못했습니다. 다시 참가해 주세요");
             }
             UpdateLoading();
-            UpdateCharacterSelect(inRoom);
+            UpdateOutfit(inRoom);
             if (current == DMOutGameScreen.Pause)
             {
                 participants?.Tick();
@@ -661,38 +648,12 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>The select screen follows the room: up while this player is choosing, gone once they are ready.</summary>
-        void UpdateCharacterSelect(bool inRoom)
+        void UpdateOutfit(bool inRoom)
         {
-            DMCharacterSelect.Tick();
-            bool choosing = inRoom && characterSelectView != null && DMCharacterSelect.IsChoosing && !LoadingVisible;
-            if (choosing && current == DMOutGameScreen.None && !PopupOpen)
+            // Closes by itself when the wardrobe is no longer usable (the dream starts, the room ends).
+            if (current == DMOutGameScreen.Outfit && (!inRoom || !DMMyLook.CanChange || LoadingVisible || outfitView.Tick(!PopupOpen)))
             {
-                Show(DMOutGameScreen.CharacterSelect);
-            }
-            else if (!choosing && current == DMOutGameScreen.CharacterSelect)
-            {
-                // Under the loading screen (the room closing) just hide it; Resume would bring it straight back.
-                if (LoadingVisible)
-                {
-                    Show(DMOutGameScreen.None);
-                }
-                else
-                {
-                    Resume();
-                }
-            }
-            if (current == DMOutGameScreen.CharacterSelect)
-            {
-                characterSelectView.Tick(!PopupOpen);
-            }
-            if (current == DMOutGameScreen.Outfit)
-            {
-                // Closes by itself when the wardrobe is no longer usable (the dream starts, the room ends).
-                if (!inRoom || !DMCharacterSelect.CanChangeOutfit || LoadingVisible || outfitView.Tick(!PopupOpen))
-                {
-                    CloseOutfit();
-                }
+                CloseOutfit();
             }
         }
 
@@ -821,10 +782,6 @@ namespace DreamMovers
                     break;
                 case DMOutGameScreen.Pause:
                     Resume();
-                    break;
-                case DMOutGameScreen.CharacterSelect:
-                    // Settings and leaving are in the pause menu; choosing comes back when it closes.
-                    OpenPause();
                     break;
                 case DMOutGameScreen.Outfit:
                     CloseOutfit();

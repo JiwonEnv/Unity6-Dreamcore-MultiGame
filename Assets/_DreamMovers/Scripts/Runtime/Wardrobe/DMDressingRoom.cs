@@ -5,7 +5,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// The dressing room the waiting room's wardrobe opens: a small closed room of its own far under the waiting room
-    /// (nobody walking around sees it), with this player's character on a round rug, seen through its own camera
+    /// (nobody walking around sees it), with this player's doll on a round rug, seen through its own camera
     /// while the outfit screen is up. Local only: the figure wears what the player is trying on (including a change
     /// still on its way to the server); the real doll stays at the wardrobe for everyone else. Same scene, so there is
     /// no loading, only a short fade.
@@ -30,9 +30,9 @@ namespace DreamMovers
         MeshRenderer torso;
         MeshRenderer head;
         readonly List<Renderer> parts = new List<Renderer>();
-        /// <summary>The three pieces on the rack: they show the character's three color sets.</summary>
-        readonly Renderer[] rackClothes = new Renderer[DMCharacters.OutfitCount];
-        int dressedAs = -1;
+        /// <summary>The pieces on the rack: the picked color in the middle, its neighbors beside it.</summary>
+        readonly Renderer[] rackClothes = new Renderer[3];
+        DMLook? dressedAs;
         float yaw;
 
         /// <summary>The dressing room's camera is showing (the outfit screen is up).</summary>
@@ -116,22 +116,17 @@ namespace DreamMovers
             {
                 return;
             }
-            int character = DMCharacterSelect.Current;
-            if (!DMCharacters.IsValid(character))
-            {
-                return;
-            }
-            DMCharacterSelect.GetOutfit(out int outfit, out int hat);
-            int look = (character * DMCharacters.OutfitCount + outfit) * DMCharacters.HatCount + hat;
-            if (look != dressedAs)
+            DMLook look = DMMyLook.Worn;
+            if (!dressedAs.HasValue || !dressedAs.Value.Equals(look))
             {
                 dressedAs = look;
-                DMCharacters.Dress(character, outfit, hat, torso, head, parts);
-                for (int i = 0; i < rackClothes.Length; i++)
+                DMWardrobeData all = DMWardrobeData.Current;
+                all.Dress(look, torso, head, parts);
+                for (int i = 0; i < rackClothes.Length && all.colors.Count > 0; i++)
                 {
                     if (rackClothes[i] != null)
                     {
-                        DMShapes.Tint(rackClothes[i], DMCharacters.GetOutfit(character, i).Main, 0.9f);
+                        DMShapes.Tint(rackClothes[i], all.colors[DMMyLook.Wrap(look.color + i - 1, all.colors.Count)].clothes, 0.9f);
                     }
                 }
             }

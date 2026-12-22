@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// The people in the room, on the pause screen: name, character, what they are doing, ping, who is
+    /// The people in the room, on the pause screen: name, clothes, what they are doing, ping, who is
     /// speaking, their own volume and mute, and for the host a button to send them away. A free place can invite a friend.
     /// The rows are the "participant-0..3" copies of UI_Participant.uxml in the screen's layout.
     /// </summary>
@@ -133,15 +133,11 @@ namespace DreamMovers
 
         static string StateOf(DMPlayerEntry entry)
         {
-            if (!entry.Ready)
-            {
-                return "고르는 중";
-            }
             if (DMCottonBall.ForClient(entry.ClientId) != null)
             {
                 return "솜뭉치";
             }
-            return DMRoomFlow.InWaitingRoom ? "준비" : "꿈속";
+            return DMRoomFlow.InWorkshop ? "공방" : DMRoomFlow.InWaitingRoom ? "대기실" : "꿈속";
         }
 
         static void Fill(Row row, DMPlayerEntry entry, NetworkManager net)
@@ -149,9 +145,9 @@ namespace DreamMovers
             row.ClientId = entry.ClientId;
             bool host = entry.ClientId == NetworkManager.ServerClientId;
             bool me = entry.ClientId == net.LocalClientId;
-            string character = DMCharacters.Get(entry.Character).Name;
-            row.Icon.text = character.Substring(0, 1);
-            row.State.text = $"{character} · {StateOf(entry)}";
+            string costume = DMWardrobeData.Current.CostumeName(entry.Look);
+            row.Icon.text = costume.Substring(0, 1);
+            row.State.text = $"{costume} · {StateOf(entry)}";
             row.Name.text = $"{entry.Name}{(host ? " (방장)" : "")}{(me ? " (나)" : "")}";
 
             DMConnectionWatch watch = DMConnectionWatch.Instance;

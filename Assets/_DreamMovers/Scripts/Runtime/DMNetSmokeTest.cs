@@ -10,7 +10,7 @@ namespace DreamMovers
     /// a client (-dmclient). The client joins in the waiting room; the host starts the dream once both dolls are there,
     /// freezes the monsters, puts both dolls next to a heavy antique and grabs it; the client's own script aims and grabs
     /// too. Two holders must lift what one cannot. Then both go back to the waiting room, the client drops out and comes
-    /// back (same character and clothes), and the host closes the room. With -dmkick on both the host sends the client
+    /// back (same clothes and name), and the host closes the room. With -dmkick on both the host sends the client
     /// away instead. With -dmfakevoice on both, each must hear the other's tone (needs a sound device: not -batchmode).
     /// Both sides log "[DMNetTest] PASS/FAIL" lines and their layout hash, then quit (exit code 1 on any failure).
     /// </summary>
@@ -76,10 +76,8 @@ namespace DreamMovers
                 DMSettings.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, $"settings_nettest_{System.Diagnostics.Process.GetCurrentProcess().Id}.json");
                 DMSettings.Reload();
             }
-            // Start from no saved character or clothes, so the checks below see real changes, not last run's values.
-            DMSettings.Current.character = -1;
-            DMSettings.Current.outfit = -1;
-            DMSettings.Current.hat = -1;
+            // Both in the same clothes, so the checks below see real changes, not last run's values.
+            DMSettings.Current.SetLook(FirstLook);
             DMSettings.Current.voiceMode = DMVoiceMode.AlwaysOn;
             yield return new WaitUntil(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening);
             yield return NetworkManager.Singleton.IsServer ? RunHost() : RunClient();
@@ -132,32 +130,41 @@ namespace DreamMovers
 
         static DMDoll RemoteDoll => DMDoll.All.FirstOrDefault(d => !d.IsOwner);
 
+        static DMNameTags Tags => FindAnyObjectByType<DMNameTags>();
+
         const int WorkshopMoney = 5000;
+        static readonly DMLook FirstLook = new DMLook(1, 1, 0);
+        static readonly DMLook ClientLook = new DMLook(2, 3, 1);
+        const string ClientName = "새 이름";
+
+        static bool Wears(ulong clientId, DMLook look, string name = null) => DMGameState.Instance != null
+            && DMGameState.Instance.TryGetPlayer(clientId, out DMPlayerEntry entry) && entry.Look.Equals(look) && (name == null || entry.Name.ToString() == name);
 
         IEnumerator RunHost()
         {
             NetworkManager net = NetworkManager.Singleton;
-            // The client comes in while the host waits in the waiting room; both pick a character, then the host starts the dream.
-            yield return WaitFor(() => DMWaitingRoom.Instance != null && RemoteDoll != null && DMDoll.Local != null && DMCharacterSelect.IsChoosing, 90f);
+            // The client comes in while the host waits in the waiting room; the client changes clothes, then the host starts the dream.
+            yield return WaitFor(() => DMWaitingRoom.Instance != null && RemoteDoll != null && DMDoll.Local != null, 90f);
             Check(DMWaitingRoom.Instance != null && RemoteDoll != null, "host_sees_client_in_waiting_room", $"{net.ConnectedClientsIds.Count} clients connected");
-            DMCharacterSelect.Confirm();
-            // The host is ready now; the client is still choosing (it tries a refused pick first), which must hold the dream.
-            yield return WaitFor(() => !DMCharacterSelect.IsChoosing, 5f);
-            DMGameState waitingState = DMGameState.Instance;
-            bool clientChoosing = RemoteDoll != null && waitingState.TryGetPlayer(RemoteDoll.OwnerClientId, out DMPlayerEntry clientEntry) && !clientEntry.Ready;
-            Check(clientChoosing && !DMWaitingRoom.Instance.CanStart && !DMRoomFlow.StartDream(), "choosing_client_blocks_dream", $"client choosing {clientChoosing}");
-            // The client tries the host's character (refused), takes a free one, and presses ready.
-            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart, 60f);
-            DMGameState characters = DMGameState.Instance;
-            int hostCharacter = characters.CharacterOf(NetworkManager.ServerClientId);
-            int clientCharacter = RemoteDoll != null ? characters.CharacterOf(RemoteDoll.OwnerClientId) : -1;
-            Check(DMWaitingRoom.Instance.CanStart && characters.EveryoneReady, "everyone_ready", $"host {hostCharacter}, client {clientCharacter}");
-            Check(DMCharacters.IsValid(hostCharacter) && DMCharacters.IsValid(clientCharacter) && hostCharacter != clientCharacter, "characters_unique",
-                $"host {hostCharacter}, client {clientCharacter}");
-            // The client changes clothes at the wardrobe right after: the host sees it.
-            yield return WaitFor(() => RemoteDoll != null && characters.TryGetPlayer(RemoteDoll.OwnerClientId, out DMPlayerEntry dressed) && dressed.Outfit == 2 && dressed.Hat == 1, 15f);
-            bool seen = RemoteDoll != null && characters.TryGetPlayer(RemoteDoll.OwnerClientId, out DMPlayerEntry clientWears) && clientWears.Outfit == 2 && clientWears.Hat == 1;
-            Check(seen && characters.CharacterOf(RemoteDoll.OwnerClientId) == clientCharacter, "host_sees_client_outfit");
+            // The client changes clothes and its name at the wardrobe: the host sees it.
+            yield return WaitFor(() => RemoteDoll != null && Wears(RemoteDoll.OwnerClientId, ClientLook, ClientName), 20f);
+            Check(RemoteDoll != null && Wears(RemoteDoll.OwnerClientId, ClientLook, ClientName), "host_sees_client_clothes_and_name");
+            // Face to face: the name is over the friend's head.
+            if (RemoteDoll != null)
+            {
+                Vector3 away = DMDoll.Local.transform.position - RemoteDoll.transform.position;
+                away.y = 0f;
+                away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
+                DMDoll.Local.OwnerTeleport(RemoteDoll.transform.position + away * 2f, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg);
+                yield return WaitFor(() => Tags != null && Tags.ShownCount == 1, 5f);
+                Check(Tags != null && Tags.ShownCount == 1, "host_sees_client_name_over_head");
+                if (DMArgs.TryGet("dmnetshots=", out string folder))
+                {
+                    System.IO.Directory.CreateDirectory(folder);
+                    yield return Shot(folder, "00_name_over_head");
+                }
+            }
+            yield return WaitFor(() => DMWaitingRoom.Instance.CanStart, 10f);
             // The client sees its own doll a moment after the host spawns it: let it log its waiting room check first.
             yield return new WaitForSeconds(2f);
             Check(DMRoomFlow.EnterWorkshop(), "host_opens_workshop");
@@ -235,7 +242,7 @@ namespace DreamMovers
             yield return WaitFor(() => net.ConnectedClientsIds.Count == 1, 20f);
             Check(DMGameState.Instance.Players.Count == 1, "client_dropped_out");
             yield return WaitFor(() => DMWaitingRoom.Instance.CanStart && DMGameState.Instance.Players.Count == 2 && RemoteDoll != null, 30f);
-            Check(DMGameState.Instance.Players.Count == 2 && DMGameState.Instance.EveryoneReady, "client_came_back_ready");
+            Check(DMGameState.Instance.Players.Count == 2, "client_came_back");
             yield return new WaitForSeconds(4f);
             if (DMArgs.Has("dmkick") && RemoteDoll != null)
             {
@@ -257,35 +264,17 @@ namespace DreamMovers
             NetworkManager net = NetworkManager.Singleton;
             yield return WaitFor(() => net.IsConnectedClient && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 90f);
             Check(net.IsConnectedClient && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, "client_joined_in_waiting_room");
-            yield return WaitFor(() => DMCharacterSelect.IsChoosing && DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect, 20f);
-            Check(DMCharacterSelect.IsChoosing && DMOutGameUI.Instance.Current == DMOutGameScreen.CharacterSelect, "client_sees_character_select");
-            // The screen asks for the character this profile picked last time when it opens: let that answer arrive first.
-            yield return new WaitForSeconds(1.5f);
-            DMGameState characters = DMGameState.Instance;
-            int hostCharacter = characters.CharacterOf(NetworkManager.ServerClientId);
-            int mine = DMCharacterSelect.Current;
-            Check(DMCharacters.IsValid(mine) && mine != hostCharacter, "client_got_a_free_character", $"mine {mine}, host {hostCharacter}");
-            // Ask the server for the host's character directly (the screen would not even send it): it must say no.
-            characters.PickCharacterRpc((byte)hostCharacter);
-            yield return new WaitForSeconds(1.5f);
-            Check(DMCharacterSelect.Current == mine && characters.CharacterOf(NetworkManager.ServerClientId) == hostCharacter, "server_refuses_taken_character",
-                $"mine {DMCharacterSelect.Current}, host {characters.CharacterOf(NetworkManager.ServerClientId)}");
-            DMCharacterSelect.Step(1);
-            yield return WaitFor(() => DMCharacterSelect.Current != mine, 5f);
-            int picked = DMCharacterSelect.Current;
-            Check(picked != mine && picked != hostCharacter, "client_picks_next_free_character", $"from {mine} to {picked}, host {hostCharacter}");
-            DMCharacterSelect.Confirm();
-            yield return WaitFor(() => !DMCharacterSelect.IsChoosing && DMOutGameUI.Instance.Current == DMOutGameScreen.None, 10f);
-            Check(!DMCharacterSelect.IsChoosing && DMOutGameUI.Instance.Current == DMOutGameScreen.None, "client_ready_closes_select");
-            // Clothes change in the waiting room; the character does not, even asked for directly.
-            Check(DMCharacterSelect.CanChangeOutfit, "client_can_change_outfit");
-            DMCharacterSelect.ChangeOutfit(2, 1);
-            int other = DMCharacters.NextFree(picked, 1, c => characters.OwnerOf(c) != DMGameState.NoOwner);
-            characters.PickCharacterRpc((byte)other);
-            yield return WaitFor(() => DMCharacterSelect.TryGetLocal(out DMPlayerEntry dressed) && dressed.Outfit == 2 && dressed.Hat == 1, 10f);
-            bool dressedOk = DMCharacterSelect.TryGetLocal(out DMPlayerEntry wears) && wears.Outfit == 2 && wears.Hat == 1;
-            Check(dressedOk, "client_outfit_changed", $"outfit {wears.Outfit}, hat {wears.Hat}");
-            Check(DMCharacterSelect.Current == picked, "no_character_change_after_ready", $"have {DMCharacterSelect.Current}, picked {picked}, asked {other}");
+            // The player list may come in a moment after the doll.
+            bool listedAtOnce = DMMyLook.TryGetLocal(out _);
+            yield return WaitFor(() => DMMyLook.TryGetLocal(out _), 10f);
+            DMMyLook.TryGetLocal(out DMPlayerEntry me);
+            DMGameState.Instance.TryGetPlayer(NetworkManager.ServerClientId, out DMPlayerEntry host);
+            Check(me.Look.Equals(FirstLook) && host.Look.Equals(FirstLook), "both_came_in_the_same_clothes", $"me {me.Look}, host {host.Look}, listed at once {listedAtOnce}");
+            yield return WaitFor(() => DMMyLook.CanChange, 10f);
+            DMMyLook.Wear(ClientLook);
+            DMMyLook.Rename(ClientName);
+            yield return WaitFor(() => Wears(net.LocalClientId, ClientLook, ClientName), 10f);
+            Check(Wears(net.LocalClientId, ClientLook, ClientName), "client_changed_clothes_and_name");
             yield return WaitFor(() => DMRoomFlow.InWorkshop && DMDoll.Local != null && DMWorkshop.Instance != null && DMWorkshop.Instance.Money == WorkshopMoney, 60f);
             DMWorkshop workshop = DMWorkshop.Instance;
             Check(DMRoomFlow.InWorkshop && workshop.Money == WorkshopMoney && workshop.Offers.Count >= 2, "client_sees_workshop", $"money {workshop.Money}, {workshop.Offers.Count} quests");
@@ -343,8 +332,8 @@ namespace DreamMovers
             Check(DMRoomFlow.InWorkshop && DMDoll.Local != null, "client_back_in_workshop");
             yield return new WaitForSeconds(2f);
             yield return ComeBack(true);
-            Check(DMCharacterSelect.TryGetLocal(out DMPlayerEntry again) && again.Ready && again.Character == picked && again.Outfit == 2 && again.Hat == 1,
-                "back_with_same_character_and_clothes", $"character {again.Character}, outfit {again.Outfit}, hat {again.Hat}");
+            Check(DMMyLook.TryGetLocal(out DMPlayerEntry again) && again.Look.Equals(ClientLook) && again.Name.ToString() == ClientName,
+                "back_in_the_same_clothes", $"{again.Look} {again.Name}");
             if (DMArgs.Has("dmkick"))
             {
                 yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
@@ -365,7 +354,7 @@ namespace DreamMovers
             yield return WaitFor(() => !DMSession.InRoom, 15f);
             yield return new WaitForSeconds(1f);
             DMSession.Join("127.0.0.1");
-            yield return WaitFor(() => welcome ? DMDoll.Local != null && DMCharacterSelect.TryGetLocal(out _) : DMSession.LastLeaveReason != null, 30f);
+            yield return WaitFor(() => welcome ? DMDoll.Local != null && DMMyLook.TryGetLocal(out _) : DMSession.LastLeaveReason != null, 30f);
             yield return new WaitForSeconds(1f);
         }
     }

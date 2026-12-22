@@ -9,3 +9,7 @@
 .room-count { font-size: var(--dm-size-small); color: var(--dm-label); background-color: var(--dm-shade); padding: 2px 12px; border-radius: 6px; }
 .notice { position: absolute; right: 24px; top: 24px; padding: 6px 14px; border-radius: 8px; background-color: var(--dm-shade); }
 .notice-text { font-size: var(--dm-size-body); color: var(--dm-label); }
+/* 친구 머리 위 이름 (DMNameTags) */
+.name-tags { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.name-tag-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.name-tag { position: absolute; translate: -50% -100%; font-size: var(--dm-size-body); color: var(--dm-label); background-color: var(--dm-shade); padding: 1px 10px; border-radius: 6px; -unity-font-style: bold; }

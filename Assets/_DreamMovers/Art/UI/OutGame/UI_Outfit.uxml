@@ -2,22 +2,28 @@
     <Style src="UI_OutGame.uss" />
     <ui:VisualElement name="outfit-screen" class="screen outfit-screen" picking-mode="Ignore">
         <ui:VisualElement class="panel outfit-panel">
-            <ui:Label text="옷 갈아입기" class="heading" />
-            <ui:Label name="outfit-character" class="body" />
-            <ui:VisualElement class="outfit-row">
-                <ui:Label text="옷 색" class="outfit-label" />
-                <ui:Button name="outfit-prev" text="&lt;" class="button--small outfit-arrow" />
-                <ui:Label name="outfit-name" class="outfit-value" />
-                <ui:Button name="outfit-next" text="&gt;" class="button--small outfit-arrow" />
+            <ui:Label text="옷장" class="heading" />
+            <ui:VisualElement name="costume-row" class="outfit-row">
+                <ui:Label text="동물 옷" class="outfit-label" />
+                <ui:Button name="costume-prev" text="&lt;" class="button--small outfit-arrow" />
+                <ui:Label name="costume-name" class="outfit-value" />
+                <ui:Button name="costume-next" text="&gt;" class="button--small outfit-arrow" />
             </ui:VisualElement>
-            <ui:VisualElement class="outfit-row">
+            <ui:VisualElement name="color-row" class="outfit-row">
+                <ui:Label text="색" class="outfit-label" />
+                <ui:Button name="color-prev" text="&lt;" class="button--small outfit-arrow" />
+                <ui:Label name="color-name" class="outfit-value" />
+                <ui:Button name="color-next" text="&gt;" class="button--small outfit-arrow" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hat-row" class="outfit-row">
                 <ui:Label text="모자" class="outfit-label" />
                 <ui:Button name="hat-prev" text="&lt;" class="button--small outfit-arrow" />
                 <ui:Label name="hat-name" class="outfit-value" />
                 <ui:Button name="hat-next" text="&gt;" class="button--small outfit-arrow" />
             </ui:VisualElement>
-            <ui:Label text="A · D: 옷 색   W · S: 모자   Enter · Esc: 닫기" class="hint" />
-            <ui:Label text="캐릭터는 방에 들어올 때만 고를 수 있습니다." class="hint" />
+            <ui:TextField name="doll-name" label="이름" max-length="12" class="field outfit-field" />
+            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Enter · Esc: 닫기" class="hint" />
+            <ui:Label text="친구와 똑같이 입어도 됩니다. 이름은 머리 위에 보입니다." class="hint" />
             <ui:Button name="outfit-done" text="다 입었어요" class="button" />
         </ui:VisualElement>
         <ui:VisualElement name="outfit-fade" class="outfit-fade" picking-mode="Ignore" />

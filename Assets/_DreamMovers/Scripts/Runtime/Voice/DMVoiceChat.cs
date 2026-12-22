@@ -139,7 +139,7 @@ namespace DreamMovers
                     {
                         DMControls.Talk.Enable();
                     }
-                    return DMControls.Talk.IsPressed();
+                    return DMControls.Talk.IsPressed() && !DMOutGameUI.IsTyping;
                 default:
                     return false;
             }

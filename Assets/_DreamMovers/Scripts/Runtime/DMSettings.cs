@@ -58,11 +58,9 @@ namespace DreamMovers
         // Language and profile.
         public string language = "ko";
         public string nickname = string.Empty;
-        /// <summary>The character picked last time (asked for again in the next room if free; -1 = none yet).</summary>
-        public int character = -1;
-        /// <summary>The clothes worn last time (color set and hat; -1 = none yet).</summary>
-        public int outfit = -1;
-        public int hat = -1;
+        /// <summary>The clothes worn last time; only counts once <see cref="lookPicked"/>.</summary>
+        public DMLook look;
+        public bool lookPicked;
         public string lastAddress = "127.0.0.1";
 
         static DMSettings current;
@@ -163,16 +161,15 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Back to the defaults, keeping the profile (nickname, last address, character and clothes).</summary>
+        /// <summary>Back to the defaults, keeping the profile (nickname, last address and clothes).</summary>
         public void ResetOptions()
         {
             var defaults = new DMSettings
             {
                 nickname = nickname,
                 lastAddress = lastAddress,
-                character = character,
-                outfit = outfit,
-                hat = hat,
+                look = look,
+                lookPicked = lookPicked,
                 voicePeople = voicePeople
             };
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(defaults), this);
@@ -259,6 +256,23 @@ namespace DreamMovers
                 Save();
             }
             return nickname;
+        }
+
+        /// <summary>The saved clothes, or any at random the first time (and when the saved ones are gone from the game).</summary>
+        public DMLook EnsureLook()
+        {
+            if (!lookPicked || !DMWardrobeData.Current.Has(look))
+            {
+                SetLook(DMWardrobeData.Current.Random());
+                Save();
+            }
+            return look;
+        }
+
+        public void SetLook(DMLook picked)
+        {
+            look = picked;
+            lookPicked = true;
         }
 
         public void Apply()

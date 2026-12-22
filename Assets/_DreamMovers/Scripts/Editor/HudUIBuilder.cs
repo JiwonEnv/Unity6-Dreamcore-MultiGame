@@ -23,7 +23,7 @@ namespace DreamMovers.Editor
             return view;
         }
 
-        /// <summary>Who is speaking and the connection notice, over the HUD and under the menus.</summary>
+        /// <summary>Who is speaking, the connection notice and the names over heads, over the HUD and under the menus.</summary>
         public static void AddFriendsTo(Transform parent)
         {
             var ui = new GameObject("FriendsUI");
@@ -33,6 +33,7 @@ namespace DreamMovers.Editor
             document.visualTreeAsset = Layout("UI_Friends.uxml");
             document.sortingOrder = -5f;
             ui.AddComponent<DMFriendsHud>();
+            ui.AddComponent<DMNameTags>();
         }
 
         static VisualTreeAsset Layout(string file)

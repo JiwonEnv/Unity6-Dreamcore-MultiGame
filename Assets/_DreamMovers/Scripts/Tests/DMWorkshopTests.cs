@@ -294,11 +294,7 @@ namespace DreamMovers.Tests
             yield return SceneManager.LoadSceneAsync("Assets/_DreamMovers/Scenes/Workshop.unity", LoadSceneMode.Single);
             yield return null;
             NetworkManager.Singleton.StartHost();
-            yield return Until(() =>
-            {
-                DMCharacterSelect.Confirm();
-                return DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null;
-            }, 30f, "the workshop opens");
+            yield return Until(() => DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 30f, "the workshop opens");
             yield return null;
             DMWorkshop workshop = DMWorkshop.Instance;
             DMStationScreens screens = DMStationScreens.Instance;

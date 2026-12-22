@@ -29,7 +29,7 @@ namespace DreamMovers
             Directory.CreateDirectory(path);
             // Its window may be behind others; Netcode only turns this on once a room is open.
             Application.runInBackground = true;
-            // Keep the character it confirms out of the player's own settings.
+            // Keep the clothes it picks out of the player's own settings.
             DMSettings.PathOverride = Path.Combine(path, "settings_playthrough.json");
             DMSettings.Reload();
             var player = new GameObject("DM Playthrough").AddComponent<DMPlaythrough>();
@@ -109,11 +109,7 @@ namespace DreamMovers
 
         IEnumerator EnterWorkshop()
         {
-            yield return WaitFor(() =>
-            {
-                DMCharacterSelect.Confirm();
-                return DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null;
-            }, 60f);
+            yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 60f);
             Check(DMDoll.Local != null, "waiting_room");
             if (DMDoll.Local == null)
             {

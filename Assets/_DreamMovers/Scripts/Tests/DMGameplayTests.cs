@@ -71,7 +71,7 @@ namespace DreamMovers.Tests
         [SetUp]
         public void UseTestSettings()
         {
-            // The waiting room part confirms a character, which saves settings: keep that out of the real file.
+            // The waiting room picks clothes the first time, which saves settings: keep that out of the real file.
             settingsPath = System.IO.Path.Combine(Application.temporaryCachePath, $"dm_settings_gameplay_{System.Guid.NewGuid():N}.json");
             DMSettings.PathOverride = settingsPath;
             DMSettings.Reload();
@@ -371,8 +371,6 @@ namespace DreamMovers.Tests
             waited = 0f;
             while (!(DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null) && waited < 40f)
             {
-                // The first time in the waiting room the character select is up: take the character given.
-                DMCharacterSelect.Confirm();
                 yield return null;
                 waited += Time.deltaTime;
             }
