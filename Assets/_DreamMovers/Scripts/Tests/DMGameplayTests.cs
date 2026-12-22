@@ -386,14 +386,21 @@ namespace DreamMovers.Tests
                 DMDoll.Local.ServerInteract();
             }
             waited = 0f;
+            while (!(DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null) && waited < 40f)
+            {
+                yield return null;
+                waited += Time.deltaTime;
+            }
+            Check(DMRoomFlow.InWorkshop && DMWorkshop.Instance.Depart(0), "quest_from_workshop");
+            waited = 0f;
             while ((State == null || State.RoundState != DMRoundState.Playing || DMDoll.Local == null) && waited < 60f)
             {
                 yield return null;
                 waited += Time.deltaTime;
             }
             Check(SceneManager.GetActiveScene().name == DMSession.GameScene && State != null && State.RoundState == DMRoundState.Playing && DMDoll.Local != null,
-                "next_dream_from_waiting_room", $"scene {SceneManager.GetActiveScene().name}, state {(State != null ? State.RoundState.ToString() : "none")}");
-            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall)) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
+                "next_dream_from_workshop", $"scene {SceneManager.GetActiveScene().name}, state {(State != null ? State.RoundState.ToString() : "none")}");
+            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall) && !(v is DMMop)) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
                 $"collected {(State != null ? State.CollectedValue : -1)}, antiques {DMValuable.All.Count}");
 
             Check(errors.Count == 0, "no_errors_logged", string.Join(" | ", errors.Take(5)));

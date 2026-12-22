@@ -346,10 +346,14 @@ namespace DreamMovers.Tests
                 Assert.AreEqual(DMRoundState.Waiting, DMGameState.Instance.RoundState);
                 Assert.IsTrue(DMRoomFlow.InWaitingRoom, "players may come in now");
 
-                // The host starts the dream as its interact key does.
+                // The host's interact key opens the workshop; the dream starts from its quest board.
                 DMDoll.Local.ServerInteract();
-                Assert.IsTrue(DMRoomFlow.IsChangingScene, "into the dream");
+                Assert.IsTrue(DMRoomFlow.GoingToWorkshop, "to the workshop");
                 Assert.IsFalse(DMRoomFlow.InWaitingRoom, "nobody comes in during the change");
+                yield return WaitFor(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 30f);
+                Assert.IsTrue(DMRoomFlow.InWorkshop && DMRoomFlow.InWaitingRoom, "in the workshop, where players may come in, too");
+                Assert.IsTrue(DMWorkshop.Instance.Depart(0), "off to the first quest");
+                Assert.IsTrue(DMRoomFlow.GoingToDream, "into the dream");
                 yield return WaitFor(() => SceneManager.GetActiveScene().name == DMSession.GameScene && DMGameMode.Instance != null, 30f);
                 Assert.AreEqual(DMSession.GameScene, SceneManager.GetActiveScene().name);
                 ui = DMOutGameUI.Instance;
