@@ -13,6 +13,7 @@ namespace DreamMovers
         Label merchant;
         Label payment;
         DMWorkshopStatus shown;
+        string merchantTime;
         bool filled;
 
         void Awake()
@@ -37,16 +38,22 @@ namespace DreamMovers
             {
                 root.style.display = display;
             }
-            if (!visible || (filled && shown.Equals(workshop.Status)))
+            if (!visible || (filled && shown.Equals(workshop.Status) && merchantTime == workshop.MerchantTime))
             {
                 return;
             }
+            if (filled && shown.MerchantHere != workshop.Status.MerchantHere)
+            {
+                DMHud.ShowMessage(shown.MerchantHere ? "골동품상이 떠났다" : "골동품상이 창밖에 왔다");
+            }
             filled = true;
             shown = workshop.Status;
+            merchantTime = workshop.MerchantTime;
             money.text = workshop.Rules.Money(shown.Money);
             reputation.text = $"평판 {shown.Reputation} · {shown.RoundsPlayed}판";
-            merchant.text = shown.MerchantHere ? "골동품상이 창밖에 와 있다" : $"골동품상 {shown.RoundsToMerchant}판 뒤";
-            payment.text = shown.Bill > 0 ? $"{(shown.PaymentDay ? "납부일" : "밀린 수선비")}: {workshop.Rules.Money(shown.Bill)}"
+            merchant.text = shown.MerchantHere ? $"골동품상이 창밖에 와 있다 {merchantTime}".TrimEnd()
+                : shown.MerchantOnHisWay ? $"골동품상 도착까지 {merchantTime}" : $"골동품상 {shown.RoundsToMerchant}판 뒤";
+            payment.text = shown.Bill > 0 ? $"납부일: {workshop.Rules.Money(shown.Bill)}"
                 : $"납부일 {shown.RoundsToPayment}판 뒤 · {workshop.Rules.Money(shown.NextPayment)}";
             payment.EnableInClassList("workshop-line--due", shown.Bill > 0);
         }

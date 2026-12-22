@@ -25,6 +25,7 @@
             <dm:DMStitchBorder class="dm-stitch counter-inner">
                 <ui:VisualElement class="head">
                     <ui:Label text="꿈 마차 골동품상" class="head-title" />
+                    <ui:Label name="time-left" class="time-left" />
                     <ui:VisualElement class="money-row">
                         <ui:VisualElement class="coin" />
                         <ui:Label name="money" text="0" class="money" />

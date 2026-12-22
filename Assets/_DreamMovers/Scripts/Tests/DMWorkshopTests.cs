@@ -88,10 +88,10 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1000, first.LootValue);
             Assert.AreEqual(1500, book.Save.money, "the quest pays at once, the loot does not");
             Assert.AreEqual(10, book.Save.reputation);
-            Assert.IsFalse(first.MerchantHere);
+            Assert.IsFalse(first.MerchantDay);
             Assert.IsFalse(book.Sell(new[] { book.Save.items[0].id }), "nobody at the window");
 
-            Assert.IsTrue(book.FinishRound(true, Loot(200), quest).MerchantHere);
+            Assert.IsTrue(book.FinishRound(true, Loot(200), quest).MerchantDay);
             Assert.AreEqual(3, book.Save.items.Select(i => i.id).Distinct().Count(), "every item has its own id");
             int[] ids = { book.Save.items[0].id, book.Save.items[2].id };
             Assert.IsFalse(book.Sell(new[] { ids[0], 999 }), "one is missing: nothing is sold");
@@ -115,7 +115,7 @@ namespace DreamMovers.Tests
         }
 
         [Test]
-        public void FeeThatCannotBePaidEndsTheRunUnlessSellingCoversIt()
+        public void WhatCannotBePaidEndsTheRunEvenWithTheMerchantHere()
         {
             DMWorkshopBook broke = NewBook();
             broke.Save.money = 100;
@@ -125,13 +125,51 @@ namespace DreamMovers.Tests
             saved.FinishRound(true, Loot(900), null);
             saved.Save.money = 100;
             DMRoundSettlement second = saved.FinishRound(false, Loot(), quest);
-            Assert.AreEqual(DMGameOverReason.None, second.GameOver, "the merchant is here and the stock covers it");
-            Assert.AreEqual(800, second.Bill);
-            Assert.IsFalse(saved.PayBill());
-            Assert.IsTrue(saved.Sell(saved.Save.items.Select(i => i.id).ToList()));
-            Assert.IsTrue(saved.PayBill());
-            Assert.AreEqual(200, saved.Save.money);
-            Assert.AreEqual(0, saved.Save.paymentsMade, "a fee is not a payment day");
+            Assert.IsTrue(saved.MerchantHere);
+            Assert.AreEqual(DMGameOverReason.RepairFee, second.GameOver, "unsold stock does not count");
+        }
+
+        [Test]
+        public void MerchantComesAndGoesByTheClock()
+        {
+            rules.merchantArrivesAt = 30f;
+            rules.merchantLeavesAt = 90f;
+            DMWorkshopBook book = NewBook();
+            book.FinishRound(true, Loot(500), null);
+            Assert.IsFalse(book.PassTime(40f), "not his round");
+            Assert.IsFalse(book.MerchantHere || book.MerchantOnHisWay);
+            book.FinishRound(true, Loot(), null);
+            int[] all = { book.Save.items[0].id };
+            Assert.IsFalse(book.PassTime(20f));
+            Assert.IsTrue(book.MerchantOnHisWay);
+            Assert.AreEqual(10f, book.MerchantSeconds, 0.01f, "until he comes");
+            Assert.IsFalse(book.Sell(all), "the window is still empty");
+            Assert.IsTrue(book.PassTime(10f), "he comes");
+            Assert.AreEqual(60f, book.MerchantSeconds, 0.01f, "until he goes");
+            Assert.IsFalse(book.PassTime(59f));
+            Assert.IsTrue(book.MerchantHere);
+            Assert.IsTrue(book.PassTime(2f), "his time is up");
+            Assert.IsFalse(book.MerchantOnHisWay);
+            Assert.IsFalse(book.Sell(all), "too late to sell");
+
+            rules.merchantArrivesAt = 0f;
+            rules.merchantLeavesAt = 0f;
+            DMWorkshopBook patient = NewBook();
+            patient.FinishRound(true, Loot(500), null);
+            patient.FinishRound(true, Loot(), null);
+            Assert.IsFalse(patient.PassTime(10000f), "0: in no hurry");
+            Assert.IsTrue(patient.MerchantHere);
+        }
+
+        [Test]
+        public void MerchantLeavesWhenNothingIsTraded()
+        {
+            DMWorkshopBook book = NewBook();
+            book.FinishRound(true, Loot(500), null);
+            Assert.IsTrue(book.FinishRound(true, Loot(), null).MerchantDay);
+            book.Save.money = 5000;
+            Assert.IsFalse(book.FinishRound(true, Loot(), null).MerchantDay);
+            Assert.AreEqual(1, book.Save.items.Count, "the stock waits for the next visit");
         }
 
         [Test]
@@ -154,7 +192,7 @@ namespace DreamMovers.Tests
             DMWorkshopBook poor = NewBook();
             poor.FinishRound(true, Loot(9000), null);
             poor.FinishRound(true, Loot(), null);
-            Assert.AreEqual(DMGameOverReason.Payment, poor.FinishRound(true, Loot(), null).GameOver, "unsold stock does not count without the merchant");
+            Assert.AreEqual(DMGameOverReason.Payment, poor.FinishRound(true, Loot(), null).GameOver, "unsold stock does not count");
         }
 
         [Test]
@@ -273,7 +311,8 @@ namespace DreamMovers.Tests
 
             // Bring two antiques, let the merchant come and a bill lie there.
             workshop.DebugBook.FinishRound(true, Loot(4000, 2000), null);
-            workshop.DebugBook.Save.merchantHere = true;
+            workshop.DebugBook.Save.merchantDay = true;
+            workshop.DebugBook.Save.workshopSeconds = workshop.Rules.merchantArrivesAt;
             workshop.DebugBook.Save.bill = 3000;
             workshop.DebugCommit();
             yield return null;
@@ -290,6 +329,26 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, workshop.Items.Count);
             screens.Close();
             Assert.IsFalse(DMOutGameUI.BlocksGameInput);
+
+            // Time stands still in a solo pause, then runs out with the window open: it closes by itself.
+            System.Reflection.PropertyInfo solo = typeof(DMSession).GetProperty(nameof(DMSession.IsSolo));
+            bool wasSolo = DMSession.IsSolo;
+            solo.SetValue(null, true);
+            DMOutGameUI.Instance.OpenPause();
+            yield return null;
+            yield return null;
+            float clock = workshop.DebugBook.Save.workshopSeconds;
+            Assert.Greater(clock, workshop.Rules.merchantArrivesAt, "the clock runs in the workshop");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.AreEqual(clock, workshop.DebugBook.Save.workshopSeconds, "but not while paused alone");
+            DMOutGameUI.Instance.Resume();
+            solo.SetValue(null, wasSolo);
+            yield return null;
+            yield return Use(DMStationKind.Merchant);
+            Assert.IsTrue(screens.Merchant.IsOpen);
+            workshop.DebugBook.Save.workshopSeconds = workshop.Rules.merchantLeavesAt - 0.1f;
+            yield return Until(() => !screens.Merchant.IsOpen, 5f, "the window closes when he leaves");
+            Assert.IsFalse(workshop.Status.MerchantHere);
 
             yield return Use(DMStationKind.Ledger);
             Assert.IsTrue(screens.Panel.Cards[0].Enabled);
@@ -342,7 +401,8 @@ namespace DreamMovers.Tests
             item.Body.position = DMExtractionZone.Instance.transform.position;
             item.transform.position = item.Body.position;
             yield return Until(() => DMGameState.Instance.CollectedValue > 0, 5f, "it is banked");
-            int before = workshop.Money;
+            workshop.DebugBook.Save.money = 5000;
+            int before = 5000;
             DMGameState.Instance.DebugDrainStability(DMGameState.Instance.RemainingSeconds);
             yield return Until(() => workshop.LastRound.IsSet, 5f, "the round is settled");
             Assert.IsFalse(workshop.LastRound.Success);
@@ -352,7 +412,7 @@ namespace DreamMovers.Tests
             yield return null;
             Assert.IsTrue(DMResultView.IsShowing);
             int fee = workshop.Rules.repairFee;
-            Assert.AreEqual(before >= fee ? before - fee : before, workshop.Money);
+            Assert.AreEqual(before - fee, workshop.Money);
             yield return Until(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 40f, "back in the workshop");
 
             // Not a coin left and another failure: the run is over, everyone back to the waiting room.

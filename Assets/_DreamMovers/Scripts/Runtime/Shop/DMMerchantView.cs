@@ -29,6 +29,7 @@ namespace DreamMovers
         Label money;
         Label total;
         Label count;
+        Label timeLeft;
         Button sell;
         Button selectAll;
 
@@ -48,6 +49,7 @@ namespace DreamMovers
             money = root.Q<Label>("money");
             total = root.Q<Label>("total");
             count = root.Q<Label>("count");
+            timeLeft = root.Q<Label>("time-left");
             sell = root.Q<Button>("sell");
             selectAll = root.Q<Button>("select-all");
             sell.clicked += () => SellSelected();
@@ -81,6 +83,15 @@ namespace DreamMovers
             Unhook();
             root.style.display = DisplayStyle.None;
             Closed?.Invoke();
+        }
+
+        /// <summary>How long the merchant still waits; empty for no hurry.</summary>
+        public void ShowTimeLeft(string text)
+        {
+            if (timeLeft != null && timeLeft.text != text)
+            {
+                timeLeft.text = text;
+            }
         }
 
         void Unhook()

@@ -16,6 +16,8 @@ namespace DreamMovers
         public int Bill;
         public bool PaymentDay;
         public bool MerchantHere;
+        /// <summary>He comes on this visit to the workshop, but is not here yet.</summary>
+        public bool MerchantOnHisWay;
         public int NextPayment;
         public int RoundsToPayment;
         public int RoundsToMerchant;
@@ -30,6 +32,7 @@ namespace DreamMovers
             serializer.SerializeValue(ref Bill);
             serializer.SerializeValue(ref PaymentDay);
             serializer.SerializeValue(ref MerchantHere);
+            serializer.SerializeValue(ref MerchantOnHisWay);
             serializer.SerializeValue(ref NextPayment);
             serializer.SerializeValue(ref RoundsToPayment);
             serializer.SerializeValue(ref RoundsToMerchant);
@@ -37,7 +40,7 @@ namespace DreamMovers
 
         public bool Equals(DMWorkshopStatus other) => Open == other.Open && Started == other.Started && Money == other.Money
             && Reputation == other.Reputation && RoundsPlayed == other.RoundsPlayed && Bill == other.Bill
-            && PaymentDay == other.PaymentDay && MerchantHere == other.MerchantHere && NextPayment == other.NextPayment
+            && PaymentDay == other.PaymentDay && MerchantHere == other.MerchantHere && MerchantOnHisWay == other.MerchantOnHisWay && NextPayment == other.NextPayment
             && RoundsToPayment == other.RoundsToPayment && RoundsToMerchant == other.RoundsToMerchant;
     }
 }

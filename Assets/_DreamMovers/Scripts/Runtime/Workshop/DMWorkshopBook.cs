@@ -27,8 +27,6 @@ namespace DreamMovers
             Save = new DMWorkshopSave { started = true, money = rules.startMoney };
         }
 
-        public int StockPrice => Save.items.Sum(item => rules.PriceOf(item.ToMerchantItem()));
-
         public int LevelOf(DMFacilityData facility)
         {
             DMSavedFacility saved = facility != null ? Save.facilities.Find(f => f.key == facility.name) : null;
@@ -38,12 +36,13 @@ namespace DreamMovers
         /// <summary>
         /// A dream is over. Success: the loot goes into the storage and the quest pays. Failure: the loot is gone and the
         /// dolls have to be sewn up. Then the calendar moves on: the merchant may come, a payment may be due. What cannot be
-        /// paid, not even by selling everything to a merchant who is here, ends the run; the caller starts it over.
+        /// paid right then ends the run, and the caller starts it over. The merchant only buys: unsold stock never counts.
         /// </summary>
         public DMRoundSettlement FinishRound(bool success, IReadOnlyList<DMStoredItem> loot, DMQuestData quest)
         {
             Save.roundsPlayed++;
-            Save.merchantHere = Save.roundsPlayed % rules.merchantEveryRounds == 0;
+            Save.merchantDay = Save.roundsPlayed % rules.merchantEveryRounds == 0;
+            Save.workshopSeconds = 0f;
             Save.paymentDay = false;
             int reputationBefore = Save.reputation;
             var result = new DMRoundSettlement
@@ -52,7 +51,7 @@ namespace DreamMovers
                 Success = success,
                 LootCount = loot.Count,
                 LootValue = loot.Sum(item => item.remaining),
-                MerchantHere = Save.merchantHere
+                MerchantDay = Save.merchantDay
             };
             if (success)
             {
@@ -81,21 +80,16 @@ namespace DreamMovers
                 }
                 else
                 {
-                    Save.bill += rules.repairFee;
+                    result.GameOver = DMGameOverReason.RepairFee;
                 }
             }
             result.ReputationChange = Save.reputation - reputationBefore;
 
-            int means = Save.money + (Save.merchantHere ? StockPrice : 0);
-            if (Save.bill > means)
-            {
-                result.GameOver = DMGameOverReason.RepairFee;
-            }
             if (Save.roundsPlayed % rules.paymentEveryRounds == 0)
             {
                 Save.paymentDay = true;
-                Save.bill += rules.PaymentAmount(Save.paymentsMade);
-                if (result.GameOver == DMGameOverReason.None && Save.bill > means)
+                Save.bill = rules.PaymentAmount(Save.paymentsMade);
+                if (result.GameOver == DMGameOverReason.None && Save.bill > Save.money)
                 {
                     result.GameOver = DMGameOverReason.Payment;
                 }
@@ -106,10 +100,28 @@ namespace DreamMovers
             return result;
         }
 
+        bool MerchantArrived => Save.merchantDay && Save.workshopSeconds >= rules.merchantArrivesAt;
+        bool MerchantLeft => rules.merchantLeavesAt > 0f && Save.workshopSeconds >= rules.merchantLeavesAt;
+        public bool MerchantHere => MerchantArrived && !MerchantLeft;
+        /// <summary>He comes on this visit, but is not here yet.</summary>
+        public bool MerchantOnHisWay => Save.merchantDay && !MerchantArrived;
+
+        /// <summary>Until he comes, or while he is here until he goes. 0 when there is nothing to wait for.</summary>
+        public float MerchantSeconds => MerchantOnHisWay ? rules.merchantArrivesAt - Save.workshopSeconds
+            : MerchantHere && rules.merchantLeavesAt > 0f ? rules.merchantLeavesAt - Save.workshopSeconds : 0f;
+
+        /// <summary>Time goes by in the workshop. True when the merchant just came or went.</summary>
+        public bool PassTime(float seconds)
+        {
+            bool before = MerchantHere;
+            Save.workshopSeconds += seconds;
+            return MerchantHere != before;
+        }
+
         /// <summary>Sells all of these to the merchant, or nothing when one is not there (sold a moment ago by a friend).</summary>
         public bool Sell(IReadOnlyList<int> ids)
         {
-            if (!Save.merchantHere || ids == null || ids.Count == 0)
+            if (!MerchantHere || ids == null || ids.Count == 0)
             {
                 return false;
             }
@@ -132,11 +144,8 @@ namespace DreamMovers
             }
             Save.money -= Save.bill;
             Save.bill = 0;
-            if (Save.paymentDay)
-            {
-                Save.paymentDay = false;
-                Save.paymentsMade++;
-            }
+            Save.paymentDay = false;
+            Save.paymentsMade++;
             return true;
         }
 
@@ -176,7 +185,8 @@ namespace DreamMovers
             RoundsPlayed = Save.roundsPlayed,
             Bill = Save.bill,
             PaymentDay = Save.paymentDay,
-            MerchantHere = Save.merchantHere,
+            MerchantHere = MerchantHere,
+            MerchantOnHisWay = MerchantOnHisWay,
             // On the day itself the bill says what is due; this is the one after.
             NextPayment = rules.PaymentAmount(Save.paymentsMade + (Save.paymentDay ? 1 : 0)),
             RoundsToPayment = RoundsUntil(rules.paymentEveryRounds, Save.roundsPlayed),

@@ -84,14 +84,10 @@ namespace DreamMovers
             {
                 text.AppendLine($"오늘은 납부일: {rules.Money(shown.Bill)}");
             }
-            else if (shown.Bill > 0)
-            {
-                text.AppendLine($"밀린 수선비 {rules.Money(shown.Bill)}");
-            }
             lines.text = text.ToString().TrimEnd();
             footer.text = shown.GameOver == DMGameOverReason.Payment ? "납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다"
                 : over ? "수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다"
-                : shown.MerchantHere ? "골동품상이 창밖에 와 있다. 잠시 후 공방으로 돌아갑니다" : "잠시 후 공방으로 돌아갑니다";
+                : shown.MerchantDay ? "골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다" : "잠시 후 공방으로 돌아갑니다";
         }
     }
 }

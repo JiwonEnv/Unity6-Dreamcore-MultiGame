@@ -20,7 +20,8 @@ namespace DreamMovers
         /// <summary>Still to be paid before the next dream.</summary>
         public int Bill;
         public bool PaymentDay;
-        public bool MerchantHere;
+        /// <summary>The merchant comes by on the visit after this round.</summary>
+        public bool MerchantDay;
 
         public bool IsSet => Round > 0;
 
@@ -37,12 +38,12 @@ namespace DreamMovers
             serializer.SerializeValue(ref Money);
             serializer.SerializeValue(ref Bill);
             serializer.SerializeValue(ref PaymentDay);
-            serializer.SerializeValue(ref MerchantHere);
+            serializer.SerializeValue(ref MerchantDay);
         }
 
         public bool Equals(DMRoundSettlement other) => Round == other.Round && Success == other.Success && GameOver == other.GameOver
             && LootCount == other.LootCount && LootValue == other.LootValue && Reward == other.Reward && RepairFee == other.RepairFee
             && ReputationChange == other.ReputationChange && Money == other.Money && Bill == other.Bill
-            && PaymentDay == other.PaymentDay && MerchantHere == other.MerchantHere;
+            && PaymentDay == other.PaymentDay && MerchantDay == other.MerchantDay;
     }
 }

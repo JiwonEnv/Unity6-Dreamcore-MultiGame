@@ -27,9 +27,9 @@ namespace DreamMovers
                 bool enough = status.Money >= status.Bill;
                 cards.Add(new DMStationCard
                 {
-                    Title = status.PaymentDay ? "오늘은 납부일" : "밀린 수선비",
+                    Title = "오늘은 납부일",
                     Detail = $"{workshop.Rules.Money(status.Bill)}을(를) 내야 다음 꿈으로 갈 수 있다.",
-                    Notes = new[] { enough ? "낼 돈이 있다" : "!돈이 모자라다. 창문에서 회수품을 팔자" },
+                    Notes = new[] { enough ? "낼 돈이 있다" : "!돈이 모자라다" },
                     Button = "내기",
                     Enabled = enough
                 });

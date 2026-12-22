@@ -53,7 +53,8 @@ namespace DreamMovers
                     }
                     else
                     {
-                        DMHud.ShowMessage($"창밖이 비어 있다. 골동품상은 {current.Status.RoundsToMerchant}판 뒤에 온다");
+                        DMHud.ShowMessage(current.Status.MerchantOnHisWay ? $"창밖이 비어 있다. 골동품상은 {current.MerchantTime} 뒤에 온다"
+                            : $"창밖이 비어 있다. 골동품상은 {current.Status.RoundsToMerchant}판 뒤에 온다");
                     }
                     break;
                 case DMStationKind.QuestBoard:
@@ -121,6 +122,14 @@ namespace DreamMovers
             if (IsAnyOpen && (DMRoomFlow.IsChangingScene || DMWorkshop.Instance == null))
             {
                 Close();
+            }
+            if (merchant.IsOpen)
+            {
+                merchant.ShowTimeLeft(DMWorkshop.Instance.MerchantTime);
+                if (!DMWorkshop.Instance.Status.MerchantHere)
+                {
+                    Close();
+                }
             }
         }
     }

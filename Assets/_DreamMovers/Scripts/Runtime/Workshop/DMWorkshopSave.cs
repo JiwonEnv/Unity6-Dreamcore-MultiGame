@@ -19,10 +19,13 @@ namespace DreamMovers
         public int reputation;
         public int roundsPlayed;
         public int paymentsMade;
-        /// <summary>What has to be paid before the next dream (a payment day, or a repair fee the money did not cover).</summary>
+        /// <summary>What has to be paid before the next dream (a payment day).</summary>
         public int bill;
         public bool paymentDay;
-        public bool merchantHere;
+        /// <summary>The merchant comes by on this visit to the workshop.</summary>
+        public bool merchantDay;
+        /// <summary>How long this visit to the workshop has lasted: he comes and goes by it.</summary>
+        public float workshopSeconds;
         public int nextItemId = 1;
         public List<DMStoredItem> items = new List<DMStoredItem>();
         public List<DMSavedFacility> facilities = new List<DMSavedFacility>();

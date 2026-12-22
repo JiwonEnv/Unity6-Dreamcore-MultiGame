@@ -53,6 +53,7 @@
 .counter-inner { flex-grow: 1; padding: 22px 28px; }
 .head { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .head-title { font-size: 34px; color: var(--dm-ink); -unity-font-style: bold; }
+.time-left { font-size: 24px; color: var(--dm-warn); -unity-font-style: bold; }
 .money-row { flex-direction: row; align-items: center; }
 .coin { width: 26px; height: 26px; border-radius: 13px; background-color: var(--shop-coin); border-width: 3px; border-color: var(--shop-coin-edge); margin-right: 8px; }
 .money { font-size: 28px; color: var(--dm-ink); -unity-font-style: bold; }

@@ -32,7 +32,8 @@ namespace DreamMovers
                 switch (kind)
                 {
                     case DMStationKind.Merchant:
-                        return status.MerchantHere ? "골동품상과 거래하기" : $"창문 보기 (골동품상은 {status.RoundsToMerchant}판 뒤에 온다)";
+                        return status.MerchantHere ? $"골동품상과 거래하기 {workshop.MerchantTime}".TrimEnd()
+                            : status.MerchantOnHisWay ? $"창문 보기 (골동품상 도착까지 {workshop.MerchantTime})" : $"창문 보기 (골동품상은 {status.RoundsToMerchant}판 뒤에 온다)";
                     case DMStationKind.QuestBoard:
                         return status.Bill > 0 ? "의뢰 보기 (먼저 낼 돈이 있다)" : "의뢰 고르기";
                     case DMStationKind.Ledger:

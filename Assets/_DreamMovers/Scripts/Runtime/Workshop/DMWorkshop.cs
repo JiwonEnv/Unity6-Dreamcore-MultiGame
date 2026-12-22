@@ -19,6 +19,8 @@ namespace DreamMovers
 
         readonly NetworkVariable<DMWorkshopStatus> status = new NetworkVariable<DMWorkshopStatus>();
         readonly NetworkVariable<DMRoundSettlement> lastRound = new NetworkVariable<DMRoundSettlement>();
+        /// <summary>Whole seconds, so it is sent once a second at most.</summary>
+        readonly NetworkVariable<ushort> merchantSeconds = new NetworkVariable<ushort>();
         NetworkList<DMStoredEntry> stock;
         NetworkList<DMQuestOffer> offers;
         /// <summary>One entry per facility in the rules, in their order.</summary>
@@ -38,6 +40,8 @@ namespace DreamMovers
         public DMWorkshopRules Rules => rules;
         public DMWorkshopStatus Status => status.Value;
         public DMRoundSettlement LastRound => lastRound.Value;
+        /// <summary>Until the merchant comes, or while he is here until he goes, as "2:05". Empty when there is nothing to wait for.</summary>
+        public string MerchantTime => merchantSeconds.Value > 0 ? $"{merchantSeconds.Value / 60}:{merchantSeconds.Value % 60:00}" : string.Empty;
         /// <summary>A run is under way: a dream that ends leads to the workshop.</summary>
         public bool IsOpen => status.Value.Open;
         public NetworkList<DMStoredEntry> Stock => stock;
@@ -226,6 +230,26 @@ namespace DreamMovers
             Match(offers, book.Save.offers, offer => new DMQuestOffer { Key = new FixedString64Bytes(offer.quest), Seed = offer.seed });
             Match(levels, rules.facilities, facility => (byte)book.LevelOf(facility));
             status.Value = book.Status(open);
+            ShowMerchantTime();
+        }
+
+        void ShowMerchantTime() => merchantSeconds.Value = (ushort)Mathf.Clamp(Mathf.CeilToInt(book.MerchantSeconds), 0, ushort.MaxValue);
+
+        /// <summary>Server: the merchant's visit runs while everyone is in the workshop (not in a solo pause, where time stands).</summary>
+        void Update()
+        {
+            if (!IsSpawned || !IsServer || !Trading)
+            {
+                return;
+            }
+            if (book.PassTime(Time.deltaTime))
+            {
+                Commit();
+            }
+            else
+            {
+                ShowMerchantTime();
+            }
         }
 
         static void Match<TSaved, TSynced>(NetworkList<TSynced> list, List<TSaved> wanted, Func<TSaved, TSynced> convert)

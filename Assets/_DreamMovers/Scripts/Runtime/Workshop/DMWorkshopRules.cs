@@ -15,6 +15,10 @@ namespace DreamMovers
         [Header("창문 거래인")]
         [Tooltip("몇 판마다 오는지.")]
         [Min(1)] public int merchantEveryRounds = 2;
+        [Tooltip("오는 판에, 공방에 돌아온 뒤 몇 초 뒤에 도착하는지. 0이면 이미 와 있다.")]
+        [Min(0f)] public float merchantArrivesAt = 0f;
+        [Tooltip("공방에 돌아온 뒤 몇 초 뒤에 떠나는지. 거래하지 않았어도 떠난다. 0이면 다음 꿈으로 갈 때까지 머문다.")]
+        [Min(0f)] public float merchantLeavesAt = 180f;
         [Tooltip("값을 매기는 규칙. 다른 규칙 에셋으로 바꿔 끼울 수 있다.")]
         public DMAppraisalRule appraisal;
 
@@ -36,5 +40,13 @@ namespace DreamMovers
         public int PaymentAmount(int paymentsMade) => firstPayment + paymentIncrease * paymentsMade;
         public string Money(int amount) => $"{amount:N0} {currencyName}";
         public int PriceOf(in DMMerchantItem item) => appraisal != null ? appraisal.Appraise(item) : item.RemainingValue;
+
+        void OnValidate()
+        {
+            if (merchantLeavesAt > 0f)
+            {
+                merchantLeavesAt = Mathf.Max(merchantLeavesAt, merchantArrivesAt + 1f);
+            }
+        }
     }
 }

@@ -377,7 +377,7 @@ namespace DreamMovers
                         pauseKeys.text = DMControls.Summary();
                         SetVisible(pauseKeys, false);
                     }
-                    SetText(screens[screen], "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 꿈도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
+                    SetText(screens[screen], "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 시간도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
                     participants?.Refresh();
                     break;
                 case DMOutGameScreen.CharacterSelect:
