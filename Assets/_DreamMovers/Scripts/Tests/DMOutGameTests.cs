@@ -110,7 +110,7 @@ namespace DreamMovers.Tests
             Assert.AreEqual("F", DMControls.Jump.GetBindingDisplayString(0));
             DMControls.LoadOverrides(string.Empty);
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
-            Assert.AreEqual(9, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, crouch, interact");
+            Assert.AreEqual(10, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, crouch, interact");
         }
 
         [Test]

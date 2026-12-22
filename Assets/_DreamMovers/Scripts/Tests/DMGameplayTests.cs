@@ -159,6 +159,8 @@ namespace DreamMovers.Tests
             DMNoise.Heard += OnNoise;
 
             yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single);
+            // The start room is this test's arena for monsters; DMRulesTests covers it being a safe zone.
+            UnityEngine.Object.FindAnyObjectByType<DMSafeZone>().gameObject.SetActive(false);
             yield return null;
 
             // As -plgseed would: the UE5 test seed, every run.
