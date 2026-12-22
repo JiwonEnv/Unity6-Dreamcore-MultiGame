@@ -65,6 +65,8 @@ namespace DreamMovers
             agent.acceleration = 30f;
             agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+            // Safe zones are not for monsters: their paths end at the door.
+            agent.areaMask = DMSafeZone.MonsterAreaMask;
             agent.enabled = false;
 
             var capsule = gameObject.AddComponent<CapsuleCollider>();
@@ -162,7 +164,7 @@ namespace DreamMovers
             {
                 return;
             }
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas) && agent.Warp(hit.position))
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, agent.areaMask) && agent.Warp(hit.position))
             {
                 Debug.LogWarning($"[DreamMovers] {name}: spawn point {transform.position} is off the navmesh, moved {Vector3.Distance(hit.position, transform.position):0.00} m to {hit.position}");
                 return;
@@ -222,10 +224,10 @@ namespace DreamMovers
                 $"to-goal={Vector3.Distance(transform.position, lastMoveGoal):0.00} status={agent.pathStatus}";
         }
 
-        /// <summary>Nearest walkable point to location, or location itself if none is close.</summary>
-        protected static Vector3 ReachablePoint(Vector3 location)
+        /// <summary>Nearest point to location this monster may walk to, or location itself if none is close.</summary>
+        protected Vector3 ReachablePoint(Vector3 location)
         {
-            return NavMesh.SamplePosition(location, out NavMeshHit hit, 2.5f, NavMesh.AllAreas) ? hit.position : location;
+            return NavMesh.SamplePosition(location, out NavMeshHit hit, 2.5f, agent.areaMask) ? hit.position : location;
         }
 
         /// <summary>
@@ -235,7 +237,7 @@ namespace DreamMovers
         /// </summary>
         public bool CanCatch(DMDoll doll)
         {
-            if (doll == null || doll.IsDowned || doll.IsHiding)
+            if (doll == null || doll.IsDowned || doll.IsHiding || DMSafeZone.Contains(doll.Center))
             {
                 return false;
             }

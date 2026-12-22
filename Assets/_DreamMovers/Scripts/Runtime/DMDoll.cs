@@ -307,7 +307,8 @@ namespace DreamMovers
                 GrabPressed = DMControls.Grab.WasPressedThisFrame(),
                 GrabReleased = DMControls.Grab.WasReleasedThisFrame(),
                 HoldDistance = DMControls.HoldDistance.ReadValue<float>(),
-                Interact = DMControls.Interact.WasPressedThisFrame()
+                Interact = DMControls.Interact.WasPressedThisFrame(),
+                Rotate = DMControls.Rotate.IsPressed()
             };
         }
 
@@ -340,9 +341,17 @@ namespace DreamMovers
             }
 
             DMDollInput input = ReadInput();
-            // Look works even while hiding (peeking through the gap).
-            transform.Rotate(0f, input.Look.x, 0f, Space.World);
-            pitch.Value = Mathf.Clamp(pitch.Value - input.Look.y, -85f, 85f);
+            if (input.Rotate && grab.CanRotateHeld)
+            {
+                // The mouse turns the held item; the view stays on it.
+                grab.RotateHeld(input.Look);
+            }
+            else
+            {
+                // Look works even while hiding (peeking through the gap).
+                transform.Rotate(0f, input.Look.x, 0f, Space.World);
+                pitch.Value = Mathf.Clamp(pitch.Value - input.Look.y, -85f, 85f);
+            }
 
             if (input.GrabPressed && !IsHiding)
             {

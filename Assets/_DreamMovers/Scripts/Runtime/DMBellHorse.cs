@@ -94,7 +94,8 @@ namespace DreamMovers
 
         void OnNoise(Vector3 location, float radius, GameObject source)
         {
-            if (ThinkPaused || source == gameObject || !agent.isOnNavMesh || !RoundIsOn)
+            // A sound from a safe zone leads nowhere it may go.
+            if (ThinkPaused || source == gameObject || !agent.isOnNavMesh || !RoundIsOn || DMSafeZone.Contains(location))
             {
                 return;
             }
@@ -171,7 +172,7 @@ namespace DreamMovers
                 return muffled;
             }
             path ??= new UnityEngine.AI.NavMeshPath();
-            if (UnityEngine.AI.NavMesh.CalculatePath(transform.position, ReachablePoint(location), UnityEngine.AI.NavMesh.AllAreas, path)
+            if (UnityEngine.AI.NavMesh.CalculatePath(transform.position, ReachablePoint(location), agent.areaMask, path)
                 && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete)
             {
                 float walk = 0f;

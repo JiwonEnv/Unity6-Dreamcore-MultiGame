@@ -3,7 +3,7 @@
     <ui:VisualElement name="pause-screen" class="screen screen--dim">
         <ui:VisualElement class="panel">
             <ui:Label text="일시정지" class="heading" />
-            <ui:Label text="함께 하는 게임이라 시간은 멈추지 않습니다." class="hint" />
+            <ui:Label name="pause-note" text="함께 하는 게임이라 시간은 멈추지 않습니다." class="hint" />
             <ui:Button name="resume" text="계속하기" class="button" />
             <ui:Button name="settings" text="설정" class="button" />
             <ui:Button name="show-keys" text="조작 키 보기" class="button" />

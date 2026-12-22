@@ -16,5 +16,7 @@ namespace DreamMovers
         public bool GrabReleased;
         public float HoldDistance;
         public bool Interact;
+        /// <summary>Held down: the look turns the held item instead of the view.</summary>
+        public bool Rotate;
     }
 }
