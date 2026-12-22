@@ -41,7 +41,7 @@ namespace DreamMovers
             if (Time.time >= nextNoise)
             {
                 nextNoise = Time.time + settings.noiseInterval;
-                DMNoise.Report(transform.position, settings.noiseRadius, gameObject);
+                DMNoise.Report(transform.position, settings.noiseRadius, gameObject, DMNoiseKind.Decoy);
                 DMSounds.PlayForEveryone(DMSoundCue.Decoy, transform.position);
             }
         }

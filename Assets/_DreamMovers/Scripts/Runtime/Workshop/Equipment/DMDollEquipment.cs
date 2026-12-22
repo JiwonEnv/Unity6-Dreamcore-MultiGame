@@ -9,7 +9,7 @@ namespace DreamMovers
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(DMDoll))]
-    public class DMDollEquipment : NetworkBehaviour
+    public class DMDollEquipment : NetworkBehaviour, IDMExposure
     {
         public DMDoll Doll { get; private set; }
 

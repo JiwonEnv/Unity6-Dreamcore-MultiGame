@@ -33,7 +33,7 @@ namespace DreamMovers
                 // A crack has a sound of its own (DMBreakable).
                 DMSounds.PlayForEveryone(p.bumpSound, point, Mathf.Lerp(0.3f, 1f, strength));
             }
-            DMNoise.Report(point, cracked ? radius * p.crackMultiplier : radius, gameObject);
+            DMNoise.Report(point, cracked ? radius * p.crackMultiplier : radius, gameObject, DMNoiseKind.Bump);
         }
 
         // Shows the enabled checkbox in the inspector.

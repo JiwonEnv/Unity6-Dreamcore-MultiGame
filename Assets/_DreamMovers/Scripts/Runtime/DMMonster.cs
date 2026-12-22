@@ -15,10 +15,8 @@ namespace DreamMovers
     {
         public static readonly List<DMMonster> All = new List<DMMonster>();
 
-        [Tooltip("Extra reach (m) beyond the two capsules touching.")]
-        [SerializeField] protected float catchRadius = 0.4f;
-        [Tooltip("Seconds between reaching for a doll and the grab: it only lands if the doll is still in reach then.")]
-        [SerializeField] protected float catchWindup = 0.3f;
+        [Tooltip("이 몬스터의 모든 숫자. 변형을 만들려면 에셋과 프리팹을 복제한다.")]
+        [SerializeField] DMMonsterProfile profile;
 
         readonly NetworkVariable<DMMonsterState> monsterState = new NetworkVariable<DMMonsterState>(DMMonsterState.Idle);
         /// <summary>
@@ -36,10 +34,17 @@ namespace DreamMovers
         readonly List<Vector3> exposed = new List<Vector3>();
 
         protected NavMeshAgent agent;
+        /// <summary>Null when its profile gives it no eyes.</summary>
+        protected DMSightSense sight;
+        /// <summary>Null when its profile gives it no ears.</summary>
+        protected DMHearingSense hearing;
+        /// <summary>What it remembers of every doll; null when its profile gives it no awareness.</summary>
+        public DMPerception Perception { get; private set; }
         float stateStartTime;
         Vector3 lastMoveGoal;
         bool lastMoveAccepted;
 
+        public DMMonsterProfile Profile => profile;
         public DMMonsterState State => monsterState.Value;
         /// <summary>Reaching for a doll (about to grab): the players' cue to get away.</summary>
         public bool IsReaching => reachingFor.Value != NobodyReached;
@@ -51,6 +56,8 @@ namespace DreamMovers
         public abstract float Radius { get; }
         public abstract float Height { get; }
         public Vector3 Velocity => agent != null && agent.enabled ? agent.velocity : Vector3.zero;
+        /// <summary>Flat direction it looks; a monster that turns its head says so here.</summary>
+        public virtual Vector3 LookDirection => transform.forward;
         public float StateAge => Time.time - stateStartTime;
 
         /// <summary>Builds the placeholder body from parts. Called from Awake on every machine.</summary>
@@ -80,7 +87,28 @@ namespace DreamMovers
             var parts = new GameObject("Body").transform;
             parts.SetParent(transform, false);
             BuildBody();
+
+            Perception = profile.awareness != null ? new DMPerception(profile.awareness) : null;
+            if (profile.sight != null)
+            {
+                sight = gameObject.AddComponent<DMSightSense>();
+                sight.Settings = profile.sight;
+            }
+            if (profile.hearing != null)
+            {
+                hearing = gameObject.AddComponent<DMHearingSense>();
+                hearing.Settings = profile.hearing;
+                hearing.AreaMask = agent.areaMask;
+                hearing.Listens = () => IsSpawned && IsServer && !ThinkPaused && agent.isOnNavMesh && RoundIsOn;
+                hearing.Heard += OnHeard;
+            }
         }
+
+        /// <summary>Not in the seconds of the summary (success, failure): then nobody is chased or caught.</summary>
+        static bool RoundIsOn => DMGameState.Instance == null || DMGameState.Instance.RoundState == DMRoundState.Playing;
+
+        /// <summary>Server: its ears caught something. Without hearing in the profile this never comes.</summary>
+        protected virtual void OnHeard(DMHeardNoise noise) { }
 
         /// <summary>
         /// A placeholder part from UE5 numbers: location (cm) from the capsule center (X forward, Y right, Z up),
@@ -134,9 +162,7 @@ namespace DreamMovers
                 }
                 return;
             }
-            // Only while the round runs: in the seconds of the summary (success, failure) nobody is chased or caught.
-            DMGameState state = DMGameState.Instance;
-            if (state != null && state.RoundState != DMRoundState.Playing)
+            if (!RoundIsOn)
             {
                 if (agent.hasPath)
                 {
@@ -242,7 +268,7 @@ namespace DreamMovers
                 return false;
             }
             Vector3 delta = doll.transform.position - transform.position;
-            float reach = Radius + DMDoll.Radius + catchRadius;
+            float reach = Radius + DMDoll.Radius + profile.catchRadius;
             if (new Vector2(delta.x, delta.z).sqrMagnitude > reach * reach || Mathf.Abs(delta.y) >= 1.5f)
             {
                 return false;
@@ -279,7 +305,7 @@ namespace DreamMovers
                     // Downed by another monster, or the player left: the reach is over.
                     StopReaching();
                 }
-                else if (Time.time - reachStartedAt < catchWindup)
+                else if (Time.time - reachStartedAt < profile.catchWindup)
                 {
                     // Planted, turning to the doll, arms out: the moment to get away.
                     Vector3 toward = doll.transform.position - transform.position;

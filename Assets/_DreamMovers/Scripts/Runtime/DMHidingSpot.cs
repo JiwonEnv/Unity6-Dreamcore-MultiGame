@@ -163,7 +163,7 @@ namespace DreamMovers
         /// <summary>Server: heard by players and by monsters.</summary>
         void OpenDoors()
         {
-            DMNoise.Report(transform.position, doorNoiseRadius, gameObject);
+            DMNoise.Report(transform.position, doorNoiseRadius, gameObject, DMNoiseKind.Door);
             DMSounds.PlayForEveryone(DMSoundCue.WardrobeDoor, transform.position + Vector3.up);
         }
 

@@ -105,7 +105,7 @@ namespace DreamMovers
                 Cracked?.Invoke(Preset.lossPerCrack * (speed / CrackSpeed));
                 return;
             }
-            DMNoise.Report(transform.position, Preset.breakNoiseRadius, gameObject);
+            DMNoise.Report(transform.position, Preset.breakNoiseRadius, gameObject, DMNoiseKind.Break);
             Broke?.Invoke();
             NetworkObject.Despawn(true);
         }

@@ -6,19 +6,19 @@ namespace DreamMovers
 {
     /// <summary>
     /// Server-side noise events: bumped antiques, sprinting dolls, wardrobe doors, the butler's bell.
-    /// The bell horse is blind and hunts only by these. Set <see cref="ShowNoise"/> to draw them in the scene view.
+    /// Whatever has ears (<see cref="DMHearingSense"/>) gets these; the bell horse is blind and hunts only by them. Set <see cref="ShowNoise"/> to draw them in the scene view.
     /// Ported from the UE5 UDMNoiseSubsystem; distances are in meters.
     /// </summary>
     public static class DMNoise
     {
-        /// <summary>Location, radius (m), and what made it.</summary>
-        public static event Action<Vector3, float, GameObject> Heard;
+        /// <summary>Location, radius (m), what made it, and what kind of sound it is.</summary>
+        public static event Action<Vector3, float, GameObject, DMNoiseKind> Heard;
 
         /// <summary>Draws each noise as a sphere for a moment (scene view, server only). Turned on with -dmshownoise.</summary>
         public static bool ShowNoise = DMArgs.Has("dmshownoise");
 
         /// <summary>Anything within radius (m) of location can hear it. Ignored on clients.</summary>
-        public static void Report(Vector3 location, float radius, GameObject source)
+        public static void Report(Vector3 location, float radius, GameObject source, DMNoiseKind kind = DMNoiseKind.Other)
         {
             if (!DMNet.IsServer)
             {
@@ -28,7 +28,7 @@ namespace DreamMovers
             {
                 DrawSphere(location, radius);
             }
-            Heard?.Invoke(location, radius, source);
+            Heard?.Invoke(location, radius, source, kind);
         }
 
         static void DrawSphere(Vector3 center, float radius)
