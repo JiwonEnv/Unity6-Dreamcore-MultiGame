@@ -27,6 +27,7 @@ namespace DreamMovers.Editor
         public const string CottonBallPath = Folder + "/CottonBall.prefab";
         public const string HidingSpotPath = Folder + "/HidingSpot.prefab";
         public const string ButlerPath = Folder + "/CandleButler.prefab";
+        public const string SpawnedBucketPath = Folder + "/BucketSpawned.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
         [MenuItem("Dream Movers/Build Gameplay Prefabs")]
@@ -37,16 +38,19 @@ namespace DreamMovers.Editor
                 ProjectFolders.Create();
             }
             StopDefaultPrefabList();
+            // Quests point at it, so it is made before the data.
+            GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithFriends(GetOrMake(GameStatePath, MakeGameState)),
+                WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState))),
                 GetOrMake(DollPath, MakeDoll),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
                 GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")),
                 GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
+                bucket,
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -143,6 +147,25 @@ namespace DreamMovers.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
+        /// <summary>The run between dreams and its settlement screen, in the same way.</summary>
+        static GameObject WithWorkshop(GameObject prefab)
+        {
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                GameObject root = scope.prefabContentsRoot;
+                if (root.GetComponent<DMWorkshop>() == null)
+                {
+                    Reference(root.AddComponent<DMWorkshop>(), "rules", GameDataBuilder.Workshop());
+                }
+                if (root.GetComponentInChildren<DMResultView>(true) == null)
+                {
+                    WorkshopUIBuilder.AddResultTo(root.transform);
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
         static void Reference(Component target, string field, Object value)
         {
             var serialized = new SerializedObject(target);
@@ -185,6 +208,14 @@ namespace DreamMovers.Editor
             root.AddComponent<DMCottonBall>();
             root.AddComponent<DMDeliverable>();
             root.AddComponent<DMStirReaction>();
+            return root;
+        }
+
+        /// <summary>The cleaning scenes' bucket, for a dream that puts it in while playing. A variant, so its look follows the original.</summary>
+        static GameObject MakeSpawnedBucket()
+        {
+            var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Bucket.prefab"));
+            root.AddComponent<NetworkObject>();
             return root;
         }
 

@@ -2,7 +2,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UIElements;
 
 namespace DreamMovers.Editor
 {
@@ -25,12 +24,7 @@ namespace DreamMovers.Editor
             camera.GetComponent<Camera>().backgroundColor = new Color(0.2f, 0.15f, 0.2f);
             new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
 
-            var ui = new GameObject("MerchantUI");
-            var document = ui.AddComponent<UIDocument>();
-            document.panelSettings = OutGameUIBuilder.PanelSettings();
-            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Folder + "/UI_Merchant.uxml");
-            var view = ui.AddComponent<DMMerchantView>();
-            Set(view, "itemLayout", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Folder + "/UI_MerchantItem.uxml"));
+            DMMerchantView view = WorkshopUIBuilder.AddMerchant(null);
 
             var fake = new GameObject("FakeStockAndTill").AddComponent<DMMerchantSandbox>();
             Set(fake, "view", view);

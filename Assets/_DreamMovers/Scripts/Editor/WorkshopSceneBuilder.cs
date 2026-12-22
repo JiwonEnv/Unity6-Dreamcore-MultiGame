@@ -1,0 +1,88 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace DreamMovers.Editor
+{
+    /// <summary>
+    /// Builds Assets/_DreamMovers/Scenes/Workshop.unity, the place between dreams: the workshop blockout
+    /// (<see cref="WorkshopBlockoutBuilder"/>) with something to use at each spot. Menu: Dream Movers/Build Workshop Scene.
+    /// Batch: -executeMethod DreamMovers.Editor.WorkshopSceneBuilder.Build
+    /// </summary>
+    public static class WorkshopSceneBuilder
+    {
+        public const string ScenePath = ProjectFolders.Root + "/Scenes/Workshop.unity";
+
+        // Spots in the blockout (its ground floor is at 0.5).
+        const float Floor = 0.5f;
+
+        [MenuItem("Dream Movers/Build Workshop Scene")]
+        public static void Build()
+        {
+            GameplayPrefabBuilder.Build();
+            Scene scene = WorkshopBlockoutBuilder.Assemble();
+            GameObject trader = Find("Trader_2.4");
+            GameObject carriage = Find("DreamCarriage (2.2 × 4.5 × 3.2)");
+            // The other size figures were for checking the blockout.
+            Transform figures = trader.transform.parent;
+            trader.transform.SetParent(figures.parent, true);
+            Object.DestroyImmediate(figures.gameObject);
+
+            // Room sizes are for the blockout; here the signs name what can be used.
+            foreach (TextMesh label in Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name.StartsWith("Label · ")))
+            {
+                Object.DestroyImmediate(label.gameObject);
+            }
+            var signs = new GameObject("Signs (임시 안내판)");
+            WorkshopBlockoutBuilder.Label(signs, "의뢰 게시판", new Vector3(2.8f, Floor + 2.9f, 0.7f), 0.4f);
+            WorkshopBlockoutBuilder.Label(signs, "작업장", new Vector3(-5.2f, Floor + 2.4f, 9.5f), 0.4f);
+            WorkshopBlockoutBuilder.Label(signs, "회수품 창고", new Vector3(-5.2f, Floor + 2.6f, 1.2f), 0.4f);
+
+            var stations = new GameObject("Stations");
+            Station(stations, "Merchant (거래 창문)", DMStationKind.Merchant, new Vector3(-7f, Floor, -2.5f), new Vector3(-6f, Floor, -2.5f));
+            Station(stations, "QuestBoard (의뢰 게시판)", DMStationKind.QuestBoard, new Vector3(2.8f, Floor, 0.8f), new Vector3(2.8f, Floor, -0.2f));
+            Station(stations, "Ledger (장부와 납부함)", DMStationKind.Ledger, new Vector3(4.1f, Floor, -4.5f), new Vector3(4.1f, Floor, -3.4f));
+            Station(stations, "Workbench (작업장 수리)", DMStationKind.Facility, new Vector3(-5.2f, Floor, 10f), new Vector3(-5.2f, Floor, 8.9f), GameDataBuilder.Workbench());
+            Station(stations, "Dispatch (출동 장치 수리)", DMStationKind.Facility, new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f), GameDataBuilder.Dispatch());
+
+            // Between the store room's shelves; everything brought home piles up here.
+            var storage = new GameObject("Storage (회수품 더미)");
+            storage.transform.position = new Vector3(-5.2f, Floor, 3.9f);
+            storage.AddComponent<DMStorageDisplay>();
+
+            var presence = new GameObject("MerchantPresence").AddComponent<DMShowWithMerchant>();
+            var serialized = new SerializedObject(presence);
+            SerializedProperty shown = serialized.FindProperty("objects");
+            shown.arraySize = 2;
+            shown.GetArrayElementAtIndex(0).objectReferenceValue = trader;
+            shown.GetArrayElementAtIndex(1).objectReferenceValue = carriage;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            WorkshopUIBuilder.AddTo();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            OutGameUIBuilder.OrderBuildScenes();
+            Debug.Log($"[DreamMovers] built {ScenePath}");
+        }
+
+        static GameObject Find(string name) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(t => t.name == name).gameObject;
+
+        static void Station(GameObject parent, string name, DMStationKind kind, Vector3 position, Vector3 front, DMFacilityData facility = null)
+        {
+            var station = new GameObject(name);
+            station.transform.SetParent(parent.transform, false);
+            station.transform.SetPositionAndRotation(position, Quaternion.LookRotation(front - position));
+            var stand = new GameObject("Front").transform;
+            stand.SetParent(station.transform, false);
+            stand.position = front;
+            var interactable = new SerializedObject(station.AddComponent<DMInteractable>());
+            interactable.FindProperty("front").objectReferenceValue = stand;
+            interactable.ApplyModifiedPropertiesWithoutUndo();
+            var settings = new SerializedObject(station.AddComponent<DMWorkshopStation>());
+            settings.FindProperty("kind").enumValueIndex = (int)kind;
+            settings.FindProperty("facility").objectReferenceValue = facility;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
