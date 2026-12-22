@@ -1,0 +1,152 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using ProcLevelGen;
+using Unity.Netcode;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace DreamMovers.Tests
+{
+    /// <summary>The senses on plain objects, without a monster around them: ears by kind of sound, eyes and a memory of its own for every doll.</summary>
+    public class DMSenseTests
+    {
+        const int Seed = 535117761;
+
+        int heard;
+        DMHeardNoise last;
+        DMHearingSettings ears;
+
+        static NetworkManager Net => NetworkManager.Singleton;
+        static Vector3 InHall(float x, float y, float z) => DMGameMode.Instance.Generator.transform.TransformPoint(new Vector3(x, y, z));
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Object.Destroy(ears);
+            if (Net != null)
+            {
+                Net.Shutdown();
+                Object.Destroy(Net.gameObject);
+            }
+            yield return null;
+            Scene played = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(SceneManager.CreateScene($"After {played.name} {System.Guid.NewGuid():N}"));
+            yield return SceneManager.UnloadSceneAsync(played);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator EarsAndEyesWorkOnAnything()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync("Assets/_DreamMovers/Scenes/ProcGen.unity", LoadSceneMode.Single);
+            Object.FindAnyObjectByType<DMSafeZone>().gameObject.SetActive(false);
+            yield return null;
+            PLGGenerator generator = DMGameMode.Instance.Generator;
+            typeof(PLGGenerator).GetField("seed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(generator, Seed);
+            typeof(PLGGenerator).GetField("newSeedEachRun", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(generator, false);
+            Assert.IsTrue(Net.StartHost(), "host started");
+            float until = Time.realtimeSinceStartup + 40f;
+            while (DMGameState.Instance == null || DMGameState.Instance.RoundState != DMRoundState.Playing || DMDoll.Local == null)
+            {
+                Assert.Less(Time.realtimeSinceStartup, until, "timed out: the dream starts");
+                yield return null;
+            }
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+
+            // Ears: every kind its own way, unlisted ones the plain way.
+            var thing = new GameObject("Listening thing");
+            thing.transform.position = InHall(0f, 0f, 1f);
+            ears = ScriptableObject.CreateInstance<DMHearingSettings>();
+            ears.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Mop, ignored = true });
+            ears.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Cart, reach = 0.5f });
+            ears.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Footstep, evenWhenClose = true });
+            ears.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Bell, throughWalls = true, alwaysLoud = true });
+            var hearing = thing.AddComponent<DMHearingSense>();
+            hearing.Settings = ears;
+            hearing.Heard += noise =>
+            {
+                heard++;
+                last = noise;
+            };
+            bool Hears(DMNoiseKind kind, float away, float radius)
+            {
+                hearing.Forget();
+                int before = heard;
+                DMNoise.Report(thing.transform.position + Vector3.up * (ears.earHeight + away), radius, null, kind);
+                return heard > before;
+            }
+            Physics.SyncTransforms();
+            Assert.IsTrue(Hears(DMNoiseKind.Other, 1.4f, 5f) && !last.Loud, "a plain faint sound");
+            Assert.IsFalse(Hears(DMNoiseKind.Mop, 1.4f, 20f), "a kind it ignores");
+            Assert.IsFalse(Hears(DMNoiseKind.Cart, 1.4f, 5f), "half as far: 2.5 m of 2.7");
+            Assert.IsTrue(Hears(DMNoiseKind.Cart, 1.4f, 7f));
+            Assert.IsFalse(Hears(DMNoiseKind.Other, -0.5f, 5f), "too close");
+            Assert.IsTrue(Hears(DMNoiseKind.Footstep, -0.5f, 5f), "close, but steps always count");
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position = thing.transform.position + Vector3.up * (ears.earHeight + 0.7f);
+            wall.transform.localScale = new Vector3(2f, 0.2f, 2f);
+            Physics.SyncTransforms();
+            Assert.IsFalse(Hears(DMNoiseKind.Other, 1.4f, 4f), "muffled by what stands in between");
+            Assert.IsTrue(Hears(DMNoiseKind.Bell, 1.4f, 4f) && last.Loud, "the bell goes through it");
+            Object.Destroy(wall);
+            hearing.enabled = false;
+            Assert.IsFalse(Hears(DMNoiseKind.Other, 1.4f, 5f), "turned off");
+
+            // Eyes and memory: two dolls, each with its own meter.
+            DMDoll first = DMDoll.Local;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_DreamMovers/Gameplay/DollPlayer.prefab");
+            DMDoll second = Object.Instantiate(prefab, InHall(0.8f, 0.05f, 4f), Quaternion.identity).GetComponent<DMDoll>();
+            second.NetworkObject.Spawn(true);
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, 4f), 0f);
+            yield return new WaitForSeconds(0.3f);
+            thing.transform.position = InHall(0f, 0f, 1f);
+            Physics.SyncTransforms();
+            var sight = thing.AddComponent<DMSightSense>();
+            sight.Settings = AssetDatabase.LoadAssetAtPath<DMSightSettings>("Assets/_DreamMovers/Data/Monsters/DMSight_Butler.asset");
+            var awareness = AssetDatabase.LoadAssetAtPath<DMAwarenessSettings>("Assets/_DreamMovers/Data/Monsters/DMAwareness_Butler.asset");
+            var mind = new DMPerception(awareness);
+            Vector3 look = Vector3.ProjectOnPlane(InHall(0f, 0f, 2f) - InHall(0f, 0f, 1f), Vector3.up).normalized;
+            Assert.AreEqual(1f, sight.RateOf(first, look, out _), "in the light");
+            Assert.AreEqual(1f, sight.RateOf(second, look, out _), "both of them");
+            Assert.AreEqual(0f, sight.RateOf(first, -look, out _), "behind it");
+            second.OwnerTeleport(InHall(0.8f, 0.05f, -1.5f), 0f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsNull(mind.Look(sight, look, 1f, 0.2f));
+            float firstAlone = mind.SuspicionOf(first);
+            Assert.Greater(firstAlone, 0.4f);
+            Assert.AreEqual(0f, mind.SuspicionOf(second));
+            // Now the other one steps in: it starts from nothing, while the first fades.
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, -1.5f), 0f);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, 4f), 0f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsNull(mind.Look(sight, look, 1f, 0.2f), "half noticing one does not spot the other");
+            Assert.Less(mind.SuspicionOf(first), firstAlone);
+            Assert.AreEqual(mind.SuspicionOf(second), mind.Suspicion, "the strongest one shows");
+            Assert.AreSame(second, mind.Look(sight, look, 1f, 0.4f), "seen long enough");
+            Assert.AreEqual(2, mind.Count);
+            // Looking only now and then: the wait before the first look is not time spent seeing.
+            DMAwarenessSettings lazy = Object.Instantiate(awareness);
+            lazy.lookInterval = 0.5f;
+            for (int i = 0; i < 20; i++)
+            {
+                var slow = new DMPerception(lazy);
+                slow.Look(sight, look, 1f, 0.05f);
+                Assert.LessOrEqual(slow.SuspicionOf(second) * lazy.spotSeconds, 0.05f * 2f + 0.001f);
+            }
+            Object.Destroy(lazy);
+            second.NetworkObject.Despawn(true);
+            yield return null;
+            mind.Look(sight, look, 1f, 0.01f);
+            Assert.AreEqual(1, mind.Count, "whoever is gone is forgotten");
+            Object.Destroy(thing);
+        }
+    }
+}
+#endif

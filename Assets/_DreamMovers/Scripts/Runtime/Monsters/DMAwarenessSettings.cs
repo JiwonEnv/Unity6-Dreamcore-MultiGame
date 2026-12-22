@@ -16,5 +16,7 @@ namespace DreamMovers
         [Min(0f)] public float unreachableRadius = 1f;
         [Tooltip("포기한 자리를 모른 척하는 시간(초).")]
         [Min(0f)] public float unreachableSeconds = 10f;
+        [Tooltip("둘러보는 간격(초). 0이면 매 프레임. 몬스터가 많아져 무거우면 0.1쯤으로 올린다.")]
+        [Range(0f, 0.5f)] public float lookInterval;
     }
 }

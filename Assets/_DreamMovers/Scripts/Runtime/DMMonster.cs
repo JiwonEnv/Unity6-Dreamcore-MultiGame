@@ -38,6 +38,8 @@ namespace DreamMovers
         protected DMSightSense sight;
         /// <summary>Null when its profile gives it no ears.</summary>
         protected DMHearingSense hearing;
+        /// <summary>What it remembers of every doll; null when its profile gives it no awareness.</summary>
+        public DMPerception Perception { get; private set; }
         float stateStartTime;
         Vector3 lastMoveGoal;
         bool lastMoveAccepted;
@@ -86,6 +88,7 @@ namespace DreamMovers
             parts.SetParent(transform, false);
             BuildBody();
 
+            Perception = profile.awareness != null ? new DMPerception(profile.awareness) : null;
             if (profile.sight != null)
             {
                 sight = gameObject.AddComponent<DMSightSense>();

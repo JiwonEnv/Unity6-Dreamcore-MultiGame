@@ -38,31 +38,16 @@ namespace DreamMovers
         Light candlelight;
         int patrolIndex;
         float pauseUntil;
-        float spotProgress;
         DMDoll target;
-        Vector3 lastKnownLocation;
-        float lastSeenTime;
         float lastBellTime = -100f;
         float lastRepathTime;
         /// <summary>When the butler started standing still in a chase without being able to catch (0 = moving or catching).</summary>
         float chaseStallSince;
-        /// <summary>
-        /// A spot it gave up on because it could see a doll there but not reach it (under furniture, behind a barrier).
-        /// Dolls on that spot are left alone for <see cref="DMAwarenessSettings.unreachableSeconds"/> (or until nobody is there any
-        /// more), so it does not loop chase, bell, give up; after that it looks again (GDD 4.8).
-        /// </summary>
-        Vector3 unreachableSpot;
-        bool hasUnreachableSpot;
-        float unreachableSince;
         /// <summary>When the search walk reached its goal (0 = still walking); the look-around runs from then.</summary>
         float searchArrivedAt;
         /// <summary>Spots to search after losing a doll.</summary>
         readonly DMSearchPlanner search = new DMSearchPlanner();
         int searchIndex;
-        /// <summary>Where the chased doll was heading when last seen (flat, m/s).</summary>
-        Vector3 lastKnownHeading;
-        Vector3 previousSeenAt;
-        float previousSeenTime = -1f;
         /// <summary>A wardrobe it saw the chased doll climb into, and that doll (searching it, not the floor).</summary>
         DMHidingSpot inspecting;
         DMDoll inspectingFor;
@@ -213,49 +198,6 @@ namespace DreamMovers
         /// <summary>How fast it would notice the doll: 1 in the light, less at the side or crouched next to it, 0 unseen (tests).</summary>
         public float SightRateOf(DMDoll doll) => sight.RateOf(doll, LookDirection, out _);
 
-        /// <summary>The doll it notices fastest (rate, then nearest), or null.</summary>
-        DMDoll FindVisibleDoll(out float distance, out float rate)
-        {
-            DMDoll best = null;
-            distance = float.MaxValue;
-            rate = 0f;
-            bool anyoneOnSpot = false;
-            if (hasUnreachableSpot && Time.time - unreachableSince >= Profile.awareness.unreachableSeconds)
-            {
-                // Long enough: whoever is still there (or came there since) is seen again.
-                hasUnreachableSpot = false;
-            }
-            foreach (DMDoll doll in DMDoll.All)
-            {
-                // Still at the spot it gave up on: it already knows it cannot get there.
-                if (hasUnreachableSpot && IsOnUnreachableSpot(doll))
-                {
-                    anyoneOnSpot = true;
-                    continue;
-                }
-                float r = sight.RateOf(doll, LookDirection, out float d);
-                if (r > 0f && (r > rate || (r == rate && d < distance)))
-                {
-                    best = doll;
-                    distance = d;
-                    rate = r;
-                }
-            }
-            if (hasUnreachableSpot && !anyoneOnSpot)
-            {
-                // Everyone left the spot: back to normal.
-                hasUnreachableSpot = false;
-            }
-            return best;
-        }
-
-        bool IsOnUnreachableSpot(DMDoll doll)
-        {
-            Vector3 flat = doll.transform.position - unreachableSpot;
-            flat.y = 0f;
-            return flat.magnitude < Profile.awareness.unreachableRadius;
-        }
-
         void RingBell()
         {
             lastBellTime = Time.time;
@@ -267,33 +209,26 @@ namespace DreamMovers
         /// Walk to the last known spot (or the nearest walkable point to it) and look around; then, unless the doll was
         /// out of reach rather than lost, a spot ahead of it the way it was going and one to the side.
         /// </summary>
-        void BeginSearch(bool unreachable)
+        void BeginSearch(Vector3 lastKnown, Vector3 heading, bool unreachable)
         {
             if (unreachable)
             {
-                unreachableSpot = lastKnownLocation;
-                hasUnreachableSpot = true;
-                unreachableSince = Time.time;
+                Perception.GiveUpOn(lastKnown);
             }
-            Debug.Log($"[DreamMovers] {name}: {(unreachable ? "cannot reach the doll" : "lost sight of the doll")}, searching around {lastKnownLocation}");
+            Debug.Log($"[DreamMovers] {name}: {(unreachable ? "cannot reach the doll" : "lost sight of the doll")}, searching around {lastKnown}");
             chaseStallSince = 0f;
             StopInspecting();
             SetState(DMMonsterState.Search);
-            spotProgress = 0f;
+            Perception.Calm();
             // The last place it saw the doll, not where the doll is now.
-            search.Plan(Profile.search, lastKnownLocation, ReachablePoint(lastKnownLocation), unreachable ? Vector3.zero : lastKnownHeading, agent.areaMask);
+            search.Plan(Profile.search, lastKnown, ReachablePoint(lastKnown), unreachable ? Vector3.zero : heading, agent.areaMask);
             searchIndex = 0;
             searchArrivedAt = 0f;
             MoveTo(search.Spots[0], Own.chaseSpeed);
         }
 
         /// <summary>Tests: search as if it had lost a doll at lastKnown heading that way (server).</summary>
-        public void ServerSearchFrom(Vector3 lastKnown, Vector3 heading)
-        {
-            lastKnownLocation = lastKnown;
-            lastKnownHeading = heading;
-            BeginSearch(false);
-        }
+        public void ServerSearchFrom(Vector3 lastKnown, Vector3 heading) => BeginSearch(lastKnown, heading, false);
 
         /// <summary>Saw the chased doll climb into a wardrobe: go and open it.</summary>
         void BeginInspect(DMHidingSpot spot, DMDoll doll)
@@ -327,7 +262,7 @@ namespace DreamMovers
         void ResumePatrol()
         {
             bool afterHunt = State == DMMonsterState.Chase || State == DMMonsterState.Search;
-            spotProgress = 0f;
+            Perception.Calm();
             target = null;
             StopInspecting();
             SetState(DMMonsterState.Patrol);
@@ -458,32 +393,18 @@ namespace DreamMovers
                 case DMMonsterState.Patrol:
                 case DMMonsterState.Search:
                 {
-                    DMDoll seen = FindVisibleDoll(out float distance, out float rate);
+                    // On a breather it notices half as fast.
+                    DMDoll seen = Perception.Look(sight, LookDirection, OnBreather ? 0.5f : 1f, deltaTime);
                     if (seen != null)
                     {
-                        // Up close it notices about twice as fast; at the side of its eye or crouched at its feet, slower;
-                        // on a breather, half as fast.
-                        spotProgress += deltaTime * rate * (2f - Mathf.Min(distance, Profile.sight.Reach) / Profile.sight.Reach) * (OnBreather ? 0.5f : 1f)
-                            * seen.SpotScale;
-                        if (spotProgress >= Profile.awareness.spotSeconds)
-                        {
-                            target = seen;
-                            lastKnownLocation = seen.transform.position;
-                            lastSeenTime = now;
-                            previousSeenAt = lastKnownLocation;
-                            previousSeenTime = now;
-                            lastKnownHeading = Vector3.zero;
-                            StopInspecting();
-                            SetState(DMMonsterState.Chase);
-                            chaseStallSince = 0f;
-                            RingBell();
-                            MoveTo(ReachablePoint(seen.transform.position), Own.chaseSpeed, true);
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        spotProgress = Mathf.Max(0f, spotProgress - deltaTime * Profile.awareness.forgetPerSecond);
+                        target = seen;
+                        Perception.Found(seen);
+                        StopInspecting();
+                        SetState(DMMonsterState.Chase);
+                        chaseStallSince = 0f;
+                        RingBell();
+                        MoveTo(ReachablePoint(seen.transform.position), Own.chaseSpeed, true);
+                        break;
                     }
 
                     if (State == DMMonsterState.Search && inspecting != null)
@@ -545,7 +466,7 @@ namespace DreamMovers
                         ResumePatrol();
                         break;
                     }
-                    if (chased.IsHiding && now - lastSeenTime < 1f && chased.HidingSpot != null)
+                    if (chased.IsHiding && Perception.SecondsUnseen(chased) < 1f && chased.HidingSpot != null)
                     {
                         // It watched them climb in: a wardrobe is no hiding place from someone who saw you get in.
                         BeginInspect(chased.HidingSpot, chased);
@@ -554,22 +475,13 @@ namespace DreamMovers
                     bool sees = CanSee(chased);
                     if (sees)
                     {
-                        lastSeenTime = now;
-                        lastKnownLocation = chased.transform.position;
-                        // Which way they are going (for where to search if they get away).
-                        if (now - previousSeenTime > 0.25f)
-                        {
-                            Vector3 moved = lastKnownLocation - previousSeenAt;
-                            moved.y = 0f;
-                            lastKnownHeading = moved / Mathf.Max(0.01f, now - previousSeenTime);
-                            previousSeenAt = lastKnownLocation;
-                            previousSeenTime = now;
-                        }
+                        // Where they are and which way they are going (for where to search if they get away).
+                        Perception.KeepSeeing(chased);
                     }
-                    if (now - lastSeenTime > Profile.awareness.loseSightSeconds)
+                    if (Perception.SecondsUnseen(chased) > Profile.awareness.loseSightSeconds)
                     {
                         // Lost them: check where they were last seen, then give up.
-                        BeginSearch(false);
+                        BeginSearch(Perception.LastKnown(chased), Perception.Heading(chased), false);
                         break;
                     }
                     // Standing still without being able to catch them: there is no way to them (under a desk, behind
@@ -581,7 +493,7 @@ namespace DreamMovers
                     if (still)
                     {
                         // Standing still in a chase it faces the doll (or where it last saw it), candle first.
-                        Vector3 toward = (sees ? chased.transform.position : lastKnownLocation) - transform.position;
+                        Vector3 toward = (sees ? chased.transform.position : Perception.LastKnown(chased)) - transform.position;
                         toward.y = 0f;
                         if (toward.sqrMagnitude > 0.0001f)
                         {
@@ -591,14 +503,14 @@ namespace DreamMovers
                     chaseStallSince = stalled ? (chaseStallSince == 0f ? now : chaseStallSince) : 0f;
                     if (stalled && now - chaseStallSince > Profile.awareness.loseSightSeconds)
                     {
-                        BeginSearch(true);
+                        BeginSearch(Perception.LastKnown(chased), Vector3.zero, true);
                         break;
                     }
                     if (now - lastRepathTime > 0.4f)
                     {
                         lastRepathTime = now;
                         // Toward where it can actually stand: next to them if they are in view, else the last place it saw them.
-                        MoveTo(ReachablePoint(sees ? chased.transform.position : lastKnownLocation), Own.chaseSpeed, true);
+                        MoveTo(ReachablePoint(sees ? chased.transform.position : Perception.LastKnown(chased)), Own.chaseSpeed, true);
                     }
                     if (now - lastBellTime > Own.bellInterval)
                     {
@@ -612,7 +524,7 @@ namespace DreamMovers
                     break;
             }
 
-            suspicion.Value = State == DMMonsterState.Chase || inspecting != null ? (byte)255 : (byte)(Mathf.Clamp01(spotProgress / Profile.awareness.spotSeconds) * 255f);
+            suspicion.Value = State == DMMonsterState.Chase || inspecting != null ? (byte)255 : (byte)(Perception.Suspicion * 255f);
             Trace(now);
         }
 
@@ -667,15 +579,11 @@ namespace DreamMovers
             Debug.Log($"[DreamMovers] {name}: opened {spot.name} and found {doll.name}");
             doll.ServerTellOwner("집사가 서랍장 문을 열었다!");
             target = doll;
-            lastKnownLocation = doll.transform.position;
-            lastSeenTime = now;
-            lastKnownHeading = Vector3.zero;
-            previousSeenAt = lastKnownLocation;
-            previousSeenTime = now;
+            Perception.Found(doll);
             SetState(DMMonsterState.Chase);
             chaseStallSince = 0f;
             RingBell();
-            MoveTo(ReachablePoint(lastKnownLocation), Own.chaseSpeed, true);
+            MoveTo(ReachablePoint(doll.transform.position), Own.chaseSpeed, true);
         }
 
         /// <summary>-dmbutlertrace: one line every 0.25 s with state, sight, timers and the move.</summary>
@@ -689,8 +597,8 @@ namespace DreamMovers
             // The chased doll, or else any one, so the sight result is about the doll that matters.
             DMDoll doll = target != null ? target : DMDoll.All.Count > 0 ? DMDoll.All[0] : null;
             bool sees = CanSee(doll, out _, out string why);
-            Debug.Log($"[ButlerTrace] t={now:0.00} state={State} age={StateAge:0.00} suspicion={suspicion.Value} spot={spotProgress:0.00} sees={(sees ? 1 : 0)} ({why}) " +
-                $"since-seen={(lastSeenTime > 0f ? now - lastSeenTime : -1f):0.00} last-known={lastKnownLocation} doll={(doll != null ? doll.transform.position.ToString() : "none")} " +
+            Debug.Log($"[ButlerTrace] t={now:0.00} state={State} age={StateAge:0.00} suspicion={suspicion.Value} spot={(doll != null ? Perception.SuspicionOf(doll) : 0f):0.00} sees={(sees ? 1 : 0)} ({why}) " +
+                $"since-seen={(target != null ? Perception.SecondsUnseen(target) : -1f):0.00} last-known={(target != null ? Perception.LastKnown(target).ToString() : "-")} doll={(doll != null ? doll.transform.position.ToString() : "none")} " +
                 $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00} search={searchIndex}/{search.Spots.Count} inspect={(inspecting != null ? inspecting.name : "-")} menace={menace:0.00} breather={(OnBreather ? 1 : 0)} look={lookYaw.Value:0}");
         }
     }
