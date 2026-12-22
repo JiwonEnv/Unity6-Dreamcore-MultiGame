@@ -38,6 +38,8 @@ namespace DreamMovers
         public event Action Changed;
         public event Action StockChanged;
         public event Action MoneyChanged;
+        /// <summary>Server: a dream is behind them; true when it was lost. Whoever listens adds the equipment that is gone.</summary>
+        public event Action<bool, List<DMEquipmentData>> Settling;
 
         public DMWorkshopRules Rules => rules;
         public DMWorkshopStatus Status => status.Value;
@@ -170,6 +172,8 @@ namespace DreamMovers
             {
                 book.StartOver();
             }
+            // A dream that was called off never got to its settlement; after one that did, nothing is left to settle.
+            SettleEquipment(false);
             Publish(true);
             // Quests that no longer exist (an asset was removed) do not hang on the board as blanks.
             book.Save.offers.RemoveAll(offer => rules.questBoard == null || rules.questBoard.Find(offer.quest) == null);
@@ -207,6 +211,7 @@ namespace DreamMovers
             {
                 return;
             }
+            SettleEquipment(!success);
             DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest);
             loot.Clear();
             ActiveQuest = null;
@@ -223,6 +228,13 @@ namespace DreamMovers
             Publish(true);
             RollOffers();
             Commit();
+        }
+
+        void SettleEquipment(bool lost)
+        {
+            var gone = new List<DMEquipmentData>();
+            Settling?.Invoke(lost, gone);
+            gone.ForEach(book.Lose);
         }
 
         void RollOffers()

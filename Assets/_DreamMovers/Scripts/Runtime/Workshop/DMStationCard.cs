@@ -10,5 +10,8 @@ namespace DreamMovers
         /// <summary>Null: no button.</summary>
         public string Button;
         public bool Enabled;
+        /// <summary>Null: no second button.</summary>
+        public string Second;
+        public bool SecondEnabled;
     }
 }

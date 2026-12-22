@@ -182,6 +182,16 @@ namespace DreamMovers
             yield return WaitFor(() => workshop.CountOf(bought) == 1, 10f);
             Check(workshop.CountOf(bought) == 1 && workshop.Money == WorkshopMoney - workshop.Rules.facilities[0].levels[0].cost - bought.price,
                 "client_buys_equipment", $"money {workshop.Money}");
+            // A lamp for the client to take along.
+            DMEquipmentData lamp = Lamp(workshop);
+            if (workshop.CountOf(lamp) == 0)
+            {
+                workshop.DebugBook.Save.equipment.Add(new DMSavedEquipment { key = lamp.name, count = 1 });
+                workshop.DebugCommit();
+            }
+            int lampIndex = workshop.Rules.equipment.items.IndexOf(lamp);
+            yield return WaitFor(() => DMLoadouts.Instance.TakenOf(lampIndex) == 1, 10f);
+            Check(DMLoadouts.Instance.Carries(RemoteDoll.OwnerClientId, lampIndex), "client_takes_lamp_along");
             var people = FindAnyObjectByType<DMPeopleBoard>();
             if (people != null)
             {
@@ -230,6 +240,17 @@ namespace DreamMovers
             Vector3 clientAt = RemoteDoll.transform.position;
             Check(Vector3.Distance(clientAt, origin.TransformPoint(new Vector3(0.8f, 0.05f, 0f))) < 0.3f, "client_movement_syncs_to_host", $"client doll at {clientAt}");
 
+            var friendsLamp = RemoteDoll.GetComponent<DMDollLamp>();
+            yield return WaitFor(() => friendsLamp.IsShining, 10f);
+            Check(friendsLamp.IsShining, "host_sees_client_lamp");
+            if (DMArgs.TryGet("dmnetshots=", out string lampShots))
+            {
+                float facing = origin.eulerAngles.y;
+                DMDoll.Local.OwnerTeleport(DMDoll.Local.transform.position, facing + 60f);
+                yield return Shot(lampShots, "04_friends_lamp");
+                DMDoll.Local.OwnerTeleport(DMDoll.Local.transform.position, facing);
+            }
+
             yield return CheckHears(RemoteDoll.OwnerClientId, "host_hears_client");
             yield return Shots();
             bool pinged = DMConnectionWatch.Instance.TryGetPing(RemoteDoll.OwnerClientId, out int ping);
@@ -277,6 +298,8 @@ namespace DreamMovers
             Check(!DMSession.IsClosing && NetworkManager.Singleton == null, "host_closed_room", $"closing {DMSession.IsClosing}");
         }
 
+        static DMEquipmentData Lamp(DMWorkshop workshop) => workshop.Rules.equipment.items.First(g => g.effect is DMLampEffect);
+
         /// <summary>The first thing on the shelf with a condition that is met now.</summary>
         static DMEquipmentData JustOpened(DMWorkshop workshop) =>
             workshop.Rules.equipment.items.First(g => g.conditions.Count > 0 && DMQuestCondition.AllMet(g.conditions, workshop));
@@ -313,6 +336,11 @@ namespace DreamMovers
             workshop.BuyRpc((byte)goods.IndexOf(wanted));
             yield return WaitFor(() => workshop.CountOf(wanted) == 1, 10f);
             Check(workshop.CountOf(wanted) == 1 && workshop.CountOf(locked) == 0, "client_sees_purchase");
+            int lamp = goods.IndexOf(Lamp(workshop));
+            yield return WaitFor(() => workshop.CountOf(goods[lamp]) == 1, 10f);
+            DMLoadouts.Instance.ToggleRpc((byte)lamp);
+            yield return WaitFor(() => DMLoadouts.Instance.Carries(net.LocalClientId, lamp), 10f);
+            Check(DMLoadouts.Instance.Carries(net.LocalClientId, lamp), "client_has_lamp_along");
             yield return WaitFor(() => net.IsConnectedClient && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && DMDoll.Local != null && DMLevelSync.Ready, 90f);
             Check(net.IsConnectedClient, "client_connected");
@@ -342,6 +370,11 @@ namespace DreamMovers
             doll.OwnerTeleport(doll.transform.position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             doll.OwnerSetPitch(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
             yield return new WaitForSeconds(0.3f);
+            doll.ScriptedInput = new DMDollInput { UseSlot = 1 };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return WaitFor(() => doll.GetComponent<DMDollLamp>().IsShining, 5f);
+            Check(doll.GetComponent<DMDollLamp>().IsShining, "client_lights_lamp");
             doll.ScriptedInput = new DMDollInput { GrabPressed = true };
             yield return null;
             doll.ScriptedInput = new DMDollInput();

@@ -28,7 +28,7 @@ namespace DreamMovers
         [Tooltip("Heavier than one player's grab strength (DMGrab.MaxLiftKg) means it needs two.")]
         [SerializeField, Min(0.1f)] protected float massKg = 2f;
         [Tooltip("이미 모델과 콜라이더가 있는 오브젝트: 도형을 만들지 않고 그대로 쓴다.")]
-        [SerializeField] bool keepOwnModel;
+        [SerializeField] protected bool keepOwnModel;
         [SerializeField] protected DMShape shape = DMShape.Cube;
         [SerializeField] protected Vector3 size = new Vector3(0.3f, 0.3f, 0.3f);
         [SerializeField] protected Color tint = new Color(0.9f, 0.75f, 0.45f);
@@ -37,6 +37,8 @@ namespace DreamMovers
 
         readonly NetworkVariable<int> currentValue = new NetworkVariable<int>();
         readonly NetworkVariable<int> numHolders = new NetworkVariable<int>();
+        /// <summary>People a strap around it stands in for.</summary>
+        readonly NetworkVariable<byte> strapHelp = new NetworkVariable<byte>();
         /// <summary>Unset for items placed by hand, which carry their look in the fields above.</summary>
         readonly NetworkVariable<DMValuableSpec> spec = new NetworkVariable<DMValuableSpec>();
 
@@ -60,6 +62,20 @@ namespace DreamMovers
         public DMRotatable Rotatable { get; private set; }
         public int NumHolders => numHolders.Value;
         public float MassKg => massKg;
+        public int Padding => breakable != null ? breakable.Padding : 0;
+        public bool IsStrapped => strapHelp.Value > 0;
+
+        /// <summary>How many have to pull together to lift it, each this strong.</summary>
+        public virtual int PeopleNeeded(float maxLiftKg) => Mathf.Max(1, Mathf.CeilToInt(massKg / maxLiftKg) - strapHelp.Value);
+
+        /// <summary>How much stronger each holder pulls on it than on a bare item: a strap, wheels.</summary>
+        public virtual float PullScale(float maxLiftKg) => (float)Mathf.Max(1, Mathf.CeilToInt(massKg / maxLiftKg)) / PeopleNeeded(maxLiftKg);
+
+        /// <summary>The pull of one thread as this item takes it.</summary>
+        public virtual Vector3 LimitPull(Vector3 force) => force;
+
+        /// <summary>Server: tied up so that this many fewer people are needed.</summary>
+        public void ServerStrap(int helpers) => strapHelp.Value = (byte)Mathf.Clamp(helpers, 0, byte.MaxValue);
         public bool IsExtracted => extracted;
         /// <summary>Full size of the shape in meters (for price tags and spawn checks).</summary>
         public Vector3 Size => size;

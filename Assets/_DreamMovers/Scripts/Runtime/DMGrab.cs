@@ -125,6 +125,16 @@ namespace DreamMovers
 
         public DMValuable TraceForValuable() => TraceForValuable(out _);
 
+        /// <summary>What it holds, else what it looks at within reach.</summary>
+        public DMValuable HeldOrAimedAt
+        {
+            get
+            {
+                DMValuable held = HeldValuable;
+                return held != null ? held : TraceForValuable();
+            }
+        }
+
         // ---- Owner input ----
 
         public void TryGrab()
@@ -344,7 +354,8 @@ namespace DreamMovers
                 - Physics.gravity / holders;
 
             // The cap is what makes heavy items a two-person job.
-            Vector3 force = Vector3.ClampMagnitude(accel * mass, maxLiftKg * Physics.gravity.magnitude);
+            float strength = maxLiftKg * serverHeld.PullScale(maxLiftKg);
+            Vector3 force = serverHeld.LimitPull(Vector3.ClampMagnitude(accel * mass, strength * Physics.gravity.magnitude));
             if (orienting)
             {
                 // Pulled as a whole: a pull at the grab point would keep twisting it out of the rotation it is held at.
@@ -376,7 +387,7 @@ namespace DreamMovers
             Vector3 error = degrees < 0.01f ? Vector3.zero : axis * (degrees * Mathf.Deg2Rad);
             float w = preset.frequency;
             Vector3 accel = error * (w * w) - body.angularVelocity * (2f * preset.dampingRatio * w);
-            float strength = Mathf.Min(1f, maxLiftKg * holders / mass);
+            float strength = Mathf.Min(1f, maxLiftKg * serverHeld.PullScale(maxLiftKg) * holders / mass);
             body.AddTorque(Vector3.ClampMagnitude(accel, preset.maxAcceleration * strength), ForceMode.Acceleration);
         }
 

@@ -20,5 +20,13 @@ namespace DreamMovers
         [Range(1, 20)] public int most = 4;
         [Tooltip("살 수 있는 조건 (모두 채워야 한다). 의뢰와 같은 조건 에셋을 넣는다.")]
         public List<DMQuestCondition> conditions = new List<DMQuestCondition>();
+        [Header("꿈에서")]
+        [Tooltip("무엇을 하는지. 비워 두면 아무 일도 하지 않는다.")]
+        public DMEquipmentEffect effect;
+        [Tooltip("Stays: 계속 쓴다. OncePerDream: 꿈마다 한 번, 끝나면 돌아온다. UsedUp: 쓰면 없어진다.")]
+        public DMEquipmentUse afterUse;
+        [Tooltip("꿈에서 실패해도 잃지 않는다.")]
+        public bool keptOnFailure;
+        public DMSoundCue useSound = DMSoundCue.EquipmentUse;
     }
 }

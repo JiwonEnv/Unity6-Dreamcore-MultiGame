@@ -27,6 +27,8 @@ namespace DreamMovers
             { "Talk", "말하기 (누르고 있기)" },
             { "People", "참가자 목록 (Esc 화면)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
+            { "UseFirst", "장비 1 쓰기" },
+            { "UseSecond", "장비 2 쓰기" },
             { "Interact", "서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
         };
 
@@ -64,6 +66,8 @@ namespace DreamMovers
         public static InputAction People => Map["People"];
         public static InputAction Crouch => Map["Crouch"];
         public static InputAction Interact => Map["Interact"];
+        public static InputAction UseFirst => Map["UseFirst"];
+        public static InputAction UseSecond => Map["UseSecond"];
 
         static InputActionMap Build()
         {
@@ -81,6 +85,8 @@ namespace DreamMovers
             actions.AddAction("People", InputActionType.Button).AddBinding(string.Empty);
             actions.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
             actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            actions.AddAction("UseFirst", InputActionType.Button, "<Keyboard>/1");
+            actions.AddAction("UseSecond", InputActionType.Button, "<Keyboard>/2");
             return actions;
         }
 

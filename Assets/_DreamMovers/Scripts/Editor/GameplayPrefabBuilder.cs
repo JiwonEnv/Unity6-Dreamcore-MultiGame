@@ -28,6 +28,8 @@ namespace DreamMovers.Editor
         public const string HidingSpotPath = Folder + "/HidingSpot.prefab";
         public const string ButlerPath = Folder + "/CandleButler.prefab";
         public const string SpawnedBucketPath = Folder + "/BucketSpawned.prefab";
+        public const string CartPath = Folder + "/Cart.prefab";
+        public const string DecoyPath = Folder + "/Decoy.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
         [MenuItem("Dream Movers/Build Gameplay Prefabs")]
@@ -40,11 +42,13 @@ namespace DreamMovers.Editor
             StopDefaultPrefabList();
             // Quests point at it, so it is made before the data.
             GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
+            GameObject cart = GetOrMake(CartPath, MakeCart);
+            GameObject decoy = GetOrMake(DecoyPath, MakeDecoy);
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
                 WithPart<DMRoundSounds>(WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState)))),
-                WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)),
+                WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)))),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
@@ -53,6 +57,8 @@ namespace DreamMovers.Editor
                 WithPart<DMMonsterSounds>(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")),
                     s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f, DMMonsterState.Charge, DMSoundCue.HorseRear)),
                 bucket,
+                cart,
+                decoy,
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -165,6 +171,14 @@ namespace DreamMovers.Editor
                 {
                     Reference(root.AddComponent<DMWorkshop>(), "rules", GameDataBuilder.Workshop());
                 }
+                if (root.GetComponent<DMLoadouts>() == null)
+                {
+                    root.AddComponent<DMLoadouts>();
+                }
+                if (root.GetComponentInChildren<DMEquipmentHud>(true) == null)
+                {
+                    HudUIBuilder.AddEquipmentTo(root.transform);
+                }
                 if (root.GetComponentInChildren<DMResultView>(true) == null)
                 {
                     WorkshopUIBuilder.AddResultTo(root.transform);
@@ -232,6 +246,22 @@ namespace DreamMovers.Editor
             ValuableParts.AddCarryBase(root);
             root.AddComponent<DMValuable>();
             ValuableParts.AddAntiqueParts(root);
+            return root;
+        }
+
+        static GameObject MakeCart()
+        {
+            var root = new GameObject("Cart");
+            ValuableParts.AddCarryBase(root);
+            root.AddComponent<DMCart>();
+            return root;
+        }
+
+        static GameObject MakeDecoy()
+        {
+            var root = new GameObject("Decoy");
+            ValuableParts.AddCarryBase(root);
+            root.AddComponent<DMDecoy>();
             return root;
         }
 

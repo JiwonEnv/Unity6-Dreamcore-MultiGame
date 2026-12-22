@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
 
@@ -202,6 +203,8 @@ namespace DreamMovers.Editor
                 DMSoundCue.StepRun => 14f,
                 DMSoundCue.Grab => 8f,
                 DMSoundCue.Mop => 8f,
+                DMSoundCue.CartRoll => 10f,
+                DMSoundCue.Decoy => 25f,
                 DMSoundCue.Break => 30f,
                 DMSoundCue.ButlerBell => 45f,
                 DMSoundCue.HorseStep => 25f,
@@ -238,6 +241,7 @@ namespace DreamMovers.Editor
                 rules.equipment = Equipment();
                 EditorUtility.SetDirty(rules);
             }
+            Effects();
             return rules;
         }
 
@@ -262,6 +266,41 @@ namespace DreamMovers.Editor
             catalog.items.Add(Item("Strap", "담요 끈", "큰 물건을 옮기기 쉽게 묶는다.", 900, 2, bench2));
             catalog.items.Add(Item("Decoy", "미끼 오르골", "소리로 몬스터를 꾀어낸다.", 600, 4, bench2));
         });
+
+        /// <summary>What each kind does. An item that has an effect already keeps it.</summary>
+        static void Effects()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.DecoyPath) == null)
+            {
+                Debug.LogWarning("[DreamMovers] the cart and decoy prefabs are missing: run Dream Movers > Build Gameplay Prefabs first");
+                return;
+            }
+            Effect("Padding", Get<DMPaddingEffect>(WorkshopData + "/DMEffect_Padding.asset"), DMEquipmentUse.UsedUp, "물건 하나를 감싼다. 금이 갈 충격을 세 번 막는다.");
+            Effect("Socks", Get<DMSocksEffect>(WorkshopData + "/DMEffect_Socks.asset"), DMEquipmentUse.Stays, "발소리가 절반 거리까지만 들린다.", true);
+            Effect("Flashlight", Get<DMLampEffect>(WorkshopData + "/DMEffect_Lamp.asset"), DMEquipmentUse.Stays, "어두운 방을 비춘다. 켜면 집사 눈에 더 잘 띈다.", true);
+            Effect("Cart", Get<DMCartEffect>(WorkshopData + "/DMEffect_Cart.asset", c => Set(c, ("cartPrefab", Prefab(GameplayPrefabBuilder.CartPath)))),
+                DMEquipmentUse.OncePerDream, "여러 개를 싣고 민다. 덜 깨지지만 구르는 소리가 난다.");
+            Effect("Needle", Get<DMNeedleEffect>(WorkshopData + "/DMEffect_Needle.asset"), DMEquipmentUse.UsedUp, "가까운 솜뭉치를 그 자리에서 살린다. 한 번 쓰면 없어진다.");
+            Effect("Strap", Get<DMStrapEffect>(WorkshopData + "/DMEffect_Strap.asset"), DMEquipmentUse.OncePerDream, "무거운 물건에 묶으면 필요한 사람이 한 명 줄어든다.");
+            Effect("Decoy", Get<DMDecoyEffect>(WorkshopData + "/DMEffect_Decoy.asset", d => Set(d, ("decoyPrefab", Prefab(GameplayPrefabBuilder.DecoyPath)))),
+                DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
+        }
+
+        static NetworkObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<NetworkObject>();
+
+        static void Effect(string file, DMEquipmentEffect effect, DMEquipmentUse afterUse, string description, bool keptOnFailure = false)
+        {
+            var item = AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset");
+            if (item == null || item.effect != null)
+            {
+                return;
+            }
+            item.effect = effect;
+            item.afterUse = afterUse;
+            item.description = description;
+            item.keptOnFailure = keptOnFailure;
+            EditorUtility.SetDirty(item);
+        }
 
         static DMEquipmentData Item(string file, string name, string description, int price, int most, params DMQuestCondition[] conditions) =>
             Get<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset", item =>

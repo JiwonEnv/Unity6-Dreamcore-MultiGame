@@ -13,10 +13,14 @@ MonoBehaviour:
   m_Name: DMEquipment_Needle
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uC751\uAE09 \uBC14\uB298"
-  description: "\uC19C\uBB49\uCE58\uAC00 \uB41C \uCE5C\uAD6C\uB97C \uADF8 \uC790\uB9AC\uC5D0\uC11C
-    \uC0B4\uB9B0\uB2E4."
+  description: "\uAC00\uAE4C\uC6B4 \uC19C\uBB49\uCE58\uB97C \uADF8 \uC790\uB9AC\uC5D0\uC11C
+    \uC0B4\uB9B0\uB2E4. \uD55C \uBC88 \uC4F0\uBA74 \uC5C6\uC5B4\uC9C4\uB2E4."
   forSale: 1
   price: 800
   most: 4
   conditions:
   - {fileID: 11400000, guid: cd47c5b2c038c1d4589fb2b0fb72dbf6, type: 2}
+  effect: {fileID: 11400000, guid: cf225e6935565ea4b94e8c4e771ed46a, type: 2}
+  afterUse: 2
+  keptOnFailure: 0
+  useSound: 26

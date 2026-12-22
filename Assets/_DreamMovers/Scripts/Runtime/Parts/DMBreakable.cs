@@ -23,6 +23,9 @@ namespace DreamMovers
         /// <summary>Synced: a preset set on the server at spawn does not exist on the players' machines.</summary>
         readonly NetworkVariable<byte> maxCracks = new NetworkVariable<byte>();
 
+        /// <summary>Hits a wrapping still takes instead of a crack.</summary>
+        readonly NetworkVariable<byte> padding = new NetworkVariable<byte>();
+
         float lastCrackTime = -10f;
         bool broken;
 
@@ -36,6 +39,9 @@ namespace DreamMovers
         public DMBreakPreset Preset => preset != null ? preset : DMBreakPreset.Default;
         public float CrackSpeed => crackSpeedOverride > 0f ? crackSpeedOverride : Preset.crackSpeed;
         public int Cracks => cracks.Value;
+        public int Padding => padding.Value;
+        /// <summary>Server: it takes this many times the usual speed to crack it (lying in a cart). 1 is bare.</summary>
+        public float Cushion { get; set; } = 1f;
         public int MaxCracks => maxCracks.Value > 0 ? maxCracks.Value : Preset.maxCracks;
         /// <summary>0 whole, 1 broken.</summary>
         public float Damage => Mathf.Clamp01((float)Cracks / MaxCracks);
@@ -64,7 +70,23 @@ namespace DreamMovers
 
         void OnCracksValueChanged(byte previous, byte current) => CracksChanged?.Invoke();
 
-        public bool WouldCrack(float speed) => enabled && !broken && speed >= CrackSpeed;
+        public bool WouldCrack(float speed) => enabled && !broken && speed >= CrackSpeed * Cushion;
+
+        /// <summary>Server: wrapped up, it takes this many hits before it cracks again.</summary>
+        public void ServerPad(int hits) => padding.Value = (byte)Mathf.Clamp(hits, 0, byte.MaxValue);
+
+        /// <summary>Server: a hit that would crack it. True when the wrapping took it.</summary>
+        public bool TakeOnPadding()
+        {
+            if (padding.Value == 0)
+            {
+                return false;
+            }
+            padding.Value--;
+            // The other contacts of the same hit are covered, too.
+            lastCrackTime = Time.time;
+            return true;
+        }
 
         /// <summary>Server: one crack from a hit at this speed (m/s).</summary>
         public void ServerCrack(float speed)

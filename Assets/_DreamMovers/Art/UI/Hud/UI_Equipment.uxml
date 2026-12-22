@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Equipment.uss" />
+    <ui:VisualElement name="equipment" class="equipment">
+        <ui:Label name="equipment-0" text="1  손전등" class="equipment-slot" />
+        <ui:Label name="equipment-1" text="조용한 양말  (착용)" class="equipment-slot" />
+    </ui:VisualElement>
+</ui:UXML>

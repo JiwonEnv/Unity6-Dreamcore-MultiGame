@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 7782429867373689246}
   - component: {fileID: 4966452362536590164}
   - component: {fileID: 3374289415194699535}
+  - component: {fileID: 3221670060121346222}
+  - component: {fileID: 6035609407960830527}
   m_Layer: 0
   m_Name: DollPlayer
   m_TagString: Player
@@ -193,3 +195,29 @@ MonoBehaviour:
   stride: 1.1
   quietSpeed: 1.8
   runSpeed: 4
+--- !u!114 &3221670060121346222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834347706784982921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7622b92f3a4e4314b8199386abe49519, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDollEquipment
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6035609407960830527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834347706784982921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6414c092cc634f34dbab8a81090bdf5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDollLamp
+  ShowTopMostFoldoutHeaderGroup: 1

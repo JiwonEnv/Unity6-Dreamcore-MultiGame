@@ -439,6 +439,26 @@ namespace DreamMovers.Tests
             yield return null;
             Assert.AreEqual(1, workshop.CountOf(goods[0]));
             Assert.AreEqual(moneyBefore - goods[0].price, workshop.Money);
+
+            // Taken along: the first thing (wrapping, used up or lost) and one that is kept even after a failure.
+            int socks = goods.FindIndex(g => g.keptOnFailure);
+            workshop.DebugBook.Save.equipment.Add(new DMSavedEquipment { key = goods[socks].name, count = 1 });
+            workshop.DebugCommit();
+            yield return null;
+            DMLoadouts loadouts = DMLoadouts.Instance;
+            screens.Panel.Page.PressSecond(0);
+            yield return null;
+            Assert.IsTrue(loadouts.Carries(0, 0));
+            Assert.AreEqual("내려놓기", screens.Panel.Cards[0].Second);
+            screens.Panel.Page.PressSecond(0);
+            yield return null;
+            Assert.IsFalse(loadouts.Carries(0, 0), "put back");
+            screens.Panel.Page.PressSecond(0);
+            screens.Panel.Page.PressSecond(socks);
+            screens.Panel.Page.PressSecond(goods.FindIndex(g => workshop.CountOf(g) == 0));
+            yield return null;
+            Assert.IsTrue(loadouts.Carries(0, 0) && loadouts.Carries(0, socks) && !loadouts.HasFreeSlot(0));
+            Assert.AreEqual(1, loadouts.TakenOf(0));
             screens.Close();
 
             // Only a quest for two hangs there and one player is left: something else has to turn up.
@@ -480,6 +500,9 @@ namespace DreamMovers.Tests
             Assert.IsFalse(workshop.LastRound.Success);
             Assert.AreEqual(1, workshop.LastRound.LootCount);
             Assert.AreEqual(1, workshop.Items.Count, "nothing new in the store");
+            Assert.AreEqual(0, workshop.CountOf(goods[0]), "what they took is lost");
+            Assert.AreEqual(1, workshop.CountOf(goods[socks]), "but not what is marked to be kept");
+            Assert.IsTrue(!loadouts.Carries(0, 0) && loadouts.Carries(0, socks));
             yield return null;
             yield return null;
             Assert.IsTrue(DMResultView.IsShowing);

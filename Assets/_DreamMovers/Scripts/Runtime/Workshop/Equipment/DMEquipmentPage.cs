@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 
 namespace DreamMovers
 {
@@ -15,7 +16,9 @@ namespace DreamMovers
         }
 
         public string Title => "장비 선반";
-        public string Body => workshop.Status.Bill > 0 ? "먼저 장부의 돈을 내야 장비를 살 수 있다." : "모두의 돈으로 사서 함께 쓴다. 공방이 문을 닫으면 사라진다.";
+        public string Body => workshop.Status.Bill > 0 ? "먼저 장부의 돈을 내야 장비를 살 수 있다." : "모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.";
+
+        static ulong Me => NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
         public void GetCards(List<DMStationCard> cards)
         {
@@ -42,14 +45,19 @@ namespace DreamMovers
                     }
                 }
                 notes.Add((canPay || full ? "" : "!") + workshop.Rules.Money(item.price));
-                notes.Add($"가진 것 {count}/{item.most}");
+                DMLoadouts loadouts = DMLoadouts.Instance;
+                int taken = loadouts != null ? loadouts.TakenOf(i) : 0;
+                notes.Add($"가진 것 {count}/{item.most}" + (taken > 0 ? $"  ·  챙긴 사람 {taken}" : ""));
+                bool mine = loadouts != null && loadouts.Carries(Me, i);
                 cards.Add(new DMStationCard
                 {
                     Title = item.displayName,
                     Detail = item.description,
                     Notes = notes.ToArray(),
                     Button = full ? "가득 참" : "사기",
-                    Enabled = open && !full && canPay
+                    Enabled = open && !full && canPay,
+                    Second = loadouts == null || count == 0 ? null : mine ? "내려놓기" : "챙기기",
+                    SecondEnabled = mine || (loadouts != null && loadouts.CanTake(Me, i))
                 });
             }
         }
@@ -59,6 +67,14 @@ namespace DreamMovers
             if (card < shown.Count)
             {
                 workshop.BuyRpc((byte)shown[card]);
+            }
+        }
+
+        public void PressSecond(int card)
+        {
+            if (card < shown.Count && DMLoadouts.Instance != null)
+            {
+                DMLoadouts.Instance.ToggleRpc((byte)shown[card]);
             }
         }
     }

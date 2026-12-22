@@ -509,15 +509,16 @@ namespace DreamMovers
             ball.Spawn(true);
         }
 
-        /// <summary>A cotton ball reached the extraction zone: give its player a fresh doll there.</summary>
-        public void RevivePlayer(ulong clientId, Vector3 location)
+        /// <summary>Gives a caught player a fresh doll here (feet). False when the player is gone or already up.</summary>
+        public bool RevivePlayer(ulong clientId, Vector3 location)
         {
             if (!Net.ConnectedClientsIds.Contains(clientId) || DMDoll.ForClient(clientId) != null)
             {
-                return;
+                return false;
             }
-            SpawnDoll(clientId, location + Vector3.up * 1f, StartRotation());
+            SpawnDoll(clientId, location, StartRotation());
             DMSounds.PlayForEveryone(DMSoundCue.Revived, location);
+            return true;
         }
 
         // ---- Round ----

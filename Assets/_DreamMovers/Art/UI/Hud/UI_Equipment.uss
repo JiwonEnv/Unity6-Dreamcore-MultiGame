@@ -1,0 +1,7 @@
+@import url("UI_Palette.uss");
+
+/* 오른쪽 아래: 챙긴 장비. 색은 UI_Palette.uss에서 바꾼다. */
+.equipment { position: absolute; right: 24px; bottom: 24px; align-items: flex-end; }
+.equipment-slot { font-size: var(--dm-size-body); color: var(--dm-label); background-color: var(--dm-shade); padding: 4px 14px; margin-top: 6px; border-radius: 8px; }
+.equipment-slot--on { color: var(--dm-ink); background-color: var(--dm-label); }
+.equipment-slot--used { opacity: 0.5; }

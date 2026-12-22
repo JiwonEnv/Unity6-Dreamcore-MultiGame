@@ -379,7 +379,7 @@ namespace DreamMovers
             }
             Text($"{valuable.DisplayName}  ·  {valuable.CurrentValue:N0}  ·  금 {valuable.Cracks}/{valuable.MaxCracks}", center + new Vector2(0f, 40f), Paper, 16);
             // Tell players up front that one of them cannot lift it alone.
-            int needed = Mathf.CeilToInt(valuable.MassKg / grab.MaxLiftKg);
+            int needed = valuable.PeopleNeeded(grab.MaxLiftKg);
             if (needed > 1)
             {
                 Text($"무거움: {needed}명 필요 (지금 {valuable.NumHolders}명)", center + new Vector2(0f, 64f), Warning, 14);

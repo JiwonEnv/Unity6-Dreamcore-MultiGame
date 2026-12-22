@@ -8,5 +8,7 @@ namespace DreamMovers
     public class DMEquipmentCatalog : ScriptableObject
     {
         public List<DMEquipmentData> items = new List<DMEquipmentData>();
+        [Tooltip("한 사람이 꿈에 가져가는 개수. 0이면 아무것도 못 가져간다.")]
+        [Range(0, DMLoadout.Slots)] public int perPerson = 2;
     }
 }

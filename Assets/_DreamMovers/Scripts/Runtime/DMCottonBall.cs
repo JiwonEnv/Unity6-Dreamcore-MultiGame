@@ -82,8 +82,24 @@ namespace DreamMovers
             }
             if (DMGameMode.Instance != null)
             {
-                DMGameMode.Instance.RevivePlayer(downedClient.Value, transform.position);
+                DMGameMode.Instance.RevivePlayer(downedClient.Value, transform.position + Vector3.up);
             }
+            Leave();
+        }
+
+        /// <summary>Server: sewn up on the spot. False when its player is not there to come back.</summary>
+        public bool ServerReviveAt(Vector3 feet)
+        {
+            if (!IsServer || IsExtracted || DMGameMode.Instance == null || !DMGameMode.Instance.RevivePlayer(downedClient.Value, feet))
+            {
+                return false;
+            }
+            Leave();
+            return true;
+        }
+
+        void Leave()
+        {
             // Not banked: a revived friend is not loot.
             MarkExtracted();
             NetworkObject.Despawn(true);
