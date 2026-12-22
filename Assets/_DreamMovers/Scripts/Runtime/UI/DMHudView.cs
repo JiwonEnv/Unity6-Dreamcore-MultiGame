@@ -122,7 +122,7 @@ namespace DreamMovers
             UpdateTags();
             UpdateCard();
             DMDreamStir dream = DMDreamStir.Instance;
-            bool stirring = dream != null && dream.IsStirring;
+            bool stirring = playing && dream != null && dream.IsStirring;
             Show(stir, stirring);
             if (stirring && stirText.text != dream.Settings.warningText)
             {
@@ -149,7 +149,9 @@ namespace DreamMovers
             }
             int seconds = Mathf.CeilToInt(state.RemainingSeconds);
             int percent = Mathf.CeilToInt(state.Stability * 100f);
-            if (seconds != shownSeconds || percent != shownPercent)
+            // Once the round is over the clock reads 0: keep what was left when it ended.
+            bool counting = state.RoundState == DMRoundState.Playing || shownSeconds <= 1;
+            if (counting && (seconds != shownSeconds || percent != shownPercent))
             {
                 shownSeconds = seconds;
                 shownPercent = percent;
