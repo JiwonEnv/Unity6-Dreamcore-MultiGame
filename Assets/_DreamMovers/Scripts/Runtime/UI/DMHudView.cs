@@ -234,7 +234,7 @@ namespace DreamMovers
                 return;
             }
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice);
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped));
             if (now == shownCard && (!held || Time.unscaledTime - rotateKeyAt < 1f))
             {
                 return;
@@ -248,11 +248,11 @@ namespace DreamMovers
             if (priced)
             {
                 cardValue.text = item.CurrentValue.ToString("N0");
-                cardCracks.text = $"금 {item.Cracks}/{item.MaxCracks}";
+                cardCracks.text = $"금 {item.Cracks}/{item.MaxCracks}" + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
                 cardCracks.EnableInClassList("card-cracks--hurt", item.Cracks > 0);
             }
             // Tell players up front that one of them cannot lift it alone.
-            int needed = Mathf.CeilToInt(item.MassKg / doll.Grab.MaxLiftKg);
+            int needed = item.PeopleNeeded(doll.Grab.MaxLiftKg);
             Show(cardHeavy, needed > 1);
             if (needed > 1)
             {

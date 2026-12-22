@@ -13,9 +13,14 @@ MonoBehaviour:
   m_Name: DMEquipment_Strap
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uB2F4\uC694 \uB048"
-  description: "\uD070 \uBB3C\uAC74\uC744 \uC62E\uAE30\uAE30 \uC27D\uAC8C \uBB36\uB294\uB2E4."
+  description: "\uBB34\uAC70\uC6B4 \uBB3C\uAC74\uC5D0 \uBB36\uC73C\uBA74 \uD544\uC694\uD55C
+    \uC0AC\uB78C\uC774 \uD55C \uBA85 \uC904\uC5B4\uB4E0\uB2E4."
   forSale: 1
   price: 900
   most: 2
   conditions:
   - {fileID: 11400000, guid: a95992e17d43f0d45b5a8ebc02a0aebd, type: 2}
+  effect: {fileID: 11400000, guid: f07d240194043544cb836434e0f720e9, type: 2}
+  afterUse: 1
+  keptOnFailure: 0
+  useSound: 26

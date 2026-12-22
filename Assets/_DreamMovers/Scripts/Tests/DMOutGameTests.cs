@@ -118,7 +118,7 @@ namespace DreamMovers.Tests
             Assert.AreEqual("V", DMControls.Talk.GetBindingDisplayString(0), "and talking keeps its key");
             DMControls.LoadOverrides(string.Empty);
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
-            Assert.AreEqual(12, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact");
+            Assert.AreEqual(14, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact, two for equipment");
         }
 
         [Test]

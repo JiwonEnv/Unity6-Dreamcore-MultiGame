@@ -42,7 +42,7 @@ namespace DreamMovers
             ContactPoint contact = collision.GetContact(0);
             // Relative velocity before the hit, along the contact normal.
             float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
-            bool cracks = breakable != null && breakable.WouldCrack(speed);
+            bool cracks = breakable != null && breakable.WouldCrack(speed) && !breakable.TakeOnPadding();
             if (bumpNoise != null)
             {
                 bumpNoise.Report(speed, contact.point, cracks);

@@ -199,6 +199,16 @@ namespace DreamMovers
             return true;
         }
 
+        /// <summary>One less: used up or lost in a dream.</summary>
+        public void Lose(DMEquipmentData item)
+        {
+            DMSavedEquipment saved = item != null ? Save.equipment.Find(e => e.key == item.name) : null;
+            if (saved != null)
+            {
+                saved.count = Mathf.Max(0, saved.count - 1);
+            }
+        }
+
         static int RoundsUntil(int every, int played) => every - played % every;
 
         public DMWorkshopStatus Status(bool open) => new DMWorkshopStatus

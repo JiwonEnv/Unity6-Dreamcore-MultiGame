@@ -13,8 +13,13 @@ MonoBehaviour:
   m_Name: DMEquipment_Flashlight
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uC190\uC804\uB4F1"
-  description: "\uC5B4\uB450\uC6B4 \uBC29\uC744 \uBE44\uCD98\uB2E4."
+  description: "\uC5B4\uB450\uC6B4 \uBC29\uC744 \uBE44\uCD98\uB2E4. \uCF1C\uBA74
+    \uC9D1\uC0AC \uB208\uC5D0 \uB354 \uC798 \uB748\uB2E4."
   forSale: 1
   price: 300
   most: 4
   conditions: []
+  effect: {fileID: 11400000, guid: 396f91457a0d0c54294e34b75152a76f, type: 2}
+  afterUse: 0
+  keptOnFailure: 1
+  useSound: 26

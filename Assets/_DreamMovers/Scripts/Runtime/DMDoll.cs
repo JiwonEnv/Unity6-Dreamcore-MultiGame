@@ -87,6 +87,8 @@ namespace DreamMovers
         public DMDollInput? ScriptedInput { get; set; }
 
         public DMGrab Grab => grab;
+        /// <summary>What it took along, or null on a doll without that part.</summary>
+        public DMDollEquipment Equipment { get; private set; }
         public float Pitch => pitch.Value;
         public float Yaw => transform.eulerAngles.y;
         public bool IsCrouched => crouched.Value;
@@ -123,6 +125,7 @@ namespace DreamMovers
             controller = GetComponent<CharacterController>();
             networkTransform = GetComponent<NetworkTransform>();
             grab = GetComponent<DMGrab>();
+            Equipment = GetComponent<DMDollEquipment>();
             controller.radius = Radius;
             controller.stepOffset = 0.3f;
             controller.skinWidth = 0.02f;
@@ -299,7 +302,8 @@ namespace DreamMovers
                 GrabReleased = DMControls.Grab.WasReleasedThisFrame(),
                 HoldDistance = DMControls.HoldDistance.ReadValue<float>(),
                 Interact = DMControls.Interact.WasPressedThisFrame(),
-                Rotate = DMControls.Rotate.IsPressed()
+                Rotate = DMControls.Rotate.IsPressed(),
+                UseSlot = DMControls.UseFirst.WasPressedThisFrame() ? 1 : DMControls.UseSecond.WasPressedThisFrame() ? 2 : 0
             };
         }
 
@@ -355,6 +359,10 @@ namespace DreamMovers
             if (Mathf.Abs(input.HoldDistance) > 0.01f)
             {
                 grab.AdjustHoldDistance(input.HoldDistance);
+            }
+            if (input.UseSlot > 0 && Equipment != null)
+            {
+                Equipment.UseRpc((byte)(input.UseSlot - 1));
             }
             if (input.Interact && !DMOutGameUI.BlocksGameInput)
             {
@@ -435,6 +443,20 @@ namespace DreamMovers
             foreach (Collider hit in Physics.OverlapCapsule(bottom, top, Radius * 0.95f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 if (!hit.transform.IsChildOf(transform) && hit.attachedRigidbody == null)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>A standing doll has room here (feet position); things that can be pushed away do not count.</summary>
+        public static bool FitsAt(Vector3 feet)
+        {
+            foreach (Collider hit in Physics.OverlapCapsule(feet + Vector3.up * (Radius + 0.05f), feet + Vector3.up * (StandingHeight - Radius), Radius * 0.95f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.attachedRigidbody == null)
                 {
                     return false;
                 }
@@ -523,7 +545,8 @@ namespace DreamMovers
             if ((sprinting || walking) && footstepTimer <= 0f)
             {
                 footstepTimer = sprinting ? 0.35f : 0.5f;
-                DMNoise.Report(position, sprinting ? sprintNoiseRadius : walkNoiseRadius, gameObject);
+                float quiet = Equipment != null ? Equipment.FootstepScale : 1f;
+                DMNoise.Report(position, (sprinting ? sprintNoiseRadius : walkNoiseRadius) * quiet, gameObject);
             }
         }
 

@@ -38,7 +38,7 @@ namespace DreamMovers
             bool grounded = doll.IsGrounded;
             if (step && grounded && !doll.IsCrouched && !doll.IsHiding && steps.Speed >= quietSpeed)
             {
-                DMSounds.Play(steps.Speed >= runSpeed ? DMSoundCue.StepRun : DMSoundCue.StepWalk, at);
+                DMSounds.Play(steps.Speed >= runSpeed ? DMSoundCue.StepRun : DMSoundCue.StepWalk, at, doll.Equipment != null ? doll.Equipment.FootstepScale : 1f);
             }
             if (grounded && !wasGrounded && !doll.IsHiding)
             {

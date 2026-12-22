@@ -13,9 +13,14 @@ MonoBehaviour:
   m_Name: DMEquipment_Cart
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uC190\uC218\uB808"
-  description: "\uBB34\uAC70\uC6B4 \uAC83\uC744 \uD63C\uC790\uC11C\uB3C4 \uC62E\uAE34\uB2E4."
+  description: "\uC5EC\uB7EC \uAC1C\uB97C \uC2E3\uACE0 \uBBFC\uB2E4. \uB35C \uAE68\uC9C0\uC9C0\uB9CC
+    \uAD6C\uB974\uB294 \uC18C\uB9AC\uAC00 \uB09C\uB2E4."
   forSale: 1
   price: 1200
   most: 2
   conditions:
   - {fileID: 11400000, guid: cd47c5b2c038c1d4589fb2b0fb72dbf6, type: 2}
+  effect: {fileID: 11400000, guid: 88992844f5723d145954475a41c4992b, type: 2}
+  afterUse: 1
+  keptOnFailure: 0
+  useSound: 26

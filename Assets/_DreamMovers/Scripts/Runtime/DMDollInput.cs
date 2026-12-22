@@ -18,5 +18,7 @@ namespace DreamMovers
         public bool Interact;
         /// <summary>Held down: the look turns the held item instead of the view.</summary>
         public bool Rotate;
+        /// <summary>Use the equipment in this slot: 1 or 2, 0 for none.</summary>
+        public int UseSlot;
     }
 }

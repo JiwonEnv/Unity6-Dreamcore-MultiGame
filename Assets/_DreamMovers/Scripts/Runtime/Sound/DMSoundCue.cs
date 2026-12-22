@@ -26,6 +26,9 @@ namespace DreamMovers
         Banked = 23,
         WardrobeDoor = 24,
         Mop = 25,
+        EquipmentUse = 26,
+        CartRoll = 27,
+        Decoy = 28,
 
         // Monsters
         ButlerStep = 30,

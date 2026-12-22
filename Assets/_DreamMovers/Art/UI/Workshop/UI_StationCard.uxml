@@ -4,6 +4,9 @@
         <ui:Label name="card-title" text="이름" class="station-card-title" />
         <ui:Label name="card-detail" text="설명" class="station-card-detail" />
         <ui:VisualElement name="card-notes" class="station-card-notes" />
-        <ui:Button name="card-button" text="고르기" class="station-button" />
+        <ui:VisualElement class="station-card-buttons">
+            <ui:Button name="card-button" text="고르기" class="station-button station-card-button" />
+            <ui:Button name="card-second" text="챙기기" class="station-button station-card-button" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

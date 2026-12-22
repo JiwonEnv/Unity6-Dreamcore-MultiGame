@@ -13,9 +13,14 @@ MonoBehaviour:
   m_Name: DMEquipment_Decoy
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uBBF8\uB07C \uC624\uB974\uACE8"
-  description: "\uC18C\uB9AC\uB85C \uBAAC\uC2A4\uD130\uB97C \uAF80\uC5B4\uB0B8\uB2E4."
+  description: "\uB358\uC9C0\uBA74 10\uCD08 \uB3D9\uC548 \uC18C\uB9AC\uB97C \uB0B4\uC11C
+    \uBAAC\uC2A4\uD130\uB97C \uBD80\uB978\uB2E4."
   forSale: 1
   price: 600
   most: 4
   conditions:
   - {fileID: 11400000, guid: a95992e17d43f0d45b5a8ebc02a0aebd, type: 2}
+  effect: {fileID: 11400000, guid: 479679f84a3ed104fb6018ee8ff9896c, type: 2}
+  afterUse: 2
+  keptOnFailure: 0
+  useSound: 26

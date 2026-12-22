@@ -13,9 +13,13 @@ MonoBehaviour:
   m_Name: DMEquipment_Padding
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uC644\uCDA9 \uD3EC\uC7A5\uC9C0"
-  description: "\uBB3C\uAC74\uC744 \uAC10\uC2F8 \uAE08\uC774 \uB35C \uAC00\uAC8C
-    \uD55C\uB2E4."
+  description: "\uBB3C\uAC74 \uD558\uB098\uB97C \uAC10\uC2FC\uB2E4. \uAE08\uC774
+    \uAC08 \uCDA9\uACA9\uC744 \uC138 \uBC88 \uB9C9\uB294\uB2E4."
   forSale: 1
   price: 200
   most: 8
   conditions: []
+  effect: {fileID: 11400000, guid: 3eb1909c6c7c9924093f00deafa95c93, type: 2}
+  afterUse: 2
+  keptOnFailure: 0
+  useSound: 26

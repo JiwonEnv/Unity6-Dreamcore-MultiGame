@@ -37,6 +37,8 @@
 .station-card-title { font-size: var(--dm-size-title); color: var(--dm-ink); -unity-font-style: bold; white-space: normal; }
 .station-card-detail { font-size: var(--dm-size-body); color: var(--dm-ink); white-space: normal; margin: 8px 0 12px 0; }
 .station-card-notes { flex-grow: 1; }
+.station-card-buttons { flex-direction: row; }
+.station-card-button { flex-grow: 1; flex-basis: 0; margin-left: 3px; margin-right: 3px; }
 .station-note { font-size: 18px; color: var(--dm-good); white-space: normal; margin: 2px 0; }
 .station-note--missing { color: var(--dm-warn); }
 .station-button {

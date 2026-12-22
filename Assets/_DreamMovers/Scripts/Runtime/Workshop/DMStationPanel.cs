@@ -44,12 +44,28 @@ namespace DreamMovers
         public void Open(IDMStationPage page)
         {
             Page = page;
+            if (DMLoadouts.Instance != null)
+            {
+                DMLoadouts.Instance.Changed -= Refresh;
+                DMLoadouts.Instance.Changed += Refresh;
+            }
             root.style.display = DisplayStyle.Flex;
             Refresh();
         }
 
+        void OnDestroy() => StopFollowing();
+
+        void StopFollowing()
+        {
+            if (DMLoadouts.Instance != null)
+            {
+                DMLoadouts.Instance.Changed -= Refresh;
+            }
+        }
+
         public void Close()
         {
+            StopFollowing();
             Page = null;
             root.style.display = DisplayStyle.None;
         }
@@ -89,12 +105,17 @@ namespace DreamMovers
                 line.EnableInClassList("station-note--missing", missing);
                 notes.Add(line);
             }
-            var button = element.Q<Button>("card-button");
-            button.style.display = card.Button != null ? DisplayStyle.Flex : DisplayStyle.None;
-            button.text = card.Button ?? string.Empty;
-            button.SetEnabled(card.Enabled);
-            button.clicked += () => Page?.Press(index);
+            Fill(element.Q<Button>("card-button"), card.Button, card.Enabled, () => Page?.Press(index));
+            Fill(element.Q<Button>("card-second"), card.Second, card.SecondEnabled, () => Page?.PressSecond(index));
             return element;
+        }
+
+        static void Fill(Button button, string text, bool enabled, Action pressed)
+        {
+            button.style.display = text != null ? DisplayStyle.Flex : DisplayStyle.None;
+            button.text = text ?? string.Empty;
+            button.SetEnabled(enabled);
+            button.clicked += pressed;
         }
     }
 }

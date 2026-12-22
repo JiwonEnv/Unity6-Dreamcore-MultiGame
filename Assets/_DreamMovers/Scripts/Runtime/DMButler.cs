@@ -683,7 +683,8 @@ namespace DreamMovers
                     {
                         // Up close it notices about twice as fast; at the side of its eye or crouched at its feet, slower;
                         // on a breather, half as fast.
-                        spotProgress += deltaTime * rate * (2f - Mathf.Min(distance, sightRange) / sightRange) * (OnBreather ? 0.5f : 1f);
+                        spotProgress += deltaTime * rate * (2f - Mathf.Min(distance, sightRange) / sightRange) * (OnBreather ? 0.5f : 1f)
+                            * (seen.Equipment != null ? seen.Equipment.SpotScale : 1f);
                         if (spotProgress >= spotSeconds)
                         {
                             target = seen;

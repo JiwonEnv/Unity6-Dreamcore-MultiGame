@@ -36,6 +36,18 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMNameTags>();
         }
 
+        /// <summary>What this player took along, over the HUD like the friends' corner.</summary>
+        public static void AddEquipmentTo(Transform parent)
+        {
+            var ui = new GameObject("EquipmentUI");
+            ui.transform.SetParent(parent, false);
+            var document = ui.AddComponent<UIDocument>();
+            document.panelSettings = OutGameUIBuilder.PanelSettings();
+            document.visualTreeAsset = Layout("UI_Equipment.uxml");
+            document.sortingOrder = -6f;
+            ui.AddComponent<DMEquipmentHud>();
+        }
+
         static VisualTreeAsset Layout(string file)
         {
             var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{Folder}/{file}");

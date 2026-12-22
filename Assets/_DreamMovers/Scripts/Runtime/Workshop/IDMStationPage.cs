@@ -12,5 +12,7 @@ namespace DreamMovers
         string Body { get; }
         void GetCards(List<DMStationCard> cards);
         void Press(int card);
+        /// <summary>The card's second button, on pages that have one.</summary>
+        void PressSecond(int card) { }
     }
 }
