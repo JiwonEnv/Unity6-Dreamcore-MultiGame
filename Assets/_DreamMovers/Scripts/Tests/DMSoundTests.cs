@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -123,8 +124,20 @@ namespace DreamMovers.Tests
         [UnityTest]
         public IEnumerator MusicStaysQuietInAnUnknownScene()
         {
+            // Tests before this one may end in the dream, whose music fades out first.
+            Scene before = SceneManager.GetActiveScene();
+            Scene unknown = SceneManager.CreateScene("NoMusicHere");
+            SceneManager.SetActiveScene(unknown);
+            DMMusic music = DMSounds.Player.GetComponent<DMMusic>();
+            float until = Time.realtimeSinceStartup + 5f;
+            while (music.Playing != null && Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+            }
             yield return null;
-            Assert.IsNull(DMSounds.Player.GetComponent<DMMusic>().Playing);
+            Assert.IsNull(music.Playing);
+            SceneManager.SetActiveScene(before);
+            yield return SceneManager.UnloadSceneAsync(unknown);
         }
     }
 }
