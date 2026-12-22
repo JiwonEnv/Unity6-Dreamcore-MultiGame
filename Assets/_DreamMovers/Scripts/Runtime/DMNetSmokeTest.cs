@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
@@ -175,7 +176,24 @@ namespace DreamMovers
             workshop.DebugBook.Save.money = WorkshopMoney;
             workshop.DebugCommit();
             yield return WaitFor(() => workshop.LevelOf(workshop.Rules.facilities[0]) == 1, 20f);
-            Check(workshop.LevelOf(workshop.Rules.facilities[0]) == 1 && workshop.Money == WorkshopMoney - workshop.Rules.facilities[0].levels[0].cost, "client_repairs_workbench", $"money {workshop.Money}");
+            Check(workshop.LevelOf(workshop.Rules.facilities[0]) == 1, "client_repairs_workbench");
+            // The client then buys the first thing the repair opened, and tries one that is still locked.
+            DMEquipmentData bought = JustOpened(workshop);
+            yield return WaitFor(() => workshop.CountOf(bought) == 1, 10f);
+            Check(workshop.CountOf(bought) == 1 && workshop.Money == WorkshopMoney - workshop.Rules.facilities[0].levels[0].cost - bought.price,
+                "client_buys_equipment", $"money {workshop.Money}");
+            var people = FindAnyObjectByType<DMPeopleBoard>();
+            if (people != null)
+            {
+                people.Interactable.Use();
+                Check(people.IsOpen && DMStationScreens.IsAnyOpen, "people_board_opens");
+                if (DMArgs.TryGet("dmnetshots=", out string shots))
+                {
+                    yield return Shot(shots, "03_people_board");
+                }
+                DMStationScreens.Instance.Close();
+                Check(!people.IsOpen && !DMStationScreens.IsAnyOpen, "people_board_closes");
+            }
             yield return new WaitForSeconds(2f);
             Check(workshop.Depart(0), "host_starts_quest");
             yield return WaitFor(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
@@ -259,6 +277,10 @@ namespace DreamMovers
             Check(!DMSession.IsClosing && NetworkManager.Singleton == null, "host_closed_room", $"closing {DMSession.IsClosing}");
         }
 
+        /// <summary>The first thing on the shelf with a condition that is met now.</summary>
+        static DMEquipmentData JustOpened(DMWorkshop workshop) =>
+            workshop.Rules.equipment.items.First(g => g.conditions.Count > 0 && DMQuestCondition.AllMet(g.conditions, workshop));
+
         IEnumerator RunClient()
         {
             NetworkManager net = NetworkManager.Singleton;
@@ -284,6 +306,13 @@ namespace DreamMovers
             workshop.RepairRpc(0, 0);
             yield return WaitFor(() => workshop.LevelOf(workshop.Rules.facilities[0]) == 1, 10f);
             Check(workshop.LevelOf(workshop.Rules.facilities[0]) == 1, "client_sees_repair");
+            List<DMEquipmentData> goods = workshop.Rules.equipment.items;
+            DMEquipmentData wanted = JustOpened(workshop);
+            DMEquipmentData locked = goods.First(g => !DMQuestCondition.AllMet(g.conditions, workshop));
+            workshop.BuyRpc((byte)goods.IndexOf(locked));
+            workshop.BuyRpc((byte)goods.IndexOf(wanted));
+            yield return WaitFor(() => workshop.CountOf(wanted) == 1, 10f);
+            Check(workshop.CountOf(wanted) == 1 && workshop.CountOf(locked) == 0, "client_sees_purchase");
             yield return WaitFor(() => net.IsConnectedClient && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && DMDoll.Local != null && DMLevelSync.Ready, 90f);
             Check(net.IsConnectedClient, "client_connected");
