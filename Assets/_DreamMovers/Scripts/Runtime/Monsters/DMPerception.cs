@@ -71,22 +71,24 @@ namespace DreamMovers
         }
 
         /// <summary>The doll it is closest to spotting, or null.</summary>
-        public DMDoll MostNoticed
+        public DMDoll MostNoticed => Most(false);
+
+        /// <summary>The same among the dolls in view at the last look, or null.</summary>
+        public DMDoll MostNoticedInView => Most(true);
+
+        DMDoll Most(bool inView)
         {
-            get
+            DMDoll best = null;
+            float most = 0f;
+            foreach (KeyValuePair<DMDoll, Memory> entry in memories)
             {
-                DMDoll best = null;
-                float most = 0f;
-                foreach (KeyValuePair<DMDoll, Memory> entry in memories)
+                if (entry.Key != null && entry.Value.Noticed > most && (!inView || entry.Value.InSight))
                 {
-                    if (entry.Key != null && entry.Value.Noticed > most)
-                    {
-                        most = entry.Value.Noticed;
-                        best = entry.Key;
-                    }
+                    most = entry.Value.Noticed;
+                    best = entry.Key;
                 }
-                return best;
             }
+            return best;
         }
 
         /// <summary>How many dolls it remembers anything about (tests).</summary>

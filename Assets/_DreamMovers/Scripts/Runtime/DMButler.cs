@@ -111,6 +111,8 @@ namespace DreamMovers
         public int SearchSpotCount => search.Spots.Count;
         /// <summary>Going to (or standing at) a wardrobe it saw someone climb into.</summary>
         public bool IsInspecting => inspecting != null;
+        /// <summary>The doll it is after, or thinks it saw; null when calm (tests).</summary>
+        public DMDoll Attention => State == DMMonsterState.Chase ? target : suspect;
         /// <summary>Head yaw against the body, degrees (left is negative).</summary>
         public float LookYaw => IsServer ? headYaw : lookYaw.Value;
         /// <summary>Flat direction its head faces.</summary>
@@ -406,12 +408,27 @@ namespace DreamMovers
             Go(search.Spots[0], Own.warySpeed);
         }
 
+        /// <summary>The one it was checking on is out of view and another doll is in it: that one, not an empty spot.</summary>
+        void FollowWhoShows()
+        {
+            if (Perception.Sees(suspect))
+            {
+                return;
+            }
+            DMDoll other = Perception.MostNoticedInView;
+            if (other != null)
+            {
+                suspect = other;
+            }
+        }
+
         /// <summary>
         /// Stare Seconds of looking that way (its eyes stay on whatever still shows), a slow walk over, a look around, and
         /// back to the patrol. The meter goes on meanwhile: near full, or at a place that bothered it before, it gets wary.
         /// </summary>
         void ThinkSuspicious(float now)
         {
+            FollowWhoShows();
             if (Perception.Sees(suspect))
             {
                 suspectPoint = Perception.LastKnown(suspect);
@@ -464,6 +481,7 @@ namespace DreamMovers
         /// <summary>Walks up to whoever it half sees; as soon as that is gone, looks through the spots around.</summary>
         void ThinkWary(float now)
         {
+            FollowWhoShows();
             bool sees = Perception.Sees(suspect);
             if (sees)
             {
@@ -689,7 +707,9 @@ namespace DreamMovers
             // On a breather it notices half as fast; once uneasy, quicker.
             bool uneasy = State == DMMonsterState.Wary || State == DMMonsterState.Search;
             DMDoll seen = Perception.Look(sight, LookDirection, (OnBreather ? 0.5f : 1f) * (uneasy ? Profile.awareness.alertSensitivity : 1f), deltaTime);
-            if (seen != null && State != DMMonsterState.Chase)
+            // In a chase it stays with one doll while it can see it; lost that one for a second, it takes whoever is in plain view.
+            bool lostTarget = target != null && seen != target && Perception.SecondsUnseen(target) > 1f;
+            if (seen != null && (State != DMMonsterState.Chase || lostTarget))
             {
                 BeginChase(seen);
             }

@@ -158,6 +158,42 @@ namespace DreamMovers.Tests
             Assert.AreEqual(2, mind.Suspect(there + Vector3.right));
             Assert.Greater(mind.SuspectBonus(there), awareness.suspectBonus);
             Assert.AreEqual(0f, mind.SuspectBonus(there + Vector3.right * 20f), "only there");
+
+            // The butler with two dolls: it turns to whoever shows, not to the empty spot where the other one was.
+            DMGameMode.Instance.IgnoreAllDown = true;
+            DMButler butler = Object.FindAnyObjectByType<DMButler>();
+            float yaw = Quaternion.LookRotation(look).eulerAngles.y;
+            IEnumerator Until(System.Func<bool> done, float seconds, string what)
+            {
+                float end = Time.time + seconds;
+                while (!done())
+                {
+                    Assert.Less(Time.time, end, $"timed out: {what} (state {butler.State}, on {butler.Attention})");
+                    yield return null;
+                }
+            }
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, -1.5f), 0f);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, 4f), 0f);
+            yield return new WaitForSeconds(0.2f);
+            butler.ServerPlace(InHall(0f, 0f, 1f), yaw);
+            butler.Perception.Reset();
+            butler.ServerResumePatrol();
+            butler.ServerPlace(InHall(0f, 0f, 1f), yaw);
+            butler.ThinkPaused = false;
+            yield return Until(() => butler.State == DMMonsterState.Suspicious, 5f, "it gets suspicious");
+            Assert.AreSame(second, butler.Attention);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, -1.5f), 0f);
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, 4f), 0f);
+            yield return Until(() => butler.Attention == first, 0.6f, "it turns to the one that shows");
+            yield return Until(() => butler.State == DMMonsterState.Chase, 8f, "it spots the first");
+            Assert.AreSame(first, butler.Attention);
+            // Chasing one that is gone, with the other right in front of it.
+            butler.ServerPlace(InHall(0f, 0f, 1f), yaw);
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, -1.5f), 0f);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, 4.5f), 0f);
+            yield return Until(() => butler.State == DMMonsterState.Chase && butler.Attention == second, 2.9f, "it takes the one in plain view");
+            butler.ThinkPaused = true;
+
             second.NetworkObject.Despawn(true);
             yield return null;
             mind.Look(sight, look, 1f, 0.01f);
