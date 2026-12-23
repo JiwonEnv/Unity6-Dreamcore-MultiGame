@@ -21,10 +21,22 @@ MonoBehaviour:
   patrolSpeed: 1.4
   chaseSpeed: 2.7
   pausePerPoint: 1.5
-  searchTurnSpeed: 90
-  glanceAngle: 55
-  glanceHoldSeconds: 1.5
-  glanceTurnSpeed: 150
+  investigateSpeed: 1.1
+  warySpeed: 1.9
+  stareSeconds: 1.2
+  investigateSeconds: 2.6
+  investigateMaxSeconds: 14
+  glanceAngle: 58
+  glanceHoldSeconds: {x: 0.7, y: 1.7}
+  headTurnSpeed: 170
+  headTurnSmooth: 0.22
+  headLimit: 80
+  bodyTurnSpeed: 130
+  bodyTurnSmooth: 0.3
+  chaseTurnBoost: 2
+  sweepAngle: 110
+  candleRange: 10
+  candleHalfAngle: 32
   bellRadius: 40
   bellInterval: 5
   inspectSeconds: 2

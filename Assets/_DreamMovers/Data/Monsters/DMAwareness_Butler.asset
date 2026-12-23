@@ -12,8 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb4a2e20c80f9664e864c95cf961557d, type: 3}
   m_Name: DMAwareness_Butler
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMAwarenessSettings
-  spotSeconds: 0.6
-  forgetPerSecond: 0.5
+  spotSeconds: 0.9
+  forgetDelay: 0.8
+  forgetPerSecond: 0.2
+  lookInterval: 0.1
+  investigates: 1
+  suspiciousAt: 0.25
+  alertAt: 0.6
+  alertSensitivity: 1.6
+  suspectRadius: 4
+  suspectMemorySeconds: 45
+  suspectBonus: 0.35
+  maxSuspectBonus: 0.8
   loseSightSeconds: 3
   unreachableRadius: 1
   unreachableSeconds: 10

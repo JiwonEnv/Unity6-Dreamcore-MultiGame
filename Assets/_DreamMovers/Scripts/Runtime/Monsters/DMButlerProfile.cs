@@ -12,16 +12,44 @@ namespace DreamMovers
         [Min(0f)] public float chaseSpeed = 2.7f;
         [Tooltip("순찰 지점마다 멈춰 서는 시간(초).")]
         [Min(0f)] public float pausePerPoint = 1.5f;
-        [Tooltip("수색 자리에서 촛불로 둘러보며 도는 속도(도/초).")]
-        [Min(0f)] public float searchTurnSpeed = 90f;
+        [Tooltip("의심 가는 곳으로 확인하러 갈 때의 속도.")]
+        [Min(0f)] public float investigateSpeed = 1.1f;
+        [Tooltip("경계하며 둘러보러 다닐 때와, 놓친 뒤 다음 자리로 갈 때의 속도.")]
+        [Min(0f)] public float warySpeed = 1.9f;
 
-        [Header("순찰 중 두리번거리기")]
-        [Tooltip("고개를 좌우로 돌리는 각도. 촛불도 같이 돈다.")]
-        [Range(0f, 90f)] public float glanceAngle = 55f;
-        [Tooltip("한 방향(앞, 왼쪽, 앞, 오른쪽)을 보고 있는 시간(초).")]
-        [Min(0.1f)] public float glanceHoldSeconds = 1.5f;
-        [Tooltip("고개 도는 속도(도/초).")]
-        [Min(1f)] public float glanceTurnSpeed = 150f;
+        [Header("의심")]
+        [Tooltip("멈춰 서서 그쪽을 바라보는 시간(초). 그 뒤에 확인하러 간다.")]
+        [Min(0f)] public float stareSeconds = 1.2f;
+        [Tooltip("확인하러 간 자리에서 둘러보는 시간(초).")]
+        [Min(0f)] public float investigateSeconds = 2.6f;
+        [Tooltip("확인이 이 시간(초)을 넘으면 그만둔다.")]
+        [Min(1f)] public float investigateMaxSeconds = 14f;
+
+        [Header("고개와 몸")]
+        [Tooltip("순찰 중 고개를 좌우로 돌리는 각도. 매번 조금씩 다르다. 촛불도 같이 돈다.")]
+        [Range(0f, 90f)] public float glanceAngle = 58f;
+        [Tooltip("한 방향(앞, 한쪽, 앞, 반대쪽)을 보고 있는 시간(초)의 최소와 최대.")]
+        public Vector2 glanceHoldSeconds = new Vector2(0.7f, 1.7f);
+        [Tooltip("고개가 가장 빨리 돌 때의 속도(도/초).")]
+        [Min(1f)] public float headTurnSpeed = 170f;
+        [Tooltip("고개가 움직이기 시작하고 멈출 때 부드러워지는 시간(초). 클수록 굼뜨다.")]
+        [Min(0.01f)] public float headTurnSmooth = 0.22f;
+        [Tooltip("고개가 몸에서 돌아갈 수 있는 최대 각도.")]
+        [Range(0f, 120f)] public float headLimit = 80f;
+        [Tooltip("몸이 가장 빨리 돌 때의 속도(도/초). 고개보다 느려서 고개가 먼저 돌아간다.")]
+        [Min(1f)] public float bodyTurnSpeed = 130f;
+        [Tooltip("몸이 부드럽게 돌기 시작하고 멈추는 시간(초).")]
+        [Min(0.01f)] public float bodyTurnSmooth = 0.3f;
+        [Tooltip("추격할 때는 고개와 몸이 이 배로 빨리 돈다.")]
+        [Min(1f)] public float chaseTurnBoost = 2f;
+        [Tooltip("한 자리를 살필 때 좌우로 둘러보는 각도.")]
+        [Range(0f, 170f)] public float sweepAngle = 110f;
+
+        [Header("촛불")]
+        [Tooltip("촛불 빛이 닿는 거리(m). 빛은 인형을 밝혀서 더 잘 보이게 한다.")]
+        [Min(0.1f)] public float candleRange = 10f;
+        [Tooltip("촛불 빛이 퍼지는 각도(좌우 각각).")]
+        [Range(1f, 80f)] public float candleHalfAngle = 32f;
 
         [Header("손종")]
         [Tooltip("종소리가 들리는 거리(m).")]

@@ -13,9 +13,14 @@ MonoBehaviour:
   m_Name: DMSearch_Butler
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMSearchSettings
   firstSpotSeconds: 3
-  nextSpotSeconds: 1.5
-  ahead: 3
-  aside: 2.5
-  maxSeconds: 12
+  nextSpotSeconds: 2.2
+  nextSpots:
+  - {x: 0, y: 3}
+  - {x: 1, y: 6}
+  - {x: 2.5, y: 2}
+  - {x: -2.5, y: 2}
+  minSpots: 4
+  aroundRadius: 3
+  maxSeconds: 25
   maxDetour: 2.5
   minSpacing: 1.2

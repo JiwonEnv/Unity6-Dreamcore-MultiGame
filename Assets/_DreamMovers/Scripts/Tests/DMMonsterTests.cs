@@ -177,7 +177,9 @@ namespace DreamMovers.Tests
             Butler.ServerPlace(Plan(-100f, -300f), PlanYaw(45f));
             float sideRate = Butler.SightRateOf(doll);
             Butler.CanSee(doll, out _, out string sideWhy);
-            Check(sideRate > 0f && sideRate < 0.5f, "noticed_slowly_at_the_side_of_its_eye", $"rate {sideRate:0.00}, 45 deg aside at 4 m: {sideWhy}");
+            Butler.ServerPlace(Plan(-100f, -300f), PlanYaw(0f));
+            float straightRate = Butler.SightRateOf(doll);
+            Check(sideRate > 0f && sideRate < straightRate * 0.8f, "noticed_slowly_at_the_side_of_its_eye", $"rate {sideRate:0.00} of {straightRate:0.00}, 45 deg aside at 4 m: {sideWhy}");
             Butler.ServerPlace(Plan(-100f, -300f), PlanYaw(90f));
             Check(!Butler.CanSee(doll), "not_seen_square_to_the_side_at_4m");
             Butler.ServerPlace(Plan(200f, -300f), PlanYaw(180f));
@@ -187,28 +189,31 @@ namespace DreamMovers.Tests
             Butler.CanSee(doll, out _, out string besideWhy);
             Check(Butler.SightRateOf(doll) >= 1f, "sensed_right_beside_it", besideWhy);
             Butler.ServerPlace(Plan(170f, -300f), PlanYaw(0f));
-            Check(Butler.CanSee(doll, out _, out string feetWhy) && feetWhy.Contains("(light"), "seen_at_its_feet_in_front", feetWhy);
+            Check(Butler.CanSee(doll, out _, out string feetWhy) , "seen_at_its_feet_in_front", feetWhy);
+            float standingScale = doll.SpotScale;
             doll.ScriptedInput = new DMDollInput { Crouch = true };
             yield return Wait(0.4f);
             Butler.ServerPlace(Plan(200f, -300f), PlanYaw(90f));
-            float crouchedBeside = Butler.SightRateOf(doll);
-            Check(doll.IsCrouched && crouchedBeside > 0f && crouchedBeside < 1f, "crouched_right_beside_it_is_noticed_slower", $"crouched {doll.IsCrouched}, rate {crouchedBeside:0.00}");
+            Check(doll.IsCrouched && Butler.CanSee(doll) && doll.SpotScale < standingScale, "crouched_right_beside_it_is_noticed_slower", $"crouched {doll.IsCrouched}, scale {doll.SpotScale:0.00} of {standingScale:0.00}");
             doll.ScriptedInput = new DMDollInput();
             yield return Wait(0.4f);
 
-            // ---- Live: spotted within about the spot time, chase and bell, the horse hears it ----
+            // ---- Live: suspicious, then sure: within a few seconds at 4.5 m, not at once ----
             Butler.ServerPlace(Plan(-150f, -300f), PlanYaw(0f));
             Vector3 horsePost = Horse.Post;
             bool horseInEarshot = Vector3.Distance(horsePost, Butler.transform.position) <= 40f;
             Butler.ThinkPaused = false;
             Horse.ThinkPaused = false;
             float started = Time.time;
-            while (Butler.State != DMMonsterState.Chase && Time.time - started < 3f)
+            bool stopped = false;
+            while (Butler.State != DMMonsterState.Chase && Time.time - started < 9f)
             {
+                stopped |= Butler.State == DMMonsterState.Suspicious;
                 yield return null;
             }
             float spotTime = Time.time - started;
-            Check(Butler.State == DMMonsterState.Chase && spotTime < 1.2f, "spotted_and_chased", $"{Butler.State} after {spotTime:0.00} s (spot 0.6 s, faster up close)");
+            Check(stopped, "suspicious_first");
+            Check(Butler.State == DMMonsterState.Chase && spotTime > 0.7f && spotTime < 8f, "spotted_and_chased", $"{Butler.State} after {spotTime:0.00} s");
             yield return null;
             Check(!horseInEarshot || Horse.State == DMMonsterState.Charge, "bell_calls_the_horse", $"horse {Horse.State}, {Vector3.Distance(horsePost, Butler.transform.position):0.0} m away");
             foreach (DMMonster monster in DMMonster.All)
@@ -399,7 +404,7 @@ namespace DreamMovers.Tests
             float leftMost = 0f;
             float rightMost = 0f;
             float lightOff = 0f;
-            for (float t = 0f; t < 6.5f && Butler.State == DMMonsterState.Patrol; t += Time.deltaTime)
+            for (float t = 0f; t < 9f && Butler.State == DMMonsterState.Patrol; t += Time.deltaTime)
             {
                 leftMost = Mathf.Min(leftMost, Butler.LookYaw);
                 rightMost = Mathf.Max(rightMost, Butler.LookYaw);

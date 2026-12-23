@@ -4,9 +4,11 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// A monster's notepad: for every doll its own meter (how close it is to being spotted), where it was last seen and which
-    /// way it was going. Half noticing one doll does not help it spot another. Senses report, this remembers, the brain
-    /// decides. Server only.
+    /// A monster's notepad: for every doll its own meter (0 nothing, 1 spotted), where it was last seen and which way it was
+    /// going. Half noticing one doll does not help it spot another. It also remembers for a while where it got suspicious,
+    /// and is quicker there the next time. It looks at a fixed interval, not every frame, and each monster at another
+    /// moment; the meter moves smoothly in between, so frame rate changes nothing. Senses report, this remembers, the
+    /// brain decides. Server only.
     /// </summary>
     public class DMPerception
     {
@@ -14,21 +16,32 @@ namespace DreamMovers
 
         class Memory
         {
-            /// <summary>Seconds' worth of plain sight so far (<see cref="DMAwarenessSettings.spotSeconds"/> is spotted).</summary>
+            /// <summary>0..1.</summary>
             public float Noticed;
+            /// <summary>Meter per second since the last look (0: not noticing).</summary>
+            public float Rising;
+            public bool InSight;
             public Vector3 LastKnown;
             public Vector3 Heading;
             public float SeenAt = -100f;
             public Vector3 SampleAt;
-            public float SampleTime;
+            public float SampleTime = -100f;
         }
 
-        /// <summary>-dmshowsenses: a line to every doll it notices, yellow to red as the meter fills (scene view, server only).</summary>
-        static readonly bool ShowSenses = DMArgs.Has("dmshowsenses");
+        class SuspectSpot
+        {
+            public Vector3 Position;
+            public int Times;
+            public float Since;
+        }
+
+        /// <summary>-dmshowsenses: the shape of its sight, a line to every part it looks for and its meter (scene view, server only).</summary>
+        public static readonly bool ShowSenses = DMArgs.Has("dmshowsenses");
 
         readonly DMAwarenessSettings settings;
         readonly Dictionary<DMDoll, Memory> memories = new Dictionary<DMDoll, Memory>();
         readonly List<DMDoll> gone = new List<DMDoll>();
+        readonly List<SuspectSpot> suspectSpots = new List<SuspectSpot>();
 
         /// <summary>
         /// A spot it gave up on because it could see a doll there but not reach it (under furniture, behind a barrier).
@@ -38,14 +51,13 @@ namespace DreamMovers
         Vector3 unreachableSpot;
         bool hasUnreachableSpot;
         float unreachableSince;
-        float sinceLook;
-        float nextLookAfter;
+        float untilLook;
 
         public DMPerception(DMAwarenessSettings settings)
         {
             this.settings = settings;
-            // Monsters that look less often than every frame do not all look in the same one.
-            nextLookAfter = Random.value * settings.lookInterval;
+            // Monsters do not all look in the same frame.
+            untilLook = Random.value * settings.lookInterval;
         }
 
         /// <summary>0..1, how close the most noticed doll is to being spotted.</summary>
@@ -53,105 +65,173 @@ namespace DreamMovers
         {
             get
             {
+                DMDoll most = MostNoticed;
+                return most != null ? Mathf.Clamp01(memories[most].Noticed) : 0f;
+            }
+        }
+
+        /// <summary>The doll it is closest to spotting, or null.</summary>
+        public DMDoll MostNoticed
+        {
+            get
+            {
+                DMDoll best = null;
                 float most = 0f;
-                foreach (Memory memory in memories.Values)
+                foreach (KeyValuePair<DMDoll, Memory> entry in memories)
                 {
-                    most = Mathf.Max(most, memory.Noticed);
+                    if (entry.Key != null && entry.Value.Noticed > most)
+                    {
+                        most = entry.Value.Noticed;
+                        best = entry.Key;
+                    }
                 }
-                return Mathf.Clamp01(most / settings.spotSeconds);
+                return best;
             }
         }
 
         /// <summary>How many dolls it remembers anything about (tests).</summary>
         public int Count => memories.Count;
 
-        /// <summary>0..1 for this doll alone (tests).</summary>
-        public float SuspicionOf(DMDoll doll) => memories.TryGetValue(doll, out Memory memory) ? Mathf.Clamp01(memory.Noticed / settings.spotSeconds) : 0f;
+        /// <summary>0..1 for this doll alone.</summary>
+        public float SuspicionOf(DMDoll doll) => memories.TryGetValue(doll, out Memory memory) ? Mathf.Clamp01(memory.Noticed) : 0f;
+
+        /// <summary>At the last look any part of it was in view.</summary>
+        public bool Sees(DMDoll doll) => doll != null && memories.TryGetValue(doll, out Memory memory) && memory.InSight;
 
         /// <summary>
-        /// Looks around once: fills the meter of every doll in sight (about twice as fast up close), lets the others fade, and
-        /// returns the doll that is spotted now, if any. alertness: 1 is awake, less is slower.
+        /// Every frame: looks around when it is time to, moves every doll's meter and returns the doll that is spotted now,
+        /// if any. alertness: 1 is an ordinary day, less is slower, more is quicker.
         /// </summary>
         public DMDoll Look(DMSightSense sight, Vector3 look, float alertness, float deltaTime)
         {
-            sinceLook += deltaTime;
-            if (sinceLook < nextLookAfter)
+            untilLook -= deltaTime;
+            if (untilLook <= 0f)
             {
-                return null;
+                // Keeps to its own beat; after a long frame it looks once, not several times.
+                untilLook = Mathf.Max(untilLook + settings.lookInterval, 0f);
+                LookAround(sight, look, alertness);
             }
-            float passed = sinceLook;
-            sinceLook = 0f;
-            nextLookAfter = settings.lookInterval;
+            DMDoll spotted = null;
+            float most = 0f;
+            float nearest = float.MaxValue;
+            foreach (KeyValuePair<DMDoll, Memory> entry in memories)
+            {
+                Memory memory = entry.Value;
+                if (memory.Rising > 0f)
+                {
+                    memory.Noticed += memory.Rising * deltaTime;
+                }
+                else if (Time.time - memory.SeenAt >= settings.forgetDelay)
+                {
+                    memory.Noticed = Mathf.Max(0f, memory.Noticed - settings.forgetPerSecond * deltaTime);
+                }
+                if (memory.Noticed < 1f || memory.Rising <= 0f || entry.Key == null)
+                {
+                    memory.Noticed = Mathf.Min(memory.Noticed, 1f);
+                    continue;
+                }
+                // Two at once: the one it noticed most; if the same, the nearer one.
+                float distance = (memory.LastKnown - sight.transform.position).sqrMagnitude;
+                if (memory.Noticed > most || (memory.Noticed == most && distance < nearest))
+                {
+                    spotted = entry.Key;
+                    most = memory.Noticed;
+                    nearest = distance;
+                }
+            }
+            if (spotted != null)
+            {
+                foreach (Memory memory in memories.Values)
+                {
+                    memory.Noticed = Mathf.Min(memory.Noticed, 1f);
+                }
+            }
+            return spotted;
+        }
+
+        void LookAround(DMSightSense sight, Vector3 look, float alertness)
+        {
             ForgetTheGone();
+            for (int i = suspectSpots.Count - 1; i >= 0; --i)
+            {
+                if (Time.time - suspectSpots[i].Since > settings.suspectMemorySeconds)
+                {
+                    suspectSpots.RemoveAt(i);
+                }
+            }
             if (hasUnreachableSpot && Time.time - unreachableSince >= settings.unreachableSeconds)
             {
                 // Long enough: whoever is still there (or came there since) is seen again.
                 hasUnreachableSpot = false;
             }
             bool anyoneOnSpot = false;
-            DMDoll spotted = null;
-            float most = 0f;
-            float nearest = float.MaxValue;
-            float reach = sight.Settings.Reach;
             foreach (DMDoll doll in DMDoll.All)
             {
                 // Still at the spot it gave up on: it already knows it cannot get there.
                 bool leftAlone = hasUnreachableSpot && IsOnUnreachableSpot(doll);
                 anyoneOnSpot |= leftAlone;
-                float distance = 0f;
-                float rate = leftAlone ? 0f : sight.RateOf(doll, look, out distance);
-                if (rate <= 0f)
+                DMSightSense.Glimpse glimpse = leftAlone ? default : sight.LookAt(doll, look);
+                if (!glimpse.AnyPart)
                 {
-                    if (memories.TryGetValue(doll, out Memory fading))
+                    if (memories.TryGetValue(doll, out Memory unseen))
                     {
-                        fading.Noticed = Mathf.Max(0f, fading.Noticed - passed * settings.forgetPerSecond);
+                        unseen.InSight = false;
+                        unseen.Rising = 0f;
                     }
                     continue;
                 }
                 Memory memory = Of(doll);
-                memory.Noticed += passed * rate * (2f - Mathf.Min(distance, reach) / reach) * alertness * doll.SpotScale;
-                if (ShowSenses)
-                {
-                    Debug.DrawLine(sight.EyePosition(look), doll.Center, Color.Lerp(Color.yellow, Color.red, memory.Noticed / settings.spotSeconds), settings.lookInterval);
-                }
-                if (memory.Noticed >= settings.spotSeconds && (memory.Noticed > most || (memory.Noticed == most && distance < nearest)))
-                {
-                    spotted = doll;
-                    most = memory.Noticed;
-                    nearest = distance;
-                }
+                memory.InSight = true;
+                memory.Rising = glimpse.Rate > 0f
+                    ? glimpse.Rate * doll.SpotScale * alertness * (1f + SuspectBonus(doll.transform.position)) / settings.spotSeconds
+                    : 0f;
+                KeepSeeing(doll, memory);
             }
             if (hasUnreachableSpot && !anyoneOnSpot)
             {
                 // Everyone left the spot: back to normal.
                 hasUnreachableSpot = false;
             }
-            return spotted;
+            if (ShowSenses)
+            {
+                sight.Draw(look, Suspicion, Mathf.Max(settings.lookInterval, 0.02f));
+            }
         }
 
-        /// <summary>It knows for sure where this doll is now (just spotted, or pulled out of a wardrobe); which way it goes is not known yet.</summary>
+        /// <summary>Remember where it is, and which way it is going.</summary>
+        static void KeepSeeing(DMDoll doll, Memory memory)
+        {
+            Vector3 position = doll.transform.position;
+            float sinceSample = Time.time - memory.SampleTime;
+            if (Time.time - memory.SeenAt > 1f)
+            {
+                // Out of sight for a while: how it got here is not known.
+                memory.Heading = Vector3.zero;
+                memory.SampleAt = position;
+                memory.SampleTime = Time.time;
+            }
+            else if (sinceSample > HeadingSampleSeconds)
+            {
+                Vector3 moved = position - memory.SampleAt;
+                moved.y = 0f;
+                memory.Heading = moved / sinceSample;
+                memory.SampleAt = position;
+                memory.SampleTime = Time.time;
+            }
+            memory.LastKnown = position;
+            memory.SeenAt = Time.time;
+        }
+
+        /// <summary>
+        /// It knows for sure where this doll is now (just spotted, or pulled out of a wardrobe). Which way it was going is
+        /// kept if it was watching it a moment ago.
+        /// </summary>
         public void Found(DMDoll doll)
         {
             Memory memory = Of(doll);
-            memory.LastKnown = memory.SampleAt = doll.transform.position;
-            memory.SeenAt = memory.SampleTime = Time.time;
-            memory.Heading = Vector3.zero;
-        }
-
-        /// <summary>Still in sight during a chase: remember where, and which way it is going.</summary>
-        public void KeepSeeing(DMDoll doll)
-        {
-            Memory memory = Of(doll);
-            memory.SeenAt = Time.time;
-            memory.LastKnown = doll.transform.position;
-            if (Time.time - memory.SampleTime > HeadingSampleSeconds)
-            {
-                Vector3 moved = memory.LastKnown - memory.SampleAt;
-                moved.y = 0f;
-                memory.Heading = moved / Mathf.Max(0.01f, Time.time - memory.SampleTime);
-                memory.SampleAt = memory.LastKnown;
-                memory.SampleTime = Time.time;
-            }
+            memory.Noticed = 1f;
+            memory.InSight = true;
+            KeepSeeing(doll, memory);
         }
 
         public Vector3 LastKnown(DMDoll doll) => Of(doll).LastKnown;
@@ -167,7 +247,42 @@ namespace DreamMovers
             foreach (Memory memory in memories.Values)
             {
                 memory.Noticed = 0f;
+                memory.Rising = 0f;
             }
+        }
+
+        /// <summary>Something was there: remember the place. Returns how many times now, this one included.</summary>
+        public int Suspect(Vector3 position)
+        {
+            SuspectSpot known = SpotAt(position);
+            if (known == null)
+            {
+                known = new SuspectSpot();
+                suspectSpots.Add(known);
+            }
+            known.Position = position;
+            known.Since = Time.time;
+            return ++known.Times;
+        }
+
+        /// <summary>0 at a place that never bothered it, more where it was suspicious lately.</summary>
+        public float SuspectBonus(Vector3 position)
+        {
+            SuspectSpot known = SpotAt(position);
+            return known == null ? 0f : Mathf.Min(known.Times * settings.suspectBonus, settings.maxSuspectBonus);
+        }
+
+        SuspectSpot SpotAt(Vector3 position)
+        {
+            foreach (SuspectSpot spot in suspectSpots)
+            {
+                if ((spot.Position - position).sqrMagnitude <= settings.suspectRadius * settings.suspectRadius
+                    && Time.time - spot.Since <= settings.suspectMemorySeconds)
+                {
+                    return spot;
+                }
+            }
+            return null;
         }
 
         /// <summary>There is no way to whoever is here: leave this place alone for a while.</summary>
@@ -176,6 +291,14 @@ namespace DreamMovers
             unreachableSpot = spot;
             hasUnreachableSpot = true;
             unreachableSince = Time.time;
+        }
+
+        /// <summary>Tests: a fresh head, as if just spawned.</summary>
+        public void Reset()
+        {
+            memories.Clear();
+            suspectSpots.Clear();
+            hasUnreachableSpot = false;
         }
 
         bool IsOnUnreachableSpot(DMDoll doll)
