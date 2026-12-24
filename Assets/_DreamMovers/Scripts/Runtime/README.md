@@ -9,13 +9,13 @@
 |---|---|---|
 | (바로 아래) | 인형, 거미줄, 몬스터, 판의 진행, 방, 메뉴 | 아래 표 |
 | `Doll` | 인형의 조작, 몬스터 눈에 보이는 몸 부위, 움직임 숫자 | `DMDollSettings` |
-| `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 고개와 긴장 조절 | `DMPerception` |
+| `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
 | `Rules` | 꿈의 뒤척임, 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
 | `Shop` | 골동품상 화면과 값 매기기 | `DMMerchantView` |
-| `Session` | 방에 누구를 받을지, 접속이 안 될 때 하는 말, 방에 있는 사람 명단 | `DMJoinRules` |
+| `Session` | 방에 누구를 받을지(문지기), 통신 켜기, 접속이 안 될 때 하는 말, 방에 있는 사람 명단 | `DMJoinRules` |
 | `Menu` | 메뉴의 조각: 팝업, 로딩 화면, 일시정지 화면, 방 만들기 칸, 마우스 | `DMRoomQuestions` |
 | `Friends` | 핑, 참가자 목록, 나갔거나 내보낸 사람 기억 | `DMConnectionWatch` |
 | `Steam` | Steam 연결, 로비, 초대 | `DMSteam` |
@@ -33,13 +33,15 @@
 | 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
-| 집사의 행동 / 고개와 몸 / 언제 쉬고 어디로 가는지 | `DMButler` / `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
+| 집사의 순찰과 추격 / 고개와 몸 돌리기 / 언제 쉬고 어디로 가는지 | `DMButler` / `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
+| 집사의 의심과 확인 / 찾는 자리 돌기 / 옷장 열기 / 모양과 촛불 | `Monsters/DMButlerSuspicion` / `DMButlerSpots` / `DMButlerWardrobe` / `DMButlerBody` |
 | 종 달린 말의 행동 | `DMBellHorse` |
 | 판의 시작과 끝, 할 일 재기, 인형 소환 | `DMGameMode` |
 | 생성된 맵에 물건과 몬스터 놓기 | `DMLevelFiller` |
 | 모두에게 맞추는 판의 상태 (안정도, 점수) | `DMGameState` |
 | 대기실 → 공방 → 꿈으로 옮겨 가기 | `DMRoomFlow` |
 | 방 만들기, 참가, 나가기 | `DMSession` |
+| 들여보내기, 내보내기 / Steam이나 주소로 통신 켜기 | `Session/DMDoorkeeper` / `Session/DMNetworkStart` |
 | 어느 메뉴 화면이 뜨는지, Esc | `DMOutGameUI` |
 | 팝업이 묻는 말 / 접속이 안 될 때 하는 말 | `Menu/DMRoomQuestions` / `Session/DMConnectionMessages` |
 | 로딩 화면의 말과 도움말 | `Menu/DMLoadingView` |

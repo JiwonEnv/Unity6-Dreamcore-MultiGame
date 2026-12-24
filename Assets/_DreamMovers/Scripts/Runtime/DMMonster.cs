@@ -34,6 +34,8 @@ namespace DreamMovers
         readonly List<Vector3> exposed = new List<Vector3>();
 
         protected NavMeshAgent agent;
+        /// <summary>The parts of the navmesh it may walk on.</summary>
+        internal int AreaMask => agent.areaMask;
         /// <summary>Null when its profile gives it no eyes.</summary>
         protected DMSightSense sight;
         /// <summary>Null when its profile gives it no ears.</summary>
@@ -114,7 +116,7 @@ namespace DreamMovers
         /// A placeholder part from UE5 numbers: location (cm) from the capsule center (X forward, Y right, Z up),
         /// scale of the 100 cm engine shape, rotation (pitch, yaw, roll degrees).
         /// </summary>
-        protected MeshRenderer AddPart(string partName, DMShape shape, Vector3 ueLocation, Vector3 ueScale, Color color,
+        protected internal MeshRenderer AddPart(string partName, DMShape shape, Vector3 ueLocation, Vector3 ueScale, Color color,
             float roughness = 0.6f, float metallic = 0f, Vector3 uePitchYawRoll = default)
         {
             float halfHeightCm = Height * 50f;
@@ -204,7 +206,7 @@ namespace DreamMovers
         /// <summary>Server and clients, whenever the state changes.</summary>
         protected virtual void OnMonsterStateChanged() { }
 
-        protected void SetState(DMMonsterState state)
+        protected internal void SetState(DMMonsterState state)
         {
             if (monsterState.Value == state)
             {
@@ -225,7 +227,7 @@ namespace DreamMovers
             lastMoveAccepted = agent.SetDestination(goal);
         }
 
-        protected void StopMoving()
+        protected internal void StopMoving()
         {
             if (agent.isOnNavMesh)
             {
@@ -234,7 +236,7 @@ namespace DreamMovers
         }
 
         /// <summary>True once the current move finished or failed.</summary>
-        protected bool IsMoveDone()
+        protected internal bool IsMoveDone()
         {
             if (!lastMoveAccepted || agent.pathPending)
             {
@@ -251,7 +253,7 @@ namespace DreamMovers
         }
 
         /// <summary>Nearest point to location this monster may walk to, or location itself if none is close.</summary>
-        protected Vector3 ReachablePoint(Vector3 location)
+        protected internal Vector3 ReachablePoint(Vector3 location)
         {
             return NavMesh.SamplePosition(location, out NavMeshHit hit, 2.5f, agent.areaMask) ? hit.position : location;
         }
