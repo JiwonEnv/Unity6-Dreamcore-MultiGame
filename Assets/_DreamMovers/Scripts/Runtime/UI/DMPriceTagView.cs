@@ -15,6 +15,9 @@ namespace DreamMovers
         bool visible = true;
         bool wanted;
 
+        /// <summary>What it hangs over now; null while hidden.</summary>
+        public DMValuable Item => item;
+
         public DMPriceTagView(VisualTreeAsset layout, VisualElement layer)
         {
             tag = layout.Instantiate();

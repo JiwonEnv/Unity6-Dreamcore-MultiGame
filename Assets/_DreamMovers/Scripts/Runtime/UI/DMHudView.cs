@@ -63,6 +63,9 @@ namespace DreamMovers
         /// <summary>The layout's root (tests).</summary>
         public VisualElement Root => root;
 
+        /// <summary>This antique has its tag up now.</summary>
+        public bool HasTag(DMValuable item) => tags.Exists(t => t.Item == item);
+
         void Awake() => instance = this;
 
         void OnDestroy()
@@ -227,7 +230,8 @@ namespace DreamMovers
                     Vector3 to = at - eye;
                     // A weapon in a friend's hand needs no name either.
                     bool inAnyHand = item == inHand || (item is IDMHandTool && item.NumHolders > 0);
-                    if (inAnyHand || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f)
+                    if (inAnyHand || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
+                        || IsBehindFriend(eye, at))
                     {
                         continue;
                     }
@@ -244,6 +248,19 @@ namespace DreamMovers
             {
                 tags[i].Hide();
             }
+        }
+
+        /// <summary>Written over a friend's body, a price would read as theirs.</summary>
+        static bool IsBehindFriend(Vector3 eye, Vector3 point)
+        {
+            foreach (DMDoll doll in DMDoll.All)
+            {
+                if (doll != null && !doll.IsOwner && doll.Covers(eye, point))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         void UpdateCard()
