@@ -122,6 +122,12 @@ namespace DreamMovers.Editor
             Prefab("hidingSpotPrefab", GameplayPrefabBuilder.HidingSpotPath);
             Prefab("butlerPrefab", GameplayPrefabBuilder.ButlerPath);
             Prefab("bellHorsePrefab", GameplayPrefabBuilder.BellHorsePath);
+            Prefab("stainFieldPrefab", GameplayPrefabBuilder.StainFieldPath);
+            SerializedProperty tools = modeSettings.FindProperty("cleaningTools");
+            tools.arraySize = 2;
+            Prefab("cleaningTools.Array.data[0]", GameplayPrefabBuilder.MopPath);
+            Prefab("cleaningTools.Array.data[1]", GameplayPrefabBuilder.SpawnedBucketPath);
+            modeSettings.FindProperty("objectiveSet.clean.weight").intValue = 1;
             modeSettings.FindProperty("generator").objectReferenceValue = generator;
             modeSettings.FindProperty("settings").objectReferenceValue = GameDataBuilder.Round();
             modeSettings.FindProperty("valuableSet").objectReferenceValue = GameDataBuilder.ChapterOne();

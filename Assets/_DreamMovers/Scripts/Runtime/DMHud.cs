@@ -380,7 +380,7 @@ namespace DreamMovers
                 Text(valuable.DisplayName, center + new Vector2(0f, 40f), Paper, 16);
                 return;
             }
-            Text($"{valuable.DisplayName}  ·  {valuable.CurrentValue:N0}  ·  금 {valuable.Cracks}/{valuable.MaxCracks}", center + new Vector2(0f, 40f), Paper, 16);
+            Text($"{valuable.DisplayName}  ·  {valuable.CurrentValue:N0}  ·  " + (valuable.IsSturdy ? "깨지지 않는다" : $"금 {valuable.Cracks}/{valuable.MaxCracks}"), center + new Vector2(0f, 40f), Paper, 16);
             // Tell players up front that one of them cannot lift it alone.
             int needed = valuable.PeopleNeeded(grab.MaxLiftKg);
             if (needed > 1)

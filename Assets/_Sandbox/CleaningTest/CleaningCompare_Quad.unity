@@ -2125,13 +2125,24 @@ MonoBehaviour:
   - {fileID: 470216069}
   settings: {fileID: 11400000, guid: 6de377d316a44ad8ab14aae088e21f2e, type: 2}
   objectiveSet:
+    kindCount: {x: 2, y: 4}
     carry:
-      active: 0
-      baseTargetShare: 0.2
-      targetSharePerPlayer: 0.1
+      weight: 0
+      always: 0
+      kinds: {x: 2, y: 2}
+      pieces: {x: 1, y: 1}
+      piecesPerExtraPlayer: 0.34
+      massKg: {x: 0, y: 20}
     clean:
-      active: 1
-      targetRatio: 0.8
+      weight: 1
+      always: 0
+      percent: {x: 80, y: 80}
+    purify:
+      weight: 0
+      always: 0
+    defeat:
+      weight: 0
+      always: 0
 --- !u!4 &1899277795
 Transform:
   m_ObjectHideFlags: 0

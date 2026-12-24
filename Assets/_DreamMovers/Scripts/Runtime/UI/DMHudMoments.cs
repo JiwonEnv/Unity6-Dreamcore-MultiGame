@@ -18,6 +18,8 @@ namespace DreamMovers
         /// <summary>Everyone who is a cotton ball now, with the name (they may have left when it is needed).</summary>
         readonly Dictionary<ulong, string> caught = new Dictionary<ulong, string>();
         readonly List<ulong> up = new List<ulong>();
+        /// <summary>Tasks already done, by kind and name.</summary>
+        readonly HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)> done = new HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)>();
         DMGameState watched;
         int collected;
         int broken;
@@ -42,8 +44,11 @@ namespace DreamMovers
                 broken = state.BrokenValue;
                 values.Clear();
                 caught.Clear();
+                done.Clear();
+                WatchTasks(state, false);
             }
             WatchNumbers(state);
+            WatchTasks(state, true);
             WatchAntiques();
             WatchFriends(state);
         }
@@ -68,6 +73,23 @@ namespace DreamMovers
                 news.Add($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}", true);
             }
             broken = state.BrokenValue;
+        }
+
+        void WatchTasks(DMGameState state, bool tell)
+        {
+            for (int i = 0; i < state.Objectives.Count; i++)
+            {
+                DMObjectiveProgress task = state.Objectives[i];
+                // Smears and footprints can undo cleaning: told again when it is done again.
+                if (!task.IsComplete)
+                {
+                    done.Remove((task.Kind, task.Name));
+                }
+                else if (done.Add((task.Kind, task.Name)) && tell)
+                {
+                    news.Add($"할 일을 마쳤다  ·  {task.Label}", false);
+                }
+            }
         }
 
         void WatchAntiques()

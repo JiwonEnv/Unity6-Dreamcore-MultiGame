@@ -355,18 +355,25 @@ namespace DreamMovers.Editor
             var players = Get<DMPlayerCountCondition>(WorkshopData + "/DMCondition_Players2.asset", c => Set(c, ("atLeast", 2)));
             var quests = new List<Object>
             {
-                Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 780f, 0.15f, 500, 10),
-                Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 780f, 0.1f, 900, 12, true),
-                Quest("ShallowSleep", "얕은 잠 저택", "꿈이 금방 깰 것 같다. 짧고 빠르게.", 3, 480f, 0.15f, 1500, 15, false, reputation),
-                Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 720f, 0.25f, 1800, 15, false, players),
-                Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 720f, 0.35f, 2500, 20, false, facility),
-                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 짧고, 많고, 위험하다.", 5, 600f, 0.4f, 4000, 30, false, facility2, reputation),
+                Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 780f, 500, 10,
+                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65)),
+                Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 780f, 900, 12,
+                    new Vector2Int(1, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(75, 95)),
+                Quest("ShallowSleep", "얕은 잠 저택", "꿈이 금방 깰 것 같다. 짧고 빠르게.", 3, 480f, 1500, 15,
+                    new Vector2Int(2, 2), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(40, 55), reputation),
+                Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 720f, 1800, 15,
+                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(20f, 40f), new Vector2Int(40, 55), players),
+                Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 720f, 2500, 20,
+                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), facility),
+                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 짧고, 많고, 위험하다.", 5, 600f, 4000, 30,
+                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), facility2, reputation),
             };
             Set(board, ("quests", quests));
         });
 
-        static DMQuestData Quest(string file, string name, string description, int difficulty, float seconds, float baseShare, int reward, int reputation,
-            bool cleaning = false, params DMQuestCondition[] conditions) => Get<DMQuestData>($"{WorkshopData}/DMQuest_{file}.asset", quest =>
+        static DMQuestData Quest(string file, string name, string description, int difficulty, float seconds, int reward, int reputation,
+            Vector2Int carryKinds, Vector2Int carryPieces, float perExtraPlayer, Vector2 carryKg, Vector2Int cleanPercent, params DMQuestCondition[] conditions) =>
+            Get<DMQuestData>($"{WorkshopData}/DMQuest_{file}.asset", quest =>
         {
             quest.displayName = name;
             quest.description = description;
@@ -374,14 +381,10 @@ namespace DreamMovers.Editor
             quest.roundSeconds = seconds;
             quest.reward = reward;
             quest.reputationOnSuccess = reputation;
+            quest.valuables = ChapterOne();
             quest.conditions.AddRange(conditions);
-            if (cleaning)
-            {
-                quest.stainField = AssetDatabase.LoadAssetAtPath<Unity.Netcode.NetworkObject>(GameplayPrefabBuilder.Folder + "/StainField.prefab");
-                quest.startProps.Add(AssetDatabase.LoadAssetAtPath<Unity.Netcode.NetworkObject>(GameplayPrefabBuilder.Folder + "/Mop.prefab"));
-                quest.startProps.Add(AssetDatabase.LoadAssetAtPath<Unity.Netcode.NetworkObject>(GameplayPrefabBuilder.SpawnedBucketPath));
-            }
-            Set(quest, ("objectives.carry.baseTargetShare", baseShare), ("objectives.clean.active", cleaning));
+            Set(quest, ("objectives.carry.kinds", carryKinds), ("objectives.carry.pieces", carryPieces), ("objectives.carry.piecesPerExtraPlayer", perExtraPlayer),
+                ("objectives.carry.massKg", carryKg), ("objectives.clean.weight", 1), ("objectives.clean.percent", cleanPercent));
         });
 
         static void Set(ScriptableObject target, params (string Field, object Value)[] values)
@@ -394,6 +397,8 @@ namespace DreamMovers.Editor
                 {
                     case int number: property.intValue = number; break;
                     case float number: property.floatValue = number; break;
+                    case Vector2 pair: property.vector2Value = pair; break;
+                    case Vector2Int range: property.vector2IntValue = range; break;
                     case bool flag: property.boolValue = flag; break;
                     case Object asset: property.objectReferenceValue = asset; break;
                     case List<Object> assets:

@@ -410,7 +410,6 @@ namespace DreamMovers.Tests
 
             // Time stands still in a solo pause, then runs out with the window open: it closes by itself.
             System.Reflection.PropertyInfo solo = typeof(DMSession).GetProperty(nameof(DMSession.IsSolo));
-            bool wasSolo = DMSession.IsSolo;
             solo.SetValue(null, true);
             DMOutGameUI.Instance.OpenPause();
             yield return null;
@@ -420,7 +419,8 @@ namespace DreamMovers.Tests
             yield return new WaitForSecondsRealtime(0.5f);
             Assert.AreEqual(clock, workshop.DebugBook.Save.workshopSeconds, "but not while paused alone");
             DMOutGameUI.Instance.Resume();
-            solo.SetValue(null, wasSolo);
+            // The rest is a room with others in it (an earlier test may have left it solo).
+            solo.SetValue(null, false);
             yield return null;
             yield return Use(DMStationKind.Merchant);
             Assert.IsTrue(screens.Merchant.IsOpen);
@@ -499,13 +499,25 @@ namespace DreamMovers.Tests
             workshop.DebugBook.Save.offers[0] = new DMSavedOffer { quest = "DMQuest_StainedManor", seed = 535117761 };
             workshop.DebugCommit();
             yield return Use(DMStationKind.QuestBoard);
+            Assert.IsTrue(screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("나르기: ")) && screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("청소: ")), "the board lists the tasks");
             screens.Panel.Page.Press(0);
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the quest's dream starts");
             DMQuestData stained = workshop.Rules.questBoard.Find("DMQuest_StainedManor");
             Assert.AreSame(stained, workshop.ActiveQuest);
             Assert.AreEqual(535117761, DMGameState.Instance.LevelSeed);
             Assert.AreEqual(stained.roundSeconds, DMGameState.Instance.RoundDuration);
-            Assert.AreEqual(2, DMGameState.Instance.Objectives.Count, "carry and clean");
+            // The same list the board showed.
+            List<DMDreamTask> promised = stained.DrawTasks(535117761);
+            Assert.AreEqual(promised.Count, DMGameState.Instance.Objectives.Count);
+            for (int i = 0; i < promised.Count; i++)
+            {
+                DMObjectiveProgress line = DMGameState.Instance.Objectives[i];
+                Assert.AreEqual(promised[i].Objective.Kind, line.Kind);
+                if (promised[i].Item != null)
+                {
+                    Assert.AreEqual((promised[i].Item.displayName, promised[i].AmountFor(1)), (line.Name.ToString(), line.Target));
+                }
+            }
             Assert.Greater(DMStainField.Instance.Count, 0);
             Assert.IsTrue(DMValuable.All.Any(v => v is DMMop), "a mop to clean with");
             Assert.IsNotNull(Object.FindFirstObjectByType<DMBucket>(), "and a bucket");

@@ -142,6 +142,15 @@
     color: var(--dm-warn);
 }
 
+.tag--wanted .tag {
+    border-color: var(--dm-good);
+    border-width: 3px;
+}
+
+.tag--wanted .tag-text {
+    color: var(--dm-good);
+}
+
 /* ---- 보고 있거나 잡은 물건 ---- */
 
 .card-anchor {

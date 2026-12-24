@@ -324,10 +324,10 @@ namespace DreamMovers.Editor
             so.FindProperty("dollPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NetworkObject>(GameplayPrefabBuilder.DollPath);
             so.FindProperty("settings").objectReferenceValue = GameDataBuilder.CleaningTestRound();
             var objectives = so.FindProperty("objectiveSet");
-            objectives.FindPropertyRelative("carry").FindPropertyRelative("active").boolValue = false;
+            objectives.FindPropertyRelative("carry").FindPropertyRelative("weight").intValue = 0;
             var clean = objectives.FindPropertyRelative("clean");
-            clean.FindPropertyRelative("active").boolValue = true;
-            clean.FindPropertyRelative("targetRatio").floatValue = 0.8f;
+            clean.FindPropertyRelative("weight").intValue = 1;
+            clean.FindPropertyRelative("percent").vector2IntValue = new Vector2Int(80, 80);
             var startList = so.FindProperty("playerStarts");
             startList.arraySize = starts.Length;
             for (int i = 0; i < starts.Length; i++) startList.GetArrayElementAtIndex(i).objectReferenceValue = starts[i];

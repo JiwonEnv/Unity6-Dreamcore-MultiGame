@@ -163,16 +163,14 @@ namespace DreamMovers.Editor
             {
                 Named(report, quest, quest.displayName);
                 NoGaps(report, quest, "조건", quest.conditions);
-                NoGaps(report, quest, "시작 도구", quest.startProps);
-                var tasks = new List<DMObjective>();
-                quest.objectives.GetActive(tasks);
-                if (tasks.Count == 0)
+                if (quest.valuables == null)
                 {
-                    report.Fail($"{quest.name}: 켜진 할 일이 없어서 바로 끝나요", quest);
+                    report.Fail($"{quest.name}: 골동품 목록(valuables)이 비어 있어서 나를 물건을 뽑을 수 없어요", quest);
                 }
-                if (tasks.Any(task => task.Kind == DMObjectiveKind.Clean) && quest.stainField == null)
+                int kinds = quest.objectives.Choices(quest.valuables).Count;
+                if (kinds < quest.objectives.FewestKinds)
                 {
-                    report.Fail($"{quest.name}: 청소가 할 일인데 얼룩 프리팹(stainField)이 비어 있어요", quest);
+                    report.Fail($"{quest.name}: 뽑을 수 있는 할 일이 {kinds}가지뿐이에요 (적어도 {quest.objectives.FewestKinds}가지)", quest);
                 }
             }
             foreach (DMQuestBoardSettings board in All<DMQuestBoardSettings>())

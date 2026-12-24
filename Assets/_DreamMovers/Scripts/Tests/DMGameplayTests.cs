@@ -199,19 +199,20 @@ namespace DreamMovers.Tests
 
             // ---- Content ----
             Generator.RunGenerationChecks((passed, what) => Check(passed, "generation", what));
-            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall));
+            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && !(v is DMMop));
+            // Alone, one piece of each antique asked for: those that are there anyway.
             Check(antiques == Mode.ExpectedAntiques && antiques == 15, "antique_count", $"{antiques} in the map, {Mode.ExpectedAntiques} expected");
             Check(Mode.BlockedAntiqueSpawns == 0, "antique_spots_free_at_spawn", $"{Mode.BlockedAntiqueSpawns} blocked");
             int onFloor = DMValuable.All.Count(v => Physics.Raycast(v.transform.position, Vector3.down, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                && v.transform.position.y > -0.5f);
+                && !(v is DMMop) && v.transform.position.y > -0.5f);
             Check(onFloor == antiques, "antiques_on_floor", $"{onFloor} of {antiques}");
             int hideSlots = Generator.GetSpawnSlots("HideSmall").Count + Generator.GetSpawnSlots("HideLarge").Count;
             Check(DMHidingSpot.All.Count == hideSlots && hideSlots > 0, "wardrobes", $"{DMHidingSpot.All.Count} wardrobes for {hideSlots} hiding spots");
             Check(Butler != null && Horse != null, "monsters_spawned");
-            int wantTarget = Mathf.RoundToInt(Mode.MapValue * 0.3f);
             State.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
-            Check(State.Objectives.Count == 1 && carry.Target == wantTarget && wantTarget > 0, "solo_target_30_percent",
-                $"{State.Objectives.Count} tasks, carry target {carry.Target}, map {Mode.MapValue}");
+            Check(State.Objectives.Count == 3 && carry.Target == 1 && DMValuable.All.Count(State.Wants) == 2, "tasks_drawn",
+                $"{State.Objectives.Count} tasks, first {carry.Label}, {DMValuable.All.Count(State.Wants)} wanted antiques");
+            Check(DMStainField.Instance != null && DMStainField.Instance.Count >= 10, "stains_placed", $"{(DMStainField.Instance != null ? DMStainField.Instance.Count : 0)}");
             Check(Doll != null && DMLevelSync.Ready, "host_has_a_doll");
 
             yield return Wait(0.5f);

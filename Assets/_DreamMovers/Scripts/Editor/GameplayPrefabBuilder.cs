@@ -28,6 +28,8 @@ namespace DreamMovers.Editor
         public const string HidingSpotPath = Folder + "/HidingSpot.prefab";
         public const string ButlerPath = Folder + "/CandleButler.prefab";
         public const string SpawnedBucketPath = Folder + "/BucketSpawned.prefab";
+        public const string MopPath = Folder + "/Mop.prefab";
+        public const string StainFieldPath = Folder + "/StainField.prefab";
         public const string CartPath = Folder + "/Cart.prefab";
         public const string DecoyPath = Folder + "/Decoy.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
@@ -40,7 +42,6 @@ namespace DreamMovers.Editor
                 ProjectFolders.Create();
             }
             StopDefaultPrefabList();
-            // Quests point at it, so it is made before the data.
             GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
             GameObject cart = GetOrMake(CartPath, MakeCart);
             GameObject decoy = GetOrMake(DecoyPath, MakeDecoy);

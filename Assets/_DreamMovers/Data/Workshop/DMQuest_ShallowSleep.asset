@@ -18,18 +18,27 @@ MonoBehaviour:
   difficulty: 3
   roundSeconds: 480
   objectives:
+    kindCount: {x: 2, y: 4}
     carry:
-      active: 1
-      baseTargetShare: 0.15
-      targetSharePerPlayer: 0.1
+      weight: 1
+      always: 0
+      kinds: {x: 2, y: 2}
+      pieces: {x: 1, y: 2}
+      piecesPerExtraPlayer: 0.34
+      massKg: {x: 0, y: 20}
     clean:
-      active: 0
-      targetRatio: 0.8
-  valuables: {fileID: 0}
+      weight: 1
+      always: 0
+      percent: {x: 40, y: 55}
+    purify:
+      weight: 0
+      always: 0
+    defeat:
+      weight: 0
+      always: 0
+  valuables: {fileID: 11400000, guid: 50cabe5a390eb5241b299e09e920c9b1, type: 2}
   butler: 1
   bellHorse: 1
-  stainField: {fileID: 0}
-  startProps: []
   reward: 1500
   reputationOnSuccess: 15
   reputationLossOnFailure: 4

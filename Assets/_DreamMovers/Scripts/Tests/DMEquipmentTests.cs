@@ -166,7 +166,7 @@ namespace DreamMovers.Tests
             Assert.IsFalse(lamp.IsShining);
 
             // Wrapping: three hard hits, the fourth cracks it.
-            DMValuable cup = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall)).First(v => v.MassKg < 1f);
+            DMValuable cup = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall)).First(v => v.MassKg < 1f && !v.IsSturdy);
             var breakable = cup.GetComponent<DMBreakable>();
             Give("Padding");
             Doll.OwnerSetPitch(80f);
@@ -174,6 +174,13 @@ namespace DreamMovers.Tests
             Assert.IsFalse(gear.ServerUse(0), "nothing there to wrap");
             Assert.IsFalse(DMLoadouts.Instance.Of(0).IsUsed(0), "so it is not used up");
             Doll.OwnerSetPitch(0f);
+            DMValuable asked = DMValuable.All.First(v => v.IsSturdy && v.MassKg < 15f);
+            Place(asked, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.2f);
+            Assert.IsTrue(Doll.Grab.ServerGrab(asked, asked.transform.position));
+            Assert.IsFalse(gear.ServerUse(0), "what the dream asks for needs no wrapping");
+            Assert.IsFalse(DMLoadouts.Instance.Of(0).IsUsed(0), "and that does not use it up");
+            Doll.Grab.ServerDropHeld();
+            Place(asked, InHall(3f, 0.5f, -2f));
             Place(cup, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.2f);
             Assert.IsTrue(Doll.Grab.ServerGrab(cup, cup.transform.position));
             Assert.IsTrue(gear.ServerUse(0));

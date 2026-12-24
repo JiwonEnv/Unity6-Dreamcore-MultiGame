@@ -234,6 +234,20 @@ namespace DreamMovers
             players[index] = entry;
         }
 
+        /// <summary>The dream asks for this antique and there are not enough of it on the music box yet.</summary>
+        public bool Wants(DMValuable item)
+        {
+            for (int i = 0; i < objectives.Count; i++)
+            {
+                DMObjectiveProgress task = objectives[i];
+                if (task.Kind == DMObjectiveKind.Carry && !task.IsComplete && item.ShowsPrice && task.Name.Equals(item.CurrentSpec.Name))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         int IndexOf(ulong clientId)
         {
             for (int i = 0; i < players.Count; i++)

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// One dream run, server only: the dream's tasks (<see cref="DMObjectiveSet"/>, carrying for now) are measured and
+    /// One dream run, server only: the dream's tasks (<see cref="DMObjectiveSet"/>, drawn from the quest's seed) are measured and
     /// synced, the timer is the dream's stability. Completing every task opens the way out (<see cref="DMEscapePoint"/>), and
     /// everyone still on their feet gathering there wins; a dream without an escape point is won right away. Running out
     /// of stability (or everyone caught) fails; after a short summary everyone goes back to the workshop (<see cref="DMRoomFlow"/>).
@@ -27,6 +27,10 @@ namespace DreamMovers
         [SerializeField] NetworkObject hidingSpotPrefab;
         [SerializeField] NetworkObject butlerPrefab;
         [SerializeField] NetworkObject bellHorsePrefab;
+        [Tooltip("청소가 할 일에 있을 때 놓는 얼룩 장부.")]
+        [SerializeField] NetworkObject stainFieldPrefab;
+        [Tooltip("청소가 할 일에 있을 때 시작 지점 옆에 놓는 도구 (대걸레, 양동이).")]
+        [SerializeField] NetworkObject[] cleaningTools = new NetworkObject[0];
 
         [Header("Scene")]
         [Tooltip("Empty when the scene has no generated map (a hand-built level).")]
@@ -38,13 +42,12 @@ namespace DreamMovers
         [SerializeField] DMRoundSettings settings;
         [Tooltip("이 꿈에 놓이는 골동품 목록 (생성 맵).")]
         [SerializeField] DMValuableSet valuableSet;
-        [Tooltip("This dream's tasks. The round is won when every active one is complete.")]
+        [Tooltip("의뢰 없이 이 씬을 바로 열었을 때 나올 수 있는 할 일. 의뢰로 오면 의뢰의 것을 쓴다.")]
         [SerializeField] DMObjectiveSet objectiveSet = new DMObjectiveSet();
 
         /// <summary>The settings' own, or -dmnavtimeout= (tests).</summary>
         float navReadyTimeoutSeconds;
         int mapValue;
-        bool mapReady;
         /// <summary>Generated maps only, from when the map is built.</summary>
         DMLevelFiller filler;
         bool started;
@@ -53,7 +56,8 @@ namespace DreamMovers
         Coroutine returning;
         /// <summary>Set when the dream was picked on the workshop's quest board; its numbers replace the scene's.</summary>
         DMQuestData quest;
-        readonly List<DMObjective> activeObjectives = new List<DMObjective>();
+        /// <summary>From when the map is filled.</summary>
+        DMDreamTasks tasks;
         /// <summary>Players who are disconnecting: Netcode still lists them for a moment, but they no longer count.</summary>
         readonly HashSet<ulong> leaving = new HashSet<ulong>();
         readonly List<DMObjectiveProgress> measured = new List<DMObjectiveProgress>();
@@ -111,6 +115,7 @@ namespace DreamMovers
             {
                 generator.Generated -= OnGenerated;
             }
+            tasks?.Dispose();
             if (Instance == this)
             {
                 Instance = null;
@@ -149,7 +154,7 @@ namespace DreamMovers
                 // A hand-built map is ready as it is.
                 SpawnMissingDolls();
                 mapValue = DMValuable.All.Sum(v => v.CurrentValue);
-                mapReady = true;
+                DrawTasks(0);
                 DMStainField field = FindFirstObjectByType<DMStainField>();
                 if (field != null)
                 {
@@ -183,15 +188,15 @@ namespace DreamMovers
                 return;
             }
             // Antiques settle and the target is known while the navmesh builds; the timer and the monsters wait for it.
-            DMValuableSet antiques = quest != null && quest.valuables != null ? quest.valuables : valuableSet;
-            filler = new DMLevelFiller(built, quest, new DMLevelFiller.Prefabs
+            DrawTasks(built.Seed);
+            filler = new DMLevelFiller(built, quest, tasks, new DMLevelFiller.Prefabs
             {
-                Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab
+                Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab,
+                StainField = stainFieldPrefab, CleaningTools = cleaningTools
             });
-            filler.PlaceThings(antiques);
+            filler.PlaceThings(quest != null ? quest.valuables : valuableSet);
             SpawnMissingDolls();
             mapValue = DMValuable.All.Sum(v => v.CurrentValue);
-            mapReady = true;
             MeasureObjectives();
             if (prepare != null)
             {
@@ -236,12 +241,19 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>The list the board showed for this quest; played directly, one from the scene's own settings.</summary>
+        void DrawTasks(int seed)
+        {
+            tasks?.Dispose();
+            List<DMDreamTask> lines = quest != null ? quest.DrawTasks(DMWorkshop.Instance.ActiveSeed) : objectiveSet.Draw(seed, valuableSet);
+            tasks = new DMDreamTasks(State, lines, Net.ConnectedClientsIds.Count);
+        }
+
         void BeginRound()
         {
-            Tasks.GetActive(activeObjectives);
-            if (activeObjectives.Count == 0)
+            if (tasks.Lines.Count == 0)
             {
-                Debug.LogWarning("[DreamMovers] round started with no active objectives");
+                Debug.LogWarning("[DreamMovers] round started with no tasks");
             }
             State.StartRound(quest != null ? quest.roundSeconds : settings.roundSeconds);
             // Friends may walk in during the dream only if the host said so when making the room.
@@ -280,8 +292,6 @@ namespace DreamMovers
                 yield return new WaitForSeconds(1f);
             }
         }
-
-        DMObjectiveSet Tasks => quest != null ? quest.objectives : objectiveSet;
 
         // ---- Players ----
 
@@ -371,7 +381,7 @@ namespace DreamMovers
         void MeasureObjectives()
         {
             // Before the map is filled there is nothing to measure against. A map without antiques (a cleaning-only dream) is still measured.
-            if (State == null || !mapReady)
+            if (State == null || tasks == null)
             {
                 return;
             }
@@ -380,15 +390,7 @@ namespace DreamMovers
                 leaving.RemoveWhere(id => !Net.ConnectedClientsIds.Contains(id));
             }
             int players = Net.ConnectedClientsIds.Count - leaving.Count;
-            DMStainField field = DMStainField.Instance;
-            var context = new DMObjectiveContext(players, mapValue, State.CollectedValue,
-                field != null ? field.Count : 0, field != null ? field.CleanedCount : 0);
-            Tasks.GetActive(activeObjectives);
-            measured.Clear();
-            foreach (DMObjective objective in activeObjectives)
-            {
-                measured.Add(objective.Measure(context));
-            }
+            tasks.Measure(players, dollPrefab.GetComponent<DMGrab>().MaxLiftKg, measured);
             State.SetObjectives(measured);
         }
 
@@ -460,6 +462,7 @@ namespace DreamMovers
                 // Measure right here: an antique banked this frame (which also pulls the timer in) must count before
                 // the timer is looked at, or a last-second delivery could end in a failure.
                 MeasureObjectives();
+                filler?.BringBackFallen();
                 if (IsRoundWon())
                 {
                     State.EndRound(DMRoundState.Success);
