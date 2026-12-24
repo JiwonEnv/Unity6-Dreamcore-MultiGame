@@ -12,6 +12,9 @@ namespace DreamMovers
     {
         public int Problems { get; private set; }
 
+        /// <summary>Taken while a row of the settings is chosen.</summary>
+        public IEnumerator Picture { get; set; }
+
         Gamepad pad;
 
         public IEnumerator Run(DMOutGameUI ui)
@@ -23,7 +26,7 @@ namespace DreamMovers
             ui.Show(DMOutGameScreen.Menu);
             yield return Press(GamepadButton.DpadDown);
             Focusable first = focus.focusedElement;
-            Expect(first is Button, "the first press chooses a button");
+            Expect(first is Button { name: "solo" }, $"the first press chooses the first button (now {(first as VisualElement)?.name})", true);
             yield return Press(GamepadButton.DpadDown);
             Expect(focus.focusedElement is Button && focus.focusedElement != first, "the next press moves on", true);
             yield return Press(GamepadButton.DpadUp);
@@ -35,14 +38,56 @@ namespace DreamMovers
             ui.Show(DMOutGameScreen.Credits);
             yield return Press(GamepadButton.East);
             Expect(ui.Current == DMOutGameScreen.Menu, "B goes back");
+            yield return Settings(ui, focus);
             InputSystem.RemoveDevice(pad);
             InputSystem.settings.backgroundBehavior = background;
             Debug.Log($"[DMPad] {(Problems == 0 ? "ALL FINE" : Problems + " PROBLEM(S)")}");
         }
 
-        IEnumerator Press(GamepadButton button)
+        /// <summary>From the tabs down to a row, which then shows that it is chosen, and its bar moved.</summary>
+        IEnumerator Settings(DMOutGameUI ui, FocusController focus)
         {
-            const float held = 0.1f;
+            ui.SettingsView.Open();
+            ui.SettingsView.ShowTab("audio");
+            ui.Show(DMOutGameScreen.Settings);
+            VisualElement screen = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen");
+            yield return Press(GamepadButton.DpadDown);
+            yield return Press(GamepadButton.DpadDown);
+            var row = screen.Q(className: "field--chosen") as SliderInt;
+            Expect(row != null, $"down from the tabs chooses a row (now {(focus.focusedElement as VisualElement)?.name})", true);
+            if (row != null)
+            {
+                int before = row.value;
+                yield return Press(GamepadButton.DpadLeft);
+                Expect(row.value < before, "left turns it down", true);
+                row.value = before;
+            }
+            // Straight down from the tabs to the button at the bottom, on every page.
+            foreach (string page in new[] { "graphics", "audio", "voice", "accessibility", "language" })
+            {
+                ui.SettingsView.ShowTab(page);
+                screen.Q<Button>("tab-graphics").Focus();
+                const int most = 20;
+                for (int i = 0; i < most && !AtTheBottom(focus); i++)
+                {
+                    yield return Press(GamepadButton.DpadDown, 0.06f);
+                }
+                Expect(AtTheBottom(focus), $"down reaches the bottom of '{page}' (now {(focus.focusedElement as VisualElement)?.name})", true);
+            }
+            ui.SettingsView.ShowTab("audio");
+            screen.Q("music-volume").Focus();
+            if (Picture != null)
+            {
+                yield return Picture;
+            }
+            ui.SettingsView.Close();
+            ui.Show(DMOutGameScreen.Menu);
+        }
+
+        static bool AtTheBottom(FocusController focus) => focus.focusedElement is Button { name: "close" or "defaults" };
+
+        IEnumerator Press(GamepadButton button, float held = 0.1f)
+        {
             InputSystem.QueueStateEvent(pad, new GamepadState(button));
             yield return new WaitForSecondsRealtime(held);
             InputSystem.QueueStateEvent(pad, new GamepadState());
