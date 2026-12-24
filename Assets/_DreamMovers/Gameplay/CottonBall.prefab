@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 4643756877364077690}
   - component: {fileID: 2535308577681169084}
   - component: {fileID: 3571768148350869097}
-  - component: {fileID: 3123226224787697909}
   m_Layer: 0
   m_Name: CottonBall
   m_TagString: Untagged
@@ -187,16 +186,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69ea59f70c74eef45b81e1824b127145, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDeliverable
---- !u!114 &3123226224787697909
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 993398148294527567}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bbf7e5ef33b687a419491d6dcfd53671, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMStirReaction
-  push: 0

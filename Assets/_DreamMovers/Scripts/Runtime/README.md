@@ -11,7 +11,7 @@
 | `Doll` | 인형의 조작, 걷기와 뛰기, 발소리, 모양과 옷, 몬스터 눈에 보이는 몸 부위, 숫자 | `DMDollSettings` |
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
-| `Rules` | 꿈의 뒤척임(지금은 꺼 둠), 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
+| `Rules` | 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMEscapePoint` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
 | `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 퇴치 (정화는 자리만) | `DMObjectiveSet` |
@@ -43,7 +43,7 @@
 | 판의 시작과 끝, 인형 소환 | `DMGameMode` |
 | 할 일을 뽑는 방법 / 하나하나의 조건 / 얼마나 했는지 재기 | `Tasks/DMObjectiveSet` / `DMCarryObjective`, `DMCleanObjective`, `DMDefeatObjective` / `DMDreamTasks` |
 | 생성된 맵에 물건과 몬스터 놓기 | `DMLevelFiller` |
-| 모두에게 맞추는 판의 상태 (안정도, 점수) | `DMGameState` |
+| 모두에게 맞추는 판의 상태 (할 일, 점수) | `DMGameState` |
 | 대기실 → 공방 → 꿈으로 옮겨 가기 | `DMRoomFlow` |
 | 방 만들기, 참가, 나가기 | `DMSession` |
 | 들여보내기, 내보내기 / Steam이나 주소로 통신 켜기 | `Session/DMDoorkeeper` / `Session/DMNetworkStart` |

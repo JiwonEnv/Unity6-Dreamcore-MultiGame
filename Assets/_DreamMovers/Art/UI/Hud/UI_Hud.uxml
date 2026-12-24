@@ -7,10 +7,6 @@
             <ui:VisualElement name="round" class="dm-label round">
                 <dm:DMStitchBorder class="dm-stitch">
                     <ui:VisualElement name="tasks" />
-                    <ui:Label name="stability-text" text="꿈 안정도 100%  ·  깨기까지 12:00" class="stability-text" />
-                    <ui:VisualElement class="bar">
-                        <ui:VisualElement name="stability-fill" class="bar-fill" />
-                    </ui:VisualElement>
                     <ui:Label name="broken-text" text="깨뜨린 금액 0" class="broken-text" />
                 </dm:DMStitchBorder>
             </ui:VisualElement>
@@ -33,9 +29,6 @@
                     <ui:Label name="card-keys" text="R 누르고 마우스: 돌리기" class="card-keys" />
                 </dm:DMStitchBorder>
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="stir" class="stir">
-            <ui:Label name="stir-text" text="꿈이 뒤척인다…" class="stir-text" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

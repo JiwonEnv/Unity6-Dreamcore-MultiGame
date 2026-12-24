@@ -41,7 +41,6 @@ namespace DreamMovers
         MonsterDefeated = 37,
 
         // The round
-        DreamStirs = 40,
         EscapeOpens = 41,
         Success = 42,
         Failure = 43,

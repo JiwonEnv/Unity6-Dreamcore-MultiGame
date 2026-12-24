@@ -19,7 +19,6 @@ namespace DreamMovers.Editor
             var view = ui.AddComponent<DMHudView>();
             var serialized = new SerializedObject(view);
             serialized.FindProperty("priceTagLayout").objectReferenceValue = Layout("UI_PriceTag.uxml");
-            serialized.FindProperty("settings").objectReferenceValue = GameDataBuilder.Round();
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }

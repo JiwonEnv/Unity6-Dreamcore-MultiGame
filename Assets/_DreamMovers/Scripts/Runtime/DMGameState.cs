@@ -6,9 +6,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Round score and dream stability, synced to every player for the HUD, plus the level seed every machine builds.
-    /// Stability is the time left until the dream wakes: it runs down on its own and every banked antique drains more. Only with a
-    /// time limit (<see cref="DMRoundSettings.limitTime"/>); without one the dream stays stable and lasts until it is won or lost.
+    /// Round score and tasks, synced to every player for the HUD, plus the level seed every machine builds. A dream has no
+    /// clock: it lasts until it is won or lost.
     /// Spawned once per room by the first scene's server logic (<see cref="DMWaitingRoom"/>, or <see cref="DMGameMode"/> when a
     /// dream scene is played directly) and kept across scene changes. Ported from the UE5 ADMGameState.
     /// </summary>
@@ -16,7 +15,7 @@ namespace DreamMovers
     {
         public static DMGameState Instance { get; private set; }
 
-        [Tooltip("제한 시간을 쓰는지, 납품할 때 얼마나 줄어드는지.")]
+        [Tooltip("한 판의 숫자: 새총 단추, 결과 화면 시간.")]
         [SerializeField] DMRoundSettings settings;
 
         readonly NetworkVariable<int> collectedValue = new NetworkVariable<int>();
@@ -24,10 +23,6 @@ namespace DreamMovers
         readonly NetworkVariable<int> brokenValue = new NetworkVariable<int>();
         /// <summary>This dream's tasks and how far along each is (measured by <see cref="DMGameMode"/>).</summary>
         NetworkList<DMObjectiveProgress> objectives;
-        /// <summary>Server time when the dream wakes up. Banking pulls it earlier.</summary>
-        readonly NetworkVariable<double> roundEndTime = new NetworkVariable<double>();
-        /// <summary>0 without a time limit.</summary>
-        readonly NetworkVariable<float> roundDuration = new NetworkVariable<float>();
         readonly NetworkVariable<DMRoundState> roundState = new NetworkVariable<DMRoundState>(DMRoundState.Preparing);
         /// <summary>The seed the server's generator settled on; clients build the same layout from it (0 = none yet).</summary>
         readonly NetworkVariable<int> levelSeed = new NetworkVariable<int>();
@@ -45,8 +40,6 @@ namespace DreamMovers
         /// <summary>What every drawn weapon of this dream shoots from, together.</summary>
         readonly NetworkVariable<byte> shotsLeft = new NetworkVariable<byte>();
         readonly NetworkVariable<byte> shotsTotal = new NetworkVariable<byte>();
-        /// <summary>Solo pause: the server time the clock stands at, 0 while it runs. Not synced: nobody else is in the room.</summary>
-        double clockHeldAt;
 
         public int CollectedValue => collectedValue.Value;
         /// <summary>How many people fit in this room (chosen when it was made).</summary>
@@ -86,12 +79,7 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>Dreams have a time limit in this game (for the quest board; a running dream says <see cref="HasTimeLimit"/>).</summary>
-        public bool LimitsTime => settings.limitTime;
         public DMRoundSettings Settings => settings;
-        /// <summary>This dream wakes by itself after a while.</summary>
-        public bool HasTimeLimit => roundDuration.Value > 0f;
-        public float RoundDuration => roundDuration.Value;
         public int LevelSeed => levelSeed.Value;
         /// <summary>Changes whenever the server builds a new map; clients rebuild when it differs from what they built.</summary>
         public int LevelBuild => levelBuild.Value;
@@ -104,13 +92,6 @@ namespace DreamMovers
 
         public int EscapeInside => escapeInside.Value;
         public int EscapeNeeded => escapeNeeded.Value;
-
-        double ClockTime => clockHeldAt > 0d ? clockHeldAt : DMNet.ServerTime;
-        /// <summary>Only means something with <see cref="HasTimeLimit"/>.</summary>
-        public float RemainingSeconds => roundState.Value == DMRoundState.Playing ? Mathf.Max(0f, (float)(roundEndTime.Value - ClockTime)) : 0f;
-
-        /// <summary>1 at the start of the round, 0 when the dream wakes; always 1 without a time limit.</summary>
-        public float Stability => HasTimeLimit ? RemainingSeconds / roundDuration.Value : 1f;
 
         public NetworkList<DMPlayerEntry> Players => players;
 
@@ -285,7 +266,6 @@ namespace DreamMovers
             brokenValue.Value = 0;
             objectives.Clear();
             CloseEscape();
-            roundDuration.Value = 0f;
             abortReason.Value = default;
             roundState.Value = DMRoundState.Preparing;
             levelSeed.Value = seed;
@@ -300,22 +280,18 @@ namespace DreamMovers
             brokenValue.Value = 0;
             objectives.Clear();
             CloseEscape();
-            roundDuration.Value = 0f;
             abortReason.Value = default;
             levelSeed.Value = 0;
             roundState.Value = DMRoundState.Waiting;
         }
 
-        /// <summary>Server: the round starts; the timer too, unless the duration is 0 (no time limit). The tasks keep what was measured while preparing until the next measurement.</summary>
-        public void StartRound(float durationSeconds, int shots = 0)
+        /// <summary>Server: the round starts. The tasks keep what was measured while preparing until the next measurement.</summary>
+        public void StartRound(int shots = 0)
         {
             shotsLeft.Value = shotsTotal.Value = (byte)Mathf.Clamp(shots, 0, byte.MaxValue);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             CloseEscape();
-            clockHeldAt = 0d;
-            roundEndTime.Value = DMNet.ServerTime + durationSeconds;
-            roundDuration.Value = durationSeconds;
             roundState.Value = DMRoundState.Playing;
         }
 
@@ -371,16 +347,11 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>How much sooner the dream ends for handing over this value (s); 0 without a time limit.</summary>
-        public float DrainSeconds(int value) => HasTimeLimit ? value * settings.drainSecondsPer1000 / 1000f : 0f;
-
-        /// <summary>Banks value and drains Drain Seconds Per 1000 of stability for every 1,000 of it.</summary>
         public void AddCollected(int value)
         {
             if (roundState.Value == DMRoundState.Playing)
             {
                 collectedValue.Value += value;
-                roundEndTime.Value -= DrainSeconds(value);
             }
         }
 
@@ -415,25 +386,6 @@ namespace DreamMovers
             escapeNeeded.Value = 0;
         }
 
-        /// <summary>
-        /// Solo pause: the stability clock stands still. The network clock runs on, so on resuming the round's end moves
-        /// back by as long as it stood.
-        /// </summary>
-        public void HoldClock(bool hold)
-        {
-            if (!IsSpawned || !IsServer || hold == clockHeldAt > 0d)
-            {
-                return;
-            }
-            if (hold)
-            {
-                clockHeldAt = DMNet.ServerTime;
-                return;
-            }
-            roundEndTime.Value += DMNet.ServerTime - clockHeldAt;
-            clockHeldAt = 0d;
-        }
-
         public void EndRound(DMRoundState result)
         {
             if (roundState.Value == DMRoundState.Playing)
@@ -450,13 +402,6 @@ namespace DreamMovers
                 abortReason.Value = new FixedString128Bytes(reason.Length > 120 ? reason.Substring(0, 120) : reason);
                 roundState.Value = DMRoundState.Aborted;
             }
-        }
-
-        /// <summary>Tests only: this dream has a time limit after all, with this much of it left.</summary>
-        public void DebugLimitTime(float remainingSeconds)
-        {
-            roundDuration.Value = settings.roundSeconds;
-            roundEndTime.Value = DMNet.ServerTime + remainingSeconds;
         }
     }
 }

@@ -72,7 +72,6 @@ namespace DreamMovers.Editor
                 }
                 serialized.FindProperty(screen.Field).objectReferenceValue = asset;
             }
-            serialized.FindProperty("stirSettings").objectReferenceValue = GameDataBuilder.Stir();
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return outGame;
         }

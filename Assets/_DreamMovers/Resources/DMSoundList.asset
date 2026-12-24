@@ -51,8 +51,6 @@ MonoBehaviour:
     sound: {fileID: 11400000, guid: 048d2b6099ea8c7478877e3be9a50d80, type: 2}
   - cue: 35
     sound: {fileID: 11400000, guid: 843dc7eb77b86264d8a77b3505aee8fb, type: 2}
-  - cue: 40
-    sound: {fileID: 11400000, guid: 3a19f1b8c0943ac4984eef7d401483dc, type: 2}
   - cue: 41
     sound: {fileID: 11400000, guid: 3f7ce1963cb170a49ab09e3fb169f1bb, type: 2}
   - cue: 42

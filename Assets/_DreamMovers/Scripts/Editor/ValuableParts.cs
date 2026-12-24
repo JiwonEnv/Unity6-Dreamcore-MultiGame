@@ -31,7 +31,6 @@ namespace DreamMovers.Editor
             Preset(Ensure<DMRotatable>(root), GameDataBuilder.Rotate());
             Ensure<DMPriceTag>(root);
             Ensure<DMDeliverable>(root);
-            Ensure<DMStirReaction>(root);
         }
 
         static T Ensure<T>(GameObject root) where T : Component => root.TryGetComponent(out T part) ? part : root.AddComponent<T>();

@@ -27,7 +27,7 @@ namespace DreamMovers.Editor
         {
             [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab", "cleaningTools", "weapons" },
             [typeof(DMGameState)] = new[] { "settings" },
-            [typeof(DMHudView)] = new[] { "settings" },
+            [typeof(DMHudView)] = new[] { "priceTagLayout" },
             [typeof(DMWaitingRoom)] = new[] { "gameStatePrefab", "dollPrefab", "playerStarts" },
             [typeof(DMNetworkBootstrap)] = new[] { "network" },
             [typeof(DMDoll)] = new[] { "settings" },
@@ -39,7 +39,6 @@ namespace DreamMovers.Editor
             [typeof(DMWorkshop)] = new[] { "rules" },
             [typeof(DMVoiceChat)] = new[] { "settings" },
             [typeof(DMConnectionWatch)] = new[] { "settings" },
-            [typeof(DMDreamStir)] = new[] { "settings" },
         };
 
         public static IEnumerable<string> GameScenes => Needed.Keys;

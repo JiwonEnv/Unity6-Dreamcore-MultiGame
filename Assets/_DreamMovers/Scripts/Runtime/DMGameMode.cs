@@ -9,11 +9,11 @@ namespace DreamMovers
 {
     /// <summary>
     /// One dream run, server only: the dream's tasks (<see cref="DMObjectiveSet"/>, drawn from the quest's seed) are measured and
-    /// synced, the timer is the dream's stability. Completing every task opens the way out (<see cref="DMEscapePoint"/>), and
-    /// everyone still on their feet gathering there wins; a dream without an escape point is won right away. Running out
-    /// of stability (or everyone caught) fails; after a short summary everyone goes back to the workshop (<see cref="DMRoomFlow"/>).
-    /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the monsters and
-    /// starts the timer. Ported from the UE5 ADMGameMode.
+    /// synced. Completing every task opens the way out (<see cref="DMEscapePoint"/>), and
+    /// everyone still on their feet gathering there wins; a dream without an escape point is won right away. Everyone
+    /// caught is the only way to fail; after a short summary everyone goes back to the workshop (<see cref="DMRoomFlow"/>).
+    /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the
+    /// monsters. Ported from the UE5 ADMGameMode.
     /// </summary>
     public class DMGameMode : MonoBehaviour
     {
@@ -259,8 +259,7 @@ namespace DreamMovers
             {
                 Debug.LogWarning("[DreamMovers] round started with no tasks");
             }
-            float seconds = quest != null ? quest.roundSeconds : settings.roundSeconds;
-            State.StartRound(settings.limitTime ? seconds : 0f, quest != null && quest.shots > 0 ? quest.shots : settings.shots);
+            State.StartRound(quest != null && quest.shots > 0 ? quest.shots : settings.shots);
             // Friends may walk in during the dream only if the host said so when making the room.
             DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
             MeasureObjectives();
@@ -411,17 +410,16 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                // Measure right here: an antique banked this frame (which also pulls the timer in) must count before
-                // the timer is looked at, or a last-second delivery could end in a failure.
+                // Measure right here: an antique banked this frame must count before anyone is found caught.
                 MeasureObjectives();
                 filler?.BringBackFallen();
                 if (IsRoundWon())
                 {
                     State.EndRound(DMRoundState.Success);
                 }
-                else if ((State.HasTimeLimit && State.RemainingSeconds <= 0f) || AreAllPlayersDown())
+                else if (AreAllPlayersDown())
                 {
-                    // Nobody is left to do them, or (with a time limit) the dream woke up before everyone was out.
+                    // Nobody is left to do them.
                     State.EndRound(DMRoundState.Failed);
                 }
                 else

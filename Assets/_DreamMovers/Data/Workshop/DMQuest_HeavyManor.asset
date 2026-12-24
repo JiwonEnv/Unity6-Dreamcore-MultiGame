@@ -16,7 +16,6 @@ MonoBehaviour:
   description: "\uD63C\uC790\uC11C\uB294 \uB4E4 \uC218 \uC5C6\uB294 \uAC83\uC774
     \uB9CE\uB2E4. \uB458 \uC774\uC0C1\uC774 \uD544\uC694\uD558\uB2E4."
   difficulty: 3
-  roundSeconds: 720
   objectives:
     kindCount: {x: 2, y: 3}
     carry:

@@ -6,10 +6,10 @@ namespace DreamMovers
     /// <summary>
     /// Prototype HUD drawn with IMGUI: crosshair, caught and hiding prompts, how the round stands; monster cues are
     /// <see cref="DMMonsterCues"/>, the waiting room and the workshop <see cref="DMRoomPrompts"/>.
-    /// Antique tags, tasks and the stir warning are in UI Toolkit now (<see cref="DMHudView"/>); this draws them only in a
+    /// Antique tags and tasks are in UI Toolkit now (<see cref="DMHudView"/>); this draws them only in a
     /// scene without that view.
     /// It also drives the dream collapse value (global shader float _DreamCollapse) the oil pastel shader will read:
-    /// full color until stability falls to half, then fading toward a bare sketch. Ported from the UE5 ADMHUD.
+    /// full color while the dream lasts, a bare sketch once it is lost. Ported from the UE5 ADMHUD.
     /// </summary>
     public class DMHud : MonoBehaviour
     {
@@ -23,10 +23,6 @@ namespace DreamMovers
         [SerializeField] float tagDistance = 7f;
         [Tooltip("The bell horse's jingle is \"heard\" (shown) within this distance (m) while it moves.")]
         [SerializeField] float jingleDistance = 25f;
-        [Tooltip("Dream stability left when the picture starts losing its color.")]
-        [SerializeField, Range(0f, 1f)] float collapseStartsAt = 0.5f;
-        [Tooltip("How far the picture fades toward a bare sketch when stability reaches zero (1 = sketch only).")]
-        [SerializeField, Range(0f, 1f)] float collapseAtWake = 0.75f;
 
         readonly DMHudPen pen = new DMHudPen();
         DMMonsterCues monsterCues;
@@ -82,21 +78,8 @@ namespace DreamMovers
         void UpdateDreamCollapse(float deltaTime)
         {
             DMGameState state = DMGameState.Instance;
-            float target = 0f;
-            if (state != null)
-            {
-                switch (state.RoundState)
-                {
-                    case DMRoundState.Playing:
-                        // Full color until stability drops to Collapse Starts At, then fade toward the sketch.
-                        bool fades = DMDreamStir.Instance != null && DMDreamStir.Instance.FadesColor;
-                        target = fades ? Mathf.Lerp(0f, collapseAtWake, Mathf.InverseLerp(collapseStartsAt, 0f, state.Stability)) : 0f;
-                        break;
-                    case DMRoundState.Failed:
-                        target = 1f; // the dream is lost: only the sketch is left
-                        break;
-                }
-            }
+            // The dream is lost: only the sketch is left.
+            float target = state != null && state.RoundState == DMRoundState.Failed ? 1f : 0f;
             // Same easing as UE FInterpTo at speed 1.5.
             collapse = Mathf.Lerp(collapse, target, Mathf.Clamp01(deltaTime * 1.5f));
             // The player may tone the fade down (accessibility); Collapse itself keeps the designed value.
@@ -125,7 +108,7 @@ namespace DreamMovers
             if (DMOutGameUI.BlocksGameInput)
             {
                 // IMGUI draws over UI Toolkit: nothing over a menu screen; over a pop-up during play only the top strip
-                // (score and timer, or the waiting room's title), which the centred pop-up does not reach.
+                // (the tasks, or the waiting room's title), which the centred pop-up does not reach.
                 if (DMOutGameUI.Instance.Current == DMOutGameScreen.None)
                 {
                     DrawRoundInfo(true);
@@ -163,7 +146,7 @@ namespace DreamMovers
             float centerX = Screen.width * 0.5f;
             if (!DMHudView.IsShowing)
             {
-                DrawTasksAndTimer(state, centerX);
+                DrawTasks(state, centerX);
             }
             if (topOnly)
             {
@@ -196,9 +179,9 @@ namespace DreamMovers
         /// <summary>Where everyone goes after the dream (<see cref="DMRoomFlow.LeaveDream"/>).</summary>
         static string GoingBack => DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen ? "잠시 후 공방으로 돌아갑니다" : "잠시 후 대기실로 돌아갑니다";
 
-        void DrawTasksAndTimer(DMGameState state, float centerX)
+        void DrawTasks(DMGameState state, float centerX)
         {
-            // One line per task, then stability below them if the dream has a time limit.
+            // One line per task.
             float lineY = 40f;
             for (int i = 0; i < state.Objectives.Count; i++)
             {
@@ -209,12 +192,6 @@ namespace DreamMovers
             if (state.Objectives.Count == 0)
             {
                 lineY += 32f;
-            }
-            if (state.HasTimeLimit)
-            {
-                int seconds = Mathf.CeilToInt(state.RemainingSeconds);
-                pen.Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, lineY), seconds <= 60 ? DMHudPen.Warning : DMHudPen.Paper, 18);
-                lineY += 28f;
             }
             if (state.BrokenValue > 0)
             {
@@ -285,7 +262,7 @@ namespace DreamMovers
 
         void DrawDownedMessage()
         {
-            if (DMDoll.Local != null || DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null)
+            if (DMResultView.IsShowing || DMDoll.Local != null || DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null)
             {
                 return;
             }

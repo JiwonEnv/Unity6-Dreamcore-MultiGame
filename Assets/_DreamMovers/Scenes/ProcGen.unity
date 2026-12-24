@@ -510,7 +510,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHudView
   priceTagLayout: {fileID: 9197481963319205126, guid: 153a6259a26eb214aad2ea7e6b62a02b, type: 3}
   tagDistance: 7
-  settings: {fileID: 11400000, guid: 3542414a4bc1436a8e019a897bbd4e8e, type: 2}
 --- !u!114 &1366594132
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -657,8 +656,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHud
   tagDistance: 7
   jingleDistance: 25
-  collapseStartsAt: 0.5
-  collapseAtWake: 0.75
 --- !u!4 &1457324754
 Transform:
   m_ObjectHideFlags: 0
@@ -811,7 +808,6 @@ MonoBehaviour:
   outfitScreen: {fileID: 9197481963319205126, guid: 1c04da8ae2d1ae340991653ce28b9a93, type: 3}
   loadingScreen: {fileID: 9197481963319205126, guid: 790154718803e22428a430958511df9d, type: 3}
   popupScreen: {fileID: 9197481963319205126, guid: 826b51d9958b23e42986fb05e5d08750, type: 3}
-  stirSettings: {fileID: 11400000, guid: ad2fe87fbf101054bab9d407246bf1d8, type: 2}
 --- !u!114 &1721140535
 MonoBehaviour:
   m_ObjectHideFlags: 0

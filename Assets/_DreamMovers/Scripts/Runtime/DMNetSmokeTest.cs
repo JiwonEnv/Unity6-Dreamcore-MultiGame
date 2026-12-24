@@ -268,8 +268,10 @@ namespace DreamMovers
             // Let go, give the client time to log, then everyone back to the waiting room.
             DMDoll.Local.Grab.ServerDropHeld();
             yield return new WaitForSeconds(3f);
-            Check(!state.HasTimeLimit, "no_time_limit");
-            state.DebugLimitTime(0f);
+            foreach (DMDoll doll in new List<DMDoll>(DMDoll.All))
+            {
+                doll.Down();
+            }
             yield return WaitFor(() => workshop.LastRound.IsSet, 5f);
             Check(workshop.LastRound.IsSet && !workshop.LastRound.Success && workshop.LastRound.RepairFee == workshop.Rules.repairFee, "failed_round_is_settled", $"money {workshop.Money}");
             yield return WaitFor(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && RemoteDoll != null && DMDoll.Local != null, 45f);

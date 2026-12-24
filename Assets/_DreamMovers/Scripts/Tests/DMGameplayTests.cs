@@ -15,7 +15,7 @@ namespace DreamMovers.Tests
     /// <summary>
     /// Play mode port of the UE5 -dmproctest run on the generated map (seed 535117761, the UE5 test seed): host a game
     /// in the ProcGen scene and drive the host's own doll through readiness, content, the wardrobe, catching, crouching,
-    /// grabbing, delivery, stability, collapse, the solo catch and the restart. Each check logs "[DMTest] PASS/FAIL".
+    /// grabbing, delivery, collapse, the solo catch and the restart. Each check logs "[DMTest] PASS/FAIL".
     /// </summary>
     public class DMGameplayTests
     {
@@ -299,17 +299,11 @@ namespace DreamMovers.Tests
             Check(doll.Grab.HeldValuable == lightItem && overZone, "carry_light_to_zone", $"held {doll.Grab.HeldValuable == lightItem}, item {lightItem.transform.position}, zone {zone}");
             int value = lightItem.CurrentValue;
             int collectedBefore = State.CollectedValue;
-            Check(!State.HasTimeLimit && State.Stability == 1f && State.DrainSeconds(1000) == 0f, "no_time_limit");
-            State.DebugLimitTime(State.Settings.roundSeconds);
-            float remainingBefore = State.RemainingSeconds;
-            float timeBefore = Time.time;
             doll.ScriptedInput = new DMDollInput { GrabReleased = true };
             yield return null;
             doll.ScriptedInput = new DMDollInput();
             yield return Wait(1f);
-            float drain = remainingBefore - State.RemainingSeconds - (Time.time - timeBefore);
             Check(State.CollectedValue - collectedBefore == value && value > 0, "deliver_adds_value", $"+{State.CollectedValue - collectedBefore}, item worth {value}");
-            Check(Mathf.Abs(drain - value * 0.02f) < 0.35f, "deliver_drains_20s_per_1000", $"stability -{drain:0.00} s beyond time, expected {value * 0.02f:0.00} s");
 
             // ---- A heavy antique needs two ----
             DMValuable heavy = DMValuable.All.Where(v => !(v is DMCottonBall) && v.MassKg >= 25f).OrderBy(v => v.MassKg).First();
@@ -343,19 +337,8 @@ namespace DreamMovers.Tests
             Check(doll.Grab.ServerGrab(spare, onItem), "server_accepts_valid_grab", $"item {Vector3.Distance(doll.EyePosition, onItem):0.00} m away in plain view");
             doll.Grab.ServerDropHeld();
 
-            // ---- Collapse follows stability ----
-            Check(State.Stability > 0.5f && DMHud.Instance.Collapse < 0.02f, "full_color_above_half_stability", $"stability {State.Stability:0.00}, collapse {DMHud.Instance.Collapse:0.00}");
-            // Off in the game as it is; on here, in a copy.
-            DMStirSettings fading = UnityEngine.Object.Instantiate(DMDreamStir.Instance.Settings);
-            fading.fadesColor = true;
-            typeof(DMDreamStir).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(DMDreamStir.Instance, fading);
-            State.DebugLimitTime(State.RoundDuration * 0.25f);
-            yield return null;
-            DMHud.Instance.SnapCollapse();
-            float wantCollapse = Mathf.Lerp(0f, 0.75f, Mathf.InverseLerp(0.5f, 0f, State.Stability));
-            Check(Mathf.Abs(DMHud.Instance.Collapse - wantCollapse) < 0.05f, "collapse_follows_stability", $"stability {State.Stability:0.00}, collapse {DMHud.Instance.Collapse:0.00}, want {wantCollapse:0.00}");
-
             // ---- The butler catches a doll in the open; solo, that ends the round ----
+            Check(DMHud.Instance.Collapse < 0.02f, "full_color_in_the_dream", $"collapse {DMHud.Instance.Collapse:0.00}");
             doll.OwnerTeleport(Plan(0f, 0f, 5f), PlanYaw(0f));
             Butler.ServerPlace(Plan(80f, 0f, 0f), PlanYaw(180f));
             Butler.ThinkPaused = false;
@@ -373,6 +356,8 @@ namespace DreamMovers.Tests
                 waited += Time.deltaTime;
             }
             Check(State.RoundState == DMRoundState.Failed, "solo_down_fails_at_once", $"state {State.RoundState} {waited:0.0} s after the catch");
+            DMHud.Instance.SnapCollapse();
+            Check(DMHud.Instance.Collapse > 0.98f, "only_the_sketch_is_left", $"collapse {DMHud.Instance.Collapse:0.00}");
 
             // ---- After the round: everyone back in the waiting room, then the host starts a new dream ----
             waited = 0f;
