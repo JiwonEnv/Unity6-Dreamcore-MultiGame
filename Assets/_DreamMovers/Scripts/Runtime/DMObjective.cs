@@ -65,9 +65,12 @@ namespace DreamMovers
 
         public override DMObjectiveKind Kind => DMObjectiveKind.Carry;
 
+        /// <summary>How much of the map's value this many players have to hand over (0..1).</summary>
+        public float ShareFor(int players) => Mathf.Min(1f, baseTargetShare + targetSharePerPlayer * Mathf.Max(1, players));
+
         public override DMObjectiveProgress Measure(in DMObjectiveContext context)
         {
-            float share = Mathf.Min(1f, baseTargetShare + targetSharePerPlayer * context.Players);
+            float share = ShareFor(context.Players);
             return new DMObjectiveProgress
             {
                 Kind = Kind,

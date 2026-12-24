@@ -15,6 +15,9 @@ namespace DreamMovers
         [SerializeField] DMCarryObjective carry = new DMCarryObjective();
         [SerializeField] DMCleanObjective clean = new DMCleanObjective();
 
+        /// <summary>The carrying task, or null when this dream has none.</summary>
+        public DMCarryObjective Carry => carry != null && carry.Active ? carry : null;
+
         /// <summary>The active tasks, in the order the HUD lists them.</summary>
         public void GetActive(List<DMObjective> result)
         {

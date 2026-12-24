@@ -35,8 +35,16 @@ namespace DreamMovers
                 var notes = new List<string>
                 {
                     $"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}",
-                    $"꿈이 깨기까지 {quest.roundSeconds / 60f:0.#}분"
+                    $"꿈이 깨기까지 {quest.roundSeconds / 60f:0.#}분 (납품하면 줄어든다)"
                 };
+                if (quest.objectives.Carry != null)
+                {
+                    notes.Add($"꿈속 골동품 값의 {UnityEngine.Mathf.RoundToInt(quest.objectives.Carry.ShareFor(workshop.PlayerCount) * 100f)}% 모으기 (지금 {workshop.PlayerCount}명)");
+                }
+                if (workshop.Status.Bill == 0)
+                {
+                    notes.Add(DMRunForecast.QuestNote(workshop, quest.reward));
+                }
                 foreach (DMQuestCondition condition in quest.conditions)
                 {
                     if (condition != null)

@@ -40,7 +40,12 @@ namespace DreamMovers
                 {
                     Title = "낼 돈 없음",
                     Detail = $"다음 납부일은 {status.RoundsToPayment}판 뒤, {workshop.Rules.Money(status.NextPayment)}이다. 그날 내지 못하면 공방이 문을 닫는다.",
-                    Notes = Array.Empty<string>()
+                    // Unsold antiques do not count on that day: said while there may still be time to sell.
+                    Notes = new[]
+                    {
+                        $"꿈에 실패할 때마다 수선비 {workshop.Rules.Money(workshop.Rules.repairFee)}",
+                        "팔지 않은 회수품은 돈으로 치지 않는다"
+                    }
                 });
             }
             if (workshop.IsServer)
