@@ -39,6 +39,7 @@ namespace DreamMovers.Editor
             BellHorse();
             ButlerHealth();
             BellHorseHealth();
+            ShotPathMaterial();
             Exposure();
             Doll();
             Grab();
@@ -103,7 +104,9 @@ namespace DreamMovers.Editor
             var red = new Color(0.75f, 0.2f, 0.24f);
             w.displayName = "큰 뜨개바늘";
             w.useLabel = "휘두르기";
+            w.hud = NeedleHud();
             w.damage = 2;
+            w.knockback = 0.45f;
             w.cooldown = 1.1f;
             w.look.Add(Piece("Knob", DMShape.Sphere, new Vector3(0f, 0f, -0.14f), Vector3.one * 0.1f, red));
             w.look.Add(Piece("Grip", DMShape.Cylinder, new Vector3(0f, 0f, 0f), new Vector3(0.05f, 0.2f, 0.05f), red, new Vector3(90f, 0f, 0f)));
@@ -111,44 +114,68 @@ namespace DreamMovers.Editor
             w.look.Add(Piece("Point", DMShape.Cone, new Vector3(0f, 0f, 0.74f), new Vector3(0.036f, 0.12f, 0.036f), ivory, new Vector3(90f, 0f, 0f)));
             w.size = new Vector3(0.1f, 0.1f, 1f);
             w.center = new Vector3(0f, 0f, 0.31f);
+            w.isRound = true;
             w.massKg = 1.2f;
             w.holdPosition = new Vector3(0.3f, -0.27f, 0.42f);
             w.holdEuler = new Vector3(-35f, -14f, 0f);
-            w.strikePosition = new Vector3(-0.22f, 0.1f, 0.25f);
-            w.strikeEuler = new Vector3(58f, -12f, 0f);
         });
 
         /// <summary>A forked stick with a rubber band; its shots are buttons.</summary>
         public static DMWeaponData Slingshot() => Get<DMRangedWeaponData>(Weapons + "/DMWeapon_ButtonSlingshot.asset", w =>
         {
             var wood = new Color(0.52f, 0.33f, 0.18f);
-            var band = new Color(0.86f, 0.72f, 0.45f);
             w.displayName = "단추 새총";
-            w.useLabel = "쏘기";
+            w.useLabel = "당겼다 놓아 쏘기";
+            w.hud = SlingshotHud();
             w.damage = 1;
             w.staggerSeconds = 0.6f;
-            w.cooldown = 0.8f;
-            w.uses = 12;
-            w.usesName = "단추";
-            w.emptyText = "단추가 다 떨어졌다";
+            w.knockback = 0.15f;
+            w.cooldown = 0.4f;
             w.noiseRadius = 5f;
             w.hitNoiseRadius = 7f;
             w.useSound = DMSoundCue.WeaponShot;
+            w.pathMaterial = ShotPathMaterial();
             w.look.Add(Piece("Handle", DMShape.Cylinder, new Vector3(0f, -0.1f, 0f), new Vector3(0.045f, 0.22f, 0.045f), wood));
             w.look.Add(Piece("Fork_R", DMShape.Cylinder, new Vector3(0.04f, 0.07f, 0f), new Vector3(0.035f, 0.17f, 0.035f), wood, new Vector3(0f, 0f, -28f)));
             w.look.Add(Piece("Fork_L", DMShape.Cylinder, new Vector3(-0.04f, 0.07f, 0f), new Vector3(0.035f, 0.17f, 0.035f), wood, new Vector3(0f, 0f, 28f)));
-            w.look.Add(Piece("Band_R", DMShape.Cube, new Vector3(0.04f, 0.125f, -0.06f), new Vector3(0.012f, 0.018f, 0.15f), band, new Vector3(0f, 33f, 0f)));
-            w.look.Add(Piece("Band_L", DMShape.Cube, new Vector3(-0.04f, 0.125f, -0.06f), new Vector3(0.012f, 0.018f, 0.15f), band, new Vector3(0f, -33f, 0f)));
-            w.look.Add(Piece("Button", DMShape.Cylinder, new Vector3(0f, 0.125f, -0.12f), new Vector3(0.06f, 0.018f, 0.06f), w.shotColor, new Vector3(90f, 0f, 0f)));
-            w.size = new Vector3(0.2f, 0.36f, 0.16f);
-            w.center = new Vector3(0f, -0.03f, -0.05f);
+            w.size = new Vector3(0.2f, 0.36f, 0.08f);
+            w.center = new Vector3(0f, -0.03f, 0f);
             w.massKg = 0.5f;
             w.holdPosition = new Vector3(0.22f, -0.24f, 0.62f);
             w.holdEuler = Vector3.zero;
-            w.strikePosition = new Vector3(0f, 0.03f, -0.1f);
-            w.strikeEuler = new Vector3(-16f, 0f, 0f);
-            w.strikeSeconds = 0.3f;
         });
+
+        /// <summary>An asset, so its shader is in the build.</summary>
+        public static Material ShotPathMaterial()
+        {
+            const string Path = Weapons + "/M_ShotPath.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(Path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                material.SetColor("_BaseColor", new Color(1f, 0.93f, 0.72f));
+                AssetDatabase.CreateAsset(material, Path);
+            }
+            return material;
+        }
+
+        const string ToolHuds = Folder + "/ToolHud";
+
+        /// <summary>What the screen shows while each tool is in the hand.</summary>
+        public static DMToolHudData NeedleHud() => Get<DMToolHudData>(ToolHuds + "/DMToolHud_KnittingNeedle.asset", h => h.icon = ToolIcon("Icon_Needle"));
+
+        public static DMToolHudData SlingshotHud() => Get<DMToolHudData>(ToolHuds + "/DMToolHud_ButtonSlingshot.asset", h =>
+        {
+            h.icon = ToolIcon("Icon_Button");
+            h.showCount = true;
+            h.countName = "단추";
+            h.lowText = "단추 부족";
+            h.emptyText = "단추 없음";
+            h.showCharge = true;
+            h.fullText = "꽉 당김!";
+        });
+
+        static Texture2D ToolIcon(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(ProjectFolders.Root + "/Art/UI/Hud/Icons/" + name + ".png");
 
         static DMWeaponPiece Piece(string name, DMShape shape, Vector3 position, Vector3 size, Color color, Vector3 euler = default) =>
             new DMWeaponPiece { name = name, shape = shape, position = position, size = size, color = color, euler = euler };
@@ -392,7 +419,7 @@ namespace DreamMovers.Editor
             Effect("Decoy", Get<DMDecoyEffect>(WorkshopData + "/DMEffect_Decoy.asset", d => Set(d, ("decoyPrefab", Prefab(GameplayPrefabBuilder.DecoyPath)))),
                 DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
             WeaponItem("KnittingNeedle", "큰 뜨개바늘", "꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.", 400, GameplayPrefabBuilder.KnittingNeedlePath);
-            WeaponItem("Slingshot", "단추 새총", "꺼내 들고 쏜다. 멀리서 맞히지만 단추가 열두 개뿐이다.", 700, GameplayPrefabBuilder.SlingshotPath);
+            WeaponItem("Slingshot", "단추 새총", "꺼내 들고 쏜다. 멀리서 맞히지만, 단추는 꿈마다 정해진 개수를 모두 함께 쓴다.", 700, GameplayPrefabBuilder.SlingshotPath);
         }
 
         /// <summary>A weapon on the shelf. It joins the catalog when it is first made; taken off by hand later, it stays off.</summary>

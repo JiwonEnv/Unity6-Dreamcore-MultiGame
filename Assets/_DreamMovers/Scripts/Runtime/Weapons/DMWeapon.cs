@@ -5,59 +5,75 @@ namespace DreamMovers
 {
     /// <summary>
     /// A weapon lying in the dream. One press takes it into the hand, where it stays until it is put down; while it is there
-    /// the thread carries nothing else. Its numbers and its look are in its <see cref="DMWeaponData"/>. The server decides
-    /// what a blow hits; each machine draws the weapon right in its holder's hand, without waiting for the synced position.
+    /// the thread carries nothing else. On the floor it is a body like any other: it falls, rolls and is pushed. Its numbers
+    /// and its look are in its <see cref="DMWeaponData"/>. The server decides what it hits; each machine draws it right in its
+    /// holder's hand, without waiting for the synced position.
     /// </summary>
     [DefaultExecutionOrder(50)] // After the camera, so it does not trail behind the view.
-    public class DMWeapon : DMValuable, IDMHandTool
+    public abstract class DMWeapon : DMValuable, IDMHandTool, IDMToolHudSource
     {
         [SerializeField] DMWeaponData data;
 
-        readonly NetworkVariable<int> usesLeft = new NetworkVariable<int>();
-        Transform look;
-        Collider box;
-        /// <summary>Server: who holds it.</summary>
-        DMDoll holder;
+        Collider solid;
+        /// <summary>Server: when it may be used again.</summary>
         float nextUse;
-        float struckAt = -100f;
+        /// <summary>Server: how fast the hand is moving, for when it lets go.</summary>
+        Vector3 handVelocity;
+        Vector3 lastEye;
 
         public DMWeaponData Data => data;
-        public int UsesLeft => usesLeft.Value;
-        public bool IsEmpty => data.uses > 0 && usesLeft.Value <= 0;
         public override string DisplayName => data.displayName;
         public override bool CanExtract => false;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;
-        public string UseLabel => data.useLabel;
-        public string Status => data.uses > 0 ? $"{data.usesName} {usesLeft.Value}/{data.uses}" : null;
+
+        /// <summary>The part that is only drawn.</summary>
+        protected Transform Look { get; private set; }
+        /// <summary>Whose hand it is in, on every machine; null on the floor.</summary>
+        protected DMDoll Holder { get; private set; }
+        /// <summary>When this machine last saw it used (<see cref="Time.time"/>).</summary>
+        protected float UsedAt { get; set; } = -100f;
+        /// <summary>When its holder last tried in vain.</summary>
+        protected float RefusedAt { get; set; } = -100f;
+
+        /// <summary>0 right after a use, 1 when it can be used again.</summary>
+        protected float Readiness => Mathf.Clamp01((Time.time - UsedAt) / data.cooldown);
 
         protected override void Awake()
         {
             keepOwnModel = true;
             size = data.size;
             massKg = data.massKg;
-            look = new GameObject("Look").transform;
-            look.SetParent(transform, false);
+            Look = new GameObject("Look").transform;
+            Look.SetParent(transform, false);
             foreach (DMWeaponPiece piece in data.look)
             {
-                DMShapes.AddPart(look, piece.name, piece.shape, piece.position, piece.size, piece.color, 0.5f, 0f, piece.euler);
+                DMShapes.AddPart(Look, piece.name, piece.shape, piece.position, piece.size, piece.color, 0.5f, 0f, piece.euler);
             }
-            var solid = new GameObject("Solid").AddComponent<BoxCollider>();
-            solid.transform.SetParent(transform, false);
-            solid.center = data.center;
-            solid.size = data.size;
-            box = solid;
+            solid = AddSolid();
             base.Awake();
         }
 
-        public override void OnNetworkSpawn()
+        Collider AddSolid()
         {
-            base.OnNetworkSpawn();
-            if (IsServer)
+            var part = new GameObject("Solid");
+            part.transform.SetParent(transform, false);
+            if (!data.isRound)
             {
-                usesLeft.Value = data.uses;
+                var box = part.AddComponent<BoxCollider>();
+                box.center = data.center;
+                box.size = data.size;
+                return box;
             }
+            var rod = part.AddComponent<CapsuleCollider>();
+            rod.direction = 2;
+            rod.center = data.center;
+            rod.radius = data.size.x * 0.5f;
+            rod.height = data.size.z;
+            return rod;
         }
+
+        // ---- In the hand ----
 
         public override void AddHolder()
         {
@@ -67,7 +83,7 @@ namespace DreamMovers
             Body.angularVelocity = Vector3.zero;
             Body.isKinematic = true;
             Body.interpolation = RigidbodyInterpolation.None;
-            box.enabled = false;
+            solid.enabled = false;
         }
 
         public override void RemoveHolder()
@@ -77,22 +93,29 @@ namespace DreamMovers
             {
                 return;
             }
-            if (holder != null)
+            Vector3 thrown = Vector3.zero;
+            if (Holder != null)
             {
                 // Never let go of inside a wall the hand reached into.
-                Vector3 eye = holder.EyePosition;
-                Vector3 ahead = holder.ViewRotation * Vector3.forward;
-                float free = DMPhysics.Linecast(eye, eye + ahead * 0.8f, holder.transform, transform, out RaycastHit wall) ? Mathf.Max(0f, wall.distance - 0.4f) : 0.4f;
+                Vector3 eye = Holder.EyePosition;
+                Vector3 ahead = Holder.ViewRotation * Vector3.forward;
+                float free = DMPhysics.Linecast(eye, eye + ahead * 0.8f, Holder.transform, transform, out RaycastHit wall) ? Mathf.Max(0f, wall.distance - 0.4f) : 0.4f;
                 transform.position = eye + ahead * free - transform.rotation * data.center;
                 Body.position = transform.position;
+                thrown = handVelocity + ahead * data.dropSpeed;
             }
-            holder = null;
-            box.enabled = true;
+            Holder = null;
+            OnLetGo();
+            solid.enabled = true;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
             Body.isKinematic = false;
+            Body.angularDamping = data.rollDamping;
+            Body.linearVelocity = thrown;
         }
 
-        /// <summary>Whose hand it is in, on every machine.</summary>
+        /// <summary>Server: out of the hand (put down, caught, gone).</summary>
+        protected virtual void OnLetGo() { }
+
         DMDoll FindHolder()
         {
             foreach (DMDoll doll in DMDoll.All)
@@ -108,14 +131,17 @@ namespace DreamMovers
         void LateUpdate()
         {
             DMDoll by = IsSpawned && NumHolders > 0 ? FindHolder() : null;
+            TrackHand(by);
+            Holder = by;
             if (!IsServer)
             {
-                box.enabled = by == null;
+                solid.enabled = by == null;
             }
             if (by == null)
             {
-                look.localPosition = Vector3.zero;
-                look.localRotation = Quaternion.identity;
+                Look.localPosition = Vector3.zero;
+                Look.localRotation = Quaternion.identity;
+                PoseLoose();
                 return;
             }
             bool mine = by.IsOwner && DMViewCamera.Instance != null;
@@ -123,83 +149,65 @@ namespace DreamMovers
             Quaternion view = mine ? DMViewCamera.Instance.transform.rotation : by.ViewRotation;
             if (IsServer)
             {
-                holder = by;
                 transform.SetPositionAndRotation(by.EyePosition + by.ViewRotation * data.holdPosition, by.ViewRotation * Quaternion.Euler(data.holdEuler));
             }
-            float strike = StrikePose((Time.time - struckAt) / data.strikeSeconds);
-            look.SetPositionAndRotation(eye + view * (data.holdPosition + data.strikePosition * strike),
-                view * Quaternion.Euler(data.holdEuler + data.strikeEuler * strike));
+            PoseInHand(eye, view);
         }
 
-        /// <summary>A small wind-up, a quick blow, a slower way back.</summary>
-        static float StrikePose(float part)
+        void TrackHand(DMDoll by)
         {
-            if (part <= 0f || part >= 1f)
+            if (by == null)
             {
-                return 0f;
+                return;
             }
-            return part < 0.15f ? Mathf.Lerp(0f, -0.25f, part / 0.15f)
-                : part < 0.4f ? Mathf.Lerp(-0.25f, 1f, (part - 0.15f) / 0.25f)
-                : Mathf.SmoothStep(1f, 0f, (part - 0.4f) / 0.6f);
+            Vector3 eye = by.EyePosition;
+            handVelocity = by == Holder && Time.deltaTime > 0f ? Vector3.ClampMagnitude((eye - lastEye) / Time.deltaTime, 8f) : Vector3.zero;
+            lastEye = eye;
         }
+
+        /// <summary>Every machine, every frame: where the look is in the hand.</summary>
+        protected abstract void PoseInHand(Vector3 eye, Quaternion view);
+
+        /// <summary>Every machine, every frame it lies around.</summary>
+        protected virtual void PoseLoose() { }
 
         // ---- Using it ----
 
-        public void OwnerUse()
+        public string UseLabel => data.useLabel;
+        public virtual float ServerPower => 1f;
+        public abstract bool OwnerPress(DMDoll by);
+
+        public virtual bool OwnerRelease(DMDoll by, Vector3 aim, out float power)
         {
-            if (!IsEmpty && Time.time - struckAt >= data.cooldown)
-            {
-                struckAt = Time.time;
-            }
+            power = 0f;
+            return false;
         }
 
-        public void ServerUse(DMDoll by, Vector3 aim)
+        public virtual void OwnerCancel() { }
+        public virtual void ServerHold(bool on) { }
+
+        public void ServerUse(DMDoll by, Vector3 aim, float power)
         {
-            if (!IsServer || Time.time < nextUse || !DMMonster.RoundIsOn)
+            if (!IsServer || Time.time < nextUse || !DMMonster.RoundIsOn || !ServerCanUse(by))
             {
                 return;
             }
             // A little early is fine: the holder's machine counts for itself.
             nextUse = Time.time + data.cooldown * 0.9f;
-            if (IsEmpty)
-            {
-                by.ServerTellOwner(data.emptyText);
-                return;
-            }
-            if (data.uses > 0)
-            {
-                usesLeft.Value--;
-            }
             DMSounds.PlayForEveryone(data.useSound, by.Center);
             DMNoise.Report(by.Center, data.noiseRadius, by.gameObject, DMNoiseKind.Weapon);
-            DMMonster target = data.FindTarget(by, transform, aim, out Vector3 end);
-            StrikeRpc(end);
-            if (target == null)
-            {
-                return;
-            }
-            if (DMSafeZone.Contains(by.Center))
-            {
-                // Monsters cannot come in here, so nobody hits them from in here either.
-                by.ServerTellOwner("안전한 방 안에서는 몬스터에게 통하지 않는다");
-                return;
-            }
-            if (target.Health.ServerHit(new DMDefeatHit(data.damage, data.staggerSeconds, by.transform.position)))
-            {
-                DMSounds.PlayForEveryone(data.hitSound, end);
-                DMNoise.Report(end, data.hitNoiseRadius, target.gameObject, DMNoiseKind.Weapon);
-            }
+            ServerStart(by, aim, power);
         }
 
-        [Rpc(SendTo.ClientsAndHost)]
-        void StrikeRpc(Vector3 end)
-        {
-            // Its holder has seen the blow already.
-            if (Time.time - struckAt > data.cooldown * 0.8f)
-            {
-                struckAt = Time.time;
-            }
-            data.ShowStrike(look.position, end);
-        }
+        /// <summary>Server: anything that keeps it from working now (nothing left), told to the holder.</summary>
+        protected virtual bool ServerCanUse(DMDoll by) => true;
+
+        /// <summary>Server: it is used now.</summary>
+        protected abstract void ServerStart(DMDoll by, Vector3 aim, float power);
+
+        // ---- On the screen ----
+
+        public DMToolHudData HudData => data.hud;
+        public abstract DMToolHudState HudState { get; }
     }
 }

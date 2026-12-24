@@ -39,7 +39,7 @@ namespace DreamMovers
                 bool cutOff = wasLive;
                 wasLive = false;
                 // Posture stays as it was (a menu must not stand the doll up and give it away).
-                return new DMDollInput { GrabReleased = cutOff, Crouch = crouched };
+                return new DMDollInput { GrabReleased = cutOff, GrabCancelled = cutOff, Crouch = crouched };
             }
             wasLive = true;
             return new DMDollInput

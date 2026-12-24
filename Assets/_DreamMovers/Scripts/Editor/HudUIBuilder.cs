@@ -49,6 +49,18 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMEquipmentHud>();
         }
 
+        /// <summary>What the tool in the hand says: the ring at the crosshair and its corner.</summary>
+        public static void AddToolTo(Transform parent)
+        {
+            var ui = new GameObject("ToolUI");
+            ui.transform.SetParent(parent, false);
+            var document = ui.AddComponent<UIDocument>();
+            document.panelSettings = OutGameUIBuilder.PanelSettings();
+            document.visualTreeAsset = Layout("UI_Tool.uxml");
+            document.sortingOrder = -5f;
+            ui.AddComponent<DMToolHud>();
+        }
+
         static VisualTreeAsset Layout(string file)
         {
             var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{Folder}/{file}");

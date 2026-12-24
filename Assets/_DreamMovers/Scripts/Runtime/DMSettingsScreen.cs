@@ -111,6 +111,16 @@ namespace DreamMovers
             ShowTab(TabNames[0]);
         }
 
+        /// <summary>What only matters while the dream stirs is not offered when it does not.</summary>
+        public void ShowStirSettings(bool show)
+        {
+            VisualElement stir = root.Q("stir-settings");
+            if (stir != null)
+            {
+                stir.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         TField Bind<TField, TValue>(string name, Action<TValue> onChange) where TField : BaseField<TValue>
         {
             var field = root.Q<TField>(name);

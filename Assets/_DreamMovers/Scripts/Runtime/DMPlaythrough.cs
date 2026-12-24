@@ -408,10 +408,8 @@ namespace DreamMovers
             Check(InState(DMRoundState.Playing), "round_waits_for_the_doll");
             Check(!State.HasTimeLimit && DMDreamStir.Instance.StirCount == 0, "no_time_limit");
             DMDreamStir.Instance.ServerStir();
-            yield return new WaitForSeconds(1.4f);
-            Check(DMDreamStir.Instance.IsStirring, "dream_stirs");
-            yield return Capture("stir");
-            yield return new WaitForSeconds(2.5f);
+            yield return new WaitForSeconds(0.5f);
+            Check(!DMDreamStir.Instance.IsStirring && Physics.gravity.x == 0f && Physics.gravity.z == 0f, "nothing_tilts");
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -2f)), start.eulerAngles.y + 180f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 5f);
             Check(InState(DMRoundState.Success), "escape_wins", $"state {State.RoundState}");
@@ -433,7 +431,7 @@ namespace DreamMovers
             {
                 DMMonster monster = DMMonster.All[i];
                 bool ranged = i > 0;
-                DMWeapon weapon = DMValuable.All.OfType<DMWeapon>().First(w => w.Data is DMRangedWeaponData == ranged);
+                DMWeapon weapon = DMValuable.All.OfType<DMWeapon>().First(w => w is DMRangedWeapon == ranged);
                 yield return DMFightCheck.StandBefore(doll, monster, ranged ? 5f : 1.6f);
                 weapon.transform.SetPositionAndRotation(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
                 weapon.Body.position = weapon.transform.position;
@@ -449,13 +447,23 @@ namespace DreamMovers
                 doll.ScriptedInput = new DMDollInput { GrabPressed = true };
                 yield return null;
                 doll.ScriptedInput = new DMDollInput();
-                yield return new WaitForSeconds(0.1f);
+                // In the middle of the swing, right across the crosshair.
+                yield return new WaitForSeconds(weapon.Data is DMMeleeWeaponData needle ? needle.windupSeconds + needle.swingSeconds * 0.45f : 0.1f);
                 yield return Capture($"strike_{i}");
+                if (ranged)
+                {
+                    yield return DrawAndShoot(doll);
+                }
+                yield return new WaitForSeconds(DMFightCheck.SecondsToLand(weapon));
                 Check(monster.Health.Left < monster.Health.Max, "blow_lands", $"{monster.name} {monster.Health.Left} of {monster.Health.Max}");
                 yield return new WaitForSeconds(weapon.Data.cooldown);
                 yield return DMFightCheck.StrikeUntilGone(doll, monster);
                 yield return Capture($"gone_{i}");
                 Check(monster.Health.IsDefeated, "monster_gone", monster.name);
+                if (ranged)
+                {
+                    yield return RunOut(doll);
+                }
                 doll.ScriptedInput = new DMDollInput { Interact = true };
                 yield return null;
                 doll.ScriptedInput = new DMDollInput();
@@ -463,6 +471,42 @@ namespace DreamMovers
                 Check(doll.Grab.HeldValuable == null, "weapon_put_down");
             }
             Check(State.TryGetObjective(DMObjectiveKind.Defeat, out line) && line.IsComplete, "monster_task_done", line.Label.ToString());
+        }
+
+        /// <summary>Drawn half and all the way, then let go, with the button; after that the last buttons one by one on the counter.</summary>
+        IEnumerator DrawAndShoot(DMDoll doll)
+        {
+            var data = (DMRangedWeaponData)((DMWeapon)doll.Grab.HeldTool).Data;
+            yield return new WaitForSeconds(data.drawSeconds * 0.4f);
+            yield return Capture("draw_half");
+            yield return new WaitForSeconds(data.drawSeconds);
+            yield return Capture("draw_full");
+            int shots = State.ShotsLeft;
+            doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            Check(State.ShotsLeft == shots - 1, "button_shot", $"{State.ShotsLeft} of {State.ShotsTotal} left");
+            yield return Capture("shot");
+        }
+
+        /// <summary>What the screen says with few and with no buttons left.</summary>
+        IEnumerator RunOut(DMDoll doll)
+        {
+            while (State.ShotsLeft > 0)
+            {
+                doll.Grab.ServerUseTool(doll.ViewRotation * new Vector3(0.3f, 0.1f, 1f));
+                yield return new WaitForSeconds(0.45f);
+                if (State.ShotsLeft == 3)
+                {
+                    yield return Capture("few_left");
+                }
+            }
+            doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return Capture("none_left");
         }
 
         IEnumerator LoseRound(string shotName)

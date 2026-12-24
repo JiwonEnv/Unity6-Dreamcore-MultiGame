@@ -53,6 +53,8 @@ namespace DreamMovers
         float stateStartTime;
         Vector3 lastMoveGoal;
         bool lastMoveAccepted;
+        /// <summary>Server: how far a blow still pushes it.</summary>
+        Vector3 shove;
 
         public DMMonsterProfile Profile => profile;
         public DMMonsterState State => monsterState.Value;
@@ -169,6 +171,7 @@ namespace DreamMovers
 
         void Update()
         {
+            SlideAway();
             if (!IsSpawned || !IsServer || ThinkPaused || !agent.enabled || !agent.isOnNavMesh)
             {
                 if (IsSpawned && IsServer)
@@ -201,6 +204,22 @@ namespace DreamMovers
             {
                 StopReaching();
             }
+        }
+
+        /// <summary>Server, from its health: a blow shoves it this far (m), quickly at first. It stays on the floor it may walk on.</summary>
+        internal void ServerShove(Vector3 way) => shove = new Vector3(way.x, 0f, way.z);
+
+        void SlideAway()
+        {
+            if (!IsSpawned || !IsServer || shove.sqrMagnitude < 0.0001f || !agent.enabled || !agent.isOnNavMesh)
+            {
+                shove = Vector3.zero;
+                return;
+            }
+            const float PerSecond = 14f;
+            Vector3 step = shove * (1f - Mathf.Exp(-PerSecond * Time.deltaTime));
+            shove -= step;
+            agent.Move(step);
         }
 
         /// <summary>Reeling, or driven off.</summary>

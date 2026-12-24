@@ -45,19 +45,39 @@ namespace DreamMovers
             return doll.Grab.ServerGrab(weapon, weapon.transform.position);
         }
 
-        public static Vector3 AimAt(DMDoll doll, DMMonster monster) => monster.transform.position + Vector3.up * (monster.Height * 0.6f) - doll.EyePosition;
+        /// <summary>From the eye to its chest; with a slingshot a little higher, for what the shot drops on the way.</summary>
+        public static Vector3 AimAt(DMDoll doll, DMMonster monster)
+        {
+            Vector3 to = monster.transform.position + Vector3.up * (monster.Height * 0.6f) - doll.EyePosition;
+            if (doll.Grab.HeldTool is DMRangedWeapon weapon)
+            {
+                var data = (DMRangedWeaponData)weapon.Data;
+                float time = to.magnitude / data.SpeedAt(1f);
+                to -= Physics.gravity * (data.drop * 0.5f * time * time);
+            }
+            return to;
+        }
 
-        /// <summary>Until it is gone or the weapon is empty.</summary>
+        /// <summary>From the use until it has met whatever it meets (s).</summary>
+        public static float SecondsToLand(DMWeapon weapon) => weapon.Data is DMMeleeWeaponData melee ? melee.windupSeconds + melee.swingSeconds + 0.08f : 0.45f;
+
+        /// <summary>Until it is gone or there is nothing left to shoot.</summary>
         public static IEnumerator StrikeUntilGone(DMDoll doll, DMMonster monster)
         {
+            float distance = Vector3.Distance(doll.transform.position, monster.transform.position);
             for (int i = 0; i < MostBlows && !monster.Health.IsDefeated; i++)
             {
-                if (!(doll.Grab.HeldTool is DMWeapon weapon) || weapon.IsEmpty)
+                if (Vector3.Distance(doll.transform.position, monster.transform.position) > distance + 0.35f)
+                {
+                    // Every blow shoves it back a little: go after it.
+                    yield return StandBefore(doll, monster, distance);
+                }
+                if (!(doll.Grab.HeldTool is DMWeapon weapon) || (weapon is DMRangedWeapon && DMGameState.Instance.ShotsLeft == 0))
                 {
                     yield break;
                 }
                 doll.Grab.ServerUseTool(AimAt(doll, monster));
-                yield return new WaitForSeconds(weapon.Data.cooldown);
+                yield return new WaitForSeconds(Mathf.Max(weapon.Data.cooldown, SecondsToLand(weapon)));
             }
         }
     }

@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Tool.uss" />
+    <!-- 조준점 둘레: 지금 이 순간의 것 -->
+    <ui:VisualElement class="tool-aim">
+        <dm:DMToolRing name="tool-ring" class="tool-ring" />
+        <ui:Label name="tool-hint" text="꽉 당김!" class="tool-hint" />
+    </ui:VisualElement>
+    <!-- 오른쪽 아래: 들고 있는 도구 -->
+    <ui:VisualElement name="tool-corner" class="dm-label tool-corner">
+        <dm:DMStitchBorder class="dm-stitch tool-stitch">
+            <ui:VisualElement class="tool-row">
+                <ui:VisualElement name="tool-icon" class="tool-icon" />
+                <ui:VisualElement>
+                    <ui:Label name="tool-name" text="단추 새총" class="tool-name" />
+                    <ui:VisualElement name="tool-count-row" class="tool-count-row">
+                        <ui:Label name="tool-count" text="12" class="tool-count" />
+                        <ui:Label name="tool-total" text="/ 12  단추" class="tool-total" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="tool-keys" text="왼쪽 클릭: 당겼다 놓아 쏘기" class="tool-keys" />
+        </dm:DMStitchBorder>
+    </ui:VisualElement>
+</ui:UXML>

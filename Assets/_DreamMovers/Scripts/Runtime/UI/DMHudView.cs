@@ -278,6 +278,11 @@ namespace DreamMovers
             {
                 item = doll.Grab.TraceForValuable();
             }
+            else if (held && item is IDMToolHudSource)
+            {
+                // The tool's own corner says all of it (DMToolHud).
+                item = null;
+            }
             Show(card, item != null);
             if (item == null)
             {
@@ -287,7 +292,7 @@ namespace DreamMovers
             bool wanted = DMGameState.Instance.Wants(item);
             var tool = item as IDMHandTool;
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, held && IsOverMusicBox(item), tool?.Status));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, held && IsOverMusicBox(item)));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -298,17 +303,12 @@ namespace DreamMovers
             cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : wanted ? $"★ {item.DisplayName}  ·  이 꿈의 할 일" : item.DisplayName;
             bool priced = !ball && item.ShowsPrice;
             Show(cardValue, priced);
-            Show(cardCracks, (priced && item.MaxCracks > 0) || tool?.Status != null);
+            Show(cardCracks, priced && item.MaxCracks > 0);
             if (priced)
             {
                 cardValue.text = item.CurrentValue.ToString("N0");
                 cardCracks.text = (item.IsSturdy ? "깨지지 않는다" : $"금 {item.Cracks}/{item.MaxCracks}") + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
                 cardCracks.EnableInClassList("card-cracks--hurt", item.Cracks > 0);
-            }
-            else if (tool != null)
-            {
-                cardCracks.text = tool.Status ?? "";
-                cardCracks.EnableInClassList("card-cracks--hurt", false);
             }
             // Tell players up front that one of them cannot lift it alone.
             int needed = item.PeopleNeeded(doll.Grab.MaxLiftKg);
@@ -337,7 +337,7 @@ namespace DreamMovers
         }
 
         /// <summary>A tool works differently from everything on the thread, so its keys always show.</summary>
-        static string ToolText(IDMHandTool tool, bool held)
+        public static string ToolText(IDMHandTool tool, bool held)
         {
             string use = DMControls.KeyName(DMControls.Grab);
             return held ? $"{use}: {tool.UseLabel}  ·  {DMControls.KeyName(DMControls.Interact)}: 내려놓기" : $"{use}: 집기";

@@ -136,14 +136,46 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>The button came up: whatever hangs on the thread is let go. A tool stays in the hand.</summary>
-        public void Release() => ReleaseRpc();
+        /// <summary>The button came up: whatever hangs on the thread is let go. A tool stays in the hand, and may be used by this.</summary>
+        /// <param name="cancelled">Input was cut off: a tool is not used.</param>
+        public void Release(bool cancelled = false)
+        {
+            IDMHandTool tool = HeldTool;
+            if (tool != null)
+            {
+                if (cancelled)
+                {
+                    tool.OwnerCancel();
+                    HoldToolRpc(false);
+                }
+                else if (tool.OwnerRelease(doll, AimDirection, out float power))
+                {
+                    UseToolRpc(AimDirection, power);
+                }
+                else
+                {
+                    HoldToolRpc(false);
+                }
+            }
+            ReleaseRpc();
+        }
 
         /// <summary>The button went down with a tool in the hand.</summary>
         public void UseTool()
         {
-            HeldTool?.OwnerUse();
-            UseToolRpc(AimDirection);
+            IDMHandTool tool = HeldTool;
+            if (tool == null)
+            {
+                return;
+            }
+            if (tool.OwnerPress(doll))
+            {
+                UseToolRpc(AimDirection, 1f);
+            }
+            else
+            {
+                HoldToolRpc(true);
+            }
         }
 
         /// <summary>Lay down what is in the hand.</summary>
@@ -216,7 +248,18 @@ namespace DreamMovers
         void PutDownRpc() => ServerDropHeld();
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void UseToolRpc(Vector3 aim) => ServerUseTool(aim);
+        void UseToolRpc(Vector3 aim, float power)
+        {
+            if (HeldTool is IDMHandTool tool)
+            {
+                // Never more than the button has really been held for.
+                ServerUseTool(aim, Mathf.Min(power, tool.ServerPower));
+                tool.ServerHold(false);
+            }
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HoldToolRpc(bool on) => HeldTool?.ServerHold(on);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void SetHoldDistanceRpc(float distance) => holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
@@ -280,13 +323,13 @@ namespace DreamMovers
             return true;
         }
 
-        /// <summary>Server: use the tool in the hand that way.</summary>
-        public void ServerUseTool(Vector3 aim)
+        /// <summary>Server: use the tool in the hand that way, with this much power (0..1).</summary>
+        public void ServerUseTool(Vector3 aim, float power = 1f)
         {
             float length = aim.magnitude;
-            if (IsServer && HeldValuable is IDMHandTool tool && !doll.IsDowned && !doll.IsHiding && float.IsFinite(length) && length > 0.01f)
+            if (IsServer && HeldValuable is IDMHandTool tool && !doll.IsDowned && !doll.IsHiding && float.IsFinite(length) && length > 0.01f && float.IsFinite(power))
             {
-                tool.ServerUse(doll, aim / length);
+                tool.ServerUse(doll, aim / length, Mathf.Clamp01(power));
             }
         }
 

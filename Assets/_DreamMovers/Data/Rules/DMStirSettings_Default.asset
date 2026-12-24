@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2334d54d938e72d48b1208bae8edb818, type: 3}
   m_Name: DMStirSettings_Default
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMStirSettings
+  stirs: 0
+  fadesColor: 0
   thresholds:
   - 0.5
   - 0.25

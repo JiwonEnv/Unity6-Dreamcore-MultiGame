@@ -208,6 +208,7 @@ namespace DreamMovers.Tests
         {
             yield return StartDream();
             DMDreamStir stir = DMDreamStir.Instance;
+            TurnStirringOn();
             DMValuable globe = Antique(v => v.DisplayName == "별자리 지구본");
             // It rolls a random way: not into the delivery spot next to it, where it would be banked and gone.
             DMExtractionZone.Instance.enabled = false;
@@ -257,6 +258,38 @@ namespace DreamMovers.Tests
             Assert.AreEqual(2, stir.StirCount, "once more at 25%");
             Assert.IsTrue(tilted, "gravity still tilts");
             Assert.Less(leaned, 0.05f, "the picture stands still");
+        }
+
+        /// <summary>The game ships with it off (<see cref="TheDreamNeverStirsAsShipped"/>); a copy, so the asset stays as it is.</summary>
+        static void TurnStirringOn()
+        {
+            DMStirSettings on = Object.Instantiate(DMDreamStir.Instance.Settings);
+            on.stirs = true;
+            typeof(DMDreamStir).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(DMDreamStir.Instance, on);
+        }
+
+        /// <summary>As the game is set: even with a time limit nothing tilts, rolls or fades, and the settings do not offer to turn it off.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TheDreamNeverStirsAsShipped()
+        {
+            yield return StartDream();
+            State.DebugLimitTime(State.Settings.roundSeconds * 0.2f);
+            yield return new WaitForSeconds(0.5f);
+            DMDreamStir.Instance.ServerStir();
+            for (int i = 0; i < 30; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                Assert.Less(Vector3.Angle(Physics.gravity, Vector3.down), 0.001f);
+            }
+            Assert.IsFalse(DMDreamStir.Instance.IsStirring);
+            Assert.AreEqual(0, DMDreamStir.Instance.StirCount);
+            Assert.Less(CameraLean(), 0.05f);
+            DMHud.Instance.SnapCollapse();
+            Assert.AreEqual(0f, DMHud.Instance.Collapse, 0.001f, "every color stays");
+            DMOutGameUI.Instance.Show(DMOutGameScreen.Settings);
+            yield return null;
+            VisualElement stir = DMOutGameUI.Instance.GetComponent<UIDocument>().rootVisualElement.Q("stir-settings");
+            Assert.AreEqual(DisplayStyle.None, stir.style.display.value);
         }
 
         /// <summary>How far the picture is turned away from where the player looks, in degrees.</summary>

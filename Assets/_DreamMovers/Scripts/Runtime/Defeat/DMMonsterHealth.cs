@@ -76,8 +76,10 @@ namespace DreamMovers
                 returnsAt = Time.time + settings.returnAfterSeconds;
                 monster.ServerGoAway();
                 Defeated?.Invoke(monster);
+                return true;
             }
-            else if (hit.StaggerSeconds > 0f && Time.time >= nextStagger)
+            monster.ServerShove(hit.Push);
+            if (hit.StaggerSeconds > 0f && Time.time >= nextStagger)
             {
                 staggerEnds = Time.time + hit.StaggerSeconds;
                 nextStagger = staggerEnds + settings.staggerRestSeconds;

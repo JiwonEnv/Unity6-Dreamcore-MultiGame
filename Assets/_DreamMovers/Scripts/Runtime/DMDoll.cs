@@ -279,7 +279,7 @@ namespace DreamMovers
             }
             if (input.GrabReleased)
             {
-                grab.Release();
+                grab.Release(input.GrabCancelled);
             }
             if (Mathf.Abs(input.HoldDistance) > 0.01f)
             {

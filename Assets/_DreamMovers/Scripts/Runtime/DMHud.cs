@@ -89,7 +89,8 @@ namespace DreamMovers
                 {
                     case DMRoundState.Playing:
                         // Full color until stability drops to Collapse Starts At, then fade toward the sketch.
-                        target = Mathf.Lerp(0f, collapseAtWake, Mathf.InverseLerp(collapseStartsAt, 0f, state.Stability));
+                        bool fades = DMDreamStir.Instance != null && DMDreamStir.Instance.FadesColor;
+                        target = fades ? Mathf.Lerp(0f, collapseAtWake, Mathf.InverseLerp(collapseStartsAt, 0f, state.Stability)) : 0f;
                         break;
                     case DMRoundState.Failed:
                         target = 1f; // the dream is lost: only the sketch is left
