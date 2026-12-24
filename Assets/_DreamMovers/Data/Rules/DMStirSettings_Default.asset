@@ -19,7 +19,7 @@ MonoBehaviour:
   tiltDegrees: 8
   sweepDegrees: 70
   cameraTiltShare: 0.5
-  trauma: 0.8
+  trauma: 0
   shake:
     maxAngles: {x: 2.5, y: 2.5, z: 4}
     maxOffset: 0.05

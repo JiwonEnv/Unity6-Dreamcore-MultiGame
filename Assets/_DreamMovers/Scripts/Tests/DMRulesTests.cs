@@ -205,6 +205,7 @@ namespace DreamMovers.Tests
             Assert.AreEqual(0, stir.StirCount);
             Vector3 rest = globe.transform.position;
             float fastest = 0f;
+            float leaned = 0f;
             State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.49f);
             yield return Until(() => stir.IsStirring, 2f, "stirs at 50%");
             bool tilted = false;
@@ -215,20 +216,40 @@ namespace DreamMovers.Tests
                 Assert.LessOrEqual(angle, stir.Settings.tiltDegrees + 0.1f);
                 tilted |= angle > stir.Settings.tiltDegrees * 0.5f;
                 fastest = Mathf.Max(fastest, globe.Body.linearVelocity.magnitude);
+                leaned = Mathf.Max(leaned, CameraLean());
             }
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
             Assert.IsTrue(tilted, "gravity tilted");
+            Assert.Greater(leaned, 1f, "and the picture with it");
+            Assert.LessOrEqual(leaned, stir.Settings.tiltDegrees * stir.Settings.cameraTiltShare + 0.1f, "without shaking");
+            Assert.AreEqual(0f, DMViewCamera.Instance.Shake.Trauma, "no shake at all");
             Assert.Less(Vector3.Angle(Physics.gravity, Vector3.down), 0.01f, "and is level again");
             float rolled = Vector3.Distance(rest, globe.transform.position);
             Debug.Log($"[DMTest] stir rolled the globe {rolled:0.00} m, fastest {fastest:0.00} m/s, cracks {globe.Cracks}");
             Assert.Greater(rolled, 0.2f, "round things roll");
             yield return new WaitForSeconds(0.5f);
             Assert.AreEqual(1, stir.StirCount, "once");
+
+            // With the lean turned off the picture stays level while things still roll.
+            DMSettings.Current.reduceShake = true;
             State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.24f);
-            yield return new WaitForSeconds(0.5f);
+            yield return Until(() => stir.IsStirring, 2f, "stirs at 25%");
+            tilted = false;
+            leaned = 0f;
+            while (stir.IsStirring)
+            {
+                yield return new WaitForFixedUpdate();
+                tilted |= Vector3.Angle(Physics.gravity, Vector3.down) > stir.Settings.tiltDegrees * 0.5f;
+                leaned = Mathf.Max(leaned, CameraLean());
+            }
             Assert.AreEqual(2, stir.StirCount, "once more at 25%");
+            Assert.IsTrue(tilted, "gravity still tilts");
+            Assert.Less(leaned, 0.05f, "the picture stands still");
         }
+
+        /// <summary>How far the picture is turned away from where the player looks, in degrees.</summary>
+        static float CameraLean() => Quaternion.Angle(DMViewCamera.Instance.transform.rotation, Doll.ViewRotation);
 
         [UnityTest, Timeout(120000)]
         public IEnumerator PausingAloneStopsTheClock()

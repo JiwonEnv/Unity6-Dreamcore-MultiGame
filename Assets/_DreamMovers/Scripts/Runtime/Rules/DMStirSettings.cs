@@ -18,8 +18,8 @@ namespace DreamMovers
         [Range(0f, 1f)] public float cameraTiltShare = 0.5f;
 
         [Header("화면 흔들림")]
-        [Tooltip("흔들림 세기 (0~1). 실제 흔들림은 이 값의 제곱이라 작은 값은 아주 약하다.")]
-        [Range(0f, 1f)] public float trauma = 0.8f;
+        [Tooltip("흔들림 세기 (0~1). 0이면 흔들지 않는다. 실제 흔들림은 이 값의 제곱이라 작은 값은 아주 약하다.")]
+        [Range(0f, 1f)] public float trauma;
         public DMShakeSettings shake = new DMShakeSettings();
 
         [Tooltip("화면에 뜨는 말.")]

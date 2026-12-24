@@ -33,16 +33,16 @@ namespace DreamMovers
         /// <summary>Flat, the way things roll right now.</summary>
         Vector3 Downhill => Quaternion.Euler(0f, heading + (Time.time - startedAt) / settings.seconds * settings.sweepDegrees, 0f) * Vector3.forward;
 
-        /// <summary>The lean of the room for this player's camera, in world space.</summary>
+        /// <summary>The lean of the room for this player's camera, in world space; level when the player turned the lean off (things still roll).</summary>
         public Quaternion CameraTilt
         {
             get
             {
-                if (!IsStirring)
+                if (!IsStirring || DMSettings.Current.reduceShake)
                 {
                     return Quaternion.identity;
                 }
-                float degrees = settings.tiltDegrees * settings.cameraTiltShare * Strength * (DMSettings.Current.reduceShake ? 0.2f : 1f);
+                float degrees = settings.tiltDegrees * settings.cameraTiltShare * Strength;
                 return Quaternion.AngleAxis(-degrees, Vector3.Cross(Vector3.up, Downhill));
             }
         }
