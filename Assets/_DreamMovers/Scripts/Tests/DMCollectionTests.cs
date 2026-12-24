@@ -219,13 +219,13 @@ namespace DreamMovers.Tests
             var mirror = Object.FindAnyObjectByType<DMCollectionMirror>();
             mirror.Interactable.Use();
             Assert.IsTrue(mirror.IsOpen && DMStationScreens.IsAnyOpen);
-            mirror.Press(wanted);
+            mirror.Page.Press(wanted);
             int slot = All.slots.IndexOf(wanted.slot);
             yield return Until(() => DMGameState.Instance.Players[0].Look.extras[slot] == All.IdOf(wanted), 5f, "the room knows");
             yield return null;
             Assert.IsTrue(DMDoll.Local.GetComponentsInChildren<Renderer>(true).Any(r => r.name == wanted.shapes[0].name), "the doll wears it");
             Assert.AreEqual(DMSettings.Current.look.extras[slot], All.IdOf(wanted), "kept for the next room");
-            mirror.Press(wanted);
+            mirror.Page.Press(wanted);
             yield return Until(() => DMGameState.Instance.Players[0].Look.extras[slot] == 0, 5f, "off again");
             DMStationScreens.Instance.Close();
             Assert.IsFalse(mirror.IsOpen);

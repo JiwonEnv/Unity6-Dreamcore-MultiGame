@@ -60,6 +60,7 @@ namespace DreamMovers
         /// <summary>The workshop's own screens count, too: they need the mouse as much.</summary>
         public bool Blocking => current != DMOutGameScreen.None || PopupOpen || LoadingVisible || DMStationScreens.IsAnyOpen;
         public DMSettingsScreen SettingsView => settingsView;
+        public DMOutfitView OutfitView => outfitView;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -90,6 +91,7 @@ namespace DreamMovers
                 yield return new WaitForSecondsRealtime(1f);
                 yield return Capture($"09c_wardrobe_{i}");
             }
+            yield return DressingRoomCosmetics(DMOutGameUI.Instance.OutfitView);
             DMOutGameUI.Instance.CloseOutfit();
             yield return new WaitForSecondsRealtime(0.5f);
             DMDoll.Local.ServerInteract();
@@ -163,6 +165,27 @@ namespace DreamMovers
             workshop.DebugCommit();
         }
 
+        /// <summary>The wardrobe's second page: half of them owned, one in each slot worn. Nothing is left on.</summary>
+        IEnumerator DressingRoomCosmetics(DMOutfitView outfit)
+        {
+            List<DMCosmetic> all = DMCosmeticDatabase.Current.cosmetics;
+            for (int i = 0; i < all.Count; i += 2)
+            {
+                DMCollection.Save.owned.Add(all[i].name);
+            }
+            outfit.ShowCosmetics(true);
+            foreach (DMCosmetic cosmetic in all.Where(DMCollection.Has))
+            {
+                outfit.Collection.Press(cosmetic);
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("09d_cosmetics");
+            outfit.Collection.ShowTab(DMCosmeticDatabase.Current.slots.Count);
+            yield return Capture("09e_challenges");
+            DMCollection.TakeAllOff();
+            DMCollection.Save.owned.Clear();
+        }
+
         /// <summary>The mirror with some things owned and worn, the challenges, and the note for a new one.</summary>
         IEnumerator Collection()
         {
@@ -182,11 +205,11 @@ namespace DreamMovers
             DMStationScreens.Instance.Open(mirror);
             foreach (DMCosmetic cosmetic in all.cosmetics.Where(DMCollection.Has))
             {
-                mirror.Press(cosmetic);
+                mirror.Page.Press(cosmetic);
             }
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("10l_collection");
-            mirror.ShowTab(all.slots.Count);
+            mirror.Page.ShowTab(all.slots.Count);
             yield return Capture("10m_challenges");
             DMStationScreens.Instance.Close();
         }
