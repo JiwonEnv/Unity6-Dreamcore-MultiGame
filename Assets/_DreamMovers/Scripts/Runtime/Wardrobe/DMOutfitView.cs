@@ -7,7 +7,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// The wardrobe screen (UI_Outfit.uxml): animal clothes, color and hat, each on a row of its own, and the name over the
-    /// doll's head. Its second page is the collection of cosmetics (<see cref="DMCollectionPage"/>). Tried on in the dressing room (<see cref="DMDressingRoom"/>), which it fades in to.
+    /// doll's head. Its second page is the collection of cosmetics (<see cref="DMCollectionPage"/>), its third everyone in the room side by side (<see cref="DMLineupView"/>). Tried on in the dressing room (<see cref="DMDressingRoom"/>), which it fades in to.
     /// </summary>
     public class DMOutfitView
     {
@@ -25,11 +25,13 @@ namespace DreamMovers
         readonly Row[] rows;
         readonly TextField nameField;
         readonly VisualElement fade;
+        readonly VisualElement screen;
         readonly VisualElement panel;
         readonly VisualElement clothes;
         readonly VisualElement cosmetics;
         readonly Button clothesTab;
         readonly Button cosmeticsTab;
+        readonly Button lineupTab;
         readonly DMCollectionPage collection;
         float fadeLeft;
         int picked;
@@ -38,6 +40,7 @@ namespace DreamMovers
 
         public DMOutfitView(VisualElement screen, Action close)
         {
+            this.screen = screen.Q("outfit-screen");
             DMWardrobeData all = DMWardrobeData.Current;
             rows = new[]
             {
@@ -57,8 +60,10 @@ namespace DreamMovers
             panel = screen.Q("outfit-panel");
             clothes = screen.Q("outfit-clothes");
             cosmetics = screen.Q("outfit-cosmetics");
-            clothesTab = HookButton(screen, "outfit-clothes-tab", () => ShowCosmetics(false));
-            cosmeticsTab = HookButton(screen, "outfit-cosmetics-tab", () => ShowCosmetics(true));
+            clothesTab = HookButton(screen, "outfit-clothes-tab", () => Show(DMOutfitPage.Clothes));
+            cosmeticsTab = HookButton(screen, "outfit-cosmetics-tab", () => Show(DMOutfitPage.Cosmetics));
+            lineupTab = HookButton(screen, "outfit-lineup-tab", () => Show(DMOutfitPage.Lineup));
+            Lineup = new DMLineupView(screen);
             HookButton(screen, "outfit-bare", DMCollection.TakeAllOff);
             collection = screen.Q<DMCollectionPage>();
             collection.Filled += ShowCount;
@@ -95,20 +100,27 @@ namespace DreamMovers
         /// <summary>The name field has the keyboard.</summary>
         public bool IsTyping => typing;
 
-        /// <summary>The page with the cosmetics is up, not the clothes.</summary>
-        public bool ShowsCosmetics => collection.IsShowing;
+        public DMOutfitPage Page { get; private set; }
+
+        public DMLineupView Lineup { get; }
 
         public DMCollectionPage Collection => collection;
 
-        public void ShowCosmetics(bool on)
+        public void Show(DMOutfitPage page)
         {
             TakeName();
-            clothes.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
-            cosmetics.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-            panel.EnableInClassList("outfit-panel--cosmetics", on);
-            clothesTab.EnableInClassList("tab--selected", !on);
-            cosmeticsTab.EnableInClassList("tab--selected", on);
-            if (on)
+            Page = page;
+            clothes.style.display = page == DMOutfitPage.Clothes ? DisplayStyle.Flex : DisplayStyle.None;
+            cosmetics.style.display = page == DMOutfitPage.Cosmetics ? DisplayStyle.Flex : DisplayStyle.None;
+            Lineup.SetOn(page == DMOutfitPage.Lineup);
+            panel.EnableInClassList("outfit-panel--cosmetics", page == DMOutfitPage.Cosmetics);
+            screen.EnableInClassList("outfit-screen--lineup", page == DMOutfitPage.Lineup);
+            clothesTab.EnableInClassList("tab--selected", page == DMOutfitPage.Clothes);
+            cosmeticsTab.EnableInClassList("tab--selected", page == DMOutfitPage.Cosmetics);
+            lineupTab.EnableInClassList("tab--selected", page == DMOutfitPage.Lineup);
+            // Alone there is nobody to stand beside.
+            lineupTab.style.display = DMSession.IsSolo ? DisplayStyle.None : DisplayStyle.Flex;
+            if (page == DMOutfitPage.Cosmetics)
             {
                 collection.Show();
             }
@@ -130,7 +142,7 @@ namespace DreamMovers
         {
             typing = false;
             shown = null;
-            ShowCosmetics(false);
+            Show(DMOutfitPage.Clothes);
             nameField?.SetValueWithoutNotify(DMSettings.Current.EnsureNickname());
             fadeLeft = FadeSeconds;
             if (fade != null)
@@ -202,9 +214,19 @@ namespace DreamMovers
             }
             if (keyboard.tabKey.wasPressedThisFrame)
             {
-                ShowCosmetics(!ShowsCosmetics);
+                int pages = DMSession.IsSolo ? (int)DMOutfitPage.Lineup : (int)DMOutfitPage.Lineup + 1;
+                Show((DMOutfitPage)DMMyLook.Wrap((int)Page + 1, pages));
             }
-            else if (ShowsCosmetics)
+            else if (Page == DMOutfitPage.Lineup)
+            {
+                bool left = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame;
+                bool right = keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
+                if (left != right)
+                {
+                    DMMyLook.Step(left ? -1 : 1, 0, 0);
+                }
+            }
+            else if (Page == DMOutfitPage.Cosmetics)
             {
                 bool left = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame;
                 bool right = keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;

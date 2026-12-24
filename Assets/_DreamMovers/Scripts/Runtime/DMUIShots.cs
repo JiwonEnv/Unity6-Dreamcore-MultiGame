@@ -173,7 +173,7 @@ namespace DreamMovers
             {
                 DMCollection.Save.owned.Add(all[i].name);
             }
-            outfit.ShowCosmetics(true);
+            outfit.Show(DMOutfitPage.Cosmetics);
             foreach (DMCosmetic cosmetic in all.Where(DMCollection.Has))
             {
                 outfit.Collection.Press(cosmetic);

@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_OutGame.uss" />
+    <ui:VisualElement picking-mode="Ignore" class="lineup-row">
+        <ui:Button name="place-prev" text="&lt;" class="button--small outfit-arrow" />
+        <ui:Label name="place-name" text="이름" picking-mode="Ignore" class="lineup-name" />
+        <ui:Button name="place-next" text="&gt;" class="button--small outfit-arrow" />
+    </ui:VisualElement>
+    <ui:Label name="place-note" text="초대 대기" picking-mode="Ignore" class="lineup-note" />
+    <ui:Button name="place-invite" text="초대하기" class="button--small" />
+</ui:UXML>

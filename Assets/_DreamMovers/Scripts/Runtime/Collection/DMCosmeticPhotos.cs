@@ -54,7 +54,12 @@ namespace DreamMovers
             float distance = bounds.extents.magnitude / Mathf.Sin(10f * Mathf.Deg2Rad);
             camera.transform.SetPositionAndRotation(bounds.center - towards * Vector3.forward * distance, towards);
             camera.farClipPlane = distance * 2f;
-            // Drawn with this frame, like any camera; then it is packed up again.
+            Shoot(studio, camera);
+        }
+
+        /// <summary>One picture, drawn with this frame like any camera's; then the studio is packed up again.</summary>
+        public static void Shoot(GameObject studio, Camera camera)
+        {
             void PackUp(ScriptableRenderContext context, Camera drawn)
             {
                 // Closed by a scene change before it was drawn: nothing left to pack up.

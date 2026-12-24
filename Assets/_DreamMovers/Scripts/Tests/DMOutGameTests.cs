@@ -352,8 +352,7 @@ namespace DreamMovers.Tests
                 DMOutfitView outfit = DMOutGameUI.Instance.OutfitView;
                 List<DMCosmetic> cosmetics = DMCosmeticDatabase.Current.cosmetics;
                 DMCollection.Add(cosmetics[0], DMCosmeticWay.Dream);
-                outfit.ShowCosmetics(true);
-                Assert.IsTrue(outfit.ShowsCosmetics);
+                outfit.Show(DMOutfitPage.Cosmetics);
                 List<Button> tiles = outfit.Collection.Query<Button>("tile").ToList();
                 Assert.AreEqual(cosmetics.Count, tiles.Count, "everything is on the page, owned or not");
                 Assert.IsTrue(tiles[0].enabledSelf && !tiles[1].enabledSelf, "only what they have can be pressed");

@@ -57,7 +57,13 @@
 .result-holder { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: var(--dm-dim); }
 .result-title { font-size: var(--dm-size-result); color: var(--dm-good); margin-bottom: 20px; }
 .result-title--bad { color: var(--dm-warn); }
-.result-panel { width: 960px; max-width: 96%; }
+.result-body { flex-direction: row; align-items: center; justify-content: center; width: 96%; }
+/* 사진 한 장: 흰 종이에 그림, 아래에 넓은 여백과 손글씨 자리. 살짝 기울어 있다. */
+.result-photo { width: 580px; flex-shrink: 0; padding: 20px 20px 14px 20px; margin-left: 56px; background-color: var(--dm-text); border-radius: 4px; rotate: 4deg; }
+.result-picture { height: 440px; background-color: var(--dm-line); background-size: cover; }
+.result-photo--bad > .result-picture { background-color: var(--dm-solid); -unity-background-image-tint-color: var(--dm-text-soft); }
+.result-caption { font-size: var(--dm-size-title); color: var(--dm-on-accent); -unity-text-align: middle-center; margin-top: 12px; white-space: normal; }
+.result-panel { width: 960px; flex-shrink: 1; }
 .result-inner { padding: 22px 40px; }
 .result-row { flex-direction: row; justify-content: space-between; align-items: center; min-height: 62px; border-bottom-width: 2px; border-color: var(--dm-row-on); }
 .result-row--total { border-bottom-width: 0; min-height: 84px; }
@@ -82,6 +88,9 @@
 .dm-compact .workshop-corner { left: 16px; top: 12px; min-width: 0; }
 .dm-compact .workshop-money { font-size: var(--dm-size-title); }
 .dm-compact .people-title { margin-bottom: 6px; }
+.dm-compact .result-photo { width: 330px; padding: 10px 10px 6px 10px; margin-left: 28px; }
+.dm-compact .result-picture { height: 240px; }
+.dm-compact .result-caption { font-size: var(--dm-size-small); margin-top: 6px; }
 .dm-compact .result-inner { padding: 8px 20px; }
 .dm-compact .result-title { font-size: var(--dm-size-huge); margin-bottom: 8px; }
 .dm-compact .result-row { min-height: 40px; }
