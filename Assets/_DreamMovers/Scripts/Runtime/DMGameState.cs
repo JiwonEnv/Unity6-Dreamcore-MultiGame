@@ -146,9 +146,9 @@ namespace DreamMovers
             players.Add(new DMPlayerEntry
             {
                 ClientId = clientId,
-                Name = Fixed(UniqueName(DMSession.NameFor(clientId)), clientId),
-                SteamId = DMSession.SteamIdFor(clientId),
-                Look = DMSession.LookFor(clientId)
+                Name = Fixed(UniqueName(DMRoomPlayers.NameFor(clientId)), clientId),
+                SteamId = DMRoomPlayers.SteamIdFor(clientId),
+                Look = DMRoomPlayers.LookFor(clientId)
             });
         }
 
@@ -224,11 +224,11 @@ namespace DreamMovers
             ulong sender = rpcParams.Receive.SenderClientId;
             int index = IndexOf(sender);
             string clean = DMSettings.CleanNickname(name.ToString());
-            if (index < 0 || !DMRoomFlow.InWaitingRoom || clean.Length == 0 || clean == DMSession.NameFor(sender))
+            if (index < 0 || !DMRoomFlow.InWaitingRoom || clean.Length == 0 || clean == DMRoomPlayers.NameFor(sender))
             {
                 return;
             }
-            DMSession.SetName(sender, clean);
+            DMRoomPlayers.SetName(sender, clean);
             DMPlayerEntry entry = players[index];
             entry.Name = Fixed(UniqueName(clean, index), sender);
             players[index] = entry;

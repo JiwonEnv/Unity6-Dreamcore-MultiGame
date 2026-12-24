@@ -168,30 +168,30 @@ namespace DreamMovers.Tests
         [Test]
         public void DroppedPlayersReadKoreanReasons()
         {
-            Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMSession.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");
-            Assert.AreEqual("방장이 방을 닫았습니다", DMSession.ReasonForPlayer("Disconnected due to host shutting down.", true, "1.2.3.4"));
-            StringAssert.Contains("접속하지 못했습니다", DMSession.ReasonForPlayer("[Disconnect Event][Client-0][MaxConnectionAttempts] Connection closed", false, "1.2.3.4"));
-            Assert.AreEqual("방장과 연결이 끊겼습니다", DMSession.ReasonForPlayer(null, true, "1.2.3.4"));
+            Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMJoinRules.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");
+            Assert.AreEqual("방장이 방을 닫았습니다", DMJoinRules.ReasonForPlayer("Disconnected due to host shutting down.", true, "1.2.3.4"));
+            StringAssert.Contains("접속하지 못했습니다", DMJoinRules.ReasonForPlayer("[Disconnect Event][Client-0][MaxConnectionAttempts] Connection closed", false, "1.2.3.4"));
+            Assert.AreEqual("방장과 연결이 끊겼습니다", DMJoinRules.ReasonForPlayer(null, true, "1.2.3.4"));
         }
 
         [Test]
         public void HostLetsInOnlyWhoFits()
         {
-            DMSession.JoinRequest request = DMSession.ReadPayload(DMSession.Payload("0.1", "토끼"));
+            DMJoinRequest request = DMJoinRequest.Read(DMJoinRequest.Payload("0.1", "토끼"));
             Assert.AreEqual("0.1", request.Version);
             Assert.AreEqual("토끼", request.Nickname);
 
-            Assert.IsTrue(DMSession.Evaluate(request, "0.1", 1, 4, false, true, out string reason));
+            Assert.IsTrue(DMJoinRules.Evaluate(request, "0.1", 1, 4, false, true, out string reason));
             Assert.IsEmpty(reason);
-            Assert.IsFalse(DMSession.Evaluate(request, "0.2", 1, 4, false, true, out reason));
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.2", 1, 4, false, true, out reason));
             StringAssert.Contains("버전", reason);
-            Assert.IsFalse(DMSession.Evaluate(request, "0.1", 4, 4, false, true, out reason));
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 4, 4, false, true, out reason));
             StringAssert.Contains("가득", reason);
-            Assert.IsFalse(DMSession.Evaluate(request, "0.1", 1, 1, false, true, out reason), "a solo room takes nobody");
-            Assert.IsTrue(DMSession.Evaluate(request, "0.1", 2, 4, true, true, out reason), "joining mid-round allowed when the room allows it");
-            Assert.IsFalse(DMSession.Evaluate(request, "0.1", 2, 4, true, false, out reason));
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 1, 1, false, true, out reason), "a solo room takes nobody");
+            Assert.IsTrue(DMJoinRules.Evaluate(request, "0.1", 2, 4, true, true, out reason), "joining mid-round allowed when the room allows it");
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 2, 4, true, false, out reason));
             StringAssert.Contains("진행 중", reason);
-            Assert.IsFalse(DMSession.Evaluate(DMSession.ReadPayload(null), "0.1", 1, 4, false, true, out reason), "no payload");
+            Assert.IsFalse(DMJoinRules.Evaluate(DMJoinRequest.Read(null), "0.1", 1, 4, false, true, out reason), "no payload");
         }
 
         [Test]
