@@ -305,7 +305,7 @@ namespace DreamMovers
                 }
                 else
                 {
-                    prompt = DMSession.HasPendingJoins ? "친구가 들어오는 중..."
+                    prompt = DMDoorkeeper.HasPendingJoins ? "친구가 들어오는 중..."
                         : "준비하는 중...";
                 }
                 if (DMSteamLobby.CanInvite)

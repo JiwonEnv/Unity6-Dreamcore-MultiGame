@@ -28,7 +28,7 @@ namespace DreamMovers
         public bool IsReady => ready;
 
         /// <summary>Host: everyone can move on now (nobody still coming in, no scene change under way).</summary>
-        public bool CanStart => ready && Net != null && Net.IsServer && DMRoomFlow.InWaitingRoom && !DMSession.HasPendingJoins
+        public bool CanStart => ready && Net != null && Net.IsServer && DMRoomFlow.InWaitingRoom && !DMDoorkeeper.HasPendingJoins
             && DMGameState.Instance != null;
 
         static NetworkManager Net => NetworkManager.Singleton;

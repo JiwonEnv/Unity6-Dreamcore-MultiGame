@@ -73,7 +73,7 @@ namespace DreamMovers
         }
 
         /// <summary>Everyone is here.</summary>
-        static bool CanMoveOn => InWaitingRoom && !DMSession.HasPendingJoins;
+        static bool CanMoveOn => InWaitingRoom && !DMDoorkeeper.HasPendingJoins;
 
         /// <summary>Host: from the workshop (or straight from the waiting room) into a new dream. False when not possible
         /// right now (someone still coming in).</summary>

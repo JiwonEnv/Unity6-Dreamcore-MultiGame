@@ -44,7 +44,7 @@ namespace DreamMovers
 
         public static void AskKick(DMPopup popup, ulong clientId, string name)
         {
-            popup.Show("내보내기", $"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.", "내보내기", () => DMSession.Kick(clientId), "취소");
+            popup.Show("내보내기", $"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.", "내보내기", () => DMDoorkeeper.Kick(clientId), "취소");
         }
 
         public static void AskLeave(DMPopup popup)
