@@ -13,12 +13,15 @@ namespace DreamMovers
         public readonly float StaggerSeconds;
         /// <summary>Where the blow came from: the monster goes to look there.</summary>
         public readonly Vector3 From;
+        /// <summary>How far and which way it is shoved (m, flat).</summary>
+        public readonly Vector3 Push;
 
-        public DMDefeatHit(int damage, float staggerSeconds, Vector3 from)
+        public DMDefeatHit(int damage, float staggerSeconds, Vector3 from, Vector3 push = default)
         {
             Damage = damage;
             StaggerSeconds = staggerSeconds;
             From = from;
+            Push = push;
         }
     }
 }

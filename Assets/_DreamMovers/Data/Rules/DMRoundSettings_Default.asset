@@ -16,5 +16,6 @@ MonoBehaviour:
   roundSeconds: 720
   drainSecondsPer1000: 20
   hurrySeconds: 60
+  shots: 12
   summarySeconds: 8
   navReadyTimeoutSeconds: 30

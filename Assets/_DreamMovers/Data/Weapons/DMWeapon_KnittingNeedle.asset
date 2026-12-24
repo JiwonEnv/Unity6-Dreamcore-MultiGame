@@ -14,12 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMeleeWeaponData
   displayName: "\uD070 \uB728\uAC1C\uBC14\uB298"
   useLabel: "\uD718\uB450\uB974\uAE30"
+  hud: {fileID: 11400000, guid: a89a2878d8e341d0a9c8434814667c91, type: 2}
   damage: 2
   staggerSeconds: 1
   cooldown: 1.1
-  uses: 0
-  usesName: 
-  emptyText: 
   noiseRadius: 4
   hitNoiseRadius: 9
   useSound: 70
@@ -54,8 +52,7 @@ MonoBehaviour:
   massKg: 1.2
   holdPosition: {x: 0.3, y: -0.27, z: 0.42}
   holdEuler: {x: -35, y: -14, z: 0}
-  strikePosition: {x: -0.22, y: 0.1, z: 0.25}
-  strikeEuler: {x: 58, y: -12, z: 0}
-  strikeSeconds: 0.35
-  reach: 2.1
+  reach: 1.8
   halfAngle: 40
+  knockback: 0.45
+  isRound: 1

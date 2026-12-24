@@ -1,0 +1,34 @@
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>Which parts of the tool display a tool uses, with its picture and words. The numbers come from the tool (<see cref="IDMToolHudSource"/>).</summary>
+    [CreateAssetMenu(menuName = "Dream Movers/Tool HUD (도구 화면)", fileName = "DMToolHud_New")]
+    public class DMToolHudData : ScriptableObject
+    {
+        [Tooltip("구석 칸의 그림. 비우면 그림 없이 이름만 나온다.")]
+        public Texture2D icon;
+
+        [Header("남은 개수 (구석 칸)")]
+        public bool showCount;
+        [Tooltip("세는 말 (예: 단추).")]
+        public string countName = "";
+        [Tooltip("이만큼 이하로 남으면 경고색이 된다.")]
+        [Min(0)] public int lowAt = 3;
+        [Tooltip("적게 남았을 때 조준점 아래에 나오는 말. 비우면 나오지 않는다.")]
+        public string lowText = "";
+        [Tooltip("다 썼을 때 나오는 말.")]
+        public string emptyText = "";
+
+        [Header("당기기 · 채우기 (조준점 고리)")]
+        public bool showCharge;
+        [Tooltip("끝까지 당겼을 때 조준점 아래에 나오는 말.")]
+        public string fullText = "";
+        public Color chargeColor = new Color(1f, 0.97f, 0.9f);
+        public Color fullColor = new Color(1f, 0.8f, 0.3f);
+
+        [Header("다시 쓰기까지 (조준점 고리)")]
+        public bool showCooldown = true;
+        public Color cooldownColor = new Color(1f, 0.97f, 0.9f, 0.65f);
+    }
+}

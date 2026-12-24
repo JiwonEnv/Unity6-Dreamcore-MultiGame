@@ -47,8 +47,8 @@ namespace DreamMovers.Editor
             GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
             GameObject cart = GetOrMake(CartPath, MakeCart);
             GameObject decoy = GetOrMake(DecoyPath, MakeDecoy);
-            GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeWeapon("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
-            GameObject slingshot = GetOrMake(SlingshotPath, () => MakeWeapon("Slingshot", GameDataBuilder.Slingshot()));
+            GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeWeapon<DMMeleeWeapon>("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
+            GameObject slingshot = GetOrMake(SlingshotPath, () => MakeWeapon<DMRangedWeapon>("Slingshot", GameDataBuilder.Slingshot()));
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
@@ -187,6 +187,10 @@ namespace DreamMovers.Editor
                 {
                     HudUIBuilder.AddEquipmentTo(root.transform);
                 }
+                if (root.GetComponentInChildren<DMToolHud>(true) == null)
+                {
+                    HudUIBuilder.AddToolTo(root.transform);
+                }
                 if (root.GetComponentInChildren<DMResultView>(true) == null)
                 {
                     WorkshopUIBuilder.AddResultTo(root.transform);
@@ -265,11 +269,11 @@ namespace DreamMovers.Editor
             return root;
         }
 
-        static GameObject MakeWeapon(string name, DMWeaponData data)
+        static GameObject MakeWeapon<T>(string name, DMWeaponData data) where T : DMWeapon
         {
             var root = new GameObject(name);
             ValuableParts.AddCarryBase(root);
-            Reference(root.AddComponent<DMWeapon>(), "data", data);
+            Reference(root.AddComponent<T>(), "data", data);
             return root;
         }
 

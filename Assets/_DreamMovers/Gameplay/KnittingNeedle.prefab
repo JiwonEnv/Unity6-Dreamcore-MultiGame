@@ -160,9 +160,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7318627740389201139}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3bccf5bcdd428b44487dfc664e95b8d7, type: 3}
+  m_Script: {fileID: 11500000, guid: d4a19e4f3cdd419aa3c8d6f2dc7cf016, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMWeapon
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMeleeWeapon
   ShowTopMostFoldoutHeaderGroup: 1
   displayName: "\uACE8\uB3D9\uD488"
   baseValue: 1000

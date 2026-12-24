@@ -34,18 +34,31 @@ namespace DreamMovers
             {
                 return;
             }
+            ContactPoint contact = collision.GetContact(0);
+            // Relative velocity before the hit, along the contact normal.
+            Take(Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal)), contact.point);
+        }
+
+        /// <summary>Server: something without a body of its own (a swung weapon) knocked it this hard (m/s). Counts like a collision.</summary>
+        public void ServerKnock(float speed, Vector3 point)
+        {
+            if (IsSpawned && IsServer && Time.time >= hitsEnabledTime)
+            {
+                Take(speed, point);
+            }
+        }
+
+        void Take(float speed, Vector3 point)
+        {
             // One collision usually reports several contacts over a few frames: right after a crack nothing counts.
             if (breakable != null && breakable.JustCracked)
             {
                 return;
             }
-            ContactPoint contact = collision.GetContact(0);
-            // Relative velocity before the hit, along the contact normal.
-            float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal));
             bool cracks = breakable != null && breakable.WouldCrack(speed) && !breakable.TakeOnPadding();
             if (bumpNoise != null)
             {
-                bumpNoise.Report(speed, contact.point, cracks);
+                bumpNoise.Report(speed, point, cracks);
             }
             if (cracks)
             {

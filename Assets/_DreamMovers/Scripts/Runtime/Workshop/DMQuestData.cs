@@ -23,6 +23,8 @@ namespace DreamMovers
         public DMObjectiveSet objectives = new DMObjectiveSet();
         [Tooltip("이 의뢰에서 나오는 골동품. 할 일의 물건도 여기서 뽑으니 비우지 않는다.")]
         public DMValuableSet valuables;
+        [Tooltip("이 꿈에서 쓸 수 있는 새총 단추의 개수. 0이면 한 판 설정(DMRoundSettings)의 것을 쓴다.")]
+        [Range(0, 200)] public int shots;
         public bool butler = true;
         public bool bellHorse = true;
 

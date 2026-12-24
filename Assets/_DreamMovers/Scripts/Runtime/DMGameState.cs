@@ -42,6 +42,9 @@ namespace DreamMovers
         readonly NetworkVariable<byte> escapeInside = new NetworkVariable<byte>();
         readonly NetworkVariable<byte> escapeNeeded = new NetworkVariable<byte>();
         readonly NetworkVariable<byte> roomSize = new NetworkVariable<byte>(DMSession.MaxRoomSize);
+        /// <summary>What every drawn weapon of this dream shoots from, together.</summary>
+        readonly NetworkVariable<byte> shotsLeft = new NetworkVariable<byte>();
+        readonly NetworkVariable<byte> shotsTotal = new NetworkVariable<byte>();
         /// <summary>Solo pause: the server time the clock stands at, 0 while it runs. Not synced: nobody else is in the room.</summary>
         double clockHeldAt;
 
@@ -95,6 +98,10 @@ namespace DreamMovers
         public string AbortReason => abortReason.Value.ToString();
 
         public bool EscapeOpen => escapeOpen.Value;
+        /// <summary>Slingshot buttons left for everyone in this dream, and how many it began with.</summary>
+        public int ShotsLeft => shotsLeft.Value;
+        public int ShotsTotal => shotsTotal.Value;
+
         public int EscapeInside => escapeInside.Value;
         public int EscapeNeeded => escapeNeeded.Value;
 
@@ -300,8 +307,9 @@ namespace DreamMovers
         }
 
         /// <summary>Server: the round starts; the timer too, unless the duration is 0 (no time limit). The tasks keep what was measured while preparing until the next measurement.</summary>
-        public void StartRound(float durationSeconds)
+        public void StartRound(float durationSeconds, int shots = 0)
         {
+            shotsLeft.Value = shotsTotal.Value = (byte)Mathf.Clamp(shots, 0, byte.MaxValue);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             CloseEscape();
@@ -309,6 +317,17 @@ namespace DreamMovers
             roundEndTime.Value = DMNet.ServerTime + durationSeconds;
             roundDuration.Value = durationSeconds;
             roundState.Value = DMRoundState.Playing;
+        }
+
+        /// <summary>Server: one shot out of the dream's supply. False when there is none left.</summary>
+        public bool ServerTakeShot()
+        {
+            if (!IsServer || shotsLeft.Value == 0)
+            {
+                return false;
+            }
+            shotsLeft.Value--;
+            return true;
         }
 
         /// <summary>

@@ -14,6 +14,8 @@ namespace DreamMovers
         [Min(0f)] public float drainSecondsPer1000 = 20f;
         [Tooltip("제한 시간을 켰을 때만 쓴다. 남은 시간이 이보다 적으면(초) 화면의 시간 표시가 붉게 바뀐다.")]
         [Min(0)] public int hurrySeconds = 60;
+        [Tooltip("한 꿈에서 모두가 함께 쓰는 새총 단추의 개수. 쏘면 줄고 다시 채워지지 않는다. 의뢰 에셋에 따로 적으면 그 꿈은 그것을 쓴다.")]
+        [Range(0, 200)] public int shots = 12;
         [Tooltip("결과 화면을 보여 주고 공방으로 돌아가기까지의 시간(초).")]
         [Min(1f)] public float summarySeconds = 8f;
         [Tooltip("생성된 맵에서 몬스터가 다닐 길이 이 시간(초) 안에 준비되지 않으면 판을 시작하지 않고 돌아간다.")]

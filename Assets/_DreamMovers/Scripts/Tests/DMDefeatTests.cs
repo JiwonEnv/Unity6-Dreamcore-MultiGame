@@ -6,8 +6,10 @@ using NUnit.Framework;
 using ProcLevelGen;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace DreamMovers.Tests
 {
@@ -23,8 +25,8 @@ namespace DreamMovers.Tests
         static Transform Hall => DMGameMode.Instance.Generator.transform;
         static DMButler Butler => DMMonster.All.OfType<DMButler>().First();
         static DMBellHorse Horse => DMMonster.All.OfType<DMBellHorse>().First();
-        static DMWeapon Needle => DMValuable.All.OfType<DMWeapon>().First(w => w.Data is DMMeleeWeaponData);
-        static DMWeapon Slingshot => DMValuable.All.OfType<DMWeapon>().First(w => w.Data is DMRangedWeaponData);
+        static DMWeapon Needle => DMValuable.All.OfType<DMWeapon>().First(w => w is DMMeleeWeapon);
+        static DMWeapon Slingshot => DMValuable.All.OfType<DMWeapon>().First(w => w is DMRangedWeapon);
 
         string settingsPath;
 
@@ -146,6 +148,7 @@ namespace DreamMovers.Tests
             Assert.IsFalse(butler.Health.ServerHit(none), "a blow without damage is none");
             butler.transform.position = Doll.transform.position + Hall.forward * 1.3f;
             Doll.Grab.ServerUseTool(Hall.forward);
+            yield return Land(needle);
             Assert.AreEqual(butler.Health.Max, butler.Health.Left, "not from the safe room");
             butler.transform.position = home;
             yield return Input(new DMDollInput { Interact = true });
@@ -158,28 +161,40 @@ namespace DreamMovers.Tests
             yield return DMFightCheck.StandBefore(Doll, butler, 1.5f);
             Assert.IsTrue(DMFightCheck.Take(Doll, needle));
             butler.ThinkPaused = false;
+            Vector3 before = butler.transform.position;
             Doll.Grab.ServerUseTool(DMFightCheck.AimAt(Doll, butler));
-            Assert.AreEqual(butler.Health.Max - 2, butler.Health.Left);
+            Assert.AreEqual(butler.Health.Max, butler.Health.Left, "the needle has not got there yet");
+            yield return Land(needle);
+            Assert.AreEqual(butler.Health.Max - 2, butler.Health.Left, "once a swing");
             Assert.IsTrue(butler.Health.IsStaggered);
             Doll.Grab.ServerUseTool(DMFightCheck.AimAt(Doll, butler));
             Assert.AreEqual(butler.Health.Max - 2, butler.Health.Left, "not again before the swing is over");
+            yield return new WaitForSeconds(0.4f);
             Vector3 stood = butler.transform.position;
-            yield return new WaitForSeconds(0.7f);
+            float shoved = Vector3.Dot(stood - before, (before - Doll.transform.position).normalized);
+            Assert.That(shoved, Is.InRange(needle.Data.knockback * 0.5f, needle.Data.knockback * 1.1f), "shoved away from the blow");
+            yield return new WaitForSeconds(0.25f);
             Assert.Less(Vector3.Distance(stood, butler.transform.position), 0.05f, "it stands while it reels");
             Assert.IsFalse(butler.IsReachingFor(0));
             Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, 0.5f)), Hall.eulerAngles.y);
             yield return Until(() => !butler.Health.IsStaggered, 3f, "steady again");
             yield return Until(() => butler.State == DMMonsterState.Search || butler.State == DMMonsterState.Chase, 2f, "it goes looking");
             butler.ThinkPaused = true;
+            butler.GetComponent<NavMeshAgent>().ResetPath();
             yield return DMFightCheck.StandBefore(Doll, butler, 1.5f);
             butler.Health.ServerHit(new DMDefeatHit(1, 1f, Doll.transform.position));
             Assert.IsFalse(butler.Health.IsStaggered, "it cannot be kept reeling");
 
             // Behind its back or out of reach the needle finds nothing.
             int left = butler.Health.Left;
-            Doll.Grab.ServerUseTool(-DMFightCheck.AimAt(Doll, butler));
-            Assert.AreEqual(left, butler.Health.Left, "the other way");
+            float facing = Doll.transform.eulerAngles.y;
+            Doll.OwnerTeleport(Doll.transform.position, facing + 180f);
+            yield return null;
+            Doll.Grab.ServerUseTool(Doll.transform.forward);
             yield return new WaitForSeconds(needle.Data.cooldown);
+            Assert.AreEqual(left, butler.Health.Left, "the other way");
+            Doll.OwnerTeleport(Doll.transform.position, facing);
+            yield return null;
             yield return DMFightCheck.StrikeUntilGone(Doll, butler);
             Assert.IsTrue(butler.Health.IsDefeated);
             Assert.AreEqual("몬스터 퇴치 1 / 2", Line().Label);
@@ -199,25 +214,140 @@ namespace DreamMovers.Tests
             Doll.Grab.ServerDropHeld();
             yield return DMFightCheck.StandBefore(Doll, horse, 4f);
             Assert.IsTrue(DMFightCheck.Take(Doll, slingshot));
-            int buttons = slingshot.UsesLeft;
-            Assert.AreEqual(12, buttons);
-            Doll.Grab.ServerUseTool(Vector3.up);
-            Assert.AreEqual(buttons - 1, slingshot.UsesLeft, "a miss costs one too");
-            Assert.AreEqual(horse.Health.Max, horse.Health.Left);
+            int buttons = State.ShotsLeft;
+            Assert.AreEqual(State.Settings.shots, buttons);
+            Assert.AreEqual(buttons, State.ShotsTotal);
+            Doll.Grab.ServerUseTool(-Doll.transform.forward);
+            Assert.AreEqual(buttons - 1, State.ShotsLeft, "a miss costs one too");
             yield return new WaitForSeconds(slingshot.Data.cooldown);
+            Assert.AreEqual(horse.Health.Max, horse.Health.Left);
             yield return DMFightCheck.StrikeUntilGone(Doll, horse);
             Assert.IsTrue(horse.Health.IsDefeated);
-            Assert.AreEqual(buttons - 1 - horse.Health.Max, slingshot.UsesLeft);
+            Assert.AreEqual(buttons - 1 - horse.Health.Max, State.ShotsLeft, "every shot on its way arrived");
             Assert.AreEqual("몬스터 퇴치 2 / 2", Line().Label);
             Assert.IsTrue(Line().IsComplete);
-            while (!slingshot.IsEmpty)
+            while (State.ShotsLeft > 0)
             {
                 Doll.Grab.ServerUseTool(Vector3.up);
                 yield return null;
             }
             yield return new WaitForSeconds(slingshot.Data.cooldown);
+            int flying = Object.FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length;
             Doll.Grab.ServerUseTool(Vector3.up);
-            Assert.AreEqual(0, slingshot.UsesLeft);
+            Assert.AreEqual(0, State.ShotsLeft);
+            Assert.AreEqual(flying, Object.FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length, "nothing left, nothing flies");
+        }
+
+        static object Land(DMWeapon weapon) => new WaitForSeconds(DMFightCheck.SecondsToLand(weapon));
+
+        static DMWeaponShot OnlyShot() => Object.FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Single();
+
+        /// <summary>The button really drawn, let go, dropping, bouncing and shoving, and the needle really passing through things.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator WeaponsAreRealThings()
+        {
+            yield return StartDream();
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.transform.position += Vector3.down * 50f;
+            }
+            Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, -2f)), Hall.eulerAngles.y);
+            Doll.OwnerSetPitch(0f);
+            yield return new WaitForSeconds(0.4f);
+            DMWeapon slingshot = Slingshot;
+            var data = (DMRangedWeaponData)slingshot.Data;
+            Assert.IsTrue(DMFightCheck.Take(Doll, slingshot));
+            yield return new WaitForSeconds(0.1f);
+            DMToolHud hud = Object.FindFirstObjectByType<DMToolHud>();
+            Assert.IsTrue(hud.IsShown, "in the hand it says what it has");
+            Assert.AreEqual(State.ShotsLeft.ToString(), hud.Root.Q<Label>("tool-count").text);
+
+            // A tap is not a shot; a menu in between is not one either.
+            int shots = State.ShotsLeft;
+            yield return Input(new DMDollInput { GrabPressed = true });
+            yield return Input(new DMDollInput { GrabReleased = true, GrabCancelled = true });
+            Doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+            yield return null;
+            Doll.ScriptedInput = null;
+            yield return null;
+            Assert.AreEqual(shots, State.ShotsLeft, "hardly drawn: nothing shot");
+
+            // Held for the whole draw: the ring is full, the shot fast.
+            Doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput();
+            yield return new WaitForSeconds(data.drawSeconds * 0.5f);
+            float half = ((DMRangedWeapon)slingshot).Draw;
+            Assert.That(half, Is.InRange(0.3f, 0.75f), "half drawn");
+            Assert.AreEqual(Visibility.Visible, hud.Root.Q("tool-ring").resolvedStyle.visibility);
+            yield return new WaitForSeconds(data.drawSeconds * 0.7f);
+            Assert.AreEqual(1f, ((DMRangedWeapon)slingshot).Draw);
+            Assert.AreEqual("꽉 당김!", hud.Root.Q<Label>("tool-hint").text);
+            Doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+            yield return null;
+            Doll.ScriptedInput = null;
+            Assert.AreEqual(shots - 1, State.ShotsLeft);
+            DMWeaponShot shot = OnlyShot();
+            var body = shot.GetComponent<Rigidbody>();
+            Assert.That(body.linearVelocity.magnitude, Is.InRange(data.shotSpeed.y * 0.85f, data.shotSpeed.y * 1.1f), "full speed");
+            float flownFrom = shot.transform.position.y;
+            yield return Until(() => body.linearVelocity.magnitude < data.shotSpeed.y * 0.7f, 2f, "it meets a wall");
+            Assert.Greater(Vector3.Dot(-Hall.forward, body.linearVelocity), 0.5f, "and comes back from it");
+            yield return new WaitForSeconds(1f);
+            Assert.Less(shot.transform.position.y, flownFrom - 0.5f, "it drops");
+            Assert.Greater(Hall.InverseTransformPoint(shot.transform.position).y, -0.05f, "onto the floor, not through it");
+            yield return Until(() => shot == null, data.vanishSeconds + 1f, "gone after a while, nobody picks it up");
+
+            // The less it is drawn, the shorter it flies.
+            Assert.Less(Flight(data, 0.2f), Flight(data, 1f) * 0.6f);
+
+            // A shot shoves what it meets, and that cracks from the knock like from any other.
+            DMValuable vase = DMValuable.All.First(v => !(v is DMWeapon) && v.MassKg < 3f && v.MaxCracks > 1 && !v.IsSturdy);
+            yield return Before(vase, 2.2f);
+            int cracks = vase.Cracks;
+            Vector3 stood = vase.transform.position;
+            Doll.Grab.ServerUseTool(vase.transform.position - Doll.EyePosition);
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(vase == null || vase.Cracks == cracks + 1, "one crack from one button");
+            Assert.IsTrue(vase == null || Vector3.Distance(stood, vase.transform.position) > 0.01f, "shoved");
+
+            // The needle: rolls on the floor, and shoves what it passes through.
+            Doll.Grab.ServerDropHeld();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(hud.IsShown, "put down, nothing on the screen");
+            DMWeapon needle = Needle;
+            Assert.IsInstanceOf<CapsuleCollider>(needle.GetComponentInChildren<Collider>(), "round");
+            // Away from the slingshot, which lies right in front now.
+            Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, 1f)), Hall.eulerAngles.y);
+            yield return null;
+            Assert.IsTrue(DMFightCheck.Take(Doll, needle));
+            DMValuable box = DMValuable.All.First(v => v != vase && !(v is DMWeapon) && v.MassKg < 4f && v.MaxCracks > 1 && !v.IsSturdy);
+            yield return Before(box, 1.3f);
+            stood = box.transform.position;
+            Doll.OwnerSetPitch(Mathf.Asin(Mathf.Clamp((Doll.EyePosition.y - stood.y) / 1.5f, -1f, 1f)) * Mathf.Rad2Deg);
+            yield return null;
+            Doll.Grab.ServerUseTool(Doll.transform.forward);
+            yield return new WaitForSeconds(0.8f);
+            Assert.IsTrue(box == null || Vector3.Distance(stood, box.transform.position) > 0.15f, "swept aside");
+        }
+
+        /// <summary>How far a shot from the eye gets before it has dropped a metre.</summary>
+        static float Flight(DMRangedWeaponData data, float power) => data.SpeedAt(power) * Mathf.Sqrt(2f / (9.81f * data.drop));
+
+        /// <summary>The thing on the floor of the hall, this far in front of the doll.</summary>
+        static IEnumerator Before(DMValuable item, float distance)
+        {
+            Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, -1.5f)), Hall.eulerAngles.y);
+            Doll.OwnerSetPitch(0f);
+            DMExtractionZone.Instance.enabled = false;
+            item.transform.SetPositionAndRotation(Hall.TransformPoint(new Vector3(0f, item.Size.y * 0.5f + 0.02f, -1.5f + distance)), Hall.rotation);
+            item.Body.position = item.transform.position;
+            item.Body.linearVelocity = Vector3.zero;
+            Physics.SyncTransforms();
+            yield return new WaitForSeconds(0.7f);
         }
 
         /// <summary>A health asset that says so brings the monster back; the task has counted it all the same.</summary>

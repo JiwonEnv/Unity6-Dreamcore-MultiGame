@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_Slingshot
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uB2E8\uCD94 \uC0C8\uCD1D"
-  description: "\uAEBC\uB0B4 \uB4E4\uACE0 \uC3DC\uB2E4. \uBA40\uB9AC\uC11C \uB9DE\uD788\uC9C0\uB9CC
-    \uB2E8\uCD94\uAC00 \uC5F4\uB450 \uAC1C\uBFD0\uC774\uB2E4."
+  description: "\uAEBC\uB0B4 \uB4E4\uACE0 \uC3DC\uB2E4. \uBA40\uB9AC\uC11C \uB9DE\uD788\uC9C0\uB9CC, \uB2E8\uCD94\uB294 \uAFC8\uB9C8\uB2E4 \uC815\uD574\uC9C4 \uAC1C\uC218\uB97C \uBAA8\uB450 \uD568\uAED8 \uC4F4\uB2E4."
   forSale: 1
   price: 700
   most: 4

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00428b509924421f9e37392161fccc82, type: 3}
+  m_Name: DMToolHud_ButtonSlingshot
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMToolHudData
+  icon: {fileID: 2800000, guid: 1996f487e0f743c2b46529740a1a53a2, type: 3}
+  showCount: 1
+  countName: "\uB2E8\uCD94"
+  lowAt: 3
+  lowText: "\uB2E8\uCD94 \uBD80\uC871"
+  emptyText: "\uB2E8\uCD94 \uC5C6\uC74C"
+  showCharge: 1
+  fullText: "\uAF49 \uB2F9\uAE40!"
+  chargeColor: {r: 1, g: 0.97, b: 0.9, a: 1}
+  fullColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  showCooldown: 1
+  cooldownColor: {r: 1, g: 0.97, b: 0.9, a: 0.65}

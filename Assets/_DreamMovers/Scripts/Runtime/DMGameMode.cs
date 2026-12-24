@@ -260,7 +260,7 @@ namespace DreamMovers
                 Debug.LogWarning("[DreamMovers] round started with no tasks");
             }
             float seconds = quest != null ? quest.roundSeconds : settings.roundSeconds;
-            State.StartRound(settings.limitTime ? seconds : 0f);
+            State.StartRound(settings.limitTime ? seconds : 0f, quest != null && quest.shots > 0 ? quest.shots : settings.shots);
             // Friends may walk in during the dream only if the host said so when making the room.
             DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
             MeasureObjectives();

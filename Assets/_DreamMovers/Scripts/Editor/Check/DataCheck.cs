@@ -198,9 +198,24 @@ namespace DreamMovers.Editor
                 {
                     report.Fail($"{weapon.name}: 쓰는 단추 옆에 나올 말(useLabel)이 비어 있어요", weapon);
                 }
-                if (weapon.uses > 0 && (string.IsNullOrWhiteSpace(weapon.usesName) || string.IsNullOrWhiteSpace(weapon.emptyText)))
+                if (weapon.hud == null)
                 {
-                    report.Fail($"{weapon.name}: 횟수가 있는 무기인데 세는 말(usesName)이나 다 썼을 때의 말(emptyText)이 비어 있어요", weapon);
+                    report.Fail($"{weapon.name}: 들고 있을 때 화면에 보일 것(hud)이 비어 있어요", weapon);
+                }
+                if (weapon is DMRangedWeaponData ranged && ranged.showPath && ranged.pathMaterial == null)
+                {
+                    report.Fail($"{weapon.name}: 날아갈 길을 보이는데 점선의 재질(pathMaterial)이 비어 있어요", weapon);
+                }
+                if (weapon is DMMeleeWeaponData melee && melee.TotalSeconds > melee.cooldown)
+                {
+                    report.Fail($"{weapon.name}: 휘두르는 시간({melee.TotalSeconds:0.##}초)이 다시 쓰기까지의 시간({melee.cooldown:0.##}초)보다 길어요", weapon);
+                }
+            }
+            foreach (DMToolHudData hud in All<DMToolHudData>())
+            {
+                if (hud.showCount && (string.IsNullOrWhiteSpace(hud.countName) || string.IsNullOrWhiteSpace(hud.emptyText)))
+                {
+                    report.Fail($"{hud.name}: 개수를 보이는데 세는 말(countName)이나 다 썼을 때의 말(emptyText)이 비어 있어요", hud);
                 }
             }
         }

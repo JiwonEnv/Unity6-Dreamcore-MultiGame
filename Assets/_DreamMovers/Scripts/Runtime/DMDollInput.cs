@@ -14,6 +14,8 @@ namespace DreamMovers
         public bool Crouch;
         public bool GrabPressed;
         public bool GrabReleased;
+        /// <summary>Input stopped (a menu, another window) while the button may have been down: let go without using anything.</summary>
+        public bool GrabCancelled;
         public float HoldDistance;
         public bool Interact;
         /// <summary>Held down: the look turns the held item instead of the view.</summary>

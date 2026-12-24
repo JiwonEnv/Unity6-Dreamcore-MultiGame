@@ -379,7 +379,7 @@ namespace DreamMovers
             for (int i = 0; i < monsters.Length; i++)
             {
                 DMDoll fighter = i == 0 ? friend : DMDoll.Local;
-                DMWeapon weapon = weapons.First(w => w.Data is DMRangedWeaponData == i > 0);
+                DMWeapon weapon = weapons.First(w => w is DMRangedWeapon == i > 0);
                 yield return DMFightCheck.StandBefore(fighter, monsters[i], i == 0 ? 1.4f : 3f);
                 if (i == 0)
                 {
@@ -394,8 +394,18 @@ namespace DreamMovers
                 yield return DMFightCheck.StrikeUntilGone(fighter, monsters[i]);
                 yield return Snap($"12_gone_{i}");
                 Check(monsters[i].Health.IsDefeated, "drives_off_" + monsters[i].name, $"{monsters[i].Health.Left} of {monsters[i].Health.Max} left");
-                fighter.Grab.ServerDropHeld();
+                if (i > 0)
+                {
+                    fighter.Grab.ServerDropHeld();
+                }
             }
+            // A friend draws and shoots with their own button, from their own machine.
+            Check(DMFightCheck.Take(friend, weapons.First(w => w is DMRangedWeapon)), "friend_takes_the_slingshot");
+            int shots = State.ShotsLeft;
+            yield return Expect(() => State.ShotsLeft == shots - 1, 8f, "friend_shoots", () => $"{State.ShotsLeft} of {shots} left");
+            yield return new WaitForSeconds(0.1f);
+            Check(FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length > 0, "their_button_flies_here");
+            friend.Grab.ServerDropHeld();
             StepAway();
             yield return new WaitForSeconds(1f);
         }
@@ -484,6 +494,27 @@ namespace DreamMovers
 
         // ---- Clients ----
 
+        /// <summary>With the button: drawn all the way and let go. The own shot is there at once, and only once when the server's word comes.</summary>
+        IEnumerator ShootOnce(DMRangedWeapon weapon)
+        {
+            DMDoll doll = DMDoll.Local;
+            doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return new WaitForSeconds(((DMRangedWeaponData)weapon.Data).drawSeconds + 0.1f);
+            Check(weapon.Draw >= 1f, "own_slingshot_is_drawn", $"{weapon.Draw:0.00}");
+            yield return Snap("13_client_draws");
+            int flying = FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length;
+            doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return null;
+            Check(FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length == flying + 1, "own_shot_at_once");
+            yield return new WaitForSeconds(0.5f);
+            Check(FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length == flying + 1, "own_shot_only_once");
+            doll.ScriptedInput = null;
+        }
+
         IEnumerator PlayClient()
         {
             // Sent away, or part of the crew to the end: each hears what fits.
@@ -491,6 +522,7 @@ namespace DreamMovers
             bool openSeen = false;
             int monstersAsked = 0;
             int monstersGone = 0;
+            bool shot = false;
             float until = Time.realtimeSinceStartup + 180f;
             while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
             {
@@ -505,6 +537,11 @@ namespace DreamMovers
                 {
                     break;
                 }
+                if (!shot && DMDoll.Local != null && DMDoll.Local.Grab.HeldTool is DMRangedWeapon weapon)
+                {
+                    shot = true;
+                    yield return ShootOnce(weapon);
+                }
                 yield return null;
             }
             if (DMSession.LastLeaveReason != null)
@@ -513,7 +550,8 @@ namespace DreamMovers
                 yield break;
             }
             Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
-            Check(monstersGone == monstersAsked, "saw_the_monsters_go", $"{monstersGone} of {monstersAsked}");
+            // One swing may drive off two that stand together.
+            Check(monstersGone >= monstersAsked, "saw_the_monsters_go", $"{monstersGone} of {monstersAsked}");
             Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
