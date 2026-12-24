@@ -56,7 +56,7 @@ UE5 버전은 전체 화면 포스트 프로세스 머티리얼 하나에 다섯
 - 무거운 물건은 2명 이상이 잡아야 들립니다.
 - 물건이 부딪히면 금이 가고 가치가 깎입니다. 충돌 소리는 몬스터가 듣습니다.
 
-자세한 기획은 [GDD.md](Docs/GDD.md)에 있습니다.
+자세한 기획은 [GDD.md](Docs/GDD.md)에 있습니다. 새 골동품·의뢰·장비·몬스터를 만드는 순서는 [AddingContent.md](Docs/AddingContent.md)에 있습니다.
 
 ## 진행 단계
 
@@ -83,7 +83,7 @@ UE5 버전은 전체 화면 포스트 프로세스 머티리얼 하나에 다섯
 - 두 프로세스 네트워크 점검: 빌드 후 `DreamMovers.exe -batchmode -nographics -dmhost -dmnettest -plgseed=535117761 -dmprofile=host`와 `DreamMovers.exe -batchmode -nographics -dmclient=127.0.0.1 -dmnettest -dmprofile=client`를 함께 실행. 둘이 같은 옷으로 대기실에 들어오는지, 참가자가 바꾼 옷과 이름이 방장에게 보이는지, 공방을 거쳐 방장이 꿈을 시작하고, 둘이 같은 맵을 만드는지, 혼자 못 드는 25kg 골동품을 둘이 같이 드는지, 둘 다 공방으로 돌아오는지, 나갔다 온 참가자의 옷이 그대로인지, 끝에 방장이 방을 닫으면 참가자가 "방장이 방을 닫았습니다"를 받는지 `[DMNetTest]` 줄로 확인
 - Steam 접속 점검 (Steam 실행·로그인 필요, 지금은 Valve 테스트 앱 480): 게임을 켜면 Steam에 연결됩니다(배치모드는 `-dmsteam`을 줄 때만). PC 두 대에서 하나는 `DreamMovers.exe -dmsteam -dmhost`, 로그의 `hosting over Steam as <Steam ID>`를 보고 다른 PC에서 `DreamMovers.exe -dmsteam -dmclient=<Steam ID>`. `-dmsteam -dmhost`도 Steam 로비를 만들어 로그에 `Steam lobby <ID> ready`가 나옵니다. 다른 PC에서 `DreamMovers.exe +connect_lobby <로비 ID>`로 실행하면 Steam 초대를 수락한 것과 같은 경로로 들어갑니다. 같은 Steam 계정끼리는 접속할 수 없습니다. 테스트 앱 480이라 Steam 화면의 초대는 정식 App ID를 받기 전까지 "Spacewar"로 표시되고, 게임이 꺼진 상태에서 수락하면 우리 게임이 아니라 Spacewar가 켜집니다
 - 개발용 플래그: `-dmhost`, `-dmclient=IP` (메뉴를 건너뛰고 바로 방 만들기·참가, 대기실에서 시작), `-dmsteam`(위 둘을 Steam 중계로, `-dmclient`에는 방장 Steam ID), `-plgseed=N`, `-dmshownoise`(소음 표시), `-dmbutlertrace`, `-dmgrabtrace`, `-dmuishot=폴더`(아웃게임 화면을 모두 찍고 종료), `-dmprofile=이름`(설정 파일을 `settings_이름.json`으로 따로 써서 한 PC의 두 실행본이 닉네임·키를 나눠 가짐)
-- 프로젝트 설정 검사 (배치모드):
+- 프로젝트 점검: 메뉴 **Dream Movers > 프로젝트 점검** (끊어진 연결, 이상한 숫자, 빠진 씬 설정을 찾음). 배치모드:
   `Unity.exe -batchmode -projectPath . -executeMethod DreamMovers.Editor.ProjectCheck.Run -quit`
 - UE5 버전 실행: `git worktree add ../DreamMovers-UE5 ue5-final`로 별도 폴더에 꺼낸 뒤, Unreal Engine 5.8에서 `DreamMovers.uproject`를 열고 모듈 빌드를 승인합니다.
 

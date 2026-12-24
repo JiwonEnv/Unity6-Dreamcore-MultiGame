@@ -1,0 +1,51 @@
+# 게임 코드 (Scripts/Runtime)
+
+게임이 실행되는 동안 쓰는 코드예요. **숫자를 바꾸는 것이라면 여기가 아니라 [Data](../../Data/README.md)** 를 열어 주세요.
+새 골동품·몬스터·장비·의뢰를 만드는 순서는 [새로 만들기](../../../../Docs/AddingContent.md)에 있어요.
+
+## 폴더
+
+| 폴더 | 하는 일 | 처음 열 파일 |
+|---|---|---|
+| (바로 아래) | 인형, 거미줄, 몬스터, 판의 진행, 방, 메뉴 | 아래 표 |
+| `Doll` | 인형의 조작, 몬스터 눈에 보이는 몸 부위, 움직임 숫자 | `DMDollSettings` |
+| `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 고개와 긴장 조절 | `DMPerception` |
+| `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
+| `Rules` | 꿈의 뒤척임, 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
+| `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
+| `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
+| `Shop` | 골동품상 화면과 값 매기기 | `DMMerchantView` |
+| `Session` | 방에 누구를 받을지, 거절할 때 하는 말, 방에 있는 사람 명단 | `DMJoinRules` |
+| `Friends` | 핑, 참가자 목록, 나갔거나 내보낸 사람 기억 | `DMConnectionWatch` |
+| `Steam` | Steam 연결, 로비, 초대 | `DMSteam` |
+| `Voice` | 음성 채팅 | `DMVoiceChat` |
+| `Sound` | 소리 내기, 음악, 발소리 | `DMSounds` |
+| `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
+| `UI` | 꿈속 화면의 조각 (가격표, 할 일, 장비 칸) | `DMHudView` |
+| `Environment` | 하늘과 시간대 | `DMSkyWorld` |
+
+## 무엇을 고치려면 어디를 여나
+
+| 고치고 싶은 것 | 파일 |
+|---|---|
+| 인형의 움직임, 숨기, 잡히기 | `DMDoll` |
+| 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
+| 거미줄로 잡고 들고 돌리기 | `DMGrab` |
+| 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
+| 집사의 행동 / 고개와 몸 / 언제 쉬고 어디로 가는지 | `DMButler` / `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
+| 종 달린 말의 행동 | `DMBellHorse` |
+| 판의 시작과 끝, 할 일 재기, 인형 소환 | `DMGameMode` |
+| 생성된 맵에 물건과 몬스터 놓기 | `DMLevelFiller` |
+| 모두에게 맞추는 판의 상태 (안정도, 점수) | `DMGameState` |
+| 대기실 → 공방 → 꿈으로 옮겨 가기 | `DMRoomFlow` |
+| 방 만들기, 참가, 나가기 | `DMSession` |
+| 메뉴와 팝업 / 설정 화면 / 저장되는 설정 | `DMOutGameUI` / `DMSettingsScreen` / `DMSettings` |
+| 조준점, 안내 말, 몬스터 신호 | `DMHud` |
+
+## 지키는 것
+
+- 파일 하나에 클래스 하나, 이름은 `DM`으로 시작해요.
+- **판정은 방장만** 해요 (`IsServer`). 참가자는 부탁(`Rpc`)만 하고 결과를 받아요.
+- 바꿀 만한 숫자는 코드에 쓰지 않고 에셋(ScriptableObject)에 둬요. 설명(`Tooltip`)은 한국어로 달아요.
+- 한 파일이 두 가지 일을 하기 시작하면 나눠요. 나눌 때는 움직임을 바꾸지 않고, 테스트가 그대로 통과하는지 봐요.
+- `DMNetSmokeTest`, `DMPlaythrough`, `DMUIShots`는 자동 점검용이에요. 실행할 때 옵션을 줄 때만 움직여요.
