@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d512495d45c42624caa98368f7f84d2d, type: 3}
+  m_Name: DMEquipment_OldNeedle
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
+  displayName: "\uB0A1\uC740 \uB728\uAC1C\uBC14\uB298"
+  description: "\uB05D\uC774 \uBB34\uB38C\uC9C4 \uBC14\uB298. \uAEBC\uB0B4 \uB4E4\uACE0
+    \uD718\uB450\uB978\uB2E4."
+  forSale: 0
+  price: 0
+  most: 4
+  conditions: []
+  effect: {fileID: 11400000, guid: 137eb82d4740ea0438c5b6f08a743b2d, type: 2}
+  afterUse: 1
+  dreams: 2
+  keptOnFailure: 0
+  useSound: 26

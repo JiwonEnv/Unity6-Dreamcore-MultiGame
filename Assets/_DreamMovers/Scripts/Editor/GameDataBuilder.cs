@@ -376,6 +376,7 @@ namespace DreamMovers.Editor
                 EditorUtility.SetDirty(rules);
             }
             Effects();
+            WornSet(rules);
             return rules;
         }
 
@@ -420,6 +421,32 @@ namespace DreamMovers.Editor
                 DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
             WeaponItem("KnittingNeedle", "큰 뜨개바늘", "꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.", 400, GameplayPrefabBuilder.KnittingNeedlePath);
             WeaponItem("Slingshot", "단추 새총", "꺼내 들고 쏜다. 멀리서 맞히지만, 단추는 꿈마다 정해진 개수를 모두 함께 쓴다.", 700, GameplayPrefabBuilder.SlingshotPath);
+        }
+
+        /// <summary>What a fresh run begins with: old things that last a dream or a few. Not for sale; the list is in the rules.</summary>
+        static void WornSet(DMWorkshopRules rules)
+        {
+            if (rules.startEquipment.Count > 0 || AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_OldNeedle.asset") != null)
+            {
+                return;
+            }
+            DMEquipmentCatalog catalog = Equipment();
+            void Old(string file, string name, string description, int dreams, int count, DMEquipmentEffect effect)
+            {
+                DMEquipmentData item = Item(file, name, description, 0, 4);
+                Effect(file, effect, DMEquipmentUse.OncePerDream, description);
+                item.forSale = false;
+                item.dreams = dreams;
+                EditorUtility.SetDirty(item);
+                catalog.items.Add(item);
+                rules.startEquipment.Add(new DMStartEquipment { item = item, count = count });
+            }
+            Old("OldNeedle", "낡은 뜨개바늘", "끝이 무뎌진 바늘. 꺼내 들고 휘두른다.", 2, 2, AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_KnittingNeedle.asset"));
+            Old("OldSlingshot", "낡은 새총", "고무줄이 늘어난 새총. 꺼내 들고 쏜다.", 1, 1, AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_Slingshot.asset"));
+            Old("OldMop", "낡은 대걸레", "꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.", 3, 1,
+                Get<DMMopEffect>($"{WorkshopData}/DMEffect_Mop.asset", m => Set(m, ("mopPrefab", Prefab(GameplayPrefabBuilder.MopPath)))));
+            EditorUtility.SetDirty(catalog);
+            EditorUtility.SetDirty(rules);
         }
 
         /// <summary>A weapon on the shelf. It joins the catalog when it is first made; taken off by hand later, it stays off.</summary>

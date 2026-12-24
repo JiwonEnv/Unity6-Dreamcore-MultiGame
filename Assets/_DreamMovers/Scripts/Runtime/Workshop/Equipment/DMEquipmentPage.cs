@@ -3,7 +3,10 @@ using Unity.Netcode;
 
 namespace DreamMovers
 {
-    /// <summary>The equipment shelf: what is for sale, what it costs, how many the workshop has.</summary>
+    /// <summary>
+    /// The equipment shelf: what is for sale, what it costs, how many the workshop has. What the workshop owns and cannot buy
+    /// (the old tools) comes first: with no money yet that is all there is to take.
+    /// </summary>
     public class DMEquipmentPage : IDMStationPage
     {
         readonly DMWorkshop workshop;
@@ -20,23 +23,29 @@ namespace DreamMovers
 
         static ulong Me => NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
+        /// <summary>Which card shows this place in the catalog; -1 when none does.</summary>
+        public int CardOf(int item) => shown.IndexOf(item);
+
         public void GetCards(List<DMStationCard> cards)
         {
-            shown.Clear();
             List<DMEquipmentData> items = workshop.Rules.equipment.items;
-            for (int i = 0; i < items.Count; i++)
+            shown.Clear();
+            Pick(items, false);
+            Pick(items, true);
+            foreach (int i in shown)
             {
                 DMEquipmentData item = items[i];
-                if (item == null || !item.forSale)
-                {
-                    continue;
-                }
-                shown.Add(i);
                 int count = workshop.CountOf(item);
                 bool open = DMQuestCondition.AllMet(item.conditions, workshop);
                 bool full = count >= item.most;
-                bool canPay = workshop.Status.Bill == 0 && workshop.Money >= item.price;
+                bool canPay = item.forSale && workshop.Status.Bill == 0 && workshop.Money >= item.price;
                 var notes = new List<string>();
+                DMLoadouts loadouts = DMLoadouts.Instance;
+                bool mine = loadouts != null && loadouts.Carries(Me, i);
+                if (item.Wears)
+                {
+                    notes.Add(mine ? $"내가 챙긴 것: 꿈 {loadouts.Of(Me).DreamsLeft(loadouts.Of(Me).SlotOf(i))}번 더 쓸 수 있다" : $"꿈 {item.dreams}번이면 다 닳는다");
+                }
                 foreach (DMQuestCondition condition in item.conditions)
                 {
                     if (condition != null && !condition.IsMet(workshop))
@@ -44,26 +53,38 @@ namespace DreamMovers
                         notes.Add("!" + condition.Describe(workshop));
                     }
                 }
-                notes.Add((canPay || full ? "" : "!") + workshop.Rules.Money(item.price));
+                if (item.forSale)
+                {
+                    notes.Add((canPay || full ? "" : "!") + workshop.Rules.Money(item.price));
+                }
                 string risk = open && !full && canPay ? DMRunForecast.PurchaseNote(workshop, item.price) : null;
                 if (risk != null)
                 {
                     notes.Add(risk);
                 }
-                DMLoadouts loadouts = DMLoadouts.Instance;
                 int taken = loadouts != null ? loadouts.TakenOf(i) : 0;
-                notes.Add($"가진 것 {count}/{item.most}" + (taken > 0 ? $"  ·  챙긴 사람 {taken}" : ""));
-                bool mine = loadouts != null && loadouts.Carries(Me, i);
+                notes.Add((item.forSale ? $"가진 것 {count}/{item.most}" : $"가진 것 {count}") + (taken > 0 ? $"  ·  챙긴 사람 {taken}" : ""));
                 cards.Add(new DMStationCard
                 {
                     Title = item.displayName,
                     Detail = item.description,
                     Notes = notes.ToArray(),
-                    Button = full ? "가득 참" : "사기",
+                    Button = !item.forSale ? null : full ? "가득 참" : "사기",
                     Enabled = open && !full && canPay,
                     Second = loadouts == null || count == 0 ? null : mine ? "내려놓기" : "챙기기",
                     SecondEnabled = mine || (loadouts != null && loadouts.CanTake(Me, i))
                 });
+            }
+        }
+
+        void Pick(List<DMEquipmentData> items, bool forSale)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i] != null && items[i].forSale == forSale && (forSale || workshop.CountOf(items[i]) > 0))
+                {
+                    shown.Add(i);
+                }
             }
         }
 

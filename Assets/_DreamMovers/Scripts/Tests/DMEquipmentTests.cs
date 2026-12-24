@@ -22,6 +22,9 @@ namespace DreamMovers.Tests
         float heardRadius;
         GameObject heardSource;
 
+        /// <summary>The game's own rules, while a test has changed them.</summary>
+        DMWorkshopRules costly;
+
         static NetworkManager Net => NetworkManager.Singleton;
         static DMDoll Doll => DMDoll.Local;
         static Transform Hall => DMGameMode.Instance.Generator.transform;
@@ -47,6 +50,11 @@ namespace DreamMovers.Tests
         public IEnumerator TearDown()
         {
             DMNoise.Heard -= OnNoise;
+            if (costly != null)
+            {
+                costly.losesEquipmentOnFailure = false;
+                costly = null;
+            }
             if (Net != null)
             {
                 Net.Shutdown();
@@ -268,6 +276,18 @@ namespace DreamMovers.Tests
                 yield return null;
             }
 
+            // An old mop: stands there to be grabbed.
+            int mops = DMValuable.All.Count(v => v is DMMop);
+            Give("OldMop");
+            Assert.IsTrue(gear.ServerUse(0));
+            Assert.AreEqual(mops + 1, DMValuable.All.Count(v => v is DMMop));
+            yield return new WaitForSeconds(0.3f);
+            DMValuable mop = DMValuable.All.Last(v => v is DMMop);
+            Assert.IsTrue(Doll.Grab.ServerGrab(mop, mop.GetComponentInChildren<Collider>().ClosestPoint(Doll.EyePosition)));
+            Doll.Grab.ServerDropHeld();
+            mop.NetworkObject.Despawn(true);
+            yield return null;
+
             // Needle: a caught friend stands up where they lie (here a second ball, sewn up by hand for the only player).
             // Away from the bed, which would sew the ball up by itself.
             Doll.OwnerTeleport(InHall(0f, 0.05f, 1.5f), Hall.eulerAngles.y);
@@ -291,17 +311,21 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, Workshop.CountOf(Workshop.Rules.equipment.items.Single(i => i.name == "DMEquipment_Cart")));
             Assert.IsFalse(DMLoadouts.Instance.Of(0).AnyUsed);
 
-            // Someone leaves in the middle of the dream with the cart, then it fails: lost with them.
+            // With the rule that a failure costs the equipment: someone leaves in the middle of the dream with the cart, then
+            // it fails, and it is lost with them. What is marked to be kept is not.
+            costly = Workshop.Rules;
+            costly.losesEquipmentOnFailure = true;
+            DMEquipmentData socks = Give("Socks");
             const ulong Leaver = 77;
             int cartIndex = Workshop.Rules.equipment.items.FindIndex(i => i.name == "DMEquipment_Cart");
             NetworkList<DMPlayerEntry> players = DMGameState.Instance.Players;
             players.Add(new DMPlayerEntry { ClientId = Leaver });
-            DMLoadouts.Instance.ServerToggle(0, cartIndex);
             DMLoadouts.Instance.ServerToggle(Leaver, cartIndex);
             Assert.IsTrue(DMLoadouts.Instance.Carries(Leaver, cartIndex));
             players.RemoveAt(players.Count - 1);
             Assert.AreEqual(0, DMLoadouts.Instance.TakenOf(cartIndex));
             Workshop.FinishRound(false);
+            Assert.AreEqual(1, Workshop.CountOf(socks));
             Assert.AreEqual(0, Workshop.CountOf(Workshop.Rules.equipment.items[cartIndex]));
         }
 

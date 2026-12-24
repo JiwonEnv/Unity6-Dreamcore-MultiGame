@@ -14,6 +14,9 @@ namespace DreamMovers
         byte second;
         /// <summary>One bit per slot: used in this dream.</summary>
         byte used;
+        /// <summary>How many dreams the piece in the slot still lasts, this one included; 0: it does not wear.</summary>
+        byte firstLeft;
+        byte secondLeft;
 
         public bool IsEmpty => first == 0 && second == 0;
         public bool AnyUsed => used != 0;
@@ -33,6 +36,21 @@ namespace DreamMovers
                     second = (byte)(value + 1);
                 }
                 SetUsed(slot, false);
+                SetDreamsLeft(slot, 0);
+            }
+        }
+
+        public int DreamsLeft(int slot) => slot == 0 ? firstLeft : slot == 1 ? secondLeft : 0;
+
+        public void SetDreamsLeft(int slot, int left)
+        {
+            if (slot == 0)
+            {
+                firstLeft = (byte)left;
+            }
+            else
+            {
+                secondLeft = (byte)left;
             }
         }
 
@@ -48,8 +66,11 @@ namespace DreamMovers
             serializer.SerializeValue(ref first);
             serializer.SerializeValue(ref second);
             serializer.SerializeValue(ref used);
+            serializer.SerializeValue(ref firstLeft);
+            serializer.SerializeValue(ref secondLeft);
         }
 
-        public bool Equals(DMLoadout other) => Client == other.Client && first == other.first && second == other.second && used == other.used;
+        public bool Equals(DMLoadout other) => Client == other.Client && first == other.first && second == other.second && used == other.used
+            && firstLeft == other.firstLeft && secondLeft == other.secondLeft;
     }
 }

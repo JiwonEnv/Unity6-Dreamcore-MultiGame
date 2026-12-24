@@ -17,6 +17,12 @@ namespace DreamMovers
         {
             this.rules = rules;
             Save = save;
+            if (!rules.paymentsOn)
+            {
+                // A save from when there still was something to pay.
+                Save.bill = 0;
+                Save.paymentDay = false;
+            }
         }
 
         public DMWorkshopSave Save { get; private set; }
@@ -25,6 +31,13 @@ namespace DreamMovers
         public void StartOver()
         {
             Save = new DMWorkshopSave { started = true, money = rules.startMoney };
+            foreach (DMStartEquipment start in rules.startEquipment)
+            {
+                for (int i = 0; start.item != null && i < start.count; i++)
+                {
+                    Give(start.item);
+                }
+            }
         }
 
         public int LevelOf(DMFacilityData facility)
@@ -34,9 +47,10 @@ namespace DreamMovers
         }
 
         /// <summary>
-        /// A dream is over. Success: the loot goes into the storage and the quest pays. Failure: the loot is gone and the
-        /// dolls have to be sewn up. Then the calendar moves on: the merchant may come, a payment may be due. What cannot be
-        /// paid right then ends the run, and the caller starts it over. The merchant only buys: unsold stock never counts.
+        /// A dream is over. Success: the loot goes into the storage and the quest pays. Failure: no reward; whether the loot is
+        /// gone and what sewing up the dolls costs is in the rules. Then the calendar moves on: the merchant may come, a
+        /// payment may be due. What cannot be paid right then ends the run, and the caller starts it over. The merchant only
+        /// buys: unsold stock never counts.
         /// </summary>
         public DMRoundSettlement FinishRound(bool success, IReadOnlyList<DMStoredItem> loot, DMQuestData quest)
         {
@@ -53,13 +67,16 @@ namespace DreamMovers
                 LootValue = loot.Sum(item => item.remaining),
                 MerchantDay = Save.merchantDay
             };
-            if (success)
+            if (success || rules.keepsDeliveredOnFailure)
             {
                 foreach (DMStoredItem item in loot)
                 {
                     item.id = Save.nextItemId++;
                     Save.items.Add(item);
                 }
+            }
+            if (success)
+            {
                 if (quest != null)
                 {
                     result.Reward = quest.reward;
@@ -85,7 +102,7 @@ namespace DreamMovers
             }
             result.ReputationChange = Save.reputation - reputationBefore;
 
-            if (Save.roundsPlayed % rules.paymentEveryRounds == 0)
+            if (rules.paymentsOn && Save.roundsPlayed % rules.paymentEveryRounds == 0)
             {
                 Save.paymentDay = true;
                 Save.bill = rules.PaymentAmount(Save.paymentsMade);
@@ -189,24 +206,80 @@ namespace DreamMovers
                 return false;
             }
             Save.money -= item.price;
+            Give(item);
+            return true;
+        }
+
+        /// <summary>One more, for free.</summary>
+        public void Give(DMEquipmentData item)
+        {
             DMSavedEquipment saved = Save.equipment.Find(e => e.key == item.name);
             if (saved == null)
             {
                 saved = new DMSavedEquipment { key = item.name };
                 Save.equipment.Add(saved);
             }
+            saved.dreamsLeft = PiecesOf(item);
             saved.count = CountOf(item) + 1;
-            return true;
+            if (item.Wears)
+            {
+                saved.dreamsLeft.Add(item.dreams);
+            }
+        }
+
+        /// <summary>For something that wears out: the dreams each piece still lasts, the most worn first. Else empty.</summary>
+        public List<int> PiecesOf(DMEquipmentData item)
+        {
+            var pieces = new List<int>();
+            if (item == null || !item.Wears)
+            {
+                return pieces;
+            }
+            DMSavedEquipment saved = Save.equipment.Find(e => e.key == item.name);
+            int count = CountOf(item);
+            for (int i = 0; i < count; i++)
+            {
+                // Pieces the file says nothing about (the number was set later) are as good as new.
+                pieces.Add(i < saved.dreamsLeft.Count ? Mathf.Max(1, saved.dreamsLeft[i]) : item.dreams);
+            }
+            pieces.Sort();
+            return pieces;
         }
 
         /// <summary>One less: used up or lost in a dream.</summary>
         public void Lose(DMEquipmentData item)
         {
+            List<int> pieces = PiecesOf(item);
+            Lose(item, pieces.Count > 0 ? pieces[0] : 0);
+        }
+
+        void Lose(DMEquipmentData item, int left)
+        {
             DMSavedEquipment saved = item != null ? Save.equipment.Find(e => e.key == item.name) : null;
             if (saved != null)
             {
+                saved.dreamsLeft = PiecesOf(item);
+                saved.dreamsLeft.Remove(left);
                 saved.count = Mathf.Max(0, saved.count - 1);
             }
+        }
+
+        /// <summary>The piece with this many dreams left has been along on one more; after its last it is gone.</summary>
+        public void Wear(DMEquipmentData item, int left)
+        {
+            List<int> pieces = PiecesOf(item);
+            int at = pieces.IndexOf(left);
+            if (at < 0)
+            {
+                return;
+            }
+            if (left <= 1)
+            {
+                Lose(item, left);
+                return;
+            }
+            pieces[at] = left - 1;
+            Save.equipment.Find(e => e.key == item.name).dreamsLeft = pieces;
         }
 
         static int RoundsUntil(int every, int played) => every - played % every;
@@ -223,8 +296,8 @@ namespace DreamMovers
             MerchantHere = MerchantHere,
             MerchantOnHisWay = MerchantOnHisWay,
             // On the day itself the bill says what is due; this is the one after.
-            NextPayment = rules.PaymentAmount(Save.paymentsMade + (Save.paymentDay ? 1 : 0)),
-            RoundsToPayment = RoundsUntil(rules.paymentEveryRounds, Save.roundsPlayed),
+            NextPayment = rules.paymentsOn ? rules.PaymentAmount(Save.paymentsMade + (Save.paymentDay ? 1 : 0)) : 0,
+            RoundsToPayment = rules.paymentsOn ? RoundsUntil(rules.paymentEveryRounds, Save.roundsPlayed) : 0,
             RoundsToMerchant = RoundsUntil(rules.merchantEveryRounds, Save.roundsPlayed)
         };
     }

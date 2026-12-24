@@ -3,7 +3,8 @@ namespace DreamMovers
     /// <summary>
     /// What the next dream would do to the run with the money there is now: would a failure, or even a win, close the
     /// workshop? The same sums as <see cref="DMWorkshopBook.FinishRound"/> does afterwards (a test compares the two), told
-    /// before the player spends or leaves. Unsold antiques do not count there, so not here either.
+    /// before the player spends or leaves. Unsold antiques do not count there, so not here either. With no fee and no
+    /// payments in the rules nothing ever closes it, and only what a failure costs is told.
     /// </summary>
     public readonly struct DMRunForecast
     {
@@ -36,7 +37,14 @@ namespace DreamMovers
             return forecast.BillMissingAfterSuccess ? $"!성공해도 납부일 돈({bill})을 내지 못한다. 먼저 회수품을 팔아야 한다"
                 : forecast.FeeMissing ? $"!실패하면 끝: 수선비({rules.Money(rules.repairFee)})가 모자라다"
                 : forecast.BillMissingAfterFailure ? $"!실패하면 끝: 납부일 돈({bill})이 모자라다"
-                : $"실패하면 수선비 {rules.Money(rules.repairFee)}";
+                : FailureNote(rules);
+        }
+
+        /// <summary>What a failed dream costs, in one line.</summary>
+        public static string FailureNote(DMWorkshopRules rules)
+        {
+            string loot = rules.keepsDeliveredOnFailure ? "실패하면 보수와, 납품하지 않은 골동품을 잃는다" : "실패하면 보수와 그 꿈의 회수품을 잃는다";
+            return rules.repairFee > 0 ? $"{loot}. 수선비 {rules.Money(rules.repairFee)}" : loot;
         }
 
         /// <summary>For something on sale: null unless buying it is what makes the next failure the last.</summary>

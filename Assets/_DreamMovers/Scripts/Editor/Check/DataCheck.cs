@@ -231,6 +231,16 @@ namespace DreamMovers.Editor
                     report.Fail($"{item.name}: 파는 장비인데 효과(effect)가 비어 있어요", item);
                 }
             }
+            foreach (DMWorkshopRules rules in All<DMWorkshopRules>())
+            {
+                foreach (DMStartEquipment start in rules.startEquipment)
+                {
+                    if (start.item == null || rules.equipment == null || !rules.equipment.items.Contains(start.item))
+                    {
+                        report.Fail($"{rules.name}: 시작 장비에 빈 칸이 있거나, 장비 목록에 없는 것이 있어요", rules);
+                    }
+                }
+            }
             foreach (DMEquipmentCatalog catalog in All<DMEquipmentCatalog>())
             {
                 NoGaps(report, catalog, "장비", catalog.items);
