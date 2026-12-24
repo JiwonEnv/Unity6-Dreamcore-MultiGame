@@ -48,13 +48,30 @@
 
 **숫자나 모양만 다른 무기 (코드 없음)**
 
-1. `Data/Weapons`에서 비슷한 무기를 복제해요. 휘두르는 것은 `DMWeapon_KnittingNeedle`, 쏘는 것은 `DMWeapon_ButtonSlingshot`이에요. 이름, 세기, 닿는 거리, 횟수, 소리, 모양을 바꿔요.
+1. `Data/Weapons`에서 비슷한 무기를 복제해요. 휘두르는 것은 `DMWeapon_KnittingNeedle`, 쏘는 것은 `DMWeapon_ButtonSlingshot`이에요. 이름, 세기, 미는 힘, 시간, 속도, 소리, 모양을 바꿔요. 바닥에서 굴러가게 하려면 `isRound`를 켜요.
 2. `Gameplay`의 `KnittingNeedle`이나 `Slingshot` 프리팹을 복제하고 `data`에 새 에셋을 넣어요. `Gameplay/NetworkPrefabs`에도 넣어요.
 3. 꿈에 놓으려면 꿈 씬 `GameMode`의 `weapons` 목록에 넣어요. 선반에서 팔려면 `DMEffect_Slingshot`을 복제해 프리팹을 끼우고 장비를 만들어요.
 
-**다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 맞히는 방법만 새로운 무기는 `DMWeaponData`를 물려받아 `FindTarget`을 만들어요.
+**다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 밀어내려면 마지막 값에 방향과 거리(m)를 넣어요. 쓰는 방법이 새로운 무기는 `DMWeaponData`(숫자)와 `DMWeapon`(`OwnerPress`, `ServerStart`, `PoseInHand`)을 물려받아요. `DMMeleeWeapon`이 가장 짧아요. 맞혔을 때는 `Data.ServerStrike`를 불러요.
 
 확인: `DMDefeatTests`
+
+## 도구에 화면 붙이기
+
+손에 든 도구의 남은 개수, 당긴 정도, 다시 쓰기까지의 시간은 **모두 같은 화면**(`DMToolHud`)이 그려요. 도구는 숫자만 알려 주면 돼요. 들고 있을 때만 보이고 내려놓으면 사라져요.
+
+**보이는 것만 바꾸기 (코드 없음)**: `Data/ToolHud`의 에셋에서 그림, 세는 말, 몇 개부터 붉어질지, 고리의 색을 바꿔요. 자리와 글자 크기는 `Art/UI/Hud/UI_Tool`에 있어요.
+
+**새 도구에 붙이기**
+
+1. `Data/ToolHud`에서 비슷한 에셋을 복제하거나 Create → Dream Movers → **Tool HUD (도구 화면)**. 쓸 칸만 켜요.
+   - 개수가 있으면 `showCount`와 세는 말, 다 썼을 때의 말 (손전등이라면 "건전지")
+   - 누르고 있는 동안 차오르면 `showCharge` (정화 도구라면 정화한 정도)
+   - 쓰고 나서 기다려야 하면 `showCooldown`
+2. 도구의 스크립트에 `IDMToolHudSource`를 붙이고 `HudData`에는 그 에셋을, `HudState`에는 지금 숫자를 돌려줘요. 없는 것은 비워 둬요. `Readiness`는 언제나 쓸 수 있으면 1, `Blocked`는 쓸 수 없는 이유예요.
+3. 손에 남는 도구(`IDMHandTool`)면 쓰는 키도 저절로 나와요. 무기는 에셋의 `hud` 칸에 끼우면 끝이에요.
+
+확인: `DMDefeatTests`의 `WeaponsAreRealThings`
 
 ## 몬스터
 

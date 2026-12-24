@@ -11,9 +11,9 @@
 | `Doll` | 인형의 조작, 걷기와 뛰기, 발소리, 모양과 옷, 몬스터 눈에 보이는 몸 부위, 숫자 | `DMDollSettings` |
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
-| `Rules` | 꿈의 뒤척임, 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
+| `Rules` | 꿈의 뒤척임(지금은 꺼 둠), 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
-| `Weapons` | 손에 드는 무기와 숫자, 맞히는 방법(휘두르기, 쏘기) | `DMWeapon` |
+| `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
 | `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 퇴치 (정화는 자리만) | `DMObjectiveSet` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
@@ -25,7 +25,7 @@
 | `Voice` | 음성 채팅 | `DMVoiceChat` |
 | `Sound` | 소리 내기, 음악, 발소리 | `DMSounds` |
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
-| `UI` | 꿈속 화면의 조각 (가격표, 할 일, 장비 칸) | `DMHudView` |
+| `UI` | 꿈속 화면의 조각 (가격표, 할 일, 장비 칸). `Tool`은 손에 든 도구의 고리와 구석 칸 | `DMHudView` |
 | `Environment` | 하늘과 시간대 | `DMSkyWorld` |
 
 ## 무엇을 고치려면 어디를 여나
