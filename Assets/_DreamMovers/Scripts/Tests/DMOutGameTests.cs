@@ -157,12 +157,12 @@ namespace DreamMovers.Tests
         [Test]
         public void LoadingScreenNeverHidesAFailedRound()
         {
-            Assert.IsTrue(DMOutGameUI.WaitingForMap(null, false, false), "no game state yet");
-            Assert.IsTrue(DMOutGameUI.WaitingForMap(DMRoundState.Preparing, true, false));
-            Assert.IsTrue(DMOutGameUI.WaitingForMap(DMRoundState.Playing, false, false), "joined mid-round, map still building");
-            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Playing, true, false));
-            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Aborted, false, false), "generation failed: the HUD says so");
-            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Playing, false, true), "this PC's build failed: sent back instead");
+            Assert.IsTrue(DMLoadingView.WaitingForMap(null, false, false), "no game state yet");
+            Assert.IsTrue(DMLoadingView.WaitingForMap(DMRoundState.Preparing, true, false));
+            Assert.IsTrue(DMLoadingView.WaitingForMap(DMRoundState.Playing, false, false), "joined mid-round, map still building");
+            Assert.IsFalse(DMLoadingView.WaitingForMap(DMRoundState.Playing, true, false));
+            Assert.IsFalse(DMLoadingView.WaitingForMap(DMRoundState.Aborted, false, false), "generation failed: the HUD says so");
+            Assert.IsFalse(DMLoadingView.WaitingForMap(DMRoundState.Playing, false, true), "this PC's build failed: sent back instead");
         }
 
         [Test]

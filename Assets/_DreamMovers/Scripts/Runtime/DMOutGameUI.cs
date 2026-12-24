@@ -1,12 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Cursor = UnityEngine.Cursor;
 
 namespace DreamMovers
 {
@@ -14,23 +10,12 @@ namespace DreamMovers
     /// Every screen outside play: title, main menu, room create and join, settings, credits, the pause menu, the
     /// loading screen and pop-ups. One per scene (the menu scene and the game scene each have one); what to show
     /// follows <see cref="DMSession"/>. The look is in the UI_*.uxml and UI_OutGame.uss files; this only finds
-    /// elements by name, so the layout can change in UI Builder as long as the names stay.
+    /// elements by name, so the layout can change in UI Builder as long as the names stay. This class decides which
+    /// screen is up and what the keys do; the parts of a screen and what the pop-ups say are in the Menu folder.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class DMOutGameUI : MonoBehaviour
     {
-        static readonly string[] Tips =
-        {
-            "무거운 골동품은 둘이 같이 잡아야 들립니다",
-            "달리면 종 달린 말이 듣습니다",
-            "촛대 집사의 촛불 빛 밖, 그림자로 다니세요",
-            "골동품을 가져갈수록 꿈이 빨리 깹니다",
-            "잡힌 친구는 솜뭉치가 됩니다. 오르골 침대로 데려가면 살아납니다",
-            "목표를 다 채우면 오르골이 열립니다. 모두 모여야 꿈에서 나갑니다",
-            "현관 홀에는 몬스터가 들어오지 못합니다",
-            "잡은 물건은 돌려서 좁은 문을 지날 수 있습니다",
-        };
-
         static bool titleShown;
         static bool commandLineUsed;
 
@@ -47,34 +32,15 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset popupScreen;
 
         readonly Dictionary<DMOutGameScreen, VisualElement> screens = new Dictionary<DMOutGameScreen, VisualElement>();
-        VisualElement loading;
-        VisualElement popup;
-        Label loadingText;
-        Label loadingDetail;
-        Button loadingCancel;
-        Label popupTitle;
-        Label popupMessage;
-        Button popupOk;
-        Button popupCancel;
-        Action onPopupOk;
-        Action onPopupCancel;
-        TextField nicknameField;
-        DropdownField maxPlayersField;
-        DropdownField visibilityField;
-        Toggle joinDuringRoundField;
-        Label pauseKeys;
+        readonly DMPopup popup = new DMPopup();
+        readonly DMLoadingView loading = new DMLoadingView();
+        DMRoomForms forms;
+        DMPauseView pause;
         DMOutfitView outfitView;
-        DMParticipantList participants;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
         DMOutGameScreen settingsReturn = DMOutGameScreen.Menu;
         bool built;
-        int tip;
-        /// <summary>
-        /// The mouse was playing when only the loading screen took it (into the dream, back to the waiting room): give
-        /// it back after. Static, because that loading spans a scene change and the next scene's UI does the giving.
-        /// </summary>
-        static bool relockAfterLoading;
 
         public static DMOutGameUI Instance { get; private set; }
 
@@ -88,9 +54,9 @@ namespace DreamMovers
         public static bool CoversScreen => Instance != null && Instance.LoadingVisible;
 
         public DMOutGameScreen Current => current;
-        public bool PopupOpen { get; private set; }
-        public bool LoadingVisible { get; private set; }
-        public string PopupText => popupMessage != null ? popupMessage.text : string.Empty;
+        public bool PopupOpen => popup.IsOpen;
+        public bool LoadingVisible => loading.Visible;
+        public string PopupText => popup.Text;
         /// <summary>The workshop's own screens count, too: they need the mouse as much.</summary>
         public bool Blocking => current != DMOutGameScreen.None || PopupOpen || LoadingVisible || DMStationScreens.IsAnyOpen;
         public DMSettingsScreen SettingsView => settingsView;
@@ -100,7 +66,6 @@ namespace DreamMovers
         {
             titleShown = false;
             commandLineUsed = false;
-            relockAfterLoading = false;
             Instance = null;
         }
 
@@ -146,12 +111,10 @@ namespace DreamMovers
             {
                 Show(titleShown ? DMOutGameScreen.Menu : DMOutGameScreen.Title);
             }
-            if (!string.IsNullOrEmpty(DMSession.MenuMessage) && !DMSession.InRoom)
+            if (!DMSession.InRoom)
             {
-                ShowPopup("알림", DMSession.MenuMessage, "확인", null);
-                DMSession.MenuMessage = null;
+                DMRoomQuestions.TellMenuMessage(popup);
             }
-            tip = UnityEngine.Random.Range(0, Tips.Length);
         }
 
         // ---- Building ----
@@ -182,61 +145,40 @@ namespace DreamMovers
             VisualElement create = Add(root, DMOutGameScreen.CreateRoom, createRoomScreen);
             VisualElement join = Add(root, DMOutGameScreen.JoinRoom, joinRoomScreen);
             VisualElement credits = Add(root, DMOutGameScreen.Credits, creditsScreen);
-            VisualElement pause = Add(root, DMOutGameScreen.Pause, pauseScreen);
+            VisualElement paused = Add(root, DMOutGameScreen.Pause, pauseScreen);
             VisualElement settings = Add(root, DMOutGameScreen.Settings, settingsScreen);
             VisualElement outfit = Add(root, DMOutGameScreen.Outfit, outfitScreen);
-            loading = Holder(root, loadingScreen, "loading");
-            popup = Holder(root, popupScreen, "popup");
+            loading.Bind(DMScreenKit.Holder(root, loadingScreen, "loading"));
+            popup.Bind(DMScreenKit.Holder(root, popupScreen, "popup"));
 
             string version = $"v{Application.version}";
-            SetText(title, "version", version);
-            SetText(menu, "version", version);
+            DMScreenKit.SetText(title, "version", version);
+            DMScreenKit.SetText(menu, "version", version);
 
             // Main menu
-            nicknameField = menu?.Q<TextField>("nickname");
-            if (nicknameField != null)
-            {
-                nicknameField.maxLength = DMSettings.MaxNicknameLength;
-                nicknameField.RegisterCallback<FocusOutEvent>(_ => SaveNickname());
-            }
-            OnClick(menu, "solo", PlaySolo);
-            OnClick(menu, "create-room", OpenCreateRoom);
-            OnClick(menu, "join-room", () => Show(DMOutGameScreen.JoinRoom));
-            OnClick(menu, "settings", () => OpenSettings(DMOutGameScreen.Menu));
-            OnClick(menu, "credits", () => Show(DMOutGameScreen.Credits));
-            OnClick(menu, "quit", AskQuit);
+            forms = new DMRoomForms(menu, create);
+            DMScreenKit.OnClick(menu, "solo", PlaySolo);
+            DMScreenKit.OnClick(menu, "create-room", OpenCreateRoom);
+            DMScreenKit.OnClick(menu, "join-room", () => Show(DMOutGameScreen.JoinRoom));
+            DMScreenKit.OnClick(menu, "settings", () => OpenSettings(DMOutGameScreen.Menu));
+            DMScreenKit.OnClick(menu, "credits", () => Show(DMOutGameScreen.Credits));
+            DMScreenKit.OnClick(menu, "quit", () => DMRoomQuestions.AskQuit(popup));
 
             // Create room
-            maxPlayersField = create?.Q<DropdownField>("max-players");
-            if (maxPlayersField != null)
-            {
-                // Two or more: playing alone is its own button.
-                maxPlayersField.choices = Enumerable.Range(2, DMSession.MaxRoomSize - 1).Select(n => $"{n}명").ToList();
-                maxPlayersField.index = maxPlayersField.choices.Count - 1;
-            }
-            visibilityField = create?.Q<DropdownField>("visibility");
-            if (visibilityField != null)
-            {
-                visibilityField.choices = new List<string> { "친구만", "초대만" };
-                visibilityField.index = 0;
-            }
-            joinDuringRoundField = create?.Q<Toggle>("join-during-round");
-            OnClick(create, "back", () => Show(DMOutGameScreen.Menu));
-            OnClick(create, "create", CreateRoom);
+            DMScreenKit.OnClick(create, "back", () => Show(DMOutGameScreen.Menu));
+            DMScreenKit.OnClick(create, "create", CreateRoom);
 
             // Join room
-            OnClick(join, "back", () => Show(DMOutGameScreen.Menu));
-            OnClick(join, "open-friends", OpenSteamFriends);
+            DMScreenKit.OnClick(join, "back", () => Show(DMOutGameScreen.Menu));
+            DMScreenKit.OnClick(join, "open-friends", OpenSteamFriends);
 
-            OnClick(credits, "back", () => Show(DMOutGameScreen.Menu));
+            DMScreenKit.OnClick(credits, "back", () => Show(DMOutGameScreen.Menu));
 
             // Pause
-            pauseKeys = pause?.Q<Label>("keys");
-            participants = pause != null ? new DMParticipantList(pause, AskKick) : null;
-            OnClick(pause, "resume", Resume);
-            OnClick(pause, "settings", () => OpenSettings(DMOutGameScreen.Pause));
-            OnClick(pause, "show-keys", ToggleKeyList);
-            OnClick(pause, "leave", AskLeave);
+            pause = paused != null ? new DMPauseView(paused, AskKick) : null;
+            DMScreenKit.OnClick(paused, "resume", Resume);
+            DMScreenKit.OnClick(paused, "settings", () => OpenSettings(DMOutGameScreen.Pause));
+            DMScreenKit.OnClick(paused, "leave", () => DMRoomQuestions.AskLeave(popup));
 
             // Wardrobe (the dressing room's figure is the preview)
             if (outfit != null)
@@ -248,113 +190,30 @@ namespace DreamMovers
             if (settings != null)
             {
                 settingsView = new DMSettingsScreen(settings);
-                OnClick(settings, "close", CloseSettings);
+                DMScreenKit.OnClick(settings, "close", CloseSettings);
             }
-
-            // Loading and pop-up
-            loadingText = loading?.Q<Label>("loading-text");
-            loadingDetail = loading?.Q<Label>("loading-detail");
-            loadingCancel = loading?.Q<Button>("cancel");
-            if (loadingCancel != null)
-            {
-                loadingCancel.clicked += () => DMSession.Leave();
-            }
-            popupTitle = popup?.Q<Label>("popup-title");
-            popupMessage = popup?.Q<Label>("popup-message");
-            popupOk = popup?.Q<Button>("popup-ok");
-            popupCancel = popup?.Q<Button>("popup-cancel");
-            if (popupOk != null)
-            {
-                popupOk.clicked += () => ClosePopup(true);
-            }
-            if (popupCancel != null)
-            {
-                popupCancel.clicked += () => ClosePopup(false);
-            }
-            SetVisible(loading, false);
-            SetVisible(popup, false);
         }
 
         VisualElement Add(VisualElement root, DMOutGameScreen screen, VisualTreeAsset asset)
         {
-            VisualElement holder = Holder(root, asset, screen.ToString());
+            VisualElement holder = DMScreenKit.Holder(root, asset, screen.ToString());
             if (holder != null)
             {
                 screens[screen] = holder;
-                SetVisible(holder, false);
+                DMScreenKit.SetVisible(holder, false);
             }
             return holder;
-        }
-
-        static VisualElement Holder(VisualElement root, VisualTreeAsset asset, string name)
-        {
-            if (asset == null)
-            {
-                Debug.LogWarning($"[DreamMovers] out-game screen '{name}' has no layout assigned");
-                return null;
-            }
-            var holder = new VisualElement { name = $"{name}-holder", pickingMode = PickingMode.Ignore };
-            holder.style.position = Position.Absolute;
-            holder.style.left = 0;
-            holder.style.top = 0;
-            holder.style.right = 0;
-            holder.style.bottom = 0;
-            asset.CloneTree(holder);
-            root.Add(holder);
-            return holder;
-        }
-
-        static void OnClick(VisualElement screen, string name, Action action)
-        {
-            Button button = screen?.Q<Button>(name);
-            if (button == null)
-            {
-                if (screen != null)
-                {
-                    Debug.LogWarning($"[DreamMovers] button '{name}' is missing from {screen.name}");
-                }
-                return;
-            }
-            button.clicked += action;
-        }
-
-        static void SetText(VisualElement screen, string name, string text)
-        {
-            Label label = screen?.Q<Label>(name);
-            if (label != null)
-            {
-                label.text = text;
-            }
-        }
-
-        static void SetVisible(VisualElement element, bool visible)
-        {
-            if (element != null)
-            {
-                element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            }
-        }
-
-        /// <summary>
-        /// A clicked button keeps keyboard focus, and Enter or the arrow keys would then press it again even after its
-        /// screen is gone (opening the Steam invite again, say). Every screen change starts without focus.
-        /// </summary>
-        void DropFocus()
-        {
-            UIDocument document = GetComponent<UIDocument>();
-            Focusable focused = document != null && document.rootVisualElement != null ? document.rootVisualElement.focusController?.focusedElement : null;
-            focused?.Blur();
         }
 
         // ---- Screens ----
 
         public void Show(DMOutGameScreen screen)
         {
-            DropFocus();
+            DMScreenKit.DropFocus(GetComponent<UIDocument>().rootVisualElement);
             current = screen;
             foreach (KeyValuePair<DMOutGameScreen, VisualElement> entry in screens)
             {
-                SetVisible(entry.Value, entry.Key == screen);
+                DMScreenKit.SetVisible(entry.Value, entry.Key == screen);
             }
             switch (screen)
             {
@@ -362,19 +221,10 @@ namespace DreamMovers
                     titleShown = true;
                     break;
                 case DMOutGameScreen.Menu:
-                    if (nicknameField != null)
-                    {
-                        nicknameField.SetValueWithoutNotify(DMSettings.Current.EnsureNickname());
-                    }
+                    forms?.ShowNickname();
                     break;
                 case DMOutGameScreen.Pause:
-                    if (pauseKeys != null)
-                    {
-                        pauseKeys.text = DMControls.Summary();
-                        SetVisible(pauseKeys, false);
-                    }
-                    SetText(screens[screen], "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 시간도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
-                    participants?.Refresh();
+                    pause?.Open();
                     break;
                 case DMOutGameScreen.Outfit:
                     outfitView?.Open();
@@ -384,74 +234,25 @@ namespace DreamMovers
 
         public void ShowPopup(string title, string message, string okText, Action onOk, string cancelText = null, Action onCancel = null)
         {
-            if (popup == null)
-            {
-                Debug.Log($"[DreamMovers] {title}: {message}");
-                onOk?.Invoke();
-                return;
-            }
-            popupTitle.text = title;
-            popupMessage.text = message;
-            popupOk.text = okText;
-            SetVisible(popupCancel, cancelText != null);
-            if (cancelText != null)
-            {
-                popupCancel.text = cancelText;
-            }
-            onPopupOk = onOk;
-            onPopupCancel = onCancel;
-            PopupOpen = true;
-            SetVisible(popup, true);
+            popup.Show(title, message, okText, onOk, cancelText, onCancel);
         }
 
         public void ClosePopup(bool ok)
         {
-            if (!PopupOpen)
-            {
-                return;
-            }
-            PopupOpen = false;
-            SetVisible(popup, false);
-            DropFocus();
-            Action action = ok ? onPopupOk : onPopupCancel;
-            onPopupOk = null;
-            onPopupCancel = null;
-            action?.Invoke();
-        }
-
-        void SaveNickname()
-        {
-            if (nicknameField == null)
-            {
-                return;
-            }
-            DMSettings settings = DMSettings.Current;
-            string name = DMSettings.CleanNickname(nicknameField.value);
-            if (string.IsNullOrEmpty(name))
-            {
-                // Empty is not allowed: keep the old one.
-                nicknameField.SetValueWithoutNotify(settings.EnsureNickname());
-                return;
-            }
-            if (name != settings.nickname)
-            {
-                settings.nickname = name;
-                settings.Save();
-            }
-            nicknameField.SetValueWithoutNotify(name);
+            popup.Close(ok);
         }
 
         /// <summary>Play alone: no Steam needed, nobody can join.</summary>
         public void PlaySolo()
         {
-            SaveNickname();
+            forms.SaveNickname();
             Show(DMOutGameScreen.None);
             DMSession.HostSolo();
         }
 
         void OpenCreateRoom()
         {
-            if (NeedSteam())
+            if (DMRoomQuestions.NeedSteam(popup))
             {
                 Show(DMOutGameScreen.CreateRoom);
             }
@@ -460,46 +261,24 @@ namespace DreamMovers
         /// <summary>Make a room for friends over Steam (its Steam lobby follows once the room is up).</summary>
         public void CreateRoom()
         {
-            if (!NeedSteam())
+            if (!DMRoomQuestions.NeedSteam(popup))
             {
                 return;
             }
-            SaveNickname();
-            int players = maxPlayersField != null && maxPlayersField.index >= 0 ? maxPlayersField.index + 2 : DMSession.MaxRoomSize;
-            bool inviteOnly = visibilityField != null && visibilityField.index == 1;
+            forms.SaveNickname();
             Show(DMOutGameScreen.None);
-            DMSession.HostWithFriends(players, inviteOnly, joinDuringRoundField != null && joinDuringRoundField.value);
+            DMSession.HostWithFriends(forms.Players, forms.InviteOnly, forms.JoinDuringRound);
         }
 
         void OpenSteamFriends()
         {
-            if (NeedSteam())
+            if (DMRoomQuestions.NeedSteam(popup))
             {
                 DMSteamLobby.OpenFriends();
             }
         }
 
-        /// <summary>Playing with friends goes through Steam: say so when it is not running.</summary>
-        bool NeedSteam()
-        {
-            if (DMSteam.TryStart())
-            {
-                return true;
-            }
-            ShowPopup("Steam 필요", $"{DMSteam.LastError}. 친구와 하려면 Steam을 켜고 로그인해 주세요. 혼자 하기는 Steam 없이 할 수 있습니다.", "확인", null);
-            return false;
-        }
-
-        /// <summary>Steam asked to join a friend while this machine is in a room: leave it first, if the player agrees.</summary>
-        void AskLeaveForFriend()
-        {
-            NetworkManager net = NetworkManager.Singleton;
-            bool hostWithPlayers = net != null && net.IsServer && net.ConnectedClientsIds.Count > 1;
-            string message = hostWithPlayers
-                ? "친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?"
-                : "지금 게임을 나가고 친구의 방에 참가할까요?";
-            ShowPopup("친구 방 참가", message, "참가", DMSteamLobby.AcceptAskedJoin, "취소", DMSteamLobby.CancelAskedJoin);
-        }
+        void AskLeaveForFriend() => DMRoomQuestions.AskLeaveForFriend(popup);
 
         void OpenSettings(DMOutGameScreen returnTo)
         {
@@ -522,25 +301,10 @@ namespace DreamMovers
         public void Resume()
         {
             Show(DMOutGameScreen.None);
-            if (DMDoll.Local != null && Application.isFocused)
-            {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
-            }
+            DMMenuCursor.GiveToPlay();
         }
 
-        void ToggleKeyList()
-        {
-            if (pauseKeys != null)
-            {
-                SetVisible(pauseKeys, pauseKeys.resolvedStyle.display == DisplayStyle.None);
-            }
-        }
-
-        public void AskKick(ulong clientId, string name)
-        {
-            ShowPopup("내보내기", $"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.", "내보내기", () => DMSession.Kick(clientId), "취소", null);
-        }
+        public void AskKick(ulong clientId, string name) => DMRoomQuestions.AskKick(popup, clientId, name);
 
         /// <summary>The player pressed the interact key at the waiting room's wardrobe.</summary>
         public void OpenOutfit()
@@ -566,28 +330,6 @@ namespace DreamMovers
             Resume();
         }
 
-        void AskLeave()
-        {
-            NetworkManager net = NetworkManager.Singleton;
-            bool host = net != null && net.IsServer;
-            string message = host ? "방을 닫을까요? 다른 사람도 모두 메뉴로 돌아갑니다." : "방을 나갈까요?";
-            ShowPopup("방 나가기", message, "나가기", () => DMSession.Leave(), "취소", null);
-        }
-
-        void AskQuit()
-        {
-            ShowPopup("종료", "게임을 끌까요?", "끄기", Quit, "취소", null);
-        }
-
-        static void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
-
         // ---- Every frame ----
 
         void Update()
@@ -595,11 +337,10 @@ namespace DreamMovers
             DMSession.Tick();
             DMSteamLobby.TickPendingJoin();
             bool inRoom = DMSession.InRoom;
-            if (!inRoom && !PopupOpen && !DMSession.IsLoadingScene && !string.IsNullOrEmpty(DMSession.MenuMessage))
+            if (!inRoom && !PopupOpen && !DMSession.IsLoadingScene)
             {
                 // Said while the menu was already up (a Steam join that failed); leaving a room shows it in Start.
-                ShowPopup("알림", DMSession.MenuMessage, "확인", null);
-                DMSession.MenuMessage = null;
+                DMRoomQuestions.TellMenuMessage(popup);
             }
 
             // Menus close once a room is asked for; the pause menu only exists in a room.
@@ -617,35 +358,19 @@ namespace DreamMovers
             {
                 DMSession.Leave("이 PC에서 꿈(맵)을 만들지 못했습니다. 다시 참가해 주세요");
             }
-            UpdateLoading();
+            loading.Tick();
             UpdateOutfit(inRoom);
             if (current == DMOutGameScreen.Pause)
             {
-                participants?.Tick();
+                pause?.Tick();
             }
             else
             {
-                participants?.SaveChanges();
+                pause?.SaveChanges();
             }
             HandleKeys();
 
-            if (Blocking && Cursor.lockState != CursorLockMode.None)
-            {
-                // Only the loading screen (a new map between rounds): play resumes on its own afterwards.
-                relockAfterLoading = LoadingVisible && current == DMOutGameScreen.None && !PopupOpen;
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
-            if (current != DMOutGameScreen.None || PopupOpen)
-            {
-                relockAfterLoading = false;
-            }
-            else if (relockAfterLoading && !Blocking && DMDoll.Local != null && Application.isFocused)
-            {
-                relockAfterLoading = false;
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
-            }
+            DMMenuCursor.Tick(Blocking, LoadingVisible, current != DMOutGameScreen.None || PopupOpen);
         }
 
         void UpdateOutfit(bool inRoom)
@@ -655,83 +380,6 @@ namespace DreamMovers
             {
                 CloseOutfit();
             }
-        }
-
-        void UpdateLoading()
-        {
-            string text = null;
-            string detail = null;
-            bool canCancel = false;
-            DMGameState state = DMGameState.Instance;
-            if (DMSession.IsClosing)
-            {
-                text = "방을 닫는 중…";
-                detail = "다른 사람에게 알리는 중";
-            }
-            else if (DMSession.IsLoadingScene)
-            {
-                text = "불러오는 중…";
-            }
-            else if (DMSteamLobby.IsJoining)
-            {
-                text = "친구의 방을 찾는 중…";
-                detail = "Steam";
-            }
-            else if (DMSteamLobby.IsWaitingForRoom)
-            {
-                // Accepted an invite while the friends were in a dream: in the Steam lobby, not in the room yet.
-                text = "친구들이 꿈에서 돌아오기를 기다리는 중…";
-                detail = "판이 끝나고 모두 돌아오면 자동으로 들어갑니다";
-                canCancel = true;
-            }
-            else if (DMRoomFlow.IsChangingScene)
-            {
-                text = DMRoomFlow.GoingToDream ? "꿈에 들어가는 중…" : DMRoomFlow.GoingToWorkshop ? "공방으로 가는 중…" : "대기실로 돌아가는 중…";
-                detail = Tips[tip % Tips.Length];
-            }
-            else if (DMSession.IsConnecting)
-            {
-                text = "접속하는 중…";
-                detail = $"{DMSession.HostLabel} · {Mathf.FloorToInt(DMSession.ConnectingSeconds)}초";
-                canCancel = true;
-            }
-            else if (DMSession.IsListening && WaitingForMap(state != null ? state.RoundState : (DMRoundState?)null, DMLevelSync.Ready, DMLevelSync.Failed))
-            {
-                // Preparing on the host, or this machine still building the map (joined mid-round, slow PC).
-                text = "꿈을 짓는 중…";
-                detail = Tips[tip % Tips.Length];
-                canCancel = true;
-            }
-            bool show = text != null;
-            if (show && !LoadingVisible)
-            {
-                tip = (tip + 1) % Tips.Length;
-            }
-            LoadingVisible = show && loading != null;
-            SetVisible(loading, LoadingVisible);
-            if (LoadingVisible)
-            {
-                loadingText.text = text;
-                loadingDetail.text = detail ?? string.Empty;
-                SetVisible(loadingCancel, canCancel);
-            }
-        }
-
-        /// <summary>
-        /// The loading screen covers the game while the round is being prepared or this machine is still building the
-        /// map. Never for an aborted round (the HUD says why) or a build that already failed (the player is sent back).
-        /// </summary>
-        public static bool WaitingForMap(DMRoundState? round, bool mapReady, bool mapFailed)
-        {
-            if (round == null)
-            {
-                return true;
-            }
-            if (round == DMRoundState.Aborted || mapFailed)
-            {
-                return false;
-            }
-            return round == DMRoundState.Preparing || !mapReady;
         }
 
         void HandleKeys()
