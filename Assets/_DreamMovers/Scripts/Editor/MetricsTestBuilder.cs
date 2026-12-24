@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static DreamMovers.Editor.GrayboxKit;
 
 namespace DreamMovers.Editor
 {
@@ -22,16 +23,13 @@ namespace DreamMovers.Editor
         const float WallThickness = 0.2f;
         const float Gap = 1.2f;
 
-        static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
-        static Font labelFont;
-        static readonly Color WallColor = new Color(0.85f, 0.82f, 0.78f);
         static readonly Color StepColor = new Color(0.7f, 0.55f, 0.42f);
         static readonly Color MarkColor = new Color(0.9f, 0.8f, 0.45f);
 
         [MenuItem("Dream Movers/Build Metrics Test")]
         public static void Build()
         {
-            materials.Clear();
+            Begin(AssetFolder);
             Scene scene = EditorSceneManager.OpenScene(WaitingRoomSceneBuilder.ScenePath, OpenSceneMode.Single);
             foreach (GameObject top in scene.GetRootGameObjects())
             {
@@ -40,7 +38,6 @@ namespace DreamMovers.Editor
                     Object.DestroyImmediate(top);
                 }
             }
-            labelFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var root = new GameObject("MetricsTest");
             Box(root, "Ground (80 × 70)", Span(-10f, -0.2f, -14f, 70f, 0f, 56f), "Ground", new Color(0.6f, 0.62f, 0.58f));
@@ -256,102 +253,14 @@ namespace DreamMovers.Editor
             Box(row, $"{prefix}_Pier_End", Span(x, 0f, z, x + Gap, WallHeight, z + WallThickness), "Wall", WallColor);
         }
 
-        static Bounds Span(float x0, float y0, float z0, float x1, float y1, float z1)
-        {
-            var b = new Bounds();
-            b.SetMinMax(new Vector3(Mathf.Min(x0, x1), Mathf.Min(y0, y1), Mathf.Min(z0, z1)), new Vector3(Mathf.Max(x0, x1), Mathf.Max(y0, y1), Mathf.Max(z0, z1)));
-            return b;
-        }
-
-        static GameObject Group(GameObject parent, string name)
-        {
-            var group = new GameObject(name);
-            group.transform.SetParent(parent.transform, false);
-            return group;
-        }
-
-        static GameObject Box(GameObject parent, string name, Bounds bounds, string material, Color color)
-        {
-            GameObject box = Box(parent, name, Vector3.zero, material, color);
-            box.transform.localPosition = bounds.center;
-            box.transform.localScale = bounds.size;
-            return box;
-        }
-
-        static GameObject Box(GameObject parent, string name, Vector3 center, string material, Color color)
-        {
-            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            box.name = name;
-            box.transform.SetParent(parent.transform, false);
-            box.transform.localPosition = center;
-            box.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor(material, color);
-            box.isStatic = true;
-            return box;
-        }
-
-        static Material MaterialFor(string name, Color color)
-        {
-            if (materials.TryGetValue(name, out Material cached))
-            {
-                return cached;
-            }
-            string folder = AssetFolder + "/Materials";
-            EnsureFolder(folder);
-            string path = $"{folder}/M_{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                AssetDatabase.CreateAsset(material, path);
-            }
-            material.SetColor("_BaseColor", color);
-            material.SetFloat("_Smoothness", 0.1f);
-            EditorUtility.SetDirty(material);
-            materials[name] = material;
-            return material;
-        }
-
-        static void Label(GameObject parent, string text, Vector3 position, float size = 0.5f)
-        {
-            var label = new GameObject($"Label · {text}");
-            label.transform.SetParent(parent.transform, false);
-            label.transform.localPosition = position;
-            var mesh = label.AddComponent<TextMesh>();
-            mesh.text = text;
-            mesh.font = labelFont;
-            mesh.fontSize = 64;
-            mesh.characterSize = size * 0.1f;
-            mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.color = new Color(0.35f, 0.1f, 0.25f);
-            label.GetComponent<MeshRenderer>().sharedMaterial = labelFont.material;
-        }
-
-        static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder))
-            {
-                return;
-            }
-            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
-        }
+        static void Label(GameObject parent, string text, Vector3 position, float size = 0.5f) => GrayboxKit.Label(parent, text, position, size);
 
         // ---------------------------------------------------------------- captures for review (batch only)
 
         /// <summary>Renders review shots. Batch: -executeMethod DreamMovers.Editor.MetricsTestBuilder.Capture -captureDir &lt;folder&gt;</summary>
         public static void Capture()
         {
-            string dir = "TestEvidence/MetricsTest";
-            string[] args = System.Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
-            {
-                if (args[i] == "-captureDir")
-                {
-                    dir = args[i + 1];
-                }
-            }
-            Directory.CreateDirectory(dir);
+            string dir = CaptureFolder("TestEvidence/MetricsTest");
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Shot(dir, "01_overview", new Vector3(24f, 38f, -22f), new Vector3(24f, 0f, 26f), 55f);
             Shot(dir, "02_corridors_doll_eye", new Vector3(10f, 0.9f, -3f), new Vector3(16f, 0.9f, 10f), 70f);
