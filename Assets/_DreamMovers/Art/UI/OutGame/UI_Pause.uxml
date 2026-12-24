@@ -1,8 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Template name="Participant" src="UI_Participant.uxml" />
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="pause-screen" class="screen screen--dim">
+    <ui:VisualElement name="pause-screen" class="dm-safe-inside screen screen--dim">
         <ui:VisualElement class="panel pause-panel">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
             <ui:VisualElement class="pause-menu">
                 <ui:Label text="일시정지" class="heading" />
                 <ui:Label name="pause-note" text="함께 하는 게임이라 시간은 멈추지 않습니다." class="hint" />
@@ -19,6 +20,7 @@
                 <ui:Instance template="Participant" name="participant-2" />
                 <ui:Instance template="Participant" name="participant-3" />
             </ui:VisualElement>
+            </ui:ScrollView>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_OldSlingshot
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uB0A1\uC740 \uC0C8\uCD1D"
+  icon: {fileID: 2800000, guid: ab96a2be99d64e54975fd48bfc0d8113, type: 3}
   description: "\uACE0\uBB34\uC904\uC774 \uB298\uC5B4\uB09C \uC0C8\uCD1D. \uAEBC\uB0B4
     \uB4E4\uACE0 \uC3DC\uB2E4."
   forSale: 0

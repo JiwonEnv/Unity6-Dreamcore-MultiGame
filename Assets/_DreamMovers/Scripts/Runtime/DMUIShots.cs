@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,11 +9,15 @@ namespace DreamMovers
     /// <summary>
     /// -dmuishot=FOLDER (dev builds and the editor only): walks through every out-game screen, saves a screenshot of
     /// each (title, menu, create and join room, settings tabs, credits, a pop-up, then hosts and shows
-    /// the waiting room, the wardrobe, loading and the pause menu) and quits. For checking the layouts and the Korean font without clicking through by hand.
+    /// the waiting room, the wardrobe, loading, the workshop's screens, a dream with a tool in the hand, the pause menu and
+    /// the result) and quits. For checking the layouts and the Korean font without clicking through by hand:
+    /// <see cref="DMLayoutCheck"/> looks for texts that are cut off or lie over each other in each.
+    /// With -dmuisize=200 and -dmtextsize=150 the same at that size.
     /// </summary>
     public class DMUIShots : MonoBehaviour
     {
         string folder;
+        int problems;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void StartIfAsked()
@@ -90,11 +95,14 @@ namespace DreamMovers
             yield return null;
             yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
             yield return Capture("10b_workshop");
-            DMWorkshop.Instance.Depart(0);
-            yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing);
-            yield return new WaitForSecondsRealtime(1f);
+            yield return Stations();
+            yield return Dream();
             DMOutGameUI.Instance.OpenPause();
             yield return Capture("11_pause");
+            DMOutGameUI.Instance.Show(DMOutGameScreen.None);
+            DMDoll.Local.Down();
+            yield return new WaitUntil(() => DMResultView.IsShowing);
+            yield return Capture("12_result");
             // An open drop-down list with Korean choices (it opens above the screen's own root): checks it gets the Korean font too.
             DMOutGameUI.Instance.SettingsView.Open();
             DMOutGameUI.Instance.Show(DMOutGameScreen.Settings);
@@ -109,8 +117,88 @@ namespace DreamMovers
                     dropdown.SendEvent(submit);
                 }
             }
-            yield return Capture("12_dropdown");
-            Application.Quit(0);
+            yield return Capture("13_dropdown");
+            Debug.Log($"[DMLayout] {(problems == 0 ? "ALL FINE" : problems + " PROBLEM(S)")}");
+            Application.Quit(problems == 0 ? 0 : 1);
+        }
+
+        /// <summary>The workshop's screens, with everything on them the first days bring.</summary>
+        IEnumerator Stations()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            DMStationScreens screens = DMStationScreens.Instance;
+            yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
+            yield return Page(new DMLedgerPage(workshop, () => { }), "10d_ledger");
+            if (workshop.Rules.equipment != null)
+            {
+                yield return Page(new DMEquipmentPage(workshop), "10e_equipment");
+            }
+            DMWorkshopStation facility = FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).FirstOrDefault(s => s.Facility != null);
+            if (facility != null)
+            {
+                yield return Page(new DMFacilityPage(workshop, facility.Facility), "10f_facility");
+            }
+            DMWorkshopSave save = workshop.DebugBook.Save;
+            save.merchantDay = true;
+            for (int i = 0; i < 9; i++)
+            {
+                save.items.Add(new DMStoredItem { id = save.nextItemId++, name = i % 2 == 0 ? "크리스탈 쿠페 잔" : "도자기 광대 인형", size = Vector3.one * 0.3f, massKg = 1f, fullValue = 1200, remaining = i % 3 == 0 ? 1200 : 780, cracks = i % 3, maxCracks = 3 });
+            }
+            workshop.DebugCommit();
+            yield return new WaitForSecondsRealtime(0.5f);
+            screens.Merchant.Open(workshop, workshop);
+            yield return Capture("10g_merchant");
+            screens.Merchant.Close();
+            save.items.Clear();
+            save.merchantDay = false;
+            workshop.DebugCommit();
+        }
+
+        IEnumerator Page(IDMStationPage page, string name)
+        {
+            DMStationScreens.Instance.Panel.Open(page);
+            yield return Capture(name);
+            DMStationScreens.Instance.Panel.Close();
+        }
+
+        /// <summary>A dream with a long list of tasks, a tool in the hand, something to look at and news.</summary>
+        IEnumerator Dream()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            const string Quest = "DMQuest_ShallowSleep";
+            workshop.DebugBook.Save.reputation = 100;
+            workshop.DebugBook.Save.offers[0].quest = Quest;
+            workshop.DebugBook.Save.offers[0].seed = DMTaskSeed.With(workshop.Rules.questBoard.Quests.First(q => q.name == Quest), DMObjectiveKind.Defeat, DMObjectiveKind.Purify, DMObjectiveKind.Carry);
+            workshop.DebugCommit();
+            yield return null;
+            workshop.Depart(0);
+            yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null);
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("10h_dream");
+            DMDoll doll = DMDoll.Local;
+            DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
+            box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
+            yield return Tap(new DMDollInput { Interact = true });
+            DMValuable scared = DMFear.Scared[0].Item;
+            Vector3 place = doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.4f;
+            scared.Body.isKinematic = true;
+            scared.Body.position = place;
+            scared.transform.position = place;
+            Physics.SyncTransforms();
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10i_tool_and_card");
+        }
+
+        static IEnumerator Tap(DMDollInput input)
+        {
+            DMDoll.Local.ScriptedInput = input;
+            yield return null;
+            DMDoll.Local.ScriptedInput = new DMDollInput();
+            yield return null;
         }
 
         IEnumerator Shot(DMOutGameUI ui, DMOutGameScreen screen, string name)
@@ -125,6 +213,7 @@ namespace DreamMovers
             yield return null;
             yield return new WaitForEndOfFrame();
             yield return null;
+            problems += DMLayoutCheck.Look(name);
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
             yield return new WaitForSecondsRealtime(0.3f);
         }

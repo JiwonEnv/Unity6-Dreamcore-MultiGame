@@ -18,8 +18,7 @@ namespace DreamMovers
 
         void Awake()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             money = root.Q<Label>("workshop-money");
             reputation = root.Q<Label>("workshop-reputation");

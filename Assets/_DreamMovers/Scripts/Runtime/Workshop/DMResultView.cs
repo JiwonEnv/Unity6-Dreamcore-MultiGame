@@ -20,8 +20,7 @@ namespace DreamMovers
 
         void OnEnable()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             title = root.Q<Label>("result-title");
             lines = root.Q<Label>("result-lines");

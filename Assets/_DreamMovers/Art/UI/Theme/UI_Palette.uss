@@ -1,4 +1,4 @@
-/* 색과 글자 크기는 모두 여기에서 바꾼다. HUD와 상인 창문 화면이 같이 쓴다.
+/* 색은 모두 여기에서 바꾼다. 크기는 UI_Sizes.uss. 테마(UI_Theme.tss)에 들어 있어서 모든 화면이 저절로 쓴다.
    느낌: 바느질 공방. 크림색 라벨, 점선 박음질, 자두색 강조. */
 
 :root {
@@ -15,21 +15,25 @@
     --dm-warn: rgb(196, 72, 56);             /* 위험, 금 감 */
     --dm-shade: rgba(40, 28, 34, 0.55);      /* 글자 뒤 그늘 */
 
-    --dm-size-small: 16px;
-    --dm-size-body: 20px;
-    --dm-size-title: 26px;
-    --dm-size-huge: 40px;
+    /* 메뉴 화면 */
+    --dm-dim: rgba(20, 14, 18, 0.72);        /* 게임 위에 메뉴가 떴을 때의 그늘 */
+    --dm-solid: rgb(32, 26, 36);             /* 메뉴 화면의 바탕 */
 }
 
-/* 라벨 한 장: 크림색 천 + 안쪽 박음질. 바깥에 dm-label, 안쪽에 dm-stitch. */
-.dm-label {
-    background-color: var(--dm-label);
-    border-radius: 8px;
-    padding: 5px;
-}
-
-/* UI Toolkit에는 점선 테두리가 없어서 DMStitchBorder가 이 색으로 땀을 그린다. */
-.dm-stitch {
-    --dm-stitch-color: rgb(190, 160, 140);
-    padding: 6px 14px;
+/* 고대비: 설정 > 접근성에서 켠다. 바탕은 더 희게, 글자는 더 검게. */
+.dm-contrast {
+    --dm-label: rgb(255, 255, 255);
+    --dm-label-dim: rgb(236, 236, 236);
+    --dm-paper: rgb(255, 255, 255);
+    --dm-ink: rgb(0, 0, 0);
+    --dm-ink-soft: rgb(50, 40, 40);
+    --dm-stitch: rgb(60, 45, 45);
+    --dm-plum: rgb(92, 26, 62);
+    --dm-plum-light: rgb(120, 44, 84);
+    --dm-plum-soft: rgb(92, 26, 62);
+    --dm-good: rgb(20, 92, 30);
+    --dm-warn: rgb(160, 24, 12);
+    --dm-shade: rgba(0, 0, 0, 0.88);
+    --dm-dim: rgba(0, 0, 0, 0.9);
+    --dm-solid: rgb(0, 0, 0);
 }

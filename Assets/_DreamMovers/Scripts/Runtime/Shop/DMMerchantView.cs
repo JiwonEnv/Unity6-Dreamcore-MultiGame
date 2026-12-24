@@ -42,9 +42,8 @@ namespace DreamMovers
 
         void Awake()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             DMUISounds.Attach(root);
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
             list = root.Q<ScrollView>("items");
             speech = root.Q<Label>("speech");
             money = root.Q<Label>("money");

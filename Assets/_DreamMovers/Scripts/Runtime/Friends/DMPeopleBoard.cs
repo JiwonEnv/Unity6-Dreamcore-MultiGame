@@ -25,8 +25,7 @@ namespace DreamMovers
         void OnEnable()
         {
             // The document makes its elements anew each time it is switched on.
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.style.display = DisplayStyle.None;
             DMUISounds.Attach(root);
             list = new DMParticipantList(root, (id, who) => DMOutGameUI.Instance?.AskKick(id, who));

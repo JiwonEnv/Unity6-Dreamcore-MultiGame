@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_KnittingNeedle
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uD070 \uB728\uAC1C\uBC14\uB298"
+  icon: {fileID: 2800000, guid: 49d9ea9d3b9149698a682d5c4e2fd6c1, type: 3}
   description: "\uAEBC\uB0B4 \uB4E4\uACE0 \uD718\uB450\uB978\uB2E4. \uAC00\uAE4C\uC774
     \uAC00\uC57C \uD558\uC9C0\uB9CC \uB2F3\uC9C0 \uC54A\uB294\uB2E4."
   forSale: 1

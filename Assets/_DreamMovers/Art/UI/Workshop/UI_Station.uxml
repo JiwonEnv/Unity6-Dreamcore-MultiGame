@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Workshop.uss" />
-    <ui:VisualElement name="station" class="station-shade">
+    <ui:VisualElement name="station" class="station-shade dm-safe-inside">
         <ui:VisualElement name="station-panel" class="dm-label station-panel">
             <dm:DMStitchBorder class="dm-stitch station-inner">
                 <ui:VisualElement class="station-head">

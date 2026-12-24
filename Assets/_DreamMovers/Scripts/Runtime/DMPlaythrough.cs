@@ -60,6 +60,7 @@ namespace DreamMovers
         IEnumerator Capture(string name)
         {
             yield return new WaitForEndOfFrame();
+            DMLayoutCheck.Look(name);
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"{++shot:00}_{name}.png"));
             yield return new WaitForSecondsRealtime(0.3f);
         }

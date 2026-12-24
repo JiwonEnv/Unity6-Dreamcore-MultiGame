@@ -1,0 +1,29 @@
+/* 어느 화면에서나 쓰는 조각. 테마(UI_Theme.tss)에 들어 있어서 따로 불러오지 않아도 된다. */
+
+/* 라벨 한 장: 크림색 천 + 안쪽 박음질. 바깥에 dm-label, 안쪽에 dm-stitch. */
+.dm-label {
+    background-color: var(--dm-label);
+    border-radius: 8px;
+    padding: 5px;
+}
+
+/* UI Toolkit에는 점선 테두리가 없어서 DMStitchBorder가 이 색으로 땀을 그린다. */
+.dm-stitch {
+    --dm-stitch-color: rgb(190, 160, 140);
+    padding: 6px 14px;
+}
+
+.dm-contrast .dm-stitch { --dm-stitch-color: rgb(60, 45, 45); }
+
+/* 화면 가장자리에 놓는 것은 이 안에: 설정의 화면 여백만큼 안쪽으로 들어온다 (DMScreenScale이 채운다). */
+.dm-safe { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* 길어지면 휠로 내리는 내용. 창이 화면보다 커지지 않게 이 부분이 줄어든다. */
+.dm-scroll { flex-shrink: 1; }
+
+.unity-toggle__checkmark { width: var(--dm-size-check); height: var(--dm-size-check); }
+
+/* 펼친 목록은 화면 바깥(패널 맨 위)에 열려서 여기에 적는다. */
+.unity-base-dropdown__item { min-height: var(--dm-size-row); }
+.unity-base-dropdown__label { font-size: var(--dm-size-body); }
+.unity-base-dropdown__container-inner { max-height: 480px; }

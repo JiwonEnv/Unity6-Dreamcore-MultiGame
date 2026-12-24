@@ -18,8 +18,8 @@ namespace DreamMovers
                 return;
             }
             float centerX = Screen.width * 0.5f;
-            pen.Text("대기실", new Vector2(centerX, 40f), DMHudPen.Paper, 26);
-            pen.Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, 74f), DMHudPen.Paper, 16);
+            pen.Text("대기실", new Vector2(centerX, DMHudPen.FromTop(40f)), DMHudPen.Paper, 26);
+            pen.Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, DMHudPen.FromTop(74f)), DMHudPen.Paper, 16);
             if (topOnly)
             {
                 return;
@@ -31,7 +31,7 @@ namespace DreamMovers
             DMWorkshop workshop = DMWorkshop.Instance;
             if (workshop != null && workshop.Status.Started && workshop.Status.RoundsPlayed > 0)
             {
-                pen.Text($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}", new Vector2(centerX, 102f), DMHudPen.Paper, 16);
+                pen.Text($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}", new Vector2(centerX, DMHudPen.FromTop(102f)), DMHudPen.Paper, 16);
             }
             if (manager != null && manager.IsServer)
             {
@@ -46,7 +46,7 @@ namespace DreamMovers
                 }
                 if (DMSteamLobby.CanInvite)
                 {
-                    pen.Text("Esc 화면의 초대 대기를 눌러 친구를 부를 수 있습니다", new Vector2(centerX, Screen.height - 40f), DMHudPen.Paper, 14);
+                    pen.Text("Esc 화면의 초대 대기를 눌러 친구를 부를 수 있습니다", new Vector2(centerX, DMHudPen.FromBottom(40f)), DMHudPen.Paper, 14);
                 }
             }
             else
@@ -58,7 +58,7 @@ namespace DreamMovers
                 // At the wardrobe the key changes clothes instead.
                 prompt = $"{key}: 옷 갈아입기";
             }
-            pen.Text(prompt, new Vector2(centerX, Screen.height * 0.8f), DMHudPen.Good, 20);
+            pen.Text(prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 170f)), DMHudPen.Good, 20);
         }
 
         /// <summary>In the workshop: what the key does here. Its numbers are on their own panel (<see cref="DMWorkshopHud"/>).</summary>
@@ -69,7 +69,7 @@ namespace DreamMovers
                 return;
             }
             float centerX = Screen.width * 0.5f;
-            pen.Text("공방", new Vector2(centerX, 40f), DMHudPen.Paper, 26);
+            pen.Text("공방", new Vector2(centerX, DMHudPen.FromTop(40f)), DMHudPen.Paper, 26);
             if (topOnly)
             {
                 return;
@@ -80,7 +80,7 @@ namespace DreamMovers
                 : null;
             if (prompt != null)
             {
-                pen.Text(prompt, new Vector2(centerX, Screen.height * 0.8f), DMHudPen.Good, 20);
+                pen.Text(prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 170f)), DMHudPen.Good, 20);
             }
         }
     }

@@ -42,14 +42,39 @@ namespace DreamMovers
             };
         }
 
-        public void Text(string text, Vector2 center, Color color, int size)
+        /// <summary>A length of the 1080p design in this screen's pixels, with the UI and text size the player picked.</summary>
+        public static float Px(float length) => length * DMScreenScale.PixelsPerUnit * DMScreenScale.Text;
+
+        /// <summary>The height of a line near the top: under the margin the player set.</summary>
+        public static float FromTop(float length) => Screen.height * DMScreenScale.Margin + Px(length);
+
+        public static float FromBottom(float length) => Screen.height * (1f - DMScreenScale.Margin) - Px(length);
+
+        /// <summary>A height as a part of the screen, but never lower than this far above the bottom (the pocket boxes are there).</summary>
+        public static float Above(float part, float bottom) => Mathf.Min(Screen.height * part, FromBottom(bottom));
+
+        /// <param name="size">In pixels at 1080p; written larger or smaller with the screen and the player's sizes.</param>
+        /// <param name="boxed">With high contrast, on a dark box. Not for the crosshair: it would cover what is aimed at.</param>
+        public void Text(string text, Vector2 center, Color color, int size, bool boxed = true)
         {
-            style.fontSize = size;
+            style.fontSize = Mathf.RoundToInt(Px(Mathf.Max(size, DMScreenSettings.Current.smallestText)));
             var content = new GUIContent(text);
             Vector2 extent = style.CalcSize(content);
+            float widest = Screen.width * 0.94f;
+            style.wordWrap = extent.x > widest;
+            if (style.wordWrap)
+            {
+                extent = new Vector2(widest, style.CalcHeight(content, widest));
+            }
             var rect = new Rect(center.x - extent.x * 0.5f, center.y - extent.y * 0.5f, extent.x, extent.y);
+            if (boxed && DMSettings.Current.highContrast)
+            {
+                float edge = Px(6f);
+                GUI.DrawTexture(new Rect(rect.x - edge, rect.y, rect.width + edge * 2f, rect.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.8f * color.a), 0f, 0f);
+            }
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, color.a);
-            GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), content, style);
+            float shadow = Px(1.5f);
+            GUI.Label(new Rect(rect.x + shadow, rect.y + shadow, rect.width, rect.height), content, style);
             style.normal.textColor = color;
             GUI.Label(rect, content, style);
         }

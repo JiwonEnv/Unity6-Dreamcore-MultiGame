@@ -1,6 +1,4 @@
-@import url("../Hud/UI_Palette.uss");
-
-/* 이 화면에만 쓰는 색. 글자, 단추, 강조색은 UI_Palette.uss에서 바꾼다. */
+/* 이 화면에만 쓰는 색. 글자, 단추, 강조색은 Theme/UI_Palette.uss에서 바꾼다. */
 :root {
     --shop-wall: rgb(92, 68, 62);             /* 가게 벽 */
     --shop-frame: rgb(140, 100, 78);          /* 창틀 */
@@ -47,22 +45,22 @@
 .sill { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background-color: var(--shop-sill); }
 
 .speech-anchor { position: absolute; top: 34px; left: 34px; right: 180px; }
-.speech { font-size: 24px; color: var(--dm-ink); white-space: normal; -unity-font-style: bold; }
+.speech { font-size: var(--dm-size-title); color: var(--dm-ink); white-space: normal; -unity-font-style: bold; }
 
 .counter { flex-grow: 1; margin-left: 40px; }
 .counter-inner { flex-grow: 1; padding: 22px 28px; }
-.head { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.head-title { font-size: 34px; color: var(--dm-ink); -unity-font-style: bold; }
-.time-left { font-size: 24px; color: var(--dm-warn); -unity-font-style: bold; }
+.head { flex-shrink: 0; flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.head-title { font-size: var(--dm-size-heading); color: var(--dm-ink); -unity-font-style: bold; }
+.time-left { font-size: var(--dm-size-title); color: var(--dm-warn); -unity-font-style: bold; }
 .money-row { flex-direction: row; align-items: center; }
 .coin { width: 26px; height: 26px; border-radius: 13px; background-color: var(--shop-coin); border-width: 3px; border-color: var(--shop-coin-edge); margin-right: 8px; }
-.money { font-size: 28px; color: var(--dm-ink); -unity-font-style: bold; }
+.money { font-size: var(--dm-size-title); color: var(--dm-ink); -unity-font-style: bold; }
 
-.items { flex-grow: 1; }
+.items { flex-grow: 1; flex-shrink: 1; }
 .item {
     flex-direction: row;
     align-items: center;
-    height: 62px;
+    min-height: 62px;
     margin: 4px 2px;
     padding: 0 18px;
     border-radius: 8px;
@@ -73,18 +71,32 @@
 .item:hover { border-color: var(--dm-plum-soft); }
 .item:focus { border-color: var(--dm-plum); }
 .item--selected .item { background-color: var(--dm-plum); border-color: var(--dm-plum); }
-.item-name { flex-grow: 1; font-size: 22px; color: var(--dm-ink); -unity-font-style: bold; -unity-text-align: middle-left; }
-.item-state { width: 110px; font-size: 18px; color: var(--dm-good); -unity-text-align: middle-left; }
+.item-name { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: var(--dm-size-lead); color: var(--dm-ink); -unity-font-style: bold; -unity-text-align: middle-left; }
+.item-state { width: var(--dm-size-col); font-size: var(--dm-size-small); color: var(--dm-good); -unity-text-align: middle-left; }
 .item-state--hurt { color: var(--dm-warn); }
-.item-full { width: 90px; font-size: 17px; color: var(--dm-ink-soft); -unity-text-align: middle-right; }
-.item-price { width: 110px; font-size: 24px; color: var(--dm-ink); -unity-font-style: bold; -unity-text-align: middle-right; }
+.item-full { width: var(--dm-size-col); font-size: var(--dm-size-small); color: var(--dm-ink-soft); -unity-text-align: middle-right; }
+.item-price { width: var(--dm-size-col); font-size: var(--dm-size-title); color: var(--dm-ink); -unity-font-style: bold; -unity-text-align: middle-right; }
 .item--selected .item-name, .item--selected .item-state, .item--selected .item-full, .item--selected .item-price { color: var(--dm-label); }
 
-.foot { flex-direction: row; align-items: center; margin-top: 14px; }
-.count { font-size: 20px; color: var(--dm-ink-soft); flex-grow: 1; margin-left: 12px; }
-.total-label { font-size: 20px; color: var(--dm-ink); margin-right: 10px; }
-.total { font-size: 34px; color: var(--dm-plum); -unity-font-style: bold; margin-right: 22px; min-width: 120px; -unity-text-align: middle-right; }
-.shop-button { height: 54px; font-size: 21px; padding: 0 22px; border-radius: 8px; border-width: 2px; border-color: var(--dm-stitch); background-color: var(--dm-label-dim); color: var(--dm-ink); -unity-font-style: bold; }
+.foot { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; align-items: center; margin-top: 14px; }
+.count { font-size: var(--dm-size-body); color: var(--dm-ink-soft); flex-grow: 1; margin-left: 12px; }
+.total-label { font-size: var(--dm-size-body); color: var(--dm-ink); margin-right: 10px; }
+.total { font-size: var(--dm-size-heading); color: var(--dm-plum); -unity-font-style: bold; margin-right: 22px; min-width: var(--dm-size-col); -unity-text-align: middle-right; }
+.shop-button { min-height: 54px; font-size: var(--dm-size-body); padding: 0 22px; border-radius: 8px; border-width: 2px; border-color: var(--dm-stitch); background-color: var(--dm-label-dim); color: var(--dm-ink); -unity-font-style: bold; }
 .shop-button:hover { background-color: var(--dm-paper); }
 .shop-button--main { background-color: var(--dm-plum); border-color: var(--dm-plum); color: var(--dm-label); min-width: 150px; }
 .shop-button--main:hover { background-color: var(--dm-plum-light); }
+
+/* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
+
+/* 창밖 그림은 빼고 거래대만 */
+.dm-compact .shop { padding: 12px; }
+.dm-compact .window { display: none; }
+.dm-compact .counter { margin-left: 0; }
+.dm-compact .counter-inner { padding: 10px 16px; }
+.dm-compact .head-title { font-size: var(--dm-size-title); }
+.dm-compact .head { margin-bottom: 4px; }
+.dm-compact .item { min-height: 44px; margin: 2px; }
+.dm-compact .foot { margin-top: 6px; }
+.dm-compact .total { font-size: var(--dm-size-title); min-width: 0; margin-right: 12px; }
+.dm-compact .shop-button { min-height: 40px; padding: 0 12px; }

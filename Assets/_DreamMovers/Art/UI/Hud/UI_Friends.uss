@@ -1,6 +1,4 @@
-@import url("UI_Palette.uss");
-
-/* 왼쪽 아래: 지금 말하는 사람. 오른쪽 위: 연결 안내. 색은 UI_Palette.uss에서 바꾼다. */
+/* 왼쪽 아래: 지금 말하는 사람. 오른쪽 위: 연결 안내. 색은 Theme/UI_Palette.uss에서 바꾼다. */
 .speakers { position: absolute; left: 24px; bottom: 24px; flex-direction: row; align-items: center; padding: 6px 14px; }
 .speaker-dot { width: 14px; height: 14px; border-radius: 7px; margin-right: 10px; background-color: var(--dm-good); }
 .speaker-names { font-size: var(--dm-size-body); color: var(--dm-ink); }
@@ -13,3 +11,10 @@
 .name-tags { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .name-tag-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .name-tag { position: absolute; translate: -50% -100%; font-size: var(--dm-size-body); color: var(--dm-label); background-color: var(--dm-shade); padding: 1px 10px; border-radius: 6px; -unity-font-style: bold; }
+
+/* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
+
+/* 말하는 사람은 주머니 칸 위로 올라간다. */
+.dm-compact .speakers { left: 16px; bottom: 150px; max-width: 30%; }
+.dm-compact .notice { right: 16px; top: 12px; max-width: 36%; }
+.dm-compact .notice-text { white-space: normal; }

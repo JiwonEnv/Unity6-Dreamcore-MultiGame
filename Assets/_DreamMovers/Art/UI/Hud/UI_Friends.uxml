@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Friends.uss" />
     <ui:VisualElement name="name-tags" class="name-tags" />
+    <ui:VisualElement class="dm-safe">
     <ui:VisualElement name="speakers" class="dm-label speakers">
         <ui:VisualElement class="speaker-dot" />
         <ui:Label name="speaker-names" text="이름" class="speaker-names" />
@@ -10,5 +11,6 @@
     </ui:VisualElement>
     <ui:VisualElement name="notice" class="notice">
         <ui:Label name="notice-text" text="연결이 느려요" class="notice-text" />
+    </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

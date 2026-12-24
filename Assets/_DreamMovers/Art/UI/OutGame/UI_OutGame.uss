@@ -1,13 +1,5 @@
-/* Out-game screens: placeholder look. Layout and colors live here and in the UI_*.uxml files, so they can be
+/* Out-game screens: placeholder look. Layout lives here and in the UI_*.uxml files, colors and sizes in ../Theme, so they can be
    redesigned in UI Builder without touching code. Code only looks elements up by name. */
-
-:root {
-    --paper: rgb(255, 247, 230);
-    --ink: rgb(40, 32, 32);
-    --dim: rgba(20, 14, 18, 0.72);
-    --accent: rgb(214, 120, 150);
-    --muted: rgb(150, 135, 135);
-}
 
 .screen {
     position: absolute;
@@ -20,105 +12,116 @@
 }
 
 .screen--dim {
-    background-color: var(--dim);
+    background-color: var(--dm-dim);
 }
 
 .screen--solid {
-    background-color: rgb(32, 26, 36);
+    background-color: var(--dm-solid);
 }
 
 .panel {
-    background-color: var(--paper);
+    background-color: var(--dm-label);
     border-radius: 12px;
     padding: 28px 36px;
     min-width: 520px;
     max-width: 960px;
-    max-height: 90%;
+    max-height: 92%;
 }
 
+/* 설정처럼 줄이 많은 창 */
+.panel--wide { width: 960px; }
+
 .title {
-    font-size: 72px;
-    color: var(--paper);
+    font-size: var(--dm-size-logo);
+    color: var(--dm-label);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
     margin-bottom: 24px;
 }
 
 .heading {
-    font-size: 34px;
-    color: var(--ink);
+    flex-shrink: 0;
+    font-size: var(--dm-size-heading);
+    color: var(--dm-ink);
     -unity-font-style: bold;
     margin-bottom: 18px;
 }
 
 .body {
-    font-size: 20px;
-    color: var(--ink);
+    font-size: var(--dm-size-body);
+    color: var(--dm-ink);
     white-space: normal;
     margin-bottom: 8px;
 }
 
 .hint {
-    font-size: 16px;
-    color: var(--muted);
+    font-size: var(--dm-size-small);
+    color: var(--dm-ink-soft);
     white-space: normal;
     margin-bottom: 8px;
 }
 
 .blink {
-    font-size: 24px;
-    color: var(--paper);
+    font-size: var(--dm-size-title);
+    color: var(--dm-label);
     -unity-text-align: middle-center;
+    white-space: normal;
 }
 
 .button {
-    font-size: 22px;
-    height: 48px;
+    font-size: var(--dm-size-lead);
+    min-height: 48px;
     min-width: 260px;
     margin: 6px 0;
 }
 
 .button--small {
-    font-size: 18px;
-    height: 36px;
+    font-size: var(--dm-size-small);
+    min-height: 36px;
     min-width: 120px;
-    margin: 0 4px;
+    margin: 2px 4px;
 }
 
 .row {
     flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
     align-items: center;
     justify-content: flex-end;
     margin-top: 16px;
 }
 
 .field {
-    font-size: 20px;
+    font-size: var(--dm-size-body);
     margin: 6px 0;
 }
 
 .field > Label {
-    min-width: 220px;
-    color: var(--ink);
+    min-width: var(--dm-size-field);
+    white-space: normal;
+    color: var(--dm-ink);
 }
 
 /* The number beside a slider: wide enough for "100". */
 .field .unity-base-slider__text-field {
-    width: 72px;
+    width: var(--dm-size-number);
 }
 
 .tabs {
     flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
     margin-bottom: 12px;
 }
 
 .tab--selected {
-    background-color: var(--accent);
-    color: var(--paper);
+    background-color: var(--dm-plum);
+    color: var(--dm-label);
 }
 
 .tab-page {
-    min-height: 360px;
+    height: 480px;
+    flex-shrink: 1;
 }
 
 .key-row {
@@ -129,16 +132,16 @@
 }
 
 .key-row > Label {
-    font-size: 18px;
-    color: var(--ink);
+    font-size: var(--dm-size-small);
+    color: var(--dm-ink);
 }
 
 .version {
     position: absolute;
     right: 16px;
     bottom: 12px;
-    font-size: 14px;
-    color: var(--muted);
+    font-size: var(--dm-size-small);
+    color: var(--dm-ink-soft);
 }
 
 /* Wardrobe: the panel sits on the right; the dressing room's figure stands left of centre. */
@@ -181,28 +184,57 @@
 }
 
 .outfit-label {
-    font-size: 22px;
-    color: var(--ink);
+    font-size: var(--dm-size-lead);
+    color: var(--dm-ink);
     -unity-font-style: bold;
-    width: 90px;
+    width: var(--dm-size-col);
 }
 
 .outfit-arrow {
-    min-width: 48px;
-    width: 48px;
-    height: 44px;
-    font-size: 24px;
+    min-width: var(--dm-size-arrow);
+    width: var(--dm-size-arrow);
+    min-height: 44px;
+    font-size: var(--dm-size-title);
     -unity-font-style: bold;
 }
 
 .outfit-value {
-    font-size: 22px;
-    color: var(--ink);
-    width: 220px;
+    font-size: var(--dm-size-lead);
+    color: var(--dm-ink);
+    width: var(--dm-size-wide);
     -unity-text-align: middle-center;
 }
 
 /* 일시정지: 왼쪽 메뉴, 오른쪽 방에 있는 사람 */
 .pause-panel { flex-direction: row; max-width: 1200px; min-width: 0; }
-.pause-menu { width: 380px; }
-.pause-people { width: 700px; margin-left: 36px; }
+.pause-panel .unity-scroll-view__content-container { flex-direction: row; }
+.pause-menu { width: 380px; flex-shrink: 0; }
+.pause-people { width: 700px; margin-left: 36px; flex-shrink: 1; }
+
+/* 로딩 화면의 말은 게임 이름보다 작게 */
+.loading-text { font-size: var(--dm-size-huge); }
+.loading-cancel { margin-top: 24px; }
+
+.key-list { flex-shrink: 1; }
+
+/* 설정 > 접근성: 지금 여백이 어디까지인지 */
+.safe-frame { border-width: 2px; border-color: var(--dm-label); }
+
+/* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
+
+.dm-compact .panel { padding: 14px 22px; max-width: 96%; max-height: 96%; }
+.dm-compact .panel--wide { width: 96%; }
+.dm-compact .title { font-size: var(--dm-size-huge); margin-bottom: 8px; }
+.dm-compact .heading { font-size: var(--dm-size-title); margin-bottom: 8px; }
+.dm-compact .button { font-size: var(--dm-size-body); min-height: 38px; margin: 3px 0; }
+.dm-compact .field { margin: 3px 0; }
+.dm-compact .row { margin-top: 8px; }
+.dm-compact .tabs { margin-bottom: 6px; }
+.dm-compact .outfit-screen { padding-right: 16px; }
+.dm-compact .outfit-panel { min-width: 0; }
+.dm-compact .outfit-row { margin: 1px 0; }
+.dm-compact .outfit-field { margin: 4px 10px; }
+/* 메뉴와 방에 있는 사람이 위아래로 놓이고, 넘치면 휠로 내린다. */
+.dm-compact .pause-panel .unity-scroll-view__content-container { flex-direction: column; }
+.dm-compact .pause-menu { width: auto; min-width: 460px; }
+.dm-compact .pause-people { width: 840px; margin-left: 0; margin-top: 12px; }

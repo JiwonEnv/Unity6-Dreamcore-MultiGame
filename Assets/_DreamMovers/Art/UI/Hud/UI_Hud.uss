@@ -1,13 +1,3 @@
-@import url("UI_Palette.uss");
-
-.hud {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-}
-
 .layer {
     position: absolute;
     left: 0;
@@ -27,7 +17,8 @@
 }
 
 .round {
-    width: 460px;
+    width: var(--dm-size-round);
+    max-width: 96%;
 }
 
 .task {
@@ -39,6 +30,7 @@
     color: var(--dm-ink);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    white-space: normal;
 }
 
 .task--done > .task-text {
@@ -88,7 +80,7 @@
     background-color: var(--dm-plum);
 }
 
-.escape-stitch {
+.escape-stitch, .dm-contrast .escape-stitch {
     --dm-stitch-color: rgb(255, 247, 230);
     padding: 8px 24px;
 }
@@ -98,6 +90,7 @@
     color: var(--dm-label);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    white-space: normal;
 }
 
 /* ---- 가격표 ---- */
@@ -177,6 +170,7 @@
     color: var(--dm-ink);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    white-space: normal;
 }
 
 .card-value {
@@ -197,12 +191,14 @@
 }
 
 .card-heavy {
+    white-space: normal;
     font-size: var(--dm-size-small);
     color: var(--dm-warn);
     -unity-text-align: middle-center;
 }
 
 .card-keys {
+    white-space: normal;
     font-size: var(--dm-size-small);
     color: var(--dm-ink-soft);
     -unity-text-align: middle-center;
@@ -222,6 +218,7 @@
 }
 
 .news-line {
+    white-space: normal;
     font-size: var(--dm-size-body);
     color: var(--dm-label);
     -unity-font-style: bold;
@@ -248,3 +245,20 @@
     border-radius: 6px;
     padding: 1px 10px;
 }
+
+/* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
+
+/* 할 일은 왼쪽 위로: 조준점 둘레를 비워 둔다. */
+.dm-compact .top { top: 12px; left: 16px; right: 60%; align-items: flex-start; }
+.dm-compact .round { width: var(--dm-size-round-compact); max-width: 100%; }
+.dm-compact .task-text { font-size: var(--dm-size-body); }
+.dm-compact .task { margin-bottom: 3px; }
+.dm-compact .bar { height: 5px; border-radius: 2px; }
+.dm-compact .escape-stitch { padding: 4px 12px; }
+.dm-compact .escape-text { font-size: var(--dm-size-lead); }
+.dm-compact .news { align-items: flex-start; }
+/* 할 일이 네 줄일 때도 주머니 칸 위에서 끝나게 한 줄로. */
+.dm-compact .news-line { font-size: var(--dm-size-small); white-space: nowrap; padding: 1px 10px; margin-bottom: 2px; }
+
+/* 보고 있는 물건은 오른쪽 가운데로: 조준점 아래 말, 주머니 칸과 겹치지 않는다. */
+.dm-compact .card-anchor, .dm-compact .card-anchor--held, .dm-compact .card-anchor--armed { left: 63%; right: 12px; top: 30%; align-items: flex-end; }

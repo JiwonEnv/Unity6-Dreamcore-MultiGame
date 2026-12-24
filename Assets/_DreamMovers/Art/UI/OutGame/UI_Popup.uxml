@@ -1,9 +1,11 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="popup-screen" class="screen screen--dim">
+    <ui:VisualElement name="popup-screen" class="dm-safe-inside screen screen--dim">
         <ui:VisualElement class="panel">
             <ui:Label name="popup-title" class="heading" />
-            <ui:Label name="popup-message" class="body" />
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
+                <ui:Label name="popup-message" class="body" />
+            </ui:ScrollView>
             <ui:VisualElement class="row">
                 <ui:Button name="popup-cancel" text="취소" class="button--small" />
                 <ui:Button name="popup-ok" text="확인" class="button--small" />

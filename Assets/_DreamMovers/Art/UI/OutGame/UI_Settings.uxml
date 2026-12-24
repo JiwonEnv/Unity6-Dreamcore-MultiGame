@@ -1,7 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="settings-screen" class="screen screen--dim">
-        <ui:VisualElement class="panel">
+    <ui:VisualElement name="settings-screen" class="dm-safe-inside screen screen--dim">
+        <ui:VisualElement name="safe-frame" class="dm-safe safe-frame" picking-mode="Ignore" />
+        <ui:VisualElement class="panel panel--wide">
             <ui:Label text="설정" class="heading" />
             <ui:VisualElement class="tabs">
                 <ui:Button name="tab-graphics" text="그래픽" class="button--small" />
@@ -12,49 +13,57 @@
                 <ui:Button name="tab-language" text="언어" class="button--small" />
             </ui:VisualElement>
 
-            <ui:VisualElement name="page-graphics" class="tab-page">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-graphics" class="tab-page">
                 <ui:DropdownField name="resolution" label="해상도" class="field" />
                 <ui:DropdownField name="window-mode" label="화면 모드" class="field" />
                 <ui:DropdownField name="quality" label="품질" class="field" />
                 <ui:Toggle name="vsync" label="수직 동기화" class="field" />
                 <ui:DropdownField name="frame-limit" label="프레임 제한" class="field" />
                 <ui:Toggle name="show-room-bar" label="화면 아래에 인원 표시" class="field" />
-            </ui:VisualElement>
+            </ui:ScrollView>
 
-            <ui:VisualElement name="page-audio" class="tab-page">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-audio" class="tab-page">
                 <ui:SliderInt name="master-volume" label="전체" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="music-volume" label="음악" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="effects-volume" label="효과음" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="voice-volume" label="보이스챗" low-value="0" high-value="100" show-input-field="true" class="field" />
-            </ui:VisualElement>
+            </ui:ScrollView>
 
             <ui:VisualElement name="page-controls" class="tab-page">
                 <ui:Slider name="sensitivity" label="마우스 감도" low-value="0.1" high-value="3" show-input-field="true" class="field" />
                 <ui:Toggle name="invert-y" label="마우스 Y축 반전" class="field" />
                 <ui:Label name="rebind-status" text="바꿀 키를 누르세요. Esc는 취소" class="hint" />
-                <ui:ScrollView name="bindings" style="max-height: 260px;" />
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" name="bindings" class="key-list" />
                 <ui:VisualElement class="row">
                     <ui:Button name="reset-bindings" text="키 기본값" class="button--small" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement name="page-voice" class="tab-page">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-voice" class="tab-page">
                 <ui:DropdownField name="voice-mode" label="마이크 켜기" class="field" />
                 <ui:SliderInt name="mic-volume" label="내 목소리 크기" low-value="0" high-value="200" show-input-field="true" class="field" />
                 <ui:Label text="말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다. 친구마다 소리 크기는 게임 중 Esc 화면에서 바꿉니다." class="hint" />
-            </ui:VisualElement>
+            </ui:ScrollView>
 
-            <ui:VisualElement name="page-accessibility" class="tab-page">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-accessibility" class="tab-page">
+                <ui:DropdownField name="ui-size" label="화면 크기 (UI)" class="field" />
+                <ui:DropdownField name="text-size" label="글자 크기" class="field" />
+                <ui:Label name="size-note" text="둘을 합쳐 200%까지 커집니다." class="hint" />
+                <ui:SliderInt name="screen-margin" label="화면 여백 (%)" low-value="0" high-value="10" show-input-field="true" class="field" />
+                <ui:Label text="가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다." class="hint" />
+                <ui:Toggle name="show-key-hints" label="조작 키 안내" class="field" />
+                <ui:Label text="끄면 물건을 보거나 들 때 나오는 키 설명을 숨깁니다. 문이나 게시판 앞의 안내는 그대로 나옵니다." class="hint" />
+                <ui:Toggle name="high-contrast" label="고대비" class="field" />
                 <ui:Slider name="collapse-intensity" label="화풍 전환 강도" low-value="0" high-value="1" show-input-field="true" class="field" />
                 <ui:Label text="꿈에서 실패했을 때 그림이 스케치로 바래는 정도. 0이면 색이 그대로 남습니다." class="hint" />
                 <ui:Toggle name="subtitles" label="자막" class="field" />
                 <ui:Label text="자막은 해당 연출이 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
-            </ui:VisualElement>
+            </ui:ScrollView>
 
-            <ui:VisualElement name="page-language" class="tab-page">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-language" class="tab-page">
                 <ui:DropdownField name="language" label="언어" class="field" />
                 <ui:Label text="번역이 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
-            </ui:VisualElement>
+            </ui:ScrollView>
 
             <ui:VisualElement class="row">
                 <ui:Button name="defaults" text="기본값으로" class="button--small" />

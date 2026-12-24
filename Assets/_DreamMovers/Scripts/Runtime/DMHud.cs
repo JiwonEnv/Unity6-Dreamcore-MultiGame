@@ -126,7 +126,7 @@ namespace DreamMovers
             DrawRoundInfo();
             if (Time.time < messageUntil)
             {
-                pen.Text(message, new Vector2(Screen.width * 0.5f, Screen.height * 0.7f), DMHudPen.Warning, 16);
+                pen.Text(message, new Vector2(Screen.width * 0.5f, DMHudPen.Above(0.74f, 200f)), DMHudPen.Warning, 16);
             }
         }
 
@@ -161,7 +161,7 @@ namespace DreamMovers
                     break;
                 case DMRoundState.Aborted:
                     pen.Text("꿈을 만들지 못했습니다", new Vector2(centerX, y), DMHudPen.Warning, 36);
-                    pen.Text(GoingBack, new Vector2(centerX, y + 44f), DMHudPen.Paper, 18);
+                    pen.Text(GoingBack, new Vector2(centerX, y + DMHudPen.Px(44f)), DMHudPen.Paper, 18);
                     break;
                 case DMRoundState.Success:
                 case DMRoundState.Failed:
@@ -171,7 +171,7 @@ namespace DreamMovers
                     }
                     bool won = state.RoundState == DMRoundState.Success;
                     pen.Text(won ? "수거 성공!" : "수거 실패...", new Vector2(centerX, y), won ? DMHudPen.Good : DMHudPen.Warning, 48);
-                    pen.Text(GoingBack, new Vector2(centerX, y + 50f), DMHudPen.Paper, 18);
+                    pen.Text(GoingBack, new Vector2(centerX, y + DMHudPen.Px(50f)), DMHudPen.Paper, 18);
                     break;
             }
         }
@@ -182,16 +182,16 @@ namespace DreamMovers
         void DrawTasks(DMGameState state, float centerX)
         {
             // One line per task.
-            float lineY = 40f;
+            float lineY = DMHudPen.FromTop(40f);
             for (int i = 0; i < state.Objectives.Count; i++)
             {
                 DMObjectiveProgress objective = state.Objectives[i];
                 pen.Text(objective.Label, new Vector2(centerX, lineY), objective.IsComplete ? DMHudPen.Good : DMHudPen.Paper, 22);
-                lineY += 32f;
+                lineY += DMHudPen.Px(32f);
             }
             if (state.Objectives.Count == 0)
             {
-                lineY += 32f;
+                lineY += DMHudPen.Px(32f);
             }
             if (state.BrokenValue > 0)
             {
@@ -226,7 +226,7 @@ namespace DreamMovers
             {
                 return;
             }
-            pen.Text("·", center, DMHudPen.Paper, 20);
+            pen.Text("·", center, DMHudPen.Paper, 20, false);
             if (DMHudView.IsShowing)
             {
                 return;
@@ -243,20 +243,20 @@ namespace DreamMovers
             }
             if (valuable is DMCottonBall)
             {
-                pen.Text($"{valuable.DisplayName}  ·  탈출 지점에 놓으면 부활", center + new Vector2(0f, 40f), DMHudPen.Good, 16);
+                pen.Text($"{valuable.DisplayName}  ·  탈출 지점에 놓으면 부활", center + new Vector2(0f, DMHudPen.Px(40f)), DMHudPen.Good, 16);
                 return;
             }
             if (!valuable.ShowsPrice)
             {
-                pen.Text(valuable.DisplayName, center + new Vector2(0f, 40f), DMHudPen.Paper, 16);
+                pen.Text(valuable.DisplayName, center + new Vector2(0f, DMHudPen.Px(40f)), DMHudPen.Paper, 16);
                 return;
             }
-            pen.Text($"{valuable.DisplayName}  ·  {valuable.CurrentValue:N0}  ·  " + (valuable.IsSturdy ? "깨지지 않는다" : $"금 {valuable.Cracks}/{valuable.MaxCracks}"), center + new Vector2(0f, 40f), DMHudPen.Paper, 16);
+            pen.Text($"{valuable.DisplayName}  ·  {valuable.CurrentValue:N0}  ·  " + (valuable.IsSturdy ? "깨지지 않는다" : $"금 {valuable.Cracks}/{valuable.MaxCracks}"), center + new Vector2(0f, DMHudPen.Px(40f)), DMHudPen.Paper, 16);
             // Tell players up front that one of them cannot lift it alone.
             int needed = valuable.PeopleNeeded(grab.MaxLiftKg);
             if (needed > 1)
             {
-                pen.Text($"무거움: {needed}명 필요 (지금 {valuable.NumHolders}명)", center + new Vector2(0f, 64f), DMHudPen.Warning, 14);
+                pen.Text($"무거움: {needed}명 필요 (지금 {valuable.NumHolders}명)", center + new Vector2(0f, DMHudPen.Px(64f)), DMHudPen.Warning, 14);
             }
         }
 
@@ -266,9 +266,9 @@ namespace DreamMovers
             {
                 return;
             }
-            Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.3f);
+            Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * (DMScreenScale.IsCompact ? 0.56f : 0.3f));
             pen.Text("솜이 터져버렸다!", center, DMHudPen.Warning, 36);
-            pen.Text("동료가 솜뭉치를 탈출 지점에 놓아주면 다시 일어납니다", center + new Vector2(0f, 44f), DMHudPen.Paper, 16);
+            pen.Text("동료가 솜뭉치를 탈출 지점에 놓아주면 다시 일어납니다", center + new Vector2(0f, DMHudPen.Px(44f)), DMHudPen.Paper, 16);
         }
 
         void DrawHidingPrompt()
@@ -278,7 +278,7 @@ namespace DreamMovers
             {
                 return;
             }
-            Vector2 position = new Vector2(Screen.width * 0.5f, Screen.height * 0.62f);
+            Vector2 position = new Vector2(Screen.width * 0.5f, DMHudPen.Above(0.62f, 230f));
             if (doll.IsHiding)
             {
                 pen.Text($"서랍장 안에 숨어 있다  ·  {DMHudPen.InteractKey}: 나오기", position, DMHudPen.Paper, 18);

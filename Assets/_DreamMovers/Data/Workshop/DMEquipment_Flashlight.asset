@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_Flashlight
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uC190\uC804\uB4F1"
+  icon: {fileID: 2800000, guid: 1c5febf5ff7b48a386ec7c239f517887, type: 3}
   description: "\uC5B4\uB450\uC6B4 \uBC29\uC744 \uBE44\uCD98\uB2E4. \uCF1C\uBA74
     \uC9D1\uC0AC \uB208\uC5D0 \uB354 \uC798 \uB748\uB2E4."
   forSale: 1
