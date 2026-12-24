@@ -24,7 +24,7 @@ namespace DreamMovers.Editor
             return view;
         }
 
-        /// <summary>Who is speaking, the connection notice and the names over heads, over the HUD and under the menus.</summary>
+        /// <summary>Who is speaking, the connection notice and the names over heads: under the HUD, so a name never covers its numbers.</summary>
         public static void AddFriendsTo(Transform parent)
         {
             var ui = new GameObject("FriendsUI");
@@ -32,12 +32,12 @@ namespace DreamMovers.Editor
             var document = ui.AddComponent<UIDocument>();
             document.panelSettings = OutGameUIBuilder.PanelSettings();
             document.visualTreeAsset = Layout("UI_Friends.uxml");
-            document.sortingOrder = -5f;
+            document.sortingOrder = -12f;
             ui.AddComponent<DMFriendsHud>();
             ui.AddComponent<DMNameTags>();
         }
 
-        /// <summary>What this player took along, over the HUD like the friends' corner.</summary>
+        /// <summary>What this player took along, over the HUD.</summary>
         public static void AddEquipmentTo(Transform parent)
         {
             var ui = new GameObject("EquipmentUI");

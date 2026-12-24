@@ -117,7 +117,7 @@ MonoBehaviour:
   m_PanelSettings: {fileID: 11400000, guid: 436a3b9555d8a9e4b84ff8d4d103b01d, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: deafc5b7ff98dbe4b860829691c9fed6, type: 3}
-  m_SortingOrder: -5
+  m_SortingOrder: -12
   m_Position: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
