@@ -214,7 +214,7 @@ namespace DreamMovers
                     break;
                 case DMRoundState.Aborted:
                     Text("꿈을 만들지 못했습니다", new Vector2(centerX, y), Warning, 36);
-                    Text("잠시 후 대기실로 돌아갑니다", new Vector2(centerX, y + 44f), Paper, 18);
+                    Text(GoingBack, new Vector2(centerX, y + 44f), Paper, 18);
                     break;
                 case DMRoundState.Success:
                 case DMRoundState.Failed:
@@ -224,10 +224,13 @@ namespace DreamMovers
                     }
                     bool won = state.RoundState == DMRoundState.Success;
                     Text(won ? "수거 성공!" : "꿈이 깨버렸다...", new Vector2(centerX, y), won ? Good : Warning, 48);
-                    Text("잠시 후 대기실로 돌아갑니다", new Vector2(centerX, y + 50f), Paper, 18);
+                    Text(GoingBack, new Vector2(centerX, y + 50f), Paper, 18);
                     break;
             }
         }
+
+        /// <summary>Where everyone goes after the dream (<see cref="DMRoomFlow.LeaveDream"/>).</summary>
+        static string GoingBack => DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen ? "잠시 후 공방으로 돌아갑니다" : "잠시 후 대기실로 돌아갑니다";
 
         void DrawTasksAndTimer(DMGameState state, float centerX)
         {

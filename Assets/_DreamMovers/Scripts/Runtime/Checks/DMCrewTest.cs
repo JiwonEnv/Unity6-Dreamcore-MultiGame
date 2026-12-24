@@ -1,0 +1,351 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using ProcLevelGen;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// -dmcrew=N on one host (-dmhost) and N - 1 clients (-dmclient), dev builds and the editor only: a full room plays one
+    /// dream to the end. Everyone walks about with the monsters awake; one is caught and brought back; one is sent away
+    /// while holding an antique; the rest deliver until the way out opens, and only when all of them stand there the round
+    /// is won and they go back to the workshop. Every side logs "[DMCrew] PASS/FAIL" lines and its frame times, then
+    /// quits (exit code 1 on any failure). -dmnetshots=FOLDER on a side with a window: pictures of the crew.
+    /// </summary>
+    public class DMCrewTest : MonoBehaviour
+    {
+        const float WalkSeconds = 40f;
+
+        int crew;
+        int failures;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void StartIfAsked()
+        {
+            if (DMArgs.TryGet("dmcrew=", out string text) && int.TryParse(text, out int size) && size >= 3)
+            {
+                // Never the player's own settings or save.
+                DMSettings.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, $"settings_crew_{System.Guid.NewGuid():N}.json");
+                DMSettings.Reload();
+                Application.runInBackground = true;
+                var test = new GameObject("DM Crew Test").AddComponent<DMCrewTest>();
+                test.crew = size;
+                DontDestroyOnLoad(test.gameObject);
+            }
+        }
+
+        static NetworkManager Net => NetworkManager.Singleton;
+        static DMGameState State => DMGameState.Instance;
+        static bool IsPlaying => State != null && State.RoundState == DMRoundState.Playing;
+        static bool InOpenWorkshop => DMRoomFlow.InWorkshop && DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen && DMDoll.Local != null;
+
+        void Check(bool passed, string name, string detail = "")
+        {
+            failures += passed ? 0 : 1;
+            Debug.Log($"[DMCrew] {(passed ? "PASS" : "FAIL")} {name}{(string.IsNullOrEmpty(detail) ? "" : ": " + detail)}");
+        }
+
+        /// <summary>Waits for it, then checks it.</summary>
+        IEnumerator Expect(System.Func<bool> condition, float seconds, string name, System.Func<string> detail = null)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (!condition() && Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+            }
+            Check(condition(), name, detail?.Invoke());
+        }
+
+        IEnumerator Start()
+        {
+            yield return new WaitUntil(() => Net != null && Net.IsListening);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
+            bool host = Net.IsServer;
+            yield return Gather(host);
+            if (failures == 0)
+            {
+                yield return WalkAbout();
+                yield return host ? PlayHost() : PlayClient();
+            }
+            if (host && Net != null)
+            {
+                DMSession.Leave();
+                yield return Expect(() => !DMSession.IsClosing && Net == null, 10f, "host_closed_room");
+            }
+            Debug.Log($"[DMCrew] {(failures == 0 ? "ALL PASSED" : "FAILED")}, {failures} failure(s)");
+            yield return new WaitForSeconds(1f);
+            Application.Quit(failures == 0 ? 0 : 1);
+        }
+
+        /// <summary>Steps back and looks at the friends, all of them in the picture.</summary>
+        static IEnumerator Shoot(string name)
+        {
+            List<Vector3> friends = DMDoll.All.Where(d => !d.IsOwner).Select(d => d.transform.position).ToList();
+            if (!DMArgs.TryGet("dmnetshots=", out string folder) || DMDoll.Local == null || friends.Count == 0)
+            {
+                yield break;
+            }
+            System.IO.Directory.CreateDirectory(folder);
+            Vector3 to = friends.Aggregate((a, b) => a + b) / friends.Count - DMDoll.Local.transform.position;
+            DMDoll.Local.OwnerTeleport(DMDoll.Local.transform.position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            DMDoll.Local.OwnerSetPitch(5f);
+            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, name + ".png"));
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        /// <summary>Waiting room, workshop, dream: everyone sees everyone in each.</summary>
+        IEnumerator Gather(bool host)
+        {
+            yield return Expect(() => DMRoomFlow.InWaitingRoom && DMDoll.Local != null && DMDoll.All.Count == crew && State.Players.Count == crew, 90f, "everyone_in_waiting_room",
+                () => $"{DMDoll.All.Count} dolls, {(State != null ? State.Players.Count : 0)} players");
+            if (host)
+            {
+                yield return Expect(() => DMWaitingRoom.Instance.CanStart, 20f, "host_can_start");
+                yield return new WaitForSeconds(2f);
+                yield return Shoot("01_waiting_room");
+                Check(DMRoomFlow.EnterWorkshop(), "host_opens_workshop");
+            }
+            yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew, 60f, "everyone_in_workshop", () => $"{DMDoll.All.Count} dolls");
+            if (host)
+            {
+                yield return Expect(() => DMWaitingRoom.Instance.CanStart, 20f, "host_can_depart");
+                yield return new WaitForSeconds(2f);
+                yield return Shoot("02_workshop");
+                DMWorkshop.Instance.DebugBook.Save.offers[0].quest = "DMQuest_QuietManor";
+                DMWorkshop.Instance.DebugCommit();
+                Check(DMWorkshop.Instance.Depart(0), "host_departs");
+            }
+            yield return Expect(() => IsPlaying && DMLevelSync.Ready && DMDoll.Local != null && DMDoll.All.Count == crew, 120f, "everyone_in_dream", () => $"{DMDoll.All.Count} dolls");
+            if (!host || failures > 0)
+            {
+                yield break;
+            }
+            DMGameMode.Instance.IgnoreAllDown = true;
+            yield return Shoot("03_dream");
+            Debug.Log($"[DMCrew] carry target for {crew}: {Target} of {DMGameMode.Instance.MapValue}");
+        }
+
+        static int Target => State.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry) ? carry.Target : 0;
+
+        /// <summary>Everyone walks, runs, jumps and turns for a while, with the monsters after them.</summary>
+        IEnumerator WalkAbout()
+        {
+            Debug.Log($"[DMCrew] layout {FindAnyObjectByType<PLGGenerator>().LayoutHash:x8}");
+            Dictionary<ulong, Vector3> from = DMDoll.All.ToDictionary(d => d.OwnerClientId, d => d.transform.position);
+            var farthest = new Dictionary<ulong, float>();
+            var random = new System.Random((int)Net.LocalClientId * 7919 + 17);
+            using (var stats = new DMFrameStats())
+            {
+                float until = Time.time + WalkSeconds;
+                float turnAt = 0f;
+                float turn = 0f;
+                bool sprint = false;
+                while (Time.time < until)
+                {
+                    if (Time.time >= turnAt)
+                    {
+                        turnAt = Time.time + 1f + (float)random.NextDouble() * 1.5f;
+                        turn = (float)random.NextDouble() * 240f - 120f;
+                        sprint = random.Next(3) == 0;
+                    }
+                    if (DMDoll.Local != null)
+                    {
+                        DMDoll.Local.ScriptedInput = new DMDollInput { Move = Vector2.up, Look = new Vector2(turn * Time.deltaTime, 0f), Sprint = sprint, Jump = random.Next(200) == 0 };
+                    }
+                    foreach (DMDoll doll in DMDoll.All)
+                    {
+                        if (from.TryGetValue(doll.OwnerClientId, out Vector3 start))
+                        {
+                            farthest.TryGetValue(doll.OwnerClientId, out float so);
+                            farthest[doll.OwnerClientId] = Mathf.Max(so, Vector3.Distance(start, doll.transform.position));
+                        }
+                    }
+                    yield return null;
+                    stats.Sample();
+                }
+                Debug.Log($"[DMCrew] frames: {stats}");
+            }
+            if (DMDoll.Local != null)
+            {
+                DMDoll.Local.ScriptedInput = new DMDollInput();
+            }
+            Check(farthest.Count == crew && farthest.Values.All(m => m > 1f), "sees_everyone_move", string.Join(", ", farthest.Select(f => $"{f.Key}: {f.Value:0.0} m")));
+            Check(IsPlaying, "round_still_runs");
+        }
+
+        // ---- Host ----
+
+        IEnumerator PlayHost()
+        {
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+            // The others stop walking a moment later; whoever the monsters got is brought back first.
+            yield return new WaitForSeconds(3f);
+            Debug.Log($"[DMCrew] caught while walking: {DMCottonBall.Balls.Count}");
+            yield return BringBack();
+            yield return Expect(() => DMDoll.All.Count == crew, 10f, "everyone_up", () => $"{DMDoll.All.Count} dolls");
+            if (failures > 0)
+            {
+                yield break;
+            }
+
+            ulong[] friends = Net.ConnectedClientsIds.Where(id => id != NetworkManager.ServerClientId).ToArray();
+            ulong victim = friends[friends.Length - 1];
+            int target = Target;
+            DMDoll.ForClient(victim).Down();
+            yield return Expect(() => DMCottonBall.ForClient(victim) != null && DMDoll.All.Count == crew - 1, 5f, "caught_friend_is_a_cotton_ball");
+            yield return new WaitForSeconds(3f);
+            Check(IsPlaying && Target == target, "caught_friend_still_counts", $"target {Target}");
+            yield return BringBack();
+            yield return Expect(() => DMDoll.ForClient(victim) != null && DMCottonBall.Balls.Count == 0, 10f, "caught_friend_is_back");
+
+            yield return SendAwayHolding(friends[0], target);
+            // Whoever was brought back still stands where they leave: with everyone there it would be over at once.
+            StepAway();
+            yield return new WaitForSeconds(1f);
+            yield return Deliver();
+            if (failures == 0)
+            {
+                yield return LeaveTogether();
+            }
+            if (failures > 0)
+            {
+                yield break;
+            }
+
+            yield return Expect(() => InOpenWorkshop && DMWaitingRoom.Instance.CanStart && DMDoll.All.Count == crew - 1, 60f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
+            yield return new WaitForSeconds(3f);
+        }
+
+        /// <summary>Every cotton ball onto the music box.</summary>
+        IEnumerator BringBack()
+        {
+            foreach (DMCottonBall ball in DMCottonBall.Balls.ToList())
+            {
+                Put(ball, DMExtractionZone.Instance.transform.position);
+                yield return new WaitForSeconds(1f);
+            }
+        }
+
+        static void Put(DMValuable item, Vector3 place)
+        {
+            item.Body.linearVelocity = Vector3.zero;
+            item.Body.angularVelocity = Vector3.zero;
+            item.Body.position = place;
+            item.transform.position = place;
+            Physics.SyncTransforms();
+        }
+
+        IEnumerator SendAwayHolding(ulong leaver, int targetBefore)
+        {
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            DMDoll doll = DMDoll.ForClient(leaver);
+            doll.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), hall.eulerAngles.y);
+            DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.MassKg <= 5f).OrderBy(v => v.CurrentValue).First();
+            Put(item, hall.TransformPoint(new Vector3(0f, 0.8f, 1.6f)));
+            yield return new WaitForSeconds(1f);
+            Check(doll.Grab.ServerGrab(item, item.GetComponentInChildren<Collider>().ClosestPoint(doll.EyePosition)) && item.NumHolders == 1, "friend_holds_an_antique", item.DisplayName);
+            yield return new WaitForSeconds(1f);
+            Check(DMDoorkeeper.Kick(leaver), "friend_is_sent_away");
+            yield return Expect(() => DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 10f, "friend_is_gone", () => $"{DMDoll.All.Count} dolls, {State.Players.Count} players");
+            yield return new WaitForSeconds(1f);
+            Check(item != null && item.IsSpawned && item.NumHolders == 0, "antique_is_let_go");
+            Check(DMCottonBall.ForClient(leaver) == null, "nothing_left_of_the_friend");
+            Check(Target < targetBefore, "target_falls_with_one_less", $"{targetBefore} -> {Target}");
+        }
+
+        IEnumerator Deliver()
+        {
+            int delivered = 0;
+            while (IsPlaying && !State.EscapeOpen)
+            {
+                DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && !v.IsExtracted).OrderByDescending(v => v.CurrentValue).FirstOrDefault();
+                if (item == null)
+                {
+                    break;
+                }
+                int before = State.CollectedValue;
+                Put(item, DMExtractionZone.Instance.transform.position);
+                float until = Time.time + 3f;
+                while (State.CollectedValue == before && Time.time < until)
+                {
+                    yield return null;
+                }
+                delivered++;
+                yield return new WaitForSeconds(0.6f);
+            }
+            Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, {State.CollectedValue} of {Target}, {State.RemainingSeconds:0} s left");
+        }
+
+        /// <summary>Everyone out of the way out, into the hall.</summary>
+        static void StepAway()
+        {
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            int spot = 0;
+            foreach (DMDoll doll in DMDoll.All.ToList())
+            {
+                doll.ServerTeleport(hall.TransformPoint(new Vector3(-1.2f + 1.2f * spot++, 0.05f, 2.5f)), hall.eulerAngles.y);
+            }
+        }
+
+        IEnumerator LeaveTogether()
+        {
+            Vector3 middle = DMEscapePoint.Instance.transform.position - Vector3.up * 0.9f;
+            yield return Expect(() => State.EscapeNeeded == crew - 1 && State.EscapeInside == 0, 5f, "waits_for_all_of_them", () => $"{State.EscapeInside} of {State.EscapeNeeded}");
+            // The host's own doll last: it takes the pictures.
+            List<DMDoll> dolls = DMDoll.All.OrderBy(d => d.IsOwner).ToList();
+            for (int i = 0; i < dolls.Count; i++)
+            {
+                dolls[i].ServerTeleport(middle + new Vector3(-0.8f + 0.8f * i, 0f, 0f), 0f);
+                if (i < dolls.Count - 1)
+                {
+                    int inside = i + 1;
+                    yield return Expect(() => State.EscapeInside == inside, 5f, "counts_" + inside, () => $"{State.EscapeInside} of {State.EscapeNeeded}");
+                    yield return new WaitForSeconds(1.5f);
+                    Check(IsPlaying, "round_waits_with_" + inside);
+                    if (inside == dolls.Count - 1)
+                    {
+                        yield return Shoot("04_last_one_out");
+                    }
+                }
+            }
+            yield return Expect(() => State.RoundState == DMRoundState.Success, 5f, "leaving_together_wins", () => State.RoundState.ToString());
+        }
+
+        // ---- Clients ----
+
+        IEnumerator PlayClient()
+        {
+            // Sent away, or part of the crew to the end: each hears what fits.
+            bool won = false;
+            bool openSeen = false;
+            float until = Time.realtimeSinceStartup + 180f;
+            while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
+            {
+                won |= State != null && State.RoundState == DMRoundState.Success;
+                openSeen |= State != null && State.EscapeOpen;
+                if (won && InOpenWorkshop)
+                {
+                    break;
+                }
+                yield return null;
+            }
+            if (DMSession.LastLeaveReason != null)
+            {
+                Check(DMSession.LastLeaveReason == DMConnectionMessages.Kicked, "told_it_was_sent_away", DMSession.LastLeaveReason);
+                yield break;
+            }
+            Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");
+            yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
+            Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
+            yield return Expect(() => DMSession.LastLeaveReason != null, 30f, "told_the_room_closed", () => DMSession.LastLeaveReason);
+        }
+    }
+}

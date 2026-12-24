@@ -16,6 +16,7 @@ namespace DreamMovers.Editor
         [MenuItem("Dream Movers/Build Windows Player")]
         public static void BuildWindows()
         {
+            GlyphListBuilder.Build();
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, WorkshopSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath },
