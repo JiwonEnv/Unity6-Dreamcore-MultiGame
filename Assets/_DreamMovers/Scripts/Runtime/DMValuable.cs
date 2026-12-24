@@ -247,14 +247,14 @@ namespace DreamMovers
         }
 
         /// <summary>Server: called by grabs as players start and stop holding this.</summary>
-        public void AddHolder()
+        public virtual void AddHolder()
         {
             numHolders.Value++;
             body.angularDamping = HeldAngularDamping;
             body.WakeUp();
         }
 
-        public void RemoveHolder()
+        public virtual void RemoveHolder()
         {
             numHolders.Value = Mathf.Max(0, numHolders.Value - 1);
             if (numHolders.Value == 0)

@@ -121,6 +121,9 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>What it holds, when that is something that stays in the hand; else null.</summary>
+        public IDMHandTool HeldTool => HeldValuable as IDMHandTool;
+
         // ---- Owner input ----
 
         public void TryGrab()
@@ -133,7 +136,18 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>The button came up: whatever hangs on the thread is let go. A tool stays in the hand.</summary>
         public void Release() => ReleaseRpc();
+
+        /// <summary>The button went down with a tool in the hand.</summary>
+        public void UseTool()
+        {
+            HeldTool?.OwnerUse();
+            UseToolRpc(AimDirection);
+        }
+
+        /// <summary>Lay down what is in the hand.</summary>
+        public void PutDown() => PutDownRpc();
 
         public void AdjustHoldDistance(float direction)
         {
@@ -189,7 +203,20 @@ namespace DreamMovers
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void ReleaseRpc() => ServerDropHeld();
+        void ReleaseRpc()
+        {
+            // Decided here: right after a tool is taken the owner does not see it in the hand yet.
+            if (!(serverHeld is IDMHandTool))
+            {
+                ServerDropHeld();
+            }
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void PutDownRpc() => ServerDropHeld();
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void UseToolRpc(Vector3 aim) => ServerUseTool(aim);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void SetHoldDistanceRpc(float distance) => holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
@@ -209,6 +236,11 @@ namespace DreamMovers
             if (doll.IsHiding || doll.IsDowned)
             {
                 Debug.Log($"[DreamMovers] {name}: grab rejected, the doll is hiding or down");
+                return false;
+            }
+            if (target is IDMHandTool && target.NumHolders > 0)
+            {
+                // Somebody's hand is on it.
                 return false;
             }
             // The client traced against a slightly older world; allow some slack but no grabbing across the map.
@@ -246,6 +278,16 @@ namespace DreamMovers
             orienting = false;
             target.AddHolder();
             return true;
+        }
+
+        /// <summary>Server: use the tool in the hand that way.</summary>
+        public void ServerUseTool(Vector3 aim)
+        {
+            float length = aim.magnitude;
+            if (IsServer && HeldValuable is IDMHandTool tool && !doll.IsDowned && !doll.IsHiding && float.IsFinite(length) && length > 0.01f)
+            {
+                tool.ServerUse(doll, aim / length);
+            }
         }
 
         /// <summary>Server: tests set the hold distance directly.</summary>
@@ -315,7 +357,11 @@ namespace DreamMovers
                 held.Value = default;
                 return;
             }
-            ApplyForce();
+            if (!(serverHeld is IDMHandTool))
+            {
+                // A tool is in the hand, not on the thread.
+                ApplyForce();
+            }
         }
 
         void ApplyForce()
@@ -384,7 +430,7 @@ namespace DreamMovers
                 SendRotation();
             }
             DMValuable item = HeldValuable;
-            if (item == null)
+            if (item == null || item is IDMHandTool)
             {
                 pendingRotation = Vector2.zero;
                 thread.enabled = false;

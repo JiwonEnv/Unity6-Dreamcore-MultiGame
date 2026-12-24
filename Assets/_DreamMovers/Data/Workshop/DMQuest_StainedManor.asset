@@ -18,24 +18,25 @@ MonoBehaviour:
   difficulty: 2
   roundSeconds: 780
   objectives:
-    kindCount: {x: 2, y: 4}
+    kindCount: {x: 2, y: 3}
     carry:
-      weight: 1
+      weight: 2
       always: 0
       kinds: {x: 1, y: 2}
       pieces: {x: 1, y: 1}
       piecesPerExtraPlayer: 0.34
       massKg: {x: 0, y: 20}
     clean:
-      weight: 1
+      weight: 3
       always: 1
       percent: {x: 75, y: 95}
     purify:
       weight: 0
       always: 0
     defeat:
-      weight: 0
+      weight: 1
       always: 0
+      monsters: {x: 1, y: 1}
   valuables: {fileID: 11400000, guid: 50cabe5a390eb5241b299e09e920c9b1, type: 2}
   butler: 1
   bellHorse: 1

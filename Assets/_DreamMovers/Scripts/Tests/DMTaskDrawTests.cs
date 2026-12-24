@@ -43,7 +43,7 @@ namespace DreamMovers.Tests
                         Assert.IsTrue(tasks.All(task => task.AmountFor(players) >= 1), what);
                         Assert.LessOrEqual(carry.Sum(task => task.AmountFor(players)), Spots, what);
                     }
-                    Assert.IsTrue(carry.Sum(task => task.AmountFor(4)) > carry.Sum(task => task.AmountFor(1)), "more hands, more to do: " + what);
+                    Assert.IsTrue(carry.Count == 0 || carry.Sum(task => task.AmountFor(4)) > carry.Sum(task => task.AmountFor(1)), "more hands, more to do: " + what);
                 }
             }
         }

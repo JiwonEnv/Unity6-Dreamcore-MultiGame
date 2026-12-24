@@ -32,6 +32,8 @@ namespace DreamMovers.Editor
         public const string StainFieldPath = Folder + "/StainField.prefab";
         public const string CartPath = Folder + "/Cart.prefab";
         public const string DecoyPath = Folder + "/Decoy.prefab";
+        public const string KnittingNeedlePath = Folder + "/KnittingNeedle.prefab";
+        public const string SlingshotPath = Folder + "/Slingshot.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
         [MenuItem("Dream Movers/Build Gameplay Prefabs")]
@@ -45,6 +47,8 @@ namespace DreamMovers.Editor
             GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
             GameObject cart = GetOrMake(CartPath, MakeCart);
             GameObject decoy = GetOrMake(DecoyPath, MakeDecoy);
+            GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeWeapon("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
+            GameObject slingshot = GetOrMake(SlingshotPath, () => MakeWeapon("Slingshot", GameDataBuilder.Slingshot()));
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
@@ -54,13 +58,15 @@ namespace DreamMovers.Editor
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                WithPart<DMMonsterSounds>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()),
+                WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()), GameDataBuilder.ButlerHealth()),
                     s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)),
-                WithPart<DMMonsterSounds>(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse()),
+                WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse()), GameDataBuilder.BellHorseHealth()),
                     s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f, DMMonsterState.Charge, DMSoundCue.HorseRear)),
                 bucket,
                 cart,
                 decoy,
+                needle,
+                slingshot,
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -259,6 +265,14 @@ namespace DreamMovers.Editor
             return root;
         }
 
+        static GameObject MakeWeapon(string name, DMWeaponData data)
+        {
+            var root = new GameObject(name);
+            ValuableParts.AddCarryBase(root);
+            Reference(root.AddComponent<DMWeapon>(), "data", data);
+            return root;
+        }
+
         static GameObject MakeDecoy()
         {
             var root = new GameObject("Decoy");
@@ -330,6 +344,10 @@ namespace DreamMovers.Editor
             }
             return prefab;
         }
+
+        /// <summary>It can be driven off, and shows when it is hurt.</summary>
+        static GameObject WithHealth(GameObject prefab, DMHealthSettings settings) =>
+            WithPart<DMMonsterHurtLook>(WithPart<DMMonsterHealth>(prefab, h => Reference(h, "settings", settings)));
 
         static GameObject MakeMonster<T>(string name) where T : DMMonster
         {

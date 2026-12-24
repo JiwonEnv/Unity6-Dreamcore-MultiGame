@@ -231,6 +231,15 @@ namespace DreamMovers
         /// <summary>Tests: drop whatever it was doing and patrol (server).</summary>
         public void ServerResumePatrol() => ResumePatrol();
 
+        /// <summary>Someone is over there: go and look, unless it is after someone already.</summary>
+        protected override void OnHurt(Vector3 from)
+        {
+            if (State != DMMonsterState.Chase)
+            {
+                BeginSearch(ReachablePoint(from), Vector3.zero, false);
+            }
+        }
+
         void Inspect(DMHidingSpot spot, DMDoll doll)
         {
             chaseStallSince = 0f;

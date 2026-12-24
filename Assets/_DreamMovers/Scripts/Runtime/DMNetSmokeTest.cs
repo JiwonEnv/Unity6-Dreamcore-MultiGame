@@ -214,15 +214,14 @@ namespace DreamMovers
                 yield break;
             }
             Debug.Log($"[DMNetTest] host layout seed {DMGameMode.Instance.Generator.Seed} hash {DMGameMode.Instance.Generator.LayoutHash:x8}");
-            state.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
-            Check(carry.Target > 0 && state.Objectives.Count >= 2, "quest_sets_tasks", $"{state.Objectives.Count} tasks, first {carry.Label}");
+            Check(state.Objectives.Count >= 2 && state.Objectives[0].Target > 0, "quest_sets_tasks", $"{state.Objectives.Count} tasks, first {state.Objectives[0].Label}");
             foreach (DMMonster monster in DMMonster.All)
             {
                 monster.ThinkPaused = true;
             }
 
             // The heaviest one-piece job: needs two holders (more than 20 kg).
-            heavy = DMValuable.All.Where(v => !(v is DMCottonBall) && !(v is DMMop) && v.MassKg > 20f).OrderBy(v => v.MassKg).First();
+            heavy = DMValuable.All.Where(v => !(v is DMCottonBall) && v.CanExtract && v.MassKg > 20f).OrderBy(v => v.MassKg).First();
             Transform origin = DMGameMode.Instance.Generator.transform;
             Vector3 itemAt = origin.TransformPoint(new Vector3(0f, heavy.Size.y * 0.5f + 0.02f, 2f));
             heavy.Body.linearVelocity = Vector3.zero;
@@ -347,7 +346,7 @@ namespace DreamMovers
             var generator = FindAnyObjectByType<ProcLevelGen.PLGGenerator>();
             Debug.Log($"[DMNetTest] client layout seed {generator.Seed} hash {generator.LayoutHash:x8}");
             Check(generator.IsGenerated && generator.Seed == DMGameState.Instance.LevelSeed, "client_built_server_seed", $"seed {generator.Seed}");
-            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && !(v is DMMop));
+            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && v.CanExtract);
             Check(antiques == 15, "client_sees_antiques", $"{antiques}");
             Check(DMHidingSpot.All.Count > 0 && DMMonster.All.Count == 2, "client_sees_wardrobes_and_monsters", $"{DMHidingSpot.All.Count} wardrobes, {DMMonster.All.Count} monsters");
             if (DMDoll.Local == null)

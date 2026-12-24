@@ -12,7 +12,9 @@
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
 | `Rules` | 꿈의 뒤척임, 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
-| `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소 (정화와 퇴치는 자리만) | `DMObjectiveSet` |
+| `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
+| `Weapons` | 손에 드는 무기와 숫자, 맞히는 방법(휘두르기, 쏘기) | `DMWeapon` |
+| `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 퇴치 (정화는 자리만) | `DMObjectiveSet` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
 | `Shop` | 골동품상 화면과 값 매기기 | `DMMerchantView` |
@@ -39,7 +41,7 @@
 | 집사의 의심과 확인 / 찾는 자리 돌기 / 옷장 열기 / 모양과 촛불 | `Monsters/DMButlerSuspicion` / `DMButlerSpots` / `DMButlerWardrobe` / `DMButlerBody` |
 | 종 달린 말의 행동 | `DMBellHorse` |
 | 판의 시작과 끝, 인형 소환 | `DMGameMode` |
-| 할 일을 뽑는 방법 / 하나하나의 조건 / 얼마나 했는지 재기 | `Tasks/DMObjectiveSet` / `DMCarryObjective`, `DMCleanObjective` / `DMDreamTasks` |
+| 할 일을 뽑는 방법 / 하나하나의 조건 / 얼마나 했는지 재기 | `Tasks/DMObjectiveSet` / `DMCarryObjective`, `DMCleanObjective`, `DMDefeatObjective` / `DMDreamTasks` |
 | 생성된 맵에 물건과 몬스터 놓기 | `DMLevelFiller` |
 | 모두에게 맞추는 판의 상태 (안정도, 점수) | `DMGameState` |
 | 대기실 → 공방 → 꿈으로 옮겨 가기 | `DMRoomFlow` |

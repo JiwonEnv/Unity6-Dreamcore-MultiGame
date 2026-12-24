@@ -920,6 +920,9 @@ MonoBehaviour:
   cleaningTools:
   - {fileID: 6415886321003366818, guid: d9bb6263cb828e143892a797b62502b9, type: 3}
   - {fileID: 5127223419304310031, guid: 445d2e4132fbb89408962c2b5678e69e, type: 3}
+  weapons:
+  - {fileID: 5157748698393114004, guid: bf0f97d356a33a147b075c2fe828a9f2, type: 3}
+  - {fileID: 297601794042944940, guid: 2a31df62f8256a646ba4f23522fcb798, type: 3}
   generator: {fileID: 2066583108}
   playerStarts:
   - {fileID: 326298290}

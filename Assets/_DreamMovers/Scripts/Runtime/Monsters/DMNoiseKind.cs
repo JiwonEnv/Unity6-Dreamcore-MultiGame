@@ -16,5 +16,6 @@ namespace DreamMovers
         Mop = 7,
         Cart = 8,
         Decoy = 9,
+        Weapon = 10,
     }
 }

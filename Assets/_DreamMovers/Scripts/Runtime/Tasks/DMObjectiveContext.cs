@@ -14,14 +14,21 @@ namespace DreamMovers
         public readonly Func<DMValuableData, int> Delivered;
         public readonly int StainsTotal;
         public readonly int StainsCleaned;
+        /// <summary>How many monsters were driven off so far, by whatever means.</summary>
+        public readonly int MonstersDefeated;
+        /// <summary>How many that can be in this dream at most.</summary>
+        public readonly int MonstersTotal;
 
-        public DMObjectiveContext(int players, float liftKg, Func<DMValuableData, int> delivered, int stainsTotal, int stainsCleaned)
+        public DMObjectiveContext(int players, float liftKg, Func<DMValuableData, int> delivered, int stainsTotal, int stainsCleaned,
+            int monstersDefeated, int monstersTotal)
         {
             Players = Mathf.Max(1, players);
             LiftKg = liftKg;
             Delivered = delivered;
             StainsTotal = stainsTotal;
             StainsCleaned = stainsCleaned;
+            MonstersDefeated = monstersDefeated;
+            MonstersTotal = monstersTotal;
         }
     }
 }

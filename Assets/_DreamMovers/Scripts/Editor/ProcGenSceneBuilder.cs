@@ -127,6 +127,9 @@ namespace DreamMovers.Editor
             tools.arraySize = 2;
             Prefab("cleaningTools.Array.data[0]", GameplayPrefabBuilder.MopPath);
             Prefab("cleaningTools.Array.data[1]", GameplayPrefabBuilder.SpawnedBucketPath);
+            modeSettings.FindProperty("weapons").arraySize = 2;
+            Prefab("weapons.Array.data[0]", GameplayPrefabBuilder.KnittingNeedlePath);
+            Prefab("weapons.Array.data[1]", GameplayPrefabBuilder.SlingshotPath);
             modeSettings.FindProperty("objectiveSet.clean.weight").intValue = 1;
             modeSettings.FindProperty("generator").objectReferenceValue = generator;
             modeSettings.FindProperty("settings").objectReferenceValue = GameDataBuilder.Round();

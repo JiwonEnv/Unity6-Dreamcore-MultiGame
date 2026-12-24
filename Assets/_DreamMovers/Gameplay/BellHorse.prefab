@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 5645001081569550627}
   - component: {fileID: 6599928332428615500}
   - component: {fileID: 5724536623117064550}
+  - component: {fileID: 4760200200119227794}
+  - component: {fileID: 3674423231106478490}
   m_Layer: 0
   m_Name: BellHorse
   m_TagString: Untagged
@@ -161,3 +163,31 @@ MonoBehaviour:
   - state: 3
     cue: 33
   reach: 35
+  hurt: 36
+  defeated: 37
+--- !u!114 &4760200200119227794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553d238053317ad4f8eae993005bfcc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 5681c892da79705429ae0cd54b464ecb, type: 2}
+--- !u!114 &3674423231106478490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd8fb30d08ae89a468ca19b1cfb3c4df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterHurtLook

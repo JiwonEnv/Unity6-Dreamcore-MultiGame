@@ -398,6 +398,14 @@ namespace DreamMovers
             bool grabbing = false;
             foreach (DMMonster monster in DMMonster.All)
             {
+                if (monster.Health != null)
+                {
+                    if (monster.Health.IsDefeated)
+                    {
+                        continue;
+                    }
+                    DrawHealth(view, monster);
+                }
                 DMMonsterState state = monster.State;
                 // Reaching for this player's doll: the moment to get away.
                 grabbing |= NetworkManager.Singleton != null && monster.IsReachingFor(NetworkManager.Singleton.LocalClientId);
@@ -437,6 +445,26 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>What is left of a monster, for a few seconds after a blow.</summary>
+        void DrawHealth(Camera view, DMMonster monster)
+        {
+            const float ShowSeconds = 3f;
+            DMMonsterHealth health = monster.Health;
+            float since = Time.time - health.LastHurt;
+            if (since > ShowSeconds || !Project(view, monster.transform.position + Vector3.up * (monster.Height + 0.2f), out Vector2 at))
+            {
+                return;
+            }
+            // Close up its head is behind the task list and the news: then right under the crosshair.
+            if (at.y < Screen.height * 0.46f)
+            {
+                at.y = Screen.height * 0.54f;
+            }
+            Color color = health.IsStaggered ? Good : Paper;
+            color.a = Mathf.Clamp01((ShowSeconds - since) * 2f);
+            Text(new string('●', health.Left) + new string('○', health.Max - health.Left), at, color, 18);
+        }
+
         void DrawDownedMessage()
         {
             if (DMDoll.Local != null || DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null)
@@ -468,7 +496,7 @@ namespace DreamMovers
             }
             if (doll.Grab.HeldValuable != null)
             {
-                Text("물건을 놓아야 숨을 수 있다", position, Warning, 16);
+                Text(doll.Grab.HeldTool != null ? $"{InteractKey}: 손에 든 것 내려놓기 (그래야 숨을 수 있다)" : "물건을 놓아야 숨을 수 있다", position, Warning, 16);
             }
             else if (!spot.HasRoom)
             {

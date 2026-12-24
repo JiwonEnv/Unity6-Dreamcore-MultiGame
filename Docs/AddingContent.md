@@ -19,7 +19,8 @@
 2. 화면에 나오는 이름과 설명, 할 일, 몬스터, 보수, 조건을 적어요. 시간(`roundSeconds`)은 한 판 설정에서 제한 시간을 켰을 때만 쓰여요(지금은 꺼져 있어요).
    - 할 일(`objectives`)은 종류마다 **비중**(`weight`)을 적어요. 0이면 안 나와요. `always`를 켜면 꼭 나와요. 몇 종류를 뽑을지는 `kindCount`(2~4)예요.
    - 운반은 가짓수 · 개수 · 무게 범위를, 청소는 지울 비율(%)을 적어요. 혼자 갈 수 있는 의뢰라면 무게를 20kg까지로 둬요.
-   - 정화와 퇴치는 아직 자리만 있어서 비중을 적어도 나오지 않아요.
+   - 퇴치는 물리칠 몬스터 수를 적어요. 이 의뢰에 나오는 몬스터(`butler`, `bellHorse`)보다 많으면 점검이 알려 줘요.
+   - 정화는 아직 자리만 있어서 비중을 적어도 나오지 않아요.
    - `valuables`는 꼭 채워요. 할 일로 나를 물건도 여기서 뽑아요. 다른 골동품을 쓰려면 새 목록(Valuable Set)을 만들어 넣어요.
 3. `DMQuestBoard_Default`의 목록에 넣어요.
 
@@ -43,6 +44,18 @@
 
 확인: `DMEquipmentTests`. 새 효과라면 확인하는 줄도 더해요.
 
+## 무기
+
+**숫자나 모양만 다른 무기 (코드 없음)**
+
+1. `Data/Weapons`에서 비슷한 무기를 복제해요. 휘두르는 것은 `DMWeapon_KnittingNeedle`, 쏘는 것은 `DMWeapon_ButtonSlingshot`이에요. 이름, 세기, 닿는 거리, 횟수, 소리, 모양을 바꿔요.
+2. `Gameplay`의 `KnittingNeedle`이나 `Slingshot` 프리팹을 복제하고 `data`에 새 에셋을 넣어요. `Gameplay/NetworkPrefabs`에도 넣어요.
+3. 꿈에 놓으려면 꿈 씬 `GameMode`의 `weapons` 목록에 넣어요. 선반에서 팔려면 `DMEffect_Slingshot`을 복제해 프리팹을 끼우고 장비를 만들어요.
+
+**다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 맞히는 방법만 새로운 무기는 `DMWeaponData`를 물려받아 `FindTarget`을 만들어요.
+
+확인: `DMDefeatTests`
+
 ## 몬스터
 
 **있는 몬스터의 다른 버전 (코드 없음)**: 더 빠른 집사처럼 숫자만 다른 것
@@ -59,6 +72,7 @@
    - `BuildBody`: 임시 모양. `DisplayName`, `Radius`, `Height`: 이름과 크기.
    - `ServerThink`: 매번 무엇을 할지. 방장에서만 실행돼요.
    - `OnHeard`: 들었을 때. 눈과 귀는 프로필에 에셋을 넣으면 저절로 달려요.
+   - `OnHurt`: 맞았을 때 어떻게 할지. 프리팹에 `DMMonsterHealth`와 `DMMonsterHurtLook`을 붙이고 체력 에셋(`DMHealth_…`)을 넣어야 물리칠 수 있어요.
 3. 나오게 하기: `DMLevelFiller`의 `Prefabs`와 `SpawnMonsters`, `DMGameMode`의 프리팹 칸, `DMQuestData`의 켜고 끄는 칸(`butler`, `bellHorse` 옆)에 하나씩 더해요.
 4. 도구: `GameDataBuilder`에 프로필, `GameplayPrefabBuilder.Build`에 프리팹 한 줄. 그다음 메뉴 **Build Gameplay Prefabs**를 누르면 프리팹이 생기고 목록에도 들어가요.
 5. 소리: 새 순간이면 `DMSoundCue`에 새 번호로 더하고(있는 번호는 바꾸지 않아요) `DMSoundList`에 짝을 지어요.
