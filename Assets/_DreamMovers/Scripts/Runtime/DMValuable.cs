@@ -65,6 +65,8 @@ namespace DreamMovers
         public int NumHolders => numHolders.Value;
         public float MassKg => massKg;
         public int Padding => breakable != null ? breakable.Padding : 0;
+        /// <summary>One the dream asks for: it cannot crack.</summary>
+        public bool IsSturdy => breakable != null && breakable.IsSturdy;
         public bool IsStrapped => strapHelp.Value > 0;
 
         /// <summary>How many have to pull together to lift it, each this strong.</summary>
@@ -139,6 +141,15 @@ namespace DreamMovers
                 shards.Configure(data.shardPreset, data.tint, data.size);
             }
             ApplySpec(startSpec);
+        }
+
+        /// <summary>Server, before Spawn: nothing will crack this one.</summary>
+        public void MakeSturdy()
+        {
+            if (breakable != null)
+            {
+                breakable.MakeSturdy();
+            }
         }
 
         public override void OnNetworkSpawn()

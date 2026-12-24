@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DreamMovers
 {
@@ -32,15 +33,13 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                var notes = new List<string>
+                var notes = new List<string>();
+                AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
+                notes.AddRange(new[]
                 {
                     $"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}",
                     $"꿈이 깨기까지 {quest.roundSeconds / 60f:0.#}분 (납품하면 줄어든다)"
-                };
-                if (quest.objectives.Carry != null)
-                {
-                    notes.Add($"꿈속 골동품 값의 {UnityEngine.Mathf.RoundToInt(quest.objectives.Carry.ShareFor(workshop.PlayerCount) * 100f)}% 모으기 (지금 {workshop.PlayerCount}명)");
-                }
+                });
                 if (workshop.Status.Bill == 0)
                 {
                     notes.Add(DMRunForecast.QuestNote(workshop, quest.reward));
@@ -60,6 +59,15 @@ namespace DreamMovers
                     Button = workshop.IsServer ? "이 의뢰로 출발" : null,
                     Enabled = workshop.Status.Bill == 0 && quest.IsOpenTo(workshop)
                 });
+            }
+        }
+
+        /// <summary>What has to be done there, one line per kind, for as many as there are now.</summary>
+        void AddTasks(List<string> notes, List<DMDreamTask> tasks)
+        {
+            foreach (IGrouping<DMObjective, DMDreamTask> kind in tasks.GroupBy(task => task.Objective))
+            {
+                notes.Add(kind.Key.Describe(kind, workshop.PlayerCount));
             }
         }
 

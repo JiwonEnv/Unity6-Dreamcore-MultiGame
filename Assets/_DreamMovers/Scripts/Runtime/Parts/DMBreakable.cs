@@ -26,6 +26,10 @@ namespace DreamMovers
         /// <summary>Hits a wrapping still takes instead of a crack.</summary>
         readonly NetworkVariable<byte> padding = new NetworkVariable<byte>();
 
+        /// <summary>Asked for by the dream's tasks: nothing cracks it, or the list could never be finished.</summary>
+        readonly NetworkVariable<bool> sturdy = new NetworkVariable<bool>();
+        bool startSturdy;
+
         float lastCrackTime = -10f;
         bool broken;
 
@@ -40,6 +44,7 @@ namespace DreamMovers
         public float CrackSpeed => crackSpeedOverride > 0f ? crackSpeedOverride : Preset.crackSpeed;
         public int Cracks => cracks.Value;
         public int Padding => padding.Value;
+        public bool IsSturdy => sturdy.Value;
         /// <summary>Server: it takes this many times the usual speed to crack it (lying in a cart). 1 is bare.</summary>
         public float Cushion { get; set; } = 1f;
         public int MaxCracks => maxCracks.Value > 0 ? maxCracks.Value : Preset.maxCracks;
@@ -57,12 +62,16 @@ namespace DreamMovers
             crackSpeedOverride = crackSpeed;
         }
 
+        /// <summary>Server, before Spawn: nothing will crack this one.</summary>
+        public void MakeSturdy() => startSturdy = true;
+
         public override void OnNetworkSpawn()
         {
             cracks.OnValueChanged += OnCracksValueChanged;
             if (IsServer)
             {
                 maxCracks.Value = (byte)Mathf.Clamp(Preset.maxCracks, 1, byte.MaxValue);
+                sturdy.Value = startSturdy;
             }
         }
 
@@ -70,7 +79,7 @@ namespace DreamMovers
 
         void OnCracksValueChanged(byte previous, byte current) => CracksChanged?.Invoke();
 
-        public bool WouldCrack(float speed) => enabled && !broken && speed >= CrackSpeed * Cushion;
+        public bool WouldCrack(float speed) => enabled && !broken && !sturdy.Value && speed >= CrackSpeed * Cushion;
 
         /// <summary>Server: wrapped up, it takes this many hits before it cracks again.</summary>
         public void ServerPad(int hits) => padding.Value = (byte)Mathf.Clamp(hits, 0, byte.MaxValue);
@@ -91,7 +100,7 @@ namespace DreamMovers
         /// <summary>Server: one crack from a hit at this speed (m/s).</summary>
         public void ServerCrack(float speed)
         {
-            if (!IsServer || !IsSpawned || broken)
+            if (!IsServer || !IsSpawned || broken || sturdy.Value)
             {
                 return;
             }

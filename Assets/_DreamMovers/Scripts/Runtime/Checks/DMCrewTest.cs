@@ -149,10 +149,24 @@ namespace DreamMovers
             }
             DMGameMode.Instance.IgnoreAllDown = true;
             yield return Shoot("03_dream");
-            Debug.Log($"[DMCrew] carry target for {crew}: {Target} of {DMGameMode.Instance.MapValue}");
+            Check(Target == Promised(crew), "the_list_the_board_showed", $"{Target} antiques for {crew}: {Tasks()}");
         }
 
-        static int Target => State.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry) ? carry.Target : 0;
+        /// <summary>All the antiques asked for.</summary>
+        static int Target => Lines().Where(line => line.Kind == DMObjectiveKind.Carry).Sum(line => line.Target);
+
+        static int Promised(int players) =>
+            DMWorkshop.Instance.ActiveQuest.DrawTasks(DMWorkshop.Instance.ActiveSeed).Where(task => task.Item != null).Sum(task => task.AmountFor(players));
+
+        static string Tasks() => string.Join(", ", Lines().Select(line => line.Label));
+
+        static IEnumerable<DMObjectiveProgress> Lines()
+        {
+            for (int i = 0; i < State.Objectives.Count; i++)
+            {
+                yield return State.Objectives[i];
+            }
+        }
 
         /// <summary>Everyone walks, runs, jumps and turns for a while, with the monsters after them.</summary>
         IEnumerator WalkAbout()
@@ -284,7 +298,7 @@ namespace DreamMovers
             yield return new WaitForSeconds(1f);
             Check(item != null && item.IsSpawned && item.NumHolders == 0, "antique_is_let_go");
             Check(DMCottonBall.ForClient(leaver) == null, "nothing_left_of_the_friend");
-            Check(Target < targetBefore, "target_falls_with_one_less", $"{targetBefore} -> {Target}");
+            Check(Target == Promised(crew - 1) && Target <= targetBefore, "target_fits_one_less", $"{targetBefore} -> {Target}");
         }
 
         /// <summary>The host carries one antique onto the music box and lets go, with another cracking beside it: what the HUD says.</summary>
@@ -298,7 +312,7 @@ namespace DreamMovers
             Vector3 to = box.position - stand;
             host.ServerTeleport(stand, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             yield return new WaitForSeconds(0.5f);
-            List<DMValuable> small = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.MassKg <= 5f).OrderBy(v => v.CurrentValue).Take(2).ToList();
+            List<DMValuable> small = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.MassKg <= 5f && !v.IsSturdy).OrderBy(v => v.CurrentValue).Take(2).ToList();
             DMValuable item = small[0];
             Vector3 ahead = host.ViewRotation * Vector3.forward;
             Put(item, host.EyePosition + ahead);
@@ -332,7 +346,7 @@ namespace DreamMovers
             }
             while (IsPlaying && !State.EscapeOpen)
             {
-                DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && !v.IsExtracted).OrderByDescending(v => v.CurrentValue).FirstOrDefault();
+                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
                 if (item == null)
                 {
                     break;
@@ -347,7 +361,7 @@ namespace DreamMovers
                 delivered++;
                 yield return new WaitForSeconds(0.6f);
             }
-            Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, {State.CollectedValue} of {Target}, {State.RemainingSeconds:0} s left");
+            Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, worth {State.CollectedValue}, {Tasks()}, {State.RemainingSeconds:0} s left");
         }
 
         /// <summary>Two friends beside each other: two names. One behind the other: only the nearer one's. Needs a window.</summary>

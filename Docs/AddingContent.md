@@ -17,11 +17,13 @@
 
 1. `Data/Workshop`의 의뢰 하나를 복제(Ctrl+D)하고 이름을 `DMQuest_영어이름`으로 바꿔요. 이 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
 2. 화면에 나오는 이름과 설명, 시간, 할 일, 몬스터, 보수, 조건을 적어요.
-   - 청소를 켜면 `stainField`에 `StainField` 프리팹을, `startProps`에 대걸레와 양동이를 넣어요. `DMQuest_StainedManor`를 보고 하면 쉬워요.
-   - 다른 골동품을 쓰려면 새 목록(Valuable Set)을 만들어 `valuables`에 넣어요.
+   - 할 일(`objectives`)은 종류마다 **비중**(`weight`)을 적어요. 0이면 안 나와요. `always`를 켜면 꼭 나와요. 몇 종류를 뽑을지는 `kindCount`(2~4)예요.
+   - 운반은 가짓수 · 개수 · 무게 범위를, 청소는 지울 비율(%)을 적어요. 혼자 갈 수 있는 의뢰라면 무게를 20kg까지로 둬요.
+   - 정화와 퇴치는 아직 자리만 있어서 비중을 적어도 나오지 않아요.
+   - `valuables`는 꼭 채워요. 할 일로 나를 물건도 여기서 뽑아요. 다른 골동품을 쓰려면 새 목록(Valuable Set)을 만들어 넣어요.
 3. `DMQuestBoard_Default`의 목록에 넣어요.
 
-확인: `DMWorkshopTests`.
+확인: `DMTaskDrawTests`(씨앗 300개로 뽑아 봐요. 의뢰 수를 세는 줄은 늘린 만큼 고쳐요), `DMWorkshopTests`.
 
 ## 장비
 

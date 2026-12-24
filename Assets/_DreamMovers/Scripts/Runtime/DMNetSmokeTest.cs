@@ -215,7 +215,7 @@ namespace DreamMovers
             }
             Debug.Log($"[DMNetTest] host layout seed {DMGameMode.Instance.Generator.Seed} hash {DMGameMode.Instance.Generator.LayoutHash:x8}");
             state.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
-            Check(carry.Target > 0 && carry.Target < DMGameMode.Instance.MapValue, "quest_sets_carry_target", $"carry target {carry.Target}, map {DMGameMode.Instance.MapValue}");
+            Check(carry.Target > 0 && state.Objectives.Count >= 2, "quest_sets_tasks", $"{state.Objectives.Count} tasks, first {carry.Label}");
             foreach (DMMonster monster in DMMonster.All)
             {
                 monster.ThinkPaused = true;

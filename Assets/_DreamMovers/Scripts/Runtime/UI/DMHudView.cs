@@ -222,7 +222,7 @@ namespace DreamMovers
                         tags.Add(new DMPriceTagView(priceTagLayout, tagLayer));
                     }
                     DMPriceTagView tag = tags[used++];
-                    tag.Set(item);
+                    tag.Set(item, DMGameState.Instance.Wants(item));
                     tag.MoveTo(RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, view));
                 }
             }
@@ -253,8 +253,9 @@ namespace DreamMovers
                 shownCard = 0;
                 return;
             }
+            bool wanted = DMGameState.Instance.Wants(item);
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, held && IsOverMusicBox(item)));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, held && IsOverMusicBox(item)));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -262,14 +263,14 @@ namespace DreamMovers
             }
             shownCard = now;
             bool ball = item is DMCottonBall;
-            cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : item.DisplayName;
+            cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : wanted ? $"★ {item.DisplayName}  ·  이 꿈의 할 일" : item.DisplayName;
             bool priced = !ball && item.ShowsPrice;
             Show(cardValue, priced);
             Show(cardCracks, priced && item.MaxCracks > 0);
             if (priced)
             {
                 cardValue.text = item.CurrentValue.ToString("N0");
-                cardCracks.text = $"금 {item.Cracks}/{item.MaxCracks}" + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
+                cardCracks.text = (item.IsSturdy ? "깨지지 않는다" : $"금 {item.Cracks}/{item.MaxCracks}") + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
                 cardCracks.EnableInClassList("card-cracks--hurt", item.Cracks > 0);
             }
             // Tell players up front that one of them cannot lift it alone.

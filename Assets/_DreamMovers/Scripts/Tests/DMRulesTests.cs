@@ -107,12 +107,23 @@ namespace DreamMovers.Tests
 
         static DMValuable Antique(System.Func<DMValuable, bool> which) => DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall)).First(which);
 
-        /// <summary>Hands over enough antiques (no walking) to finish the carrying task.</summary>
+        static void CleanEverything()
+        {
+            DMStainField field = DMStainField.Instance;
+            for (int i = 0; i < field.Count; i++)
+            {
+                field.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
+            }
+        }
+
+        /// <summary>Everything on the list, without walking or mopping.</summary>
         static IEnumerator FinishTask()
         {
+            CleanEverything();
+            yield return null;
             while (!State.AreObjectivesComplete)
             {
-                DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && !v.IsExtracted && v.MassKg < 20f).OrderByDescending(v => v.CurrentValue).First();
+                DMValuable item = DMValuable.All.First(v => State.Wants(v) && !v.IsExtracted);
                 int before = State.CollectedValue;
                 Place(item, DMExtractionZone.Instance.transform.position + Vector3.down * 0.5f);
                 yield return Until(() => State.CollectedValue > before || State.RoundState != DMRoundState.Playing, 5f, $"{item.DisplayName} is banked");
@@ -145,7 +156,7 @@ namespace DreamMovers.Tests
         {
             yield return StartDream();
             Doll.OwnerTeleport(InHall(0f, 0.05f, 0f), Hall.eulerAngles.y);
-            DMValuable item = Antique(v => v.MassKg < 1f);
+            DMValuable item = Antique(v => v.MassKg < 1f && !v.IsSturdy);
             Place(item, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.5f);
             Assert.IsTrue(Doll.Grab.ServerGrab(item, item.transform.position), "grabbed");
             Doll.Grab.ServerSetHoldDistance(1.5f);
@@ -170,7 +181,7 @@ namespace DreamMovers.Tests
         public IEnumerator BreakingCostsValueAndLeavesShards()
         {
             yield return StartDream();
-            DMValuable item = Antique(v => v.MassKg < 1f);
+            DMValuable item = Antique(v => v.MassKg < 1f && !v.IsSturdy);
             var breakable = item.GetComponent<DMBreakable>();
             int full = item.CurrentValue;
             Place(item, InHall(2f, 0.5f, 2f));
@@ -333,7 +344,7 @@ namespace DreamMovers.Tests
             stand.y = InHall(0f, 0.05f, 0f).y;
             Vector3 to = zone.transform.position - stand;
             Doll.OwnerTeleport(stand, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
-            DMValuable item = Antique(v => v.MassKg < 1f);
+            DMValuable item = Antique(v => v.MassKg < 1f && !v.IsSturdy);
             Place(item, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1f);
             yield return null;
             yield return null;
@@ -350,7 +361,7 @@ namespace DreamMovers.Tests
             yield return Until(() => News(hud).Any(line => line.StartsWith($"납품 +{value:N0}")), 1f, "the delivery is told");
             StringAssert.Contains($"{Mathf.RoundToInt(State.DrainSeconds(value))}초", News(hud).Last(), "with the time it cost");
 
-            DMValuable fragile = Antique(v => v.MassKg < 1f && !v.IsExtracted);
+            DMValuable fragile = Antique(v => v.MassKg < 1f && !v.IsExtracted && !v.IsSturdy);
             Place(fragile, stand + Vector3.up * 0.5f - to.normalized);
             yield return null;
             yield return null;
@@ -381,13 +392,69 @@ namespace DreamMovers.Tests
             yield return StartDream();
             Doll.OwnerTeleport(DMEscapePoint.Instance.transform.position + Vector3.down * 0.95f, 0f);
             yield return new WaitForSeconds(0.3f);
-            State.TryGetObjective(DMObjectiveKind.Carry, out DMObjectiveProgress carry);
-            // All but the last delivery, then no time left in the very frame the last one lands.
-            State.AddCollected(carry.Target - 1);
-            State.DebugDrainStability(State.RemainingSeconds);
-            State.AddCollected(1);
+            CleanEverything();
+            // No time left in the very frame the last thing on the list lands.
+            void OnBanked(DMValuable item)
+            {
+                if (DMValuable.All.Count(v => v.IsSturdy && !v.IsExtracted) == 0)
+                {
+                    State.DebugDrainStability(State.RemainingSeconds);
+                }
+            }
+            State.Banked += OnBanked;
+            yield return FinishTask();
+            State.Banked -= OnBanked;
             yield return Until(() => State.RoundState != DMRoundState.Playing, 3f, "the round ends");
             Assert.AreEqual(DMRoundState.Success, State.RoundState);
+        }
+
+        /// <summary>What the dream asks for cannot be lost: it does not crack, and falling out of the map brings it back. Everything else breaks as ever.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WhatIsAskedForCannotBeLost()
+        {
+            yield return StartDream();
+            Assert.AreEqual(3, State.Objectives.Count, "two antiques to carry and the stains");
+            VisualElement hud = Object.FindAnyObjectByType<DMHudView>().Root;
+            DMValuable wanted = DMValuable.All.First(State.Wants);
+            Assert.IsTrue(wanted.IsSturdy);
+            int whole = wanted.CurrentValue;
+            var breakable = wanted.GetComponent<DMBreakable>();
+            Assert.IsFalse(breakable.WouldCrack(100f));
+            breakable.ServerCrack(100f);
+            Assert.AreEqual(0, wanted.Cracks);
+            Assert.AreEqual(whole, wanted.CurrentValue);
+            Assert.IsTrue(DMValuable.All.Any(v => v.ShowsPrice && !v.IsSturdy && v.GetComponent<DMBreakable>().WouldCrack(100f)), "the others still crack");
+
+            Vector3 home = wanted.transform.position;
+            Place(wanted, home + Vector3.down * 40f);
+            yield return Until(() => Vector3.Distance(wanted.transform.position, home) < 1f, 5f, "it is put back");
+
+            Place(wanted, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.5f);
+            yield return Until(() => hud.Q("tags").Query<Label>("tag-text").ToList().Any(tag => tag.text.StartsWith($"★ {wanted.DisplayName}")), 3f, "its tag says so");
+
+            // An antique nobody asked for is money, not progress.
+            DMValuable other = Antique(v => !v.IsSturdy && v.MassKg < 10f);
+            int linesDone = Done();
+            Place(other, DMExtractionZone.Instance.transform.position + Vector3.down * 0.5f);
+            yield return Until(() => State.CollectedValue > 0, 5f, "sold later");
+            yield return null;
+            Assert.AreEqual(linesDone, Done());
+            Assert.IsFalse(State.EscapeOpen);
+            string name = wanted.DisplayName;
+            Place(wanted, DMExtractionZone.Instance.transform.position + Vector3.down * 0.5f);
+            yield return Until(() => Done() == linesDone + 1, 5f, "one line done");
+            yield return Until(() => News(hud).Any(line => line == $"할 일을 마쳤다  ·  {name} 1 / 1"), 2f, "and told");
+            Assert.IsFalse(State.EscapeOpen, "the rest of the list is still open");
+        }
+
+        static int Done()
+        {
+            int done = 0;
+            foreach (DMObjectiveProgress task in State.Objectives)
+            {
+                done += task.IsComplete ? 1 : 0;
+            }
+            return done;
         }
     }
 }

@@ -20,6 +20,9 @@ namespace DreamMovers
             public NetworkObject HidingSpot;
             public NetworkObject Butler;
             public NetworkObject BellHorse;
+            public NetworkObject StainField;
+            /// <summary>Beside the starts when there is cleaning to do: mop, bucket.</summary>
+            public NetworkObject[] CleaningTools;
         }
 
         readonly PLGGenerator generator;
@@ -27,10 +30,15 @@ namespace DreamMovers
         readonly DMQuestData quest;
         readonly Prefabs prefabs;
 
-        public DMLevelFiller(PLGGenerator generator, DMQuestData quest, Prefabs prefabs)
+        readonly DMDreamTasks tasks;
+        /// <summary>Every antique with the place it was put.</summary>
+        readonly List<(DMValuable Item, Vector3 Home)> placed = new List<(DMValuable, Vector3)>();
+
+        public DMLevelFiller(PLGGenerator generator, DMQuestData quest, DMDreamTasks tasks, Prefabs prefabs)
         {
             this.generator = generator;
             this.quest = quest;
+            this.tasks = tasks;
             this.prefabs = prefabs;
         }
 
@@ -39,7 +47,7 @@ namespace DreamMovers
         public int BlockedAntiqueSpawns { get; private set; }
         public int Wardrobes { get; private set; }
 
-        /// <summary>Wardrobes on every hiding spot, antiques on shuffled floor spots, then what only this quest has.</summary>
+        /// <summary>Wardrobes on every hiding spot, antiques on shuffled floor spots, then the stains to clean.</summary>
         public void PlaceThings(DMValuableSet set)
         {
             PLGRandomStream rng = generator.MakeContentStream();
@@ -63,15 +71,18 @@ namespace DreamMovers
             }
             Physics.SyncTransforms();
 
-            // Antiques: the chapter's set, each once, on shuffled floor spots.
+            // Antiques: every piece the tasks ask for, then the rest of the chapter's set, each once, on shuffled floor spots.
             List<PLGSpawnSlot> itemSlots = generator.GetSpawnSlots("Item");
             if (set == null)
             {
                 Debug.LogError("[DreamMovers] this dream has no valuable set: no antiques to place");
             }
-            List<DMValuableData> antiques = set != null ? set.CopyItems() : new List<DMValuableData>();
+            List<DMValuableData> antiques = tasks.Pieces();
+            int asked = antiques.Count;
+            List<DMValuableData> others = set != null ? set.CopyItems().FindAll(item => !antiques.Contains(item)) : new List<DMValuableData>();
             Shuffle(itemSlots, rng);
-            Shuffle(antiques, rng);
+            Shuffle(others, rng);
+            antiques.AddRange(others);
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
             ExpectedAntiques = antiques.Count;
             BlockedAntiqueSpawns = 0;
@@ -88,44 +99,83 @@ namespace DreamMovers
                     Debug.LogWarning($"[DreamMovers] antique spot {i} ({position}) is already blocked");
                 }
                 NetworkObject item = Object.Instantiate(prefabs.Valuable, position, rotation);
-                item.GetComponent<DMValuable>().InitFromData(antique);
+                var valuable = item.GetComponent<DMValuable>();
+                valuable.InitFromData(antique);
+                if (i < asked)
+                {
+                    valuable.MakeSturdy();
+                }
                 item.Spawn(true);
+                placed.Add((valuable, position));
                 Physics.SyncTransforms();
             }
-            Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {count} of {ExpectedAntiques} antiques on {itemSlots.Count} spots " +
+            Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {count} of {ExpectedAntiques} antiques ({asked} asked for) on {itemSlots.Count} spots " +
                 $"({BlockedAntiqueSpawns} spots blocked), {Wardrobes} wardrobes");
-            PlaceQuestThings(itemSlots, count);
+            if (tasks.Has(DMObjectiveKind.Clean))
+            {
+                PlaceCleaning(itemSlots, count);
+            }
         }
 
-        /// <summary>What only this quest has: tools beside the starts, and stains on the spots the antiques left free.</summary>
-        void PlaceQuestThings(List<PLGSpawnSlot> spots, int usedSpots)
+        /// <summary>The tools beside the starts, and stains on the spots the antiques left free and beside the others.</summary>
+        void PlaceCleaning(List<PLGSpawnSlot> spots, int usedSpots)
         {
-            if (quest == null)
+            for (int i = 0; i < prefabs.CleaningTools.Length; i++)
             {
-                return;
+                // Along the wall behind the starts' line, clear of the delivery spot in the middle.
+                Vector3 at = generator.transform.TransformPoint(new Vector3(3.6f, 1f, -1.5f + i * 1.2f));
+                Object.Instantiate(prefabs.CleaningTools[i], at, generator.transform.rotation).Spawn(true);
             }
-            for (int i = 0; i < quest.startProps.Count; i++)
+            NetworkObject field = Object.Instantiate(prefabs.StainField, generator.transform.position, generator.transform.rotation);
+            for (int i = 0; i < spots.Count; i++)
             {
-                if (quest.startProps[i] != null)
+                Vector3 floor = spots[i].Pose.position;
+                if (i < usedSpots && !FindFloorBeside(ref floor))
                 {
-                    // Along the wall behind the starts' line, clear of the delivery spot in the middle.
-                    Vector3 at = generator.transform.TransformPoint(new Vector3(3.6f, 1f, -1.5f + i * 1.2f));
-                    Object.Instantiate(quest.startProps[i], at, generator.transform.rotation).Spawn(true);
+                    continue;
                 }
-            }
-            if (quest.stainField == null)
-            {
-                return;
-            }
-            NetworkObject field = Object.Instantiate(quest.stainField, generator.transform.position, generator.transform.rotation);
-            for (int i = usedSpots; i < spots.Count; i++)
-            {
                 var point = new GameObject("StainSpot").AddComponent<DMStainSpawnPoint>();
                 point.transform.SetParent(field.transform, false);
-                point.transform.SetPositionAndRotation(spots[i].Pose.position + Vector3.up, Quaternion.identity);
+                point.transform.SetPositionAndRotation(floor + Vector3.up, Quaternion.identity);
             }
             field.Spawn(true);
             field.GetComponent<DMStainField>().ServerSpawnRandom(NetworkManager.Singleton.ConnectedClientsIds.Count);
+        }
+
+        /// <summary>Bare floor a step away from here, with nothing in between.</summary>
+        static bool FindFloorBeside(ref Vector3 floor)
+        {
+            const float step = 1.3f;
+            Vector3 above = floor + Vector3.up;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 beside = above + Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * step;
+                if (!Physics.Linecast(above, beside, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && Physics.Raycast(beside, Vector3.down, out RaycastHit hit, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && Mathf.Abs(hit.point.y - floor.y) < 0.1f)
+                {
+                    floor = hit.point;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>An antique that fell out of the map goes back to its spot: the tasks may ask for it.</summary>
+        public void BringBackFallen()
+        {
+            const float lostBelow = 10f;
+            foreach ((DMValuable item, Vector3 home) in placed)
+            {
+                if (item != null && item.IsSpawned && item.transform.position.y < home.y - lostBelow)
+                {
+                    Debug.LogWarning($"[DreamMovers] {item.DisplayName} fell out of the map and was put back");
+                    item.Body.linearVelocity = Vector3.zero;
+                    item.Body.angularVelocity = Vector3.zero;
+                    item.Body.position = home;
+                    item.transform.position = home;
+                }
+            }
         }
 
         /// <summary>Once the navmesh is ready: the bell horse on its post, the butler on its round.</summary>

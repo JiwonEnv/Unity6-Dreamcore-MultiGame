@@ -13,6 +13,7 @@ namespace DreamMovers
         int value;
         int crackCount;
         bool visible = true;
+        bool wanted;
 
         public DMPriceTagView(VisualTreeAsset layout, VisualElement layer)
         {
@@ -28,27 +29,30 @@ namespace DreamMovers
             layer.Add(tag);
         }
 
-        public void Set(DMValuable newItem)
+        /// <param name="newWanted">The dream asks for it: with its name and a star.</param>
+        public void Set(DMValuable newItem, bool newWanted)
         {
             if (!visible)
             {
                 visible = true;
                 tag.style.display = DisplayStyle.Flex;
             }
-            if (item == newItem && value == newItem.CurrentValue && crackCount == newItem.Cracks)
+            if (item == newItem && value == newItem.CurrentValue && crackCount == newItem.Cracks && wanted == newWanted)
             {
                 return;
             }
             item = newItem;
             value = newItem.CurrentValue;
             crackCount = newItem.Cracks;
+            wanted = newWanted;
             bool priced = newItem.ShowsPrice && !(newItem is DMCottonBall);
-            text.text = priced ? value.ToString("N0") : newItem.DisplayName;
+            text.text = wanted ? $"★ {newItem.DisplayName}  {value:N0}" : priced ? value.ToString("N0") : newItem.DisplayName;
             // One stitch per crack.
             cracks.text = new string('×', Mathf.Min(crackCount, 9));
             cracks.style.display = crackCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             tag.EnableInClassList("tag--hurt", crackCount > 0);
             tag.EnableInClassList("tag--name", !priced);
+            tag.EnableInClassList("tag--wanted", wanted);
         }
 
         /// <summary>Panel coordinates of the point it hangs over.</summary>

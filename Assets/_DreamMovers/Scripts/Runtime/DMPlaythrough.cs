@@ -334,7 +334,7 @@ namespace DreamMovers
             yield return Capture("dream_start");
 
             // Break the cheapest light one from high up.
-            DMValuable fragile = DMValuable.All.Where(v => v.MassKg <= 1f).OrderBy(v => v.CurrentValue).First();
+            DMValuable fragile = DMValuable.All.Where(v => v.MassKg <= 1f && v.ShowsPrice && !v.IsSturdy).OrderBy(v => v.CurrentValue).First();
             yield return TakeInHall(fragile, 0.5f);
             Check(doll.Grab.HeldValuable == fragile, "grab");
             yield return Capture("held_antique");
@@ -360,12 +360,18 @@ namespace DreamMovers
             Check(State.BrokenValue > broken, "break_antique", $"broken value {State.BrokenValue}");
             yield return Capture("shards");
 
-            // Deliver until the task is done.
+            // The stains without mopping (the cleaning tests do that), the antiques by hand.
+            DMStainField stains = DMStainField.Instance;
+            for (int i = 0; stains != null && i < stains.Count; i++)
+            {
+                stains.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
+            }
+            // Deliver until the list is done.
             Transform start = DMGameMode.Instance.Generator.transform;
             int stirs = 0;
             for (int i = 0; i < 12 && !State.EscapeOpen; i++)
             {
-                DMValuable item = DMValuable.All.Where(v => v.CanExtract && v.MassKg <= 10f && !v.IsExtracted).OrderByDescending(v => v.CurrentValue).FirstOrDefault();
+                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
                 if (item == null)
                 {
                     break;
