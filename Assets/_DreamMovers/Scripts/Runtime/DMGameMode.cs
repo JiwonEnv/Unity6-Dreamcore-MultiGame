@@ -52,6 +52,7 @@ namespace DreamMovers
         int mapValue;
         /// <summary>Generated maps only, from when the map is built.</summary>
         DMLevelFiller filler;
+        DMDollSpawner dolls;
         bool started;
         Coroutine prepare;
         Coroutine check;
@@ -76,6 +77,7 @@ namespace DreamMovers
         void Awake()
         {
             Instance = this;
+            dolls = new DMDollSpawner(dollPrefab, cottonBallPrefab, playerStarts);
             navReadyTimeoutSeconds = settings.navReadyTimeoutSeconds;
             if (DMArgs.TryGet("dmnavtimeout=", out string timeout) && float.TryParse(timeout, out float seconds))
             {
@@ -154,7 +156,7 @@ namespace DreamMovers
             if (generator == null)
             {
                 // A hand-built map is ready as it is.
-                SpawnMissingDolls();
+                dolls.SpawnMissing();
                 mapValue = DMValuable.All.Sum(v => v.CurrentValue);
                 DrawTasks(0);
                 DMStainField field = FindFirstObjectByType<DMStainField>();
@@ -197,7 +199,7 @@ namespace DreamMovers
                 StainField = stainFieldPrefab, CleaningTools = cleaningTools, Weapons = weapons
             });
             filler.PlaceThings(quest != null ? quest.valuables : valuableSet);
-            SpawnMissingDolls();
+            dolls.SpawnMissing();
             mapValue = DMValuable.All.Sum(v => v.CurrentValue);
             MeasureObjectives();
             if (prepare != null)
@@ -306,7 +308,7 @@ namespace DreamMovers
             }
             if (generator == null || generator.IsGenerated)
             {
-                SpawnDoll(clientId, StartPosition(Net.ConnectedClientsIds.Count - 1), StartRotation());
+                dolls.SpawnAtStart(clientId, Net.ConnectedClientsIds.Count - 1);
             }
             MeasureObjectives();
         }
@@ -320,64 +322,11 @@ namespace DreamMovers
             }
         }
 
-        Vector3 StartPosition(int index)
-        {
-            if (playerStarts == null || playerStarts.Length == 0)
-            {
-                return Vector3.up;
-            }
-            Transform start = playerStarts[Mathf.Abs(index) % playerStarts.Length];
-            return start.position;
-        }
-
-        Quaternion StartRotation()
-        {
-            return playerStarts != null && playerStarts.Length > 0 ? playerStarts[0].rotation : Quaternion.identity;
-        }
-
-        /// <summary>Every connected player without a doll or a cotton ball gets a doll at a start.</summary>
-        void SpawnMissingDolls()
-        {
-            int index = 0;
-            foreach (ulong clientId in Net.ConnectedClientsIds)
-            {
-                if (DMDoll.ForClient(clientId) == null && DMCottonBall.ForClient(clientId) == null)
-                {
-                    SpawnDoll(clientId, StartPosition(index), StartRotation());
-                }
-                ++index;
-            }
-        }
-
-        void SpawnDoll(ulong clientId, Vector3 position, Quaternion rotation)
-        {
-            if (DMDoll.ForClient(clientId) != null)
-            {
-                return;
-            }
-            NetworkObject doll = Instantiate(dollPrefab, position, rotation);
-            doll.SpawnAsPlayerObject(clientId, true);
-        }
-
         /// <summary>Server: a caught doll bursts into a cotton ball teammates can carry to the extraction zone.</summary>
-        public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw)
-        {
-            NetworkObject ball = Instantiate(cottonBallPrefab, position, Quaternion.Euler(0f, yaw, 0f));
-            ball.GetComponent<DMCottonBall>().SetDownedPlayer(clientId, yaw);
-            ball.Spawn(true);
-        }
+        public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw) => dolls.SpawnCottonBall(clientId, position, yaw);
 
         /// <summary>Gives a caught player a fresh doll here (feet). False when the player is gone or already up.</summary>
-        public bool RevivePlayer(ulong clientId, Vector3 location)
-        {
-            if (!Net.ConnectedClientsIds.Contains(clientId) || DMDoll.ForClient(clientId) != null)
-            {
-                return false;
-            }
-            SpawnDoll(clientId, location, StartRotation());
-            DMSounds.PlayForEveryone(DMSoundCue.Revived, location);
-            return true;
-        }
+        public bool RevivePlayer(ulong clientId, Vector3 location) => dolls.Revive(clientId, location);
 
         // ---- Round ----
 
