@@ -345,6 +345,10 @@ namespace DreamMovers.Tests
 
             // ---- Collapse follows stability ----
             Check(State.Stability > 0.5f && DMHud.Instance.Collapse < 0.02f, "full_color_above_half_stability", $"stability {State.Stability:0.00}, collapse {DMHud.Instance.Collapse:0.00}");
+            // Off in the game as it is; on here, in a copy.
+            DMStirSettings fading = UnityEngine.Object.Instantiate(DMDreamStir.Instance.Settings);
+            fading.fadesColor = true;
+            typeof(DMDreamStir).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(DMDreamStir.Instance, fading);
             State.DebugLimitTime(State.RoundDuration * 0.25f);
             yield return null;
             DMHud.Instance.SnapCollapse();

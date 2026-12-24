@@ -30,6 +30,8 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset outfitScreen;
         [SerializeField] VisualTreeAsset loadingScreen;
         [SerializeField] VisualTreeAsset popupScreen;
+        [Tooltip("꿈의 뒤척임이 꺼져 있으면 설정 화면에서 그 항목을 숨긴다.")]
+        [SerializeField] DMStirSettings stirSettings;
 
         readonly Dictionary<DMOutGameScreen, VisualElement> screens = new Dictionary<DMOutGameScreen, VisualElement>();
         readonly DMPopup popup = new DMPopup();
@@ -190,6 +192,7 @@ namespace DreamMovers
             if (settings != null)
             {
                 settingsView = new DMSettingsScreen(settings);
+                settingsView.ShowStirSettings(stirSettings != null && stirSettings.stirs);
                 DMScreenKit.OnClick(settings, "close", CloseSettings);
             }
         }

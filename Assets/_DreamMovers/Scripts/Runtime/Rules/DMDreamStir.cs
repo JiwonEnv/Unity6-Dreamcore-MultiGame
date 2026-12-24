@@ -7,6 +7,7 @@ namespace DreamMovers
     /// The dream stirs in its sleep (GDD 4.4): once each time stability falls below a threshold, the screen shakes and
     /// things roll. The room itself never turns (that would drag the navmesh, colliders and every synced position with
     /// it): the server tilts gravity a little for a few seconds, and each player's camera leans along.
+    /// Turned off as a whole in its settings (<see cref="DMStirSettings.stirs"/>); then nothing ever tilts.
     /// Without a time limit stability never falls, so the dream does not stir by itself.
     /// Dolls keep their feet: they are moved by their owners and only use the downward part of gravity.
     /// On the game state's object, so it exists for the whole room.
@@ -24,7 +25,11 @@ namespace DreamMovers
         Vector3 levelGravity;
 
         public DMStirSettings Settings => settings;
-        public bool IsStirring => settings != null && Time.time - startedAt < settings.seconds;
+        /// <summary>The dream does this at all.</summary>
+        public bool IsOn => settings != null && settings.stirs;
+        /// <summary>Colors follow the dream's stability while it is played.</summary>
+        public bool FadesColor => settings != null && settings.fadesColor;
+        public bool IsStirring => IsOn && Time.time - startedAt < settings.seconds;
         /// <summary>How many times it has stirred this round (server).</summary>
         public int StirCount { get; private set; }
 
@@ -61,7 +66,7 @@ namespace DreamMovers
 
         void Update()
         {
-            if (!IsSpawned || !IsServer || settings == null)
+            if (!IsSpawned || !IsServer || !IsOn)
             {
                 return;
             }
@@ -85,9 +90,13 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Server: stir now.</summary>
+        /// <summary>Server: stir now. Nothing happens when stirring is off.</summary>
         public void ServerStir()
         {
+            if (!IsOn)
+            {
+                return;
+            }
             ++StirCount;
             Debug.Log($"[DreamMovers] the dream stirs ({StirCount})");
             StirRpc(Random.Range(0f, 360f));

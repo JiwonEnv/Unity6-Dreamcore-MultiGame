@@ -159,6 +159,7 @@ MonoBehaviour:
   outfitScreen: {fileID: 9197481963319205126, guid: 1c04da8ae2d1ae340991653ce28b9a93, type: 3}
   loadingScreen: {fileID: 9197481963319205126, guid: 790154718803e22428a430958511df9d, type: 3}
   popupScreen: {fileID: 9197481963319205126, guid: 826b51d9958b23e42986fb05e5d08750, type: 3}
+  stirSettings: {fileID: 11400000, guid: ad2fe87fbf101054bab9d407246bf1d8, type: 2}
 --- !u!114 &600245848
 MonoBehaviour:
   m_ObjectHideFlags: 0
