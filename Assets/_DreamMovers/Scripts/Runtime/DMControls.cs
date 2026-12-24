@@ -40,6 +40,13 @@ namespace DreamMovers
             { "right", "오른쪽" },
         };
 
+        static readonly Dictionary<string, string> MouseNames = new Dictionary<string, string>
+        {
+            { "<Mouse>/leftButton", "마우스 왼쪽" },
+            { "<Mouse>/rightButton", "마우스 오른쪽" },
+            { "<Mouse>/middleButton", "마우스 휠 단추" },
+        };
+
         static InputActionMap map;
 
         public static InputActionMap Map
@@ -139,8 +146,18 @@ namespace DreamMovers
             return list;
         }
 
-        public static string KeyName(Rebindable key) =>
-            string.IsNullOrEmpty(key.Action.bindings[key.BindingIndex].effectivePath) ? "없음" : key.Action.GetBindingDisplayString(key.BindingIndex);
+        public static string KeyName(Rebindable key) => KeyName(key.Action, key.BindingIndex);
+
+        /// <summary>The key as players call it: mouse buttons in Korean instead of "LMB".</summary>
+        public static string KeyName(InputAction action, int binding = 0)
+        {
+            string path = action.bindings[binding].effectivePath;
+            if (string.IsNullOrEmpty(path))
+            {
+                return "없음";
+            }
+            return MouseNames.TryGetValue(path, out string name) ? name : action.GetBindingDisplayString(binding);
+        }
 
         /// <summary>One line per key, for the pause menu's key list.</summary>
         public static string Summary()

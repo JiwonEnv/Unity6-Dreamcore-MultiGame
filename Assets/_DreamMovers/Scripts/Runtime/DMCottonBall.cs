@@ -32,7 +32,10 @@ namespace DreamMovers
                 {
                     return "솜뭉치";
                 }
-                return $"인형 {downedClient.Value + 1}의 솜뭉치";
+                // The name over its head, so friends know whom they carry.
+                return DMGameState.Instance != null && DMGameState.Instance.TryGetPlayer(downedClient.Value, out DMPlayerEntry entry)
+                    ? $"{entry.Name}의 솜뭉치"
+                    : "친구의 솜뭉치";
             }
         }
 

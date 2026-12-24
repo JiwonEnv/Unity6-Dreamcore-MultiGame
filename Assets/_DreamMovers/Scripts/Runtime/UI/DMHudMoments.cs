@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// Notices the moments that change the round and tells the player: a delivery and the time it cost, an antique cracked
+    /// or broken, a friend caught or back up. Every machine sees them for itself in the synced numbers, nothing extra is sent.
+    /// </summary>
+    public class DMHudMoments
+    {
+        readonly DMHudNews news;
+        readonly DMFloatingNotes notes;
+        /// <summary>What each antique was worth when last seen.</summary>
+        readonly Dictionary<DMValuable, int> values = new Dictionary<DMValuable, int>();
+        readonly List<DMValuable> gone = new List<DMValuable>();
+        /// <summary>Everyone who is a cotton ball now, with the name (they may have left when it is needed).</summary>
+        readonly Dictionary<ulong, string> caught = new Dictionary<ulong, string>();
+        readonly List<ulong> up = new List<ulong>();
+        DMGameState watched;
+        int collected;
+        int broken;
+
+        /// <summary>This player has seen a delivery since the game was started: no need to explain it again.</summary>
+        public static bool SawDelivery { get; private set; }
+
+        public DMHudMoments(VisualElement newsList, VisualElement noteLayer)
+        {
+            news = new DMHudNews(newsList);
+            notes = new DMFloatingNotes(noteLayer);
+        }
+
+        /// <summary>Every frame of the round, also behind a menu, so that nothing old is told when it closes.</summary>
+        public void Watch(DMGameState state)
+        {
+            if (watched != state)
+            {
+                // A new dream: what is there already is no news.
+                watched = state;
+                collected = state.CollectedValue;
+                broken = state.BrokenValue;
+                values.Clear();
+                caught.Clear();
+            }
+            WatchNumbers(state);
+            WatchAntiques();
+            WatchFriends(state);
+        }
+
+        public void Draw(Camera view)
+        {
+            news.Update();
+            notes.Update(view);
+        }
+
+        void WatchNumbers(DMGameState state)
+        {
+            if (state.CollectedValue > collected)
+            {
+                int value = state.CollectedValue - collected;
+                SawDelivery = true;
+                news.Add($"납품 +{value:N0}  ·  꿈이 {Mathf.RoundToInt(state.DrainSeconds(value))}초 짧아졌다", false);
+            }
+            collected = state.CollectedValue;
+            if (state.BrokenValue > broken)
+            {
+                news.Add($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}", true);
+            }
+            broken = state.BrokenValue;
+        }
+
+        void WatchAntiques()
+        {
+            foreach (DMValuable item in DMValuable.All)
+            {
+                if (!item.ShowsPrice || item is DMCottonBall)
+                {
+                    continue;
+                }
+                int now = item.CurrentValue;
+                if (values.TryGetValue(item, out int before) && now < before && now > 0)
+                {
+                    notes.Add($"금이 갔다  −{before - now:N0}", item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.35f));
+                }
+                values[item] = now;
+            }
+            gone.Clear();
+            foreach (DMValuable item in values.Keys)
+            {
+                if (item == null || !item.IsSpawned)
+                {
+                    gone.Add(item);
+                }
+            }
+            foreach (DMValuable item in gone)
+            {
+                values.Remove(item);
+            }
+        }
+
+        void WatchFriends(DMGameState state)
+        {
+            foreach (DMCottonBall ball in DMCottonBall.Balls)
+            {
+                ulong id = ball.DownedClient;
+                if (caught.ContainsKey(id) || !state.TryGetPlayer(id, out DMPlayerEntry entry))
+                {
+                    continue;
+                }
+                caught.Add(id, entry.Name.ToString());
+                // The caught player reads it large in the middle of the screen.
+                if (!IsMe(id))
+                {
+                    news.Add($"{entry.Name}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다", true);
+                }
+            }
+            up.Clear();
+            foreach (ulong id in caught.Keys)
+            {
+                if (DMCottonBall.ForClient(id) == null)
+                {
+                    up.Add(id);
+                }
+            }
+            foreach (ulong id in up)
+            {
+                // The ball is also gone when the player left.
+                if (state.TryGetPlayer(id, out _) && state.RoundState == DMRoundState.Playing)
+                {
+                    news.Add(IsMe(id) ? "다시 일어났다!" : $"{caught[id]} 님이 다시 일어났다", false);
+                }
+                caught.Remove(id);
+            }
+        }
+
+        static bool IsMe(ulong id) => Unity.Netcode.NetworkManager.Singleton != null && Unity.Netcode.NetworkManager.Singleton.LocalClientId == id;
+    }
+}

@@ -329,13 +329,16 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>How much sooner the dream ends for handing over this value (s).</summary>
+        public float DrainSeconds(int value) => value * settings.drainSecondsPer1000 / 1000f;
+
         /// <summary>Banks value and drains Drain Seconds Per 1000 of stability for every 1,000 of it.</summary>
         public void AddCollected(int value)
         {
             if (roundState.Value == DMRoundState.Playing)
             {
                 collectedValue.Value += value;
-                roundEndTime.Value -= value * settings.drainSecondsPer1000 / 1000f;
+                roundEndTime.Value -= DrainSeconds(value);
             }
         }
 

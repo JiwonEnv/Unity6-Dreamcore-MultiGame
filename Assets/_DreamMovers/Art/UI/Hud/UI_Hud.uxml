@@ -2,6 +2,7 @@
     <Style src="UI_Hud.uss" />
     <ui:VisualElement name="hud" class="hud">
         <ui:VisualElement name="tags" class="layer" />
+        <ui:VisualElement name="notes" class="layer" />
         <ui:VisualElement class="top">
             <ui:VisualElement name="round" class="dm-label round">
                 <dm:DMStitchBorder class="dm-stitch">
@@ -18,6 +19,7 @@
                     <ui:Label name="escape-text" text="오르골로 모이세요  0/1" class="escape-text" />
                 </dm:DMStitchBorder>
             </ui:VisualElement>
+            <ui:VisualElement name="news" class="news" />
         </ui:VisualElement>
         <ui:VisualElement class="card-anchor">
             <ui:VisualElement name="card" class="dm-label">
