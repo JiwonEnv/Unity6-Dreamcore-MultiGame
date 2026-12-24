@@ -1,0 +1,248 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+namespace DreamMovers.Editor
+{
+    /// <summary>
+    /// The numbers in the data assets. First every number against its own [Min] and [Range] (a hand edit or a merge can get
+    /// past the inspector), then what only makes sense together.
+    /// </summary>
+    static class DataCheck
+    {
+        /// <summary>The name goes over the network in a fixed size; see <see cref="DMValuableData.displayName"/>.</summary>
+        const int LongestName = 20;
+
+        public static void Run(ProjectCheckReport report)
+        {
+            foreach (ScriptableObject asset in All<ScriptableObject>())
+            {
+                if (asset.GetType().Namespace == nameof(DreamMovers))
+                {
+                    CheckLimits(report, asset, asset, "");
+                }
+            }
+            Doll(report);
+            Monsters(report);
+            Antiques(report);
+            Quests(report);
+            Equipment(report);
+            Sounds(report);
+        }
+
+        static IEnumerable<T> All<T>() where T : ScriptableObject =>
+            AssetDatabase.FindAssets($"t:{typeof(T).Name}", new[] { ProjectFolders.Root })
+                .Select(AssetDatabase.GUIDToAssetPath).Distinct().Select(AssetDatabase.LoadAssetAtPath<T>).Where(asset => asset != null);
+
+        // ---- Each number on its own ----
+
+        static void CheckLimits(ProjectCheckReport report, Object asset, object owner, string path)
+        {
+            foreach (FieldInfo field in owner.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            {
+                if (field.IsNotSerialized || (!field.IsPublic && field.GetCustomAttribute<SerializeField>() == null))
+                {
+                    continue;
+                }
+                object value = field.GetValue(owner);
+                string name = path + field.Name;
+                if (value is int || value is float)
+                {
+                    float number = System.Convert.ToSingle(value);
+                    var min = field.GetCustomAttribute<MinAttribute>();
+                    var range = field.GetCustomAttribute<RangeAttribute>();
+                    if (!float.IsFinite(number) || (min != null && number < min.min) || (range != null && (number < range.min || number > range.max)))
+                    {
+                        string allowed = range != null ? $"{range.min} ~ {range.max}" : min != null ? $"{min.min} 이상" : "보통 숫자";
+                        report.Fail($"{asset.name}: {name} = {number} (바른 값: {allowed})", asset);
+                    }
+                }
+                else if (value is AnimationCurve curve)
+                {
+                    if (curve.length == 0)
+                    {
+                        report.Fail($"{asset.name}: {name} 그래프가 비어 있어요", asset);
+                    }
+                }
+                else if (value is IList list)
+                {
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (IsOwnData(list[i]))
+                        {
+                            CheckLimits(report, asset, list[i], $"{name}[{i}].");
+                        }
+                    }
+                }
+                else if (IsOwnData(value))
+                {
+                    CheckLimits(report, asset, value, name + ".");
+                }
+            }
+        }
+
+        /// <summary>A small class or struct of ours saved inside the asset (another asset is checked by itself).</summary>
+        static bool IsOwnData(object value) =>
+            value != null && !(value is Object) && !value.GetType().IsEnum && value.GetType().Namespace == nameof(DreamMovers);
+
+        // ---- Together ----
+
+        static void Doll(ProjectCheckReport report)
+        {
+            foreach (DMDollSettings doll in All<DMDollSettings>())
+            {
+                if (doll.crouchSpeed >= doll.walkSpeed || doll.walkSpeed >= doll.sprintSpeed)
+                {
+                    report.Fail($"{doll.name}: 빠르기는 웅크리기 < 걷기 < 달리기여야 해요 ({doll.crouchSpeed}, {doll.walkSpeed}, {doll.sprintSpeed})", doll);
+                }
+            }
+            foreach (DMGrabSettings grab in All<DMGrabSettings>())
+            {
+                if (grab.minHoldDistance > grab.maxHoldDistance)
+                {
+                    report.Fail($"{grab.name}: 가장 가까운 거리({grab.minHoldDistance})가 가장 먼 거리({grab.maxHoldDistance})보다 커요", grab);
+                }
+            }
+        }
+
+        static void Monsters(ProjectCheckReport report)
+        {
+            foreach (DMMonsterProfile monster in All<DMMonsterProfile>())
+            {
+                if (monster.sight == null && monster.hearing == null)
+                {
+                    report.Fail($"{monster.name}: 눈(sight)과 귀(hearing)가 모두 비어서 아무도 못 찾아요", monster);
+                }
+            }
+            foreach (DMAwarenessSettings memory in All<DMAwarenessSettings>())
+            {
+                if (memory.suspiciousAt >= memory.alertAt)
+                {
+                    report.Fail($"{memory.name}: 의심(suspiciousAt {memory.suspiciousAt})이 경계(alertAt {memory.alertAt})보다 먼저 와야 해요", memory);
+                }
+            }
+            foreach (DMSightSettings sight in All<DMSightSettings>())
+            {
+                if (sight.closeRange > sight.range)
+                {
+                    report.Fail($"{sight.name}: 가까운 거리(closeRange {sight.closeRange})가 시야 거리(range {sight.range})보다 커요", sight);
+                }
+            }
+        }
+
+        static void Antiques(ProjectCheckReport report)
+        {
+            foreach (DMValuableData antique in All<DMValuableData>())
+            {
+                Named(report, antique, antique.displayName);
+                if (antique.displayName != null && antique.displayName.Length > LongestName)
+                {
+                    report.Fail($"{antique.name}: 이름이 {LongestName}자를 넘어요 ({antique.displayName})", antique);
+                }
+                if (Mathf.Min(antique.size.x, antique.size.y, antique.size.z) <= 0f)
+                {
+                    report.Fail($"{antique.name}: 크기에 0이나 음수가 있어요 ({antique.size})", antique);
+                }
+            }
+            foreach (DMValuableSet set in All<DMValuableSet>())
+            {
+                NoGaps(report, set, "골동품 목록", set.Items);
+                if (set.Items.Count == 0)
+                {
+                    report.Fail($"{set.name}: 골동품이 하나도 없어요", set);
+                }
+            }
+        }
+
+        static void Quests(ProjectCheckReport report)
+        {
+            foreach (DMQuestData quest in All<DMQuestData>())
+            {
+                Named(report, quest, quest.displayName);
+                NoGaps(report, quest, "조건", quest.conditions);
+                NoGaps(report, quest, "시작 도구", quest.startProps);
+                var tasks = new List<DMObjective>();
+                quest.objectives.GetActive(tasks);
+                if (tasks.Count == 0)
+                {
+                    report.Fail($"{quest.name}: 켜진 할 일이 없어서 바로 끝나요", quest);
+                }
+                if (tasks.Any(task => task.Kind == DMObjectiveKind.Clean) && quest.stainField == null)
+                {
+                    report.Fail($"{quest.name}: 청소가 할 일인데 얼룩 프리팹(stainField)이 비어 있어요", quest);
+                }
+            }
+            foreach (DMQuestBoardSettings board in All<DMQuestBoardSettings>())
+            {
+                NoGaps(report, board, "의뢰", board.Quests);
+                if (!board.Quests.Any(quest => quest != null && quest.conditions.Count == 0))
+                {
+                    report.Fail($"{board.name}: 조건 없는 의뢰가 하나는 있어야 막히지 않아요", board);
+                }
+            }
+        }
+
+        static void Equipment(ProjectCheckReport report)
+        {
+            foreach (DMEquipmentData item in All<DMEquipmentData>())
+            {
+                Named(report, item, item.displayName);
+                NoGaps(report, item, "조건", item.conditions);
+                if (item.forSale && item.effect == null)
+                {
+                    report.Fail($"{item.name}: 파는 장비인데 효과(effect)가 비어 있어요", item);
+                }
+            }
+            foreach (DMEquipmentCatalog catalog in All<DMEquipmentCatalog>())
+            {
+                NoGaps(report, catalog, "장비", catalog.items);
+            }
+        }
+
+        static void Sounds(ProjectCheckReport report)
+        {
+            foreach (DMSound sound in All<DMSound>())
+            {
+                if (sound.clips.Count == 0 || sound.clips.Any(clip => clip == null))
+                {
+                    report.Fail($"{sound.name}: 소리 파일(clips)이 비어 있어요", sound);
+                }
+                if (sound.pitch.x > sound.pitch.y)
+                {
+                    report.Fail($"{sound.name}: 높낮이의 최소({sound.pitch.x})가 최대({sound.pitch.y})보다 커요", sound);
+                }
+                if (!sound.flat && sound.fullUntil >= sound.silentFrom)
+                {
+                    report.Fail($"{sound.name}: 소리가 줄기 시작하는 거리({sound.fullUntil})가 안 들리는 거리({sound.silentFrom})보다 짧아야 해요", sound);
+                }
+            }
+            foreach (DMSoundList list in All<DMSoundList>())
+            {
+                foreach (IGrouping<DMSoundCue, DMSoundList.Entry> cue in list.Entries.GroupBy(entry => entry.cue).Where(cue => cue.Count() > 1))
+                {
+                    report.Fail($"{list.name}: {cue.Key}가 {cue.Count()}번 있어요. 마지막 것만 쓰여요", list);
+                }
+            }
+        }
+
+        static void Named(ProjectCheckReport report, Object asset, string displayName)
+        {
+            if (string.IsNullOrWhiteSpace(displayName))
+            {
+                report.Fail($"{asset.name}: 화면에 나오는 이름(displayName)이 비어 있어요", asset);
+            }
+        }
+
+        static void NoGaps(ProjectCheckReport report, Object asset, string list, IEnumerable<Object> items)
+        {
+            int gaps = items.Count(item => item == null);
+            if (gaps > 0)
+            {
+                report.Fail($"{asset.name}: {list}에 빈 칸이 {gaps}개 있어요", asset);
+            }
+        }
+    }
+}

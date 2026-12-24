@@ -36,9 +36,9 @@ namespace DreamMovers.Editor
                 Object.DestroyImmediate(label.gameObject);
             }
             var signs = new GameObject("Signs (임시 안내판)");
-            WorkshopBlockoutBuilder.Label(signs, "의뢰 게시판", new Vector3(2.8f, Floor + 2.9f, 0.7f), 0.4f);
-            WorkshopBlockoutBuilder.Label(signs, "작업장", new Vector3(-5.2f, Floor + 2.4f, 9.5f), 0.4f);
-            WorkshopBlockoutBuilder.Label(signs, "회수품 창고", new Vector3(-5.2f, Floor + 2.6f, 1.2f), 0.4f);
+            GrayboxKit.Label(signs, "의뢰 게시판", new Vector3(2.8f, Floor + 2.9f, 0.7f), 0.4f);
+            GrayboxKit.Label(signs, "작업장", new Vector3(-5.2f, Floor + 2.4f, 9.5f), 0.4f);
+            GrayboxKit.Label(signs, "회수품 창고", new Vector3(-5.2f, Floor + 2.6f, 1.2f), 0.4f);
 
             var stations = new GameObject("Stations");
             Station(stations, "Merchant (거래 창문)", DMStationKind.Merchant, new Vector3(-7f, Floor, -2.5f), new Vector3(-6f, Floor, -2.5f));
@@ -54,7 +54,7 @@ namespace DreamMovers.Editor
             shelf.transform.localScale = new Vector3(0.4f, 1.8f, 2f);
             shelf.GetComponent<Renderer>().sharedMaterial = GameObject.Find("Shelf_Storage").GetComponent<Renderer>().sharedMaterial;
             Station(stations, "Equipment (장비 선반)", DMStationKind.Equipment, new Vector3(-6.5f, Floor, 7.9f), new Vector3(-5.6f, Floor, 7.9f));
-            WorkshopBlockoutBuilder.Label(signs, "장비 선반", new Vector3(-6.4f, Floor + 2.2f, 7.9f), 0.3f);
+            GrayboxKit.Label(signs, "장비 선반", new Vector3(-6.4f, Floor + 2.2f, 7.9f), 0.3f);
 
             PeopleBoard(shelf.GetComponent<Renderer>().sharedMaterial);
 
@@ -89,7 +89,7 @@ namespace DreamMovers.Editor
             plank.transform.position = new Vector3(0.3f, Floor + 1.15f, 0.82f);
             plank.transform.localScale = new Vector3(1f, 1.3f, 0.1f);
             plank.GetComponent<Renderer>().sharedMaterial = wood;
-            WorkshopBlockoutBuilder.Label(board, "인원 명단", Vector3.zero, 0.3f);
+            GrayboxKit.Label(board, "인원 명단", Vector3.zero, 0.3f);
             // The board faces the hall, so its children are placed in the world.
             board.GetComponentInChildren<TextMesh>().transform.SetPositionAndRotation(new Vector3(0.3f, Floor + 2.1f, 0.7f), Quaternion.identity);
             WorkshopUIBuilder.AddPeopleTo(board);

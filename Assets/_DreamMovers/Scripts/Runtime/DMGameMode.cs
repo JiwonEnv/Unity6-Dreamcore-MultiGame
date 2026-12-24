@@ -17,9 +17,6 @@ namespace DreamMovers
     /// </summary>
     public class DMGameMode : MonoBehaviour
     {
-        /// <summary>The butler starts in the chapel (GDD 6.3), or the deepest room if this layout has none.</summary>
-        const string ButlerTheme = "Chapel";
-
         public static DMGameMode Instance { get; private set; }
 
         [Header("Prefabs (made by Dream Movers > Build Gameplay Prefabs)")]
@@ -48,9 +45,8 @@ namespace DreamMovers
 
         int mapValue;
         bool mapReady;
-        int expectedAntiques;
-        int blockedAntiqueSpawns;
-        int wardrobes;
+        /// <summary>Generated maps only, from when the map is built.</summary>
+        DMLevelFiller filler;
         bool started;
         Coroutine prepare;
         Coroutine check;
@@ -64,9 +60,9 @@ namespace DreamMovers
 
         public int MapValue => mapValue;
         /// <summary>Generated maps: antiques that should be in the map, and how many spawn spots were already blocked.</summary>
-        public int ExpectedAntiques => expectedAntiques;
-        public int BlockedAntiqueSpawns => blockedAntiqueSpawns;
-        public int Wardrobes => wardrobes;
+        public int ExpectedAntiques => filler?.ExpectedAntiques ?? 0;
+        public int BlockedAntiqueSpawns => filler?.BlockedAntiqueSpawns ?? 0;
+        public int Wardrobes => filler?.Wardrobes ?? 0;
         public PLGGenerator Generator => generator;
         /// <summary>Tests: the solo doll may be caught on purpose without the round failing at once.</summary>
         public bool IgnoreAllDown { get; set; }
@@ -186,7 +182,12 @@ namespace DreamMovers
                 return;
             }
             // Antiques settle and the target is known while the navmesh builds; the timer and the monsters wait for it.
-            PopulateGeneratedLevel();
+            DMValuableSet antiques = quest != null && quest.valuables != null ? quest.valuables : valuableSet;
+            filler = new DMLevelFiller(built, quest, new DMLevelFiller.Prefabs
+            {
+                Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab
+            });
+            filler.PlaceThings(antiques);
             SpawnMissingDolls();
             mapValue = DMValuable.All.Sum(v => v.CurrentValue);
             mapReady = true;
@@ -222,7 +223,7 @@ namespace DreamMovers
                         continue;
                     }
                     Debug.Log($"[DreamMovers] generated level ready after {waited:0.00} s: starting the round");
-                    SpawnGeneratedMonsters();
+                    filler.SpawnMonsters();
                     BeginRound();
                     yield break;
                 }
@@ -280,163 +281,6 @@ namespace DreamMovers
         }
 
         DMObjectiveSet Tasks => quest != null ? quest.objectives : objectiveSet;
-
-        // ---- Content ----
-
-        static void Shuffle<T>(List<T> list, PLGRandomStream rng)
-        {
-            for (int i = list.Count - 1; i > 0; --i)
-            {
-                int j = rng.RandRange(0, i);
-                (list[i], list[j]) = (list[j], list[i]);
-            }
-        }
-
-        void PopulateGeneratedLevel()
-        {
-            PLGRandomStream rng = generator.MakeContentStream();
-
-            // Wardrobes on every hiding spot: narrow ones for one doll, wide ones for two. Size is (width, height, depth) in m.
-            wardrobes = 0;
-            (string Tag, Vector3 Size, int Capacity)[] kinds =
-            {
-                ("HideSmall", new Vector3(0.7f, 1.8f, 0.7f), 1),
-                ("HideLarge", new Vector3(1.3f, 2.0f, 0.7f), 2),
-            };
-            foreach ((string tag, Vector3 size, int capacity) in kinds)
-            {
-                foreach (PLGSpawnSlot slot in generator.GetSpawnSlots(tag))
-                {
-                    NetworkObject spot = Instantiate(hidingSpotPrefab, slot.Pose.position, slot.Pose.rotation);
-                    spot.GetComponent<DMHidingSpot>().Configure(size, capacity);
-                    spot.Spawn(true);
-                    ++wardrobes;
-                }
-            }
-            Physics.SyncTransforms();
-
-            // Antiques: the chapter's set, each once, on shuffled floor spots.
-            List<PLGSpawnSlot> itemSlots = generator.GetSpawnSlots("Item");
-            DMValuableSet set = quest != null && quest.valuables != null ? quest.valuables : valuableSet;
-            if (set == null)
-            {
-                Debug.LogError("[DreamMovers] this dream has no valuable set: no antiques to place");
-            }
-            List<DMValuableData> antiques = set != null ? set.CopyItems() : new List<DMValuableData>();
-            Shuffle(itemSlots, rng);
-            Shuffle(antiques, rng);
-            // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
-            expectedAntiques = antiques.Count;
-            blockedAntiqueSpawns = 0;
-            int count = Mathf.Min(itemSlots.Count, antiques.Count);
-            for (int i = 0; i < count; ++i)
-            {
-                DMValuableData antique = antiques[i];
-                Quaternion rotation = Quaternion.Euler(0f, rng.FRand() * 360f, 0f) * itemSlots[i].Pose.rotation;
-                Vector3 position = itemSlots[i].Pose.position + Vector3.up * (antique.size.y * 0.5f + 0.01f);
-                // Something already there (a wall, a wardrobe, another antique) would push the item off its spot.
-                if (Physics.CheckBox(position, antique.size * 0.5f - Vector3.one * 0.01f, rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                {
-                    ++blockedAntiqueSpawns;
-                    Debug.LogWarning($"[DreamMovers] antique spot {i} ({position}) is already blocked");
-                }
-                NetworkObject item = Instantiate(valuablePrefab, position, rotation);
-                item.GetComponent<DMValuable>().InitFromData(antique);
-                item.Spawn(true);
-                Physics.SyncTransforms();
-            }
-            Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {count} of {expectedAntiques} antiques on {itemSlots.Count} spots " +
-                $"({blockedAntiqueSpawns} spots blocked), {wardrobes} wardrobes");
-            PlaceQuestThings(itemSlots, count);
-        }
-
-        /// <summary>What only this quest has: tools beside the starts, and stains on the spots the antiques left free.</summary>
-        void PlaceQuestThings(List<PLGSpawnSlot> spots, int usedSpots)
-        {
-            if (quest == null)
-            {
-                return;
-            }
-            for (int i = 0; i < quest.startProps.Count; i++)
-            {
-                if (quest.startProps[i] != null)
-                {
-                    // Along the wall behind the starts' line, clear of the delivery spot in the middle.
-                    Vector3 at = generator.transform.TransformPoint(new Vector3(3.6f, 1f, -1.5f + i * 1.2f));
-                    Instantiate(quest.startProps[i], at, generator.transform.rotation).Spawn(true);
-                }
-            }
-            if (quest.stainField == null)
-            {
-                return;
-            }
-            NetworkObject field = Instantiate(quest.stainField, generator.transform.position, generator.transform.rotation);
-            for (int i = usedSpots; i < spots.Count; i++)
-            {
-                var point = new GameObject("StainSpot").AddComponent<DMStainSpawnPoint>();
-                point.transform.SetParent(field.transform, false);
-                point.transform.SetPositionAndRotation(spots[i].Pose.position + Vector3.up, Quaternion.identity);
-            }
-            field.Spawn(true);
-            field.GetComponent<DMStainField>().ServerSpawnRandom(Net.ConnectedClientsIds.Count);
-        }
-
-        void SpawnGeneratedMonsters()
-        {
-            // Bell horse waits on the hub's post.
-            List<PLGSpawnSlot> posts = generator.GetSpawnSlots("Guard");
-            bool horse = posts.Count > 0 && (quest == null || quest.bellHorse);
-            if (horse)
-            {
-                Instantiate(bellHorsePrefab, posts[0].Pose.position, posts[0].Pose.rotation).Spawn(true);
-            }
-
-            // Butler: starts in the chapel and walks a loop through every general room and the hub.
-            PLGLayout layout = generator.Layout;
-            IReadOnlyList<PLGModuleDef> defs = generator.Modules;
-            IReadOnlyList<PLGTheme> themes = generator.Themes;
-            bool IsChapel(int module) => module >= 0 && layout.Modules[module].Theme >= 0 && layout.Modules[module].Theme < themes.Count
-                && themes[layout.Modules[module].Theme].Name == ButlerTheme;
-
-            var route = new List<int>();
-            int butlerRoom = PLG.IndexNone;
-            for (int i = 0; i < layout.Modules.Count; ++i)
-            {
-                PLGPlacedModule placed = layout.Modules[i];
-                if (placed.Removed)
-                {
-                    continue;
-                }
-                PLGRole role = defs[placed.Def].Role;
-                if (role == PLGRole.Room || role == PLGRole.Hub)
-                {
-                    route.Add(i);
-                }
-                if (role == PLGRole.Room)
-                {
-                    bool deeper = butlerRoom == PLG.IndexNone || placed.Depth > layout.Modules[butlerRoom].Depth;
-                    if (IsChapel(i) || (!IsChapel(butlerRoom) && deeper))
-                    {
-                        butlerRoom = i;
-                    }
-                }
-            }
-            bool butlerWalks = butlerRoom != PLG.IndexNone && (quest == null || quest.butler);
-            if (butlerWalks)
-            {
-                // Start the loop at the butler's own room.
-                int first = route.IndexOf(butlerRoom);
-                var patrol = new List<Vector3>();
-                for (int k = 0; k < route.Count; ++k)
-                {
-                    patrol.Add(generator.GetModulePose(route[(first + k) % route.Count]).position);
-                }
-                NetworkObject butler = Instantiate(butlerPrefab, patrol[0], Quaternion.identity);
-                butler.GetComponent<DMButler>().SetPatrolPoints(patrol);
-                butler.Spawn(true);
-            }
-            Debug.Log($"[DreamMovers] generated level monsters: horse {(horse ? "yes" : "no")}, butler patrols {(butlerWalks ? route.Count : 0)} rooms");
-        }
 
         // ---- Players ----
 

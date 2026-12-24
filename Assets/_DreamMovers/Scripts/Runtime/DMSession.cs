@@ -32,20 +32,8 @@ namespace DreamMovers
         public const float CommandLineConnectTimeoutSeconds = 60f;
         /// <summary>Longest a closing host waits for its players to receive "the room was closed".</summary>
         const float CloseRoomTimeoutSeconds = 6f;
-        const string HostClosedRoom = "방장이 방을 닫았습니다";
-        /// <summary>The host's refusal while a dream runs (a Steam player who hears it goes back to waiting in the lobby).</summary>
-        public const string RoundRunningRefusal = "판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요";
-
-        public const string KickedReason = "방장이 방에서 내보냈습니다";
-
-        static readonly Dictionary<ulong, string> Names = new Dictionary<ulong, string>();
-        static readonly Dictionary<ulong, DMLook> Looks = new Dictionary<ulong, DMLook>();
-        /// <summary>Server: the Steam account behind each player (rooms over Steam only).</summary>
-        static readonly Dictionary<ulong, ulong> Accounts = new Dictionary<ulong, ulong>();
         /// <summary>Host: who dropped out and who was sent away, for as long as the room is open.</summary>
         public static readonly DMRoomMemory Memory = new DMRoomMemory();
-        /// <summary>Server: let in but not connected yet (Netcode adds them a frame later), so they count toward the room size.</summary>
-        static readonly Dictionary<ulong, float> Approved = new Dictionary<ulong, float>();
         /// <summary>
         /// Once let in, a player has this long to load the room and sync before giving up (client) — loading a slow
         /// PC's waiting room is not counted in the connect timeout.
@@ -98,7 +86,7 @@ namespace DreamMovers
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            ForgetPlayers();
+            DMRoomPlayers.Clear();
             Memory.Clear();
             approvedAt = 0f;
             hooked = null;
@@ -207,7 +195,7 @@ namespace DreamMovers
         {
             get
             {
-                if (Approved.Count > 0)
+                if (DMRoomPlayers.Arriving.Count > 0)
                 {
                     return true;
                 }
@@ -248,8 +236,8 @@ namespace DreamMovers
             net.NetworkConfig.ConnectionApproval = true;
             net.ConnectionApprovalCallback = Approve;
             string nickname = DMSettings.Current.EnsureNickname();
-            net.NetworkConfig.ConnectionData = Payload(Application.version, nickname, Connection == DMConnection.Steam ? DMSteam.MySteamId : 0, DMSettings.Current.EnsureLook());
-            ForgetPlayers();
+            net.NetworkConfig.ConnectionData = DMJoinRequest.Payload(Application.version, nickname, Connection == DMConnection.Steam ? DMSteam.MySteamId : 0, DMSettings.Current.EnsureLook());
+            DMRoomPlayers.Clear();
             Memory.Clear();
             approvedAt = 0f;
             WasConnected = false;
@@ -387,7 +375,7 @@ namespace DreamMovers
             }
             NetworkManager net = Net;
             Role = DMSessionRole.None;
-            ForgetPlayers();
+            DMRoomPlayers.Clear();
             if (net == null)
             {
                 GoToMenu();
@@ -409,7 +397,7 @@ namespace DreamMovers
             // Tell everyone first, then let Netcode's own shutdown wait for them to go before the network is removed.
             foreach (ulong clientId in net.ConnectedClientsIds.Where(id => id != NetworkManager.ServerClientId).ToList())
             {
-                net.DisconnectClient(clientId, HostClosedRoom);
+                net.DisconnectClient(clientId, DMJoinRules.HostClosedRoom);
             }
             net.Shutdown();
             closing = true;
@@ -419,14 +407,6 @@ namespace DreamMovers
                 UnityEngine.Object.DontDestroyOnLoad(runner.gameObject);
             }
             runner.StartCoroutine(FinishClosing(net));
-        }
-
-        static void ForgetPlayers()
-        {
-            Names.Clear();
-            Looks.Clear();
-            Accounts.Clear();
-            Approved.Clear();
         }
 
         static IEnumerator FinishClosing(NetworkManager net)
@@ -478,7 +458,7 @@ namespace DreamMovers
                 }
                 else if (ConnectingSeconds > ConnectTimeoutSeconds + 2f)
                 {
-                    Leave(ReasonForPlayer(null, false, Connection == DMConnection.Steam ? null : Address));
+                    Leave(DMJoinRules.ReasonForPlayer(null, false, Connection == DMConnection.Steam ? null : Address));
                 }
             }
             DropApprovedWhoNeverArrived();
@@ -488,15 +468,15 @@ namespace DreamMovers
         static void DropApprovedWhoNeverArrived()
         {
             NetworkManager net = Net;
-            if (net == null || !net.IsServer || Approved.Count == 0)
+            if (net == null || !net.IsServer || DMRoomPlayers.Arriving.Count == 0)
             {
                 return;
             }
-            foreach (KeyValuePair<ulong, float> entry in Approved.ToList())
+            foreach (KeyValuePair<ulong, float> entry in DMRoomPlayers.Arriving.ToList())
             {
                 if (Time.unscaledTime - entry.Value > ApprovedTimeoutSeconds)
                 {
-                    Approved.Remove(entry.Key);
+                    DMRoomPlayers.Arriving.Remove(entry.Key);
                     Debug.Log($"[DreamMovers] client {entry.Key} was let in {ApprovedTimeoutSeconds:0} s ago and never arrived: dropped");
                     net.DisconnectClient(entry.Key, "방에 들어오는 데 너무 오래 걸려 연결이 끊겼습니다. 다시 참가해 주세요");
                 }
@@ -548,7 +528,7 @@ namespace DreamMovers
             }
             if (Net.IsServer)
             {
-                Approved.Remove(clientId);
+                DMRoomPlayers.Arriving.Remove(clientId);
             }
             else if (clientId == Net.LocalClientId)
             {
@@ -567,134 +547,44 @@ namespace DreamMovers
             {
                 // Under the name they sent, as the next join request is checked: in the room it may have got a "(2)".
                 // Someone approved who never got in has not been in this dream.
-                if (!DMRoomFlow.InWaitingRoom && Names.ContainsKey(clientId) && !Approved.ContainsKey(clientId))
+                if (!DMRoomFlow.InWaitingRoom && DMRoomPlayers.IsKnown(clientId) && !DMRoomPlayers.Arriving.ContainsKey(clientId))
                 {
-                    Memory.LeftDuringRound(DMRoomMemory.KeyFor(SteamIdFor(clientId), NameFor(clientId)));
+                    Memory.LeftDuringRound(DMRoomMemory.KeyFor(DMRoomPlayers.SteamIdFor(clientId), DMRoomPlayers.NameFor(clientId)));
                 }
-                Names.Remove(clientId);
-                Looks.Remove(clientId);
-                Accounts.Remove(clientId);
-                Approved.Remove(clientId);
+                DMRoomPlayers.Remove(clientId);
                 return;
             }
             // A client only hears about itself: refused, dropped, or the host left.
-            if (Connection == DMConnection.Steam && !WasConnected && net.DisconnectReason == RoundRunningRefusal && DMSteamLobby.WaitAgainFor(SteamHost))
+            if (Connection == DMConnection.Steam && !WasConnected && net.DisconnectReason == DMJoinRules.RoundRunningRefusal && DMSteamLobby.WaitAgainFor(SteamHost))
             {
                 // A dream started while we were connecting: back to waiting in the lobby, no message needed.
                 Leave(null, true);
                 return;
             }
-            if (Connection == DMConnection.Steam && WasConnected && !HostSaidGoodbye(net.DisconnectReason) && DMSteamLobby.WaitAgainFor(SteamHost, true))
+            if (Connection == DMConnection.Steam && WasConnected && !DMJoinRules.HostSaidGoodbye(net.DisconnectReason) && DMSteamLobby.WaitAgainFor(SteamHost, true))
             {
                 // The connection broke, nobody ended it: keep the seat in the lobby and go back in with the next waiting room.
                 Debug.Log("[DreamMovers] connection lost: waiting to go back in");
                 Leave(null, true);
                 return;
             }
-            Leave(ReasonForPlayer(net.DisconnectReason, WasConnected, Connection == DMConnection.Steam ? null : Address));
+            Leave(DMJoinRules.ReasonForPlayer(net.DisconnectReason, WasConnected, Connection == DMConnection.Steam ? null : Address));
         }
-
-        /// <summary>The host ended it (closed the room, sent the player away): its reasons are Korean, or Netcode's shutdown text.</summary>
-        static bool HostSaidGoodbye(string reason) => !string.IsNullOrEmpty(reason)
-            && (IsKorean(reason) || reason.IndexOf("shutting down", StringComparison.OrdinalIgnoreCase) >= 0);
-
-        static bool IsKorean(string text) => text.Any(c => c >= '\uAC00' && c <= '\uD7A3');
 
         static void OnTransportFailure()
         {
             Leave(Net != null && Net.IsServer ? "네트워크 오류로 방이 닫혔습니다" : "네트워크 오류로 연결이 끊겼습니다");
         }
 
-        /// <summary>
-        /// What a dropped client is told. The host's own reasons are Korean and shown as they are; Netcode's English ones
-        /// ("[Disconnect Event]...", "Disconnected due to host shutting down.") go to the log and become plain words.
-        /// </summary>
-        public static string ReasonForPlayer(string reason, bool wasConnected, string address)
-        {
-            if (!string.IsNullOrEmpty(reason) && IsKorean(reason))
-            {
-                return reason;
-            }
-            if (!string.IsNullOrEmpty(reason))
-            {
-                Debug.Log($"[DreamMovers] disconnected: {reason}");
-                if (reason.IndexOf("shutting down", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return HostClosedRoom;
-                }
-            }
-            if (wasConnected)
-            {
-                return "방장과 연결이 끊겼습니다";
-            }
-            // No address over Steam: the player joined a friend, not a typed address.
-            return string.IsNullOrEmpty(address)
-                ? "방장에게 접속하지 못했습니다. 방장이 방을 열어 두었는지 확인해 주세요"
-                : $"{address}에 접속하지 못했습니다. 주소와 방장 상태를 확인해 주세요";
-        }
-
         // ---- Who may come in ----
-
-        public struct JoinRequest
-        {
-            public string Version;
-            public string Nickname;
-            /// <summary>The account the player says they are; the host checks it against the Steam connection.</summary>
-            public ulong SteamId;
-            /// <summary>The clothes picked last time.</summary>
-            public DMLook Look;
-        }
-
-        public static byte[] Payload(string version, string nickname, ulong steamId = 0, DMLook look = default) =>
-            Encoding.UTF8.GetBytes($"{version}\n{DMSettings.CleanNickname(nickname)}\n{steamId}\n{look.costume}\n{look.color}\n{look.hat}");
-
-        public static JoinRequest ReadPayload(byte[] payload)
-        {
-            if (payload == null || payload.Length == 0 || payload.Length > 256)
-            {
-                return default;
-            }
-            string[] parts = Encoding.UTF8.GetString(payload).Split('\n');
-            return new JoinRequest
-            {
-                Version = parts.Length > 0 ? parts[0] : null,
-                Nickname = parts.Length > 1 ? DMSettings.CleanNickname(parts[1]) : string.Empty,
-                SteamId = parts.Length > 2 && ulong.TryParse(parts[2], out ulong steamId) ? steamId : 0,
-                Look = new DMLook(Number(parts, 3), Number(parts, 4), Number(parts, 5))
-            };
-        }
-
-        static byte Number(string[] parts, int index) => parts.Length > index && byte.TryParse(parts[index], out byte number) ? number : (byte)0;
-
-        /// <summary>The host's rule for a knocking player. Empty reason when let in.</summary>
-        public static bool Evaluate(JoinRequest request, string hostVersion, int playersInRoom, int maxPlayers, bool roundRunning, bool allowDuringRound, out string reason)
-        {
-            if (string.IsNullOrEmpty(request.Version) || request.Version != hostVersion)
-            {
-                reason = $"게임 버전이 다릅니다 (방: {hostVersion}, 나: {(string.IsNullOrEmpty(request.Version) ? "알 수 없음" : request.Version)})";
-                return false;
-            }
-            if (playersInRoom >= maxPlayers)
-            {
-                reason = $"방이 가득 찼습니다 (최대 {maxPlayers}명)";
-                return false;
-            }
-            if (roundRunning && !allowDuringRound)
-            {
-                reason = RoundRunningRefusal;
-                return false;
-            }
-            reason = string.Empty;
-            return true;
-        }
 
         static void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             NetworkManager net = Net;
-            JoinRequest join = ReadPayload(request.Payload);
+            DMJoinRequest join = DMJoinRequest.Read(request.Payload);
             bool isHost = net != null && request.ClientNetworkId == NetworkManager.ServerClientId;
             // Players let in on an earlier knock this frame are not in the connected list yet.
-            int inRoom = net != null ? net.ConnectedClientsIds.Count + Approved.Keys.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
+            int inRoom = net != null ? net.ConnectedClientsIds.Count + DMRoomPlayers.Arriving.Keys.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
             // Players come in only while the host sits in the waiting room (not in a dream, not mid scene change).
             bool roundRunning = !DMRoomFlow.InWaitingRoom;
             string reason = string.Empty;
@@ -712,7 +602,7 @@ namespace DreamMovers
                 bool duringRound = AllowJoinDuringRound && !DMRoomFlow.IsChangingScene && !Memory.MustWait(person)
                     && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
                 approved = isHost || (IsWelcome(net, join, person, out reason)
-                    && Evaluate(join, Application.version, inRoom, MaxPlayers, roundRunning, duringRound, out reason));
+                    && DMJoinRules.Evaluate(join, Application.version, inRoom, MaxPlayers, roundRunning, duringRound, out reason));
             }
             response.Approved = approved;
             response.Reason = approved ? string.Empty : reason;
@@ -723,25 +613,23 @@ namespace DreamMovers
             {
                 if (!isHost)
                 {
-                    Approved[request.ClientNetworkId] = Time.unscaledTime;
+                    DMRoomPlayers.Arriving[request.ClientNetworkId] = Time.unscaledTime;
                 }
-                Accounts[request.ClientNetworkId] = join.SteamId;
-                Names[request.ClientNetworkId] = string.IsNullOrEmpty(join.Nickname) ? DefaultName(request.ClientNetworkId) : join.Nickname;
-                Looks[request.ClientNetworkId] = join.Look;
+                DMRoomPlayers.Add(request.ClientNetworkId, join);
             }
         }
 
         /// <summary>Not sent away before, and really the Steam account they say they are.</summary>
-        static bool IsWelcome(NetworkManager net, JoinRequest join, string person, out string reason)
+        static bool IsWelcome(NetworkManager net, DMJoinRequest join, string person, out string reason)
         {
             reason = string.Empty;
             if (Memory.IsKicked(person))
             {
-                reason = KickedReason;
+                reason = DMJoinRules.KickedReason;
                 return false;
             }
             var steam = net != null ? net.NetworkConfig.NetworkTransport as DMSteamTransport : null;
-            if (steam != null && (!steam.IsConnectedAccount(join.SteamId) || Accounts.ContainsValue(join.SteamId)))
+            if (steam != null && (!steam.IsConnectedAccount(join.SteamId) || DMRoomPlayers.HasAccount(join.SteamId)))
             {
                 reason = "Steam 계정을 확인하지 못했습니다. 다시 참가해 주세요";
                 return false;
@@ -757,24 +645,10 @@ namespace DreamMovers
             {
                 return false;
             }
-            Memory.Kick(DMRoomMemory.KeyFor(SteamIdFor(clientId), NameFor(clientId)));
+            Memory.Kick(DMRoomMemory.KeyFor(DMRoomPlayers.SteamIdFor(clientId), DMRoomPlayers.NameFor(clientId)));
             Debug.Log($"[DreamMovers] client {clientId} was sent away");
-            net.DisconnectClient(clientId, KickedReason);
+            net.DisconnectClient(clientId, DMJoinRules.KickedReason);
             return true;
         }
-
-        /// <summary>Server: the Steam account of a player, 0 in rooms without Steam.</summary>
-        public static ulong SteamIdFor(ulong clientId) => Accounts.TryGetValue(clientId, out ulong id) ? id : 0;
-
-        static string DefaultName(ulong clientId) => $"플레이어 {clientId + 1}";
-
-        /// <summary>Server: what a player came in wearing. The first of everything for one this game does not have.</summary>
-        public static DMLook LookFor(ulong clientId) => Looks.TryGetValue(clientId, out DMLook look) && DMWardrobeData.Current.Has(look) ? look : default;
-
-        /// <summary>Server: a player changed their name in the room.</summary>
-        public static void SetName(ulong clientId, string name) => Names[clientId] = name;
-
-        /// <summary>Server: the nickname a player sent when joining, or changed to since.</summary>
-        public static string NameFor(ulong clientId) => Names.TryGetValue(clientId, out string name) ? name : DefaultName(clientId);
     }
 }

@@ -79,11 +79,11 @@ namespace DreamMovers.Tests
         [Test]
         public void JoinRequestCarriesTheSteamAccount()
         {
-            Assert.AreEqual(76561190000000001ul, DMSession.ReadPayload(DMSession.Payload("0.1", "곰", 76561190000000001ul)).SteamId);
-            Assert.AreEqual(0ul, DMSession.ReadPayload(DMSession.Payload("0.1", "곰")).SteamId);
+            Assert.AreEqual(76561190000000001ul, DMJoinRequest.Read(DMJoinRequest.Payload("0.1", "곰", 76561190000000001ul)).SteamId);
+            Assert.AreEqual(0ul, DMJoinRequest.Read(DMJoinRequest.Payload("0.1", "곰")).SteamId);
             var look = new DMLook(4, 6, 2);
-            Assert.AreEqual(look, DMSession.ReadPayload(DMSession.Payload("0.1", "곰", 5ul, look)).Look, "and the clothes");
-            Assert.AreEqual(default(DMLook), DMSession.ReadPayload(System.Text.Encoding.UTF8.GetBytes("0.1\n곰\n5\n999\nx")).Look, "nonsense is the first of everything");
+            Assert.AreEqual(look, DMJoinRequest.Read(DMJoinRequest.Payload("0.1", "곰", 5ul, look)).Look, "and the clothes");
+            Assert.AreEqual(default(DMLook), DMJoinRequest.Read(System.Text.Encoding.UTF8.GetBytes("0.1\n곰\n5\n999\nx")).Look, "nonsense is the first of everything");
         }
     }
 }

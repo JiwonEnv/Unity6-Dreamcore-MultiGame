@@ -24,11 +24,12 @@
 | `Assets/_DreamMovers/Scripts/Runtime` | 게임 코드 (`DM*.cs`): 인형·잡기·골동품·라운드·몬스터(집사·말)·숨기·HUD·세션·대기실·옷장·탈의실·설정 |
 | `Assets/_DreamMovers/Scripts/Runtime/Steam` | Steam 로비·초대·전송 계층 |
 | `Assets/_DreamMovers/Scripts/Editor` | 씬·프리팹·UI를 코드로 만드는 빌더 (`*SceneBuilder`, `GameplayPrefabBuilder`, `OutGameUIBuilder`) |
+| `Assets/_DreamMovers/Data` | 코드 없이 바꾸는 숫자와 목록. 폴더마다 있는 `README.md`에 무엇을 어디서 고치는지 적혀 있음 |
 | `Assets/_DreamMovers/Scripts/Tests` | 플레이/에디트 모드 테스트 (게임플레이·몬스터·아웃게임) |
 | `Assets/_DreamMovers/Scenes` | `MainMenu` · `WaitingRoom`(대기실) · `ProcGen`(꿈 맵) |
 | `Assets/ProcLevelGen` | 절차적 맵 생성기 (같은 시드 → UE5와 같은 맵) |
 | `ArtSource/` | 컨셉 아트 PSD, PureRef 레퍼런스 보드 (LFS, main에 art PR로) |
-| `Docs/` | GDD · Conventions · Phase0 테스트 안내 · Tripo 에셋 목록 · Tripo 협업 콘텐츠 계획 |
+| `Docs/` | GDD · Conventions · **AddingContent(새 골동품·의뢰·장비·몬스터 만드는 순서)** · Phase0 테스트 안내 · Tripo 에셋 목록 · Tripo 협업 콘텐츠 계획 |
 | `TestEvidence/` | 테스트 실행 기록·캡처 |
 | `Builds/Windows` | 마지막 Windows 빌드 (`DreamMovers.exe`) |
 

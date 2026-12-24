@@ -37,6 +37,8 @@ namespace DreamMovers.Editor
             Butler();
             BellHorse();
             Exposure();
+            Doll();
+            Grab();
             AssetDatabase.SaveAssets();
         }
 
@@ -47,6 +49,9 @@ namespace DreamMovers.Editor
         public static DMStirSettings Stir() => Get<DMStirSettings>(Rules + "/DMStirSettings_Default.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
+
+        public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");
+        public static DMGrabSettings Grab() => Get<DMGrabSettings>(Folder + "/Doll/DMGrab_Default.asset");
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");

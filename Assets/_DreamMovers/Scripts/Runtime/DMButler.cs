@@ -54,34 +54,19 @@ namespace DreamMovers
         DMHidingSpot inspecting;
         DMDoll inspectingFor;
         Vector3 inspectFrom;
-        /// <summary>Director: 0..1, how hard the players have been pressed lately.</summary>
-        float menace;
-        float quietSince;
-        float breatherUntil;
+        /// <summary>Keeps the pressure on the players even.</summary>
+        DMButlerDirector director;
         float lastTraceTime;
         bool trace;
 
         /// <summary>Turns with the look: the dish, the candle, the light and the eyes hang on it.</summary>
         Transform head;
         Transform eyes;
-        /// <summary>Server: the head's real yaw against the body; the synced one follows in small steps.</summary>
-        float headYaw;
-        float headVelocity;
-        float bodyVelocity;
+        /// <summary>Server: turns the head and the body.</summary>
+        DMButlerGaze gaze;
         /// <summary>Clients: the synced yaw, smoothed between updates.</summary>
         float shownYaw;
         float shownVelocity;
-        /// <summary>What it stares at; null: straight ahead with a glance to the sides.</summary>
-        Vector3? staring;
-        /// <summary>Ahead, one side, ahead, the other side.</summary>
-        int glanceStep;
-        float glanceLeft;
-        float glanceSide = 1f;
-        /// <summary>Glance target, -1..1 of the widest it looks now.</summary>
-        float glance;
-        /// <summary>Which way "ahead" is while it looks around on one spot.</summary>
-        float sweepFrom;
-        bool sweeping;
         /// <summary>The speed it was told to walk at; it slows down while its body still faces elsewhere.</summary>
         float walkSpeed;
 
@@ -104,9 +89,9 @@ namespace DreamMovers
         public float Suspicion => suspicion.Value / 255f;
         public Light Candlelight => candlelight;
         /// <summary>Director pressure, 0..1 (tests and traces).</summary>
-        public float Menace => menace;
+        public float Menace => director.Menace;
         /// <summary>On a breather after a hard chase: patrolling away and noticing slower.</summary>
-        public bool OnBreather => Time.time < breatherUntil;
+        public bool OnBreather => director.OnBreather;
         /// <summary>How many spots the current search covers (tests).</summary>
         public int SearchSpotCount => search.Spots.Count;
         /// <summary>Going to (or standing at) a wardrobe it saw someone climb into.</summary>
@@ -114,12 +99,14 @@ namespace DreamMovers
         /// <summary>The doll it is after, or thinks it saw; null when calm (tests).</summary>
         public DMDoll Attention => State == DMMonsterState.Chase ? target : suspect;
         /// <summary>Head yaw against the body, degrees (left is negative).</summary>
-        public float LookYaw => IsServer ? headYaw : lookYaw.Value;
+        public float LookYaw => IsServer ? gaze.HeadYaw : lookYaw.Value;
         /// <summary>Flat direction its head faces.</summary>
         public override Vector3 LookDirection => Quaternion.Euler(0f, transform.eulerAngles.y + LookYaw, 0f) * Vector3.forward;
 
         protected override void Awake()
         {
+            gaze = new DMButlerGaze(Own);
+            director = new DMButlerDirector(Own);
             base.Awake();
             sight.Eye = eyes;
             // It turns its body itself, after its head.
@@ -196,117 +183,47 @@ namespace DreamMovers
             }
         }
 
-        void SetHead(float yaw)
+        protected override void OnServerPlaced()
         {
-            headYaw = yaw;
+            // Placed by a test: look straight ahead and start the glances over.
+            gaze.LookAhead();
+            ShowHead();
+        }
+
+        /// <summary>Turns the head on this machine and tells the others.</summary>
+        void ShowHead()
+        {
+            float yaw = gaze.HeadYaw;
             head.localRotation = Quaternion.Euler(0f, yaw, 0f);
             // Small steps are not worth a message; the last one to come to rest is.
-            if (Mathf.Abs(lookYaw.Value - yaw) > 1f || (Mathf.Abs(headVelocity) < 1f && !Mathf.Approximately(lookYaw.Value, yaw)))
+            if (Mathf.Abs(lookYaw.Value - yaw) > 1f || (gaze.HeadResting && !Mathf.Approximately(lookYaw.Value, yaw)))
             {
                 lookYaw.Value = yaw;
             }
         }
 
-        protected override void OnServerPlaced()
-        {
-            // Placed by a test: look straight ahead and start the glances over.
-            headVelocity = bodyVelocity = 0f;
-            staring = null;
-            sweeping = false;
-            SetHead(0f);
-            RestartGlance(1f);
-        }
-
-        /// <summary>wait: how long it looks straight ahead first (s).</summary>
-        void RestartGlance(float wait)
-        {
-            glanceStep = 0;
-            glance = 0f;
-            glanceLeft = wait;
-            glanceSide = Random.value < 0.5f ? -1f : 1f;
-        }
-
-        /// <summary>
-        /// Ahead, one side, ahead, the other side, never quite as far or as long as the last time. Which side comes first
-        /// changes too, so it cannot be timed like a clock, yet both sides get their turn.
-        /// </summary>
-        void UpdateGlance(float deltaTime)
-        {
-            glanceLeft -= deltaTime;
-            if (glanceLeft > 0f)
-            {
-                return;
-            }
-            glanceStep = (glanceStep + 1) % 4;
-            if (glanceStep == 0)
-            {
-                glanceSide = Random.value < 0.5f ? -1f : 1f;
-            }
-            glance = glanceStep == 1 ? glanceSide : glanceStep == 3 ? -glanceSide : 0f;
-            glance *= Random.Range(0.78f, 1f);
-            glanceLeft = Random.Range(Own.glanceHoldSeconds.x, Own.glanceHoldSeconds.y);
-        }
-
-        /// <summary>Standing on a spot: look around it, wider than on a walk, the body coming along.</summary>
-        void Sweep()
-        {
-            if (!sweeping)
-            {
-                sweeping = true;
-                sweepFrom = transform.eulerAngles.y + headYaw;
-                RestartGlance(0.3f);
-            }
-        }
-
-        static float YawOf(Vector3 direction) => Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-
-        /// <summary>Walk there; see <see cref="Pose"/> for the turning.</summary>
-        void Go(Vector3 goal, float speed, bool rightUpTo = false)
-        {
-            sweeping = false;
-            walkSpeed = speed;
-            MoveTo(goal, speed, rightUpTo);
-        }
-
-        /// <summary>
-        /// Turns the head to what it looks at and the body to where it walks (or, standing, after the head). Both speed up
-        /// and slow down softly and have a top speed; the head's is higher, so it leads.
-        /// </summary>
-        void Pose(float deltaTime)
+        void Turn(float deltaTime)
         {
             if (IsReaching || deltaTime <= 0f)
             {
                 // Reaching turns the whole body to the doll.
-                headVelocity = bodyVelocity = 0f;
+                gaze.Hold();
                 return;
             }
-            float boost = State == DMMonsterState.Chase ? Own.chaseTurnBoost : 1f;
-            float body = transform.eulerAngles.y;
             Vector3 going = agent.desiredVelocity;
             going.y = 0f;
             bool walking = agent.hasPath && going.sqrMagnitude > 0.01f;
-            float ahead = walking ? YawOf(going) : body;
-            float gaze;
-            Vector3 toward = staring.HasValue ? staring.Value - transform.position : Vector3.zero;
-            toward.y = 0f;
-            if (toward.sqrMagnitude > 0.04f)
-            {
-                gaze = YawOf(toward);
-            }
-            else
-            {
-                UpdateGlance(deltaTime);
-                gaze = sweeping ? sweepFrom + glance * Own.sweepAngle : ahead + glance * Own.glanceAngle;
-            }
-            // Standing, only a look well to the side brings the body along (a glance on patrol does not).
-            bool follows = !walking && (staring.HasValue || sweeping) && Mathf.Abs(Mathf.DeltaAngle(body, gaze)) > 8f;
-            body = Mathf.SmoothDampAngle(body, follows ? gaze : ahead, ref bodyVelocity, Own.bodyTurnSmooth / boost, Own.bodyTurnSpeed * boost, deltaTime);
-            transform.rotation = Quaternion.Euler(0f, body, 0f);
-            float wanted = Mathf.Clamp(Mathf.DeltaAngle(body, gaze), -Own.headLimit, Own.headLimit);
-            SetHead(Mathf.SmoothDamp(headYaw, wanted, ref headVelocity, Own.headTurnSmooth / boost, Own.headTurnSpeed * boost, deltaTime));
-            // It does not slide sideways: slow while the body still turns to the way it goes.
-            float off = Mathf.Abs(Mathf.DeltaAngle(body, ahead));
-            agent.speed = walkSpeed * Mathf.Lerp(1f, 0.3f, Mathf.InverseLerp(35f, 110f, off));
+            float pace = gaze.Turn(transform, walking ? going : (Vector3?)null, State == DMMonsterState.Chase ? Own.chaseTurnBoost : 1f, deltaTime);
+            ShowHead();
+            agent.speed = walkSpeed * pace;
+        }
+
+        /// <summary>Walk there; see <see cref="DMButlerGaze"/> for the turning.</summary>
+        void Go(Vector3 goal, float speed, bool rightUpTo = false)
+        {
+            gaze.StopSweeping();
+            walkSpeed = speed;
+            MoveTo(goal, speed, rightUpTo);
         }
 
         protected override void OnMonsterStateChanged()
@@ -356,7 +273,7 @@ namespace DreamMovers
             search.Plan(Profile.search, lastKnown, ReachablePoint(lastKnown), unreachable ? Vector3.zero : DirectionOf(heading), agent.areaMask);
             searchIndex = 0;
             searchArrivedAt = 0f;
-            staring = null;
+            gaze.Staring = null;
             Go(search.Spots[0], Own.chaseSpeed);
         }
 
@@ -382,11 +299,11 @@ namespace DreamMovers
             suspectPoint = Perception.LastKnown(doll);
             suspectTimes = Perception.Suspect(suspectPoint);
             investigating = false;
-            sweeping = false;
+            gaze.StopSweeping();
             searchArrivedAt = 0f;
             pauseUntil = 0f;
             StopMoving();
-            staring = suspectPoint;
+            gaze.Staring = suspectPoint;
             SetState(DMMonsterState.Suspicious);
             Debug.Log($"[DreamMovers] {name}: thinks it saw something at {suspectPoint} (time {suspectTimes} here)");
         }
@@ -404,7 +321,7 @@ namespace DreamMovers
             search.Plan(Profile.search, point, ReachablePoint(point), DirectionOf(heading), agent.areaMask);
             searchIndex = 0;
             searchArrivedAt = 0f;
-            staring = null;
+            gaze.Staring = null;
             Go(search.Spots[0], Own.warySpeed);
         }
 
@@ -432,7 +349,7 @@ namespace DreamMovers
             if (Perception.Sees(suspect))
             {
                 suspectPoint = Perception.LastKnown(suspect);
-                staring = suspectPoint;
+                gaze.Staring = suspectPoint;
             }
             bool stared = StateAge >= Own.stareSeconds;
             if (Perception.Suspicion >= Profile.awareness.alertAt || (stared && suspectTimes > 1))
@@ -468,8 +385,8 @@ namespace DreamMovers
             }
             if (!Perception.Sees(suspect))
             {
-                staring = null;
-                Sweep();
+                gaze.Staring = null;
+                gaze.Sweep(transform.eulerAngles.y);
             }
             if (now - searchArrivedAt > Own.investigateSeconds)
             {
@@ -486,7 +403,7 @@ namespace DreamMovers
             if (sees)
             {
                 suspectPoint = Perception.LastKnown(suspect);
-                staring = suspectPoint;
+                gaze.Staring = suspectPoint;
                 if (now - lastRepathTime > 0.4f)
                 {
                     lastRepathTime = now;
@@ -517,7 +434,7 @@ namespace DreamMovers
                 {
                     searchArrivedAt = now;
                 }
-                Sweep();
+                gaze.Sweep(transform.eulerAngles.y);
             }
             float lookFor = searchIndex == 0 ? Profile.search.firstSpotSeconds : Profile.search.nextSpotSeconds;
             if (searchArrivedAt > 0f && now - searchArrivedAt > lookFor)
@@ -574,20 +491,18 @@ namespace DreamMovers
 
         void ResumePatrol()
         {
-            staring = null;
-            sweeping = false;
+            gaze.Staring = null;
+            gaze.StopSweeping();
             suspect = null;
-            RestartGlance(0.5f);
+            gaze.RestartGlance(0.5f);
             bool afterHunt = State == DMMonsterState.Chase || State == DMMonsterState.Search;
             Perception.Calm();
             target = null;
             StopInspecting();
             SetState(DMMonsterState.Patrol);
-            if (afterHunt && menace > Own.breatherAbove)
+            if (afterHunt)
             {
-                // Director: that was a lot. Back off for a while.
-                breatherUntil = Time.time + Own.breatherSeconds;
-                Debug.Log($"[DreamMovers] {name}: pressure {menace:0.00} after the hunt, taking a {Own.breatherSeconds:0} s breather away from the players");
+                director.HuntEnded(name);
             }
             if (patrolPoints.Count == 0)
             {
@@ -604,100 +519,15 @@ namespace DreamMovers
                     patrolIndex = i;
                 }
             }
-            patrolIndex = DirectedPatrolPoint(patrolIndex);
+            patrolIndex = director.NextPoint(patrolPoints, patrolIndex, name);
             pauseUntil = 0f;
             Go(patrolPoints[patrolIndex], Own.patrolSpeed);
-        }
-
-        /// <summary>
-        /// Director: the patrol point to head for next. On a breather, the one farthest from every doll; after a long
-        /// quiet spell, once, the one nearest a doll; otherwise the given one (the loop goes on).
-        /// </summary>
-        int DirectedPatrolPoint(int planned)
-        {
-            if (patrolPoints.Count < 2 || DMDoll.All.Count == 0)
-            {
-                return planned;
-            }
-            bool breather = OnBreather;
-            bool seek = !breather && quietSince > 0f && Time.time - quietSince > Own.quietSeconds;
-            if (!breather && !seek)
-            {
-                return planned;
-            }
-            int chosen = planned;
-            float bestScore = breather ? float.MinValue : float.MaxValue;
-            for (int i = 0; i < patrolPoints.Count; ++i)
-            {
-                float nearest = float.MaxValue;
-                foreach (DMDoll doll in DMDoll.All)
-                {
-                    // Hidden dolls do not count: it has no way of knowing where they are.
-                    if (!doll.IsHiding && !doll.IsDowned)
-                    {
-                        nearest = Mathf.Min(nearest, (doll.transform.position - patrolPoints[i]).sqrMagnitude);
-                    }
-                }
-                if (nearest == float.MaxValue)
-                {
-                    return planned;
-                }
-                if (breather ? nearest > bestScore : nearest < bestScore)
-                {
-                    bestScore = nearest;
-                    chosen = i;
-                }
-            }
-            if (seek)
-            {
-                // Once per quiet spell.
-                quietSince = Time.time;
-                Debug.Log($"[DreamMovers] {name}: quiet for {Own.quietSeconds:0} s, heading toward the players");
-            }
-            return chosen;
-        }
-
-        /// <summary>Director: pressure rises while chasing or close to a doll, and fades slowly otherwise.</summary>
-        void UpdateMenace(float deltaTime, float now)
-        {
-            float nearest = float.MaxValue;
-            foreach (DMDoll doll in DMDoll.All)
-            {
-                if (!doll.IsHiding && !doll.IsDowned)
-                {
-                    nearest = Mathf.Min(nearest, Vector3.Distance(doll.transform.position, transform.position));
-                }
-            }
-            if (State == DMMonsterState.Chase)
-            {
-                menace += deltaTime / 20f;
-            }
-            else if (nearest < 6f)
-            {
-                menace += deltaTime / 40f;
-            }
-            else
-            {
-                menace -= deltaTime / 60f;
-            }
-            menace = Mathf.Clamp01(menace);
-            if (menace < 0.1f)
-            {
-                if (quietSince == 0f)
-                {
-                    quietSince = now;
-                }
-            }
-            else
-            {
-                quietSince = 0f;
-            }
         }
 
         protected override void ServerThink(float deltaTime)
         {
             float now = Time.time;
-            UpdateMenace(deltaTime, now);
+            director.Watch(transform.position, State == DMMonsterState.Chase, deltaTime);
             if (TryCatch() != null)
             {
                 ResumePatrol();
@@ -730,7 +560,7 @@ namespace DreamMovers
                         else if (now >= pauseUntil)
                         {
                             pauseUntil = 0f;
-                            patrolIndex = DirectedPatrolPoint((patrolIndex + 1) % patrolPoints.Count);
+                            patrolIndex = director.NextPoint(patrolPoints, (patrolIndex + 1) % patrolPoints.Count, name);
                             Go(patrolPoints[patrolIndex], Own.patrolSpeed);
                         }
                     }
@@ -785,7 +615,7 @@ namespace DreamMovers
                     bool stalled = still && !CanCatch(chased);
                     // Out of sight it runs on the way they were going for a moment, not to the exact spot they vanished.
                     Vector3 believed = Perception.LastKnown(chased) + (sees ? Vector3.zero : Perception.Heading(chased) * Mathf.Min(Perception.SecondsUnseen(chased), 1f));
-                    staring = believed;
+                    gaze.Staring = believed;
                     chaseStallSince = stalled ? (chaseStallSince == 0f ? now : chaseStallSince) : 0f;
                     if (stalled && now - chaseStallSince > Profile.awareness.loseSightSeconds)
                     {
@@ -810,7 +640,7 @@ namespace DreamMovers
                     break;
             }
 
-            Pose(deltaTime);
+            Turn(deltaTime);
             // In sixteenths: enough for a mark over its head, and not a message every tick.
             suspicion.Value = State == DMMonsterState.Chase || inspecting != null ? (byte)255 : (byte)(Mathf.RoundToInt(Perception.Suspicion * 15f) * 17);
             Trace(now);
@@ -845,7 +675,7 @@ namespace DreamMovers
             {
                 searchArrivedAt = now;
             }
-            staring = inspecting.transform.position;
+            gaze.Staring = inspecting.transform.position;
             if (now - searchArrivedAt < Own.inspectSeconds)
             {
                 return;
@@ -877,7 +707,7 @@ namespace DreamMovers
             bool sees = CanSee(doll, out _, out string why);
             Debug.Log($"[ButlerTrace] t={now:0.00} state={State} age={StateAge:0.00} suspicion={suspicion.Value} spot={(doll != null ? Perception.SuspicionOf(doll) : 0f):0.00} sees={(sees ? 1 : 0)} ({why}) " +
                 $"since-seen={(target != null ? Perception.SecondsUnseen(target) : -1f):0.00} last-known={(target != null ? Perception.LastKnown(target).ToString() : "-")} doll={(doll != null ? doll.transform.position.ToString() : "none")} " +
-                $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00} search={searchIndex}/{search.Spots.Count} inspect={(inspecting != null ? inspecting.name : "-")} menace={menace:0.00} breather={(OnBreather ? 1 : 0)} look={LookYaw:0}");
+                $"{DescribeMove()} pos={transform.position} speed={Velocity.magnitude:0.00} search={searchIndex}/{search.Spots.Count} inspect={(inspecting != null ? inspecting.name : "-")} menace={Menace:0.00} breather={(OnBreather ? 1 : 0)} look={LookYaw:0}");
         }
     }
 }

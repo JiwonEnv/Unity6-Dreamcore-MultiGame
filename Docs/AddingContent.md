@@ -1,0 +1,65 @@
+# 새로 만들기: 골동품 · 의뢰 · 장비 · 몬스터
+
+위에서부터 쉬운 순서예요. **끝나면 항상 메뉴 Dream Movers → 프로젝트 점검**을 누르고, 적힌 테스트를 돌려요.
+무엇을 만들지는 [GDD.md](GDD.md)에 있는 확정된 것(🙋)만 만들어요.
+
+숫자 하나하나의 뜻은 [부품 설명서](../Assets/_DreamMovers/Scripts/Runtime/Parts/README.md)에 있어요.
+
+## 골동품 (코드 없음)
+
+1. `Data/Valuables`에서 우클릭 → Create → Dream Movers → **Valuable (골동품)**. 파일 이름은 `DMValuable_영어이름`.
+2. 이름(20자 안쪽), 가치, 무게, 크기를 적어요. 20kg이 넘으면 둘이 들어야 해요.
+3. `DMValuableSet_ChapterOne`의 목록에 끌어다 넣어요.
+
+확인: `DMGameplayTests` (모든 골동품이 놓일 자리가 있는지 봐요).
+
+## 의뢰 (코드 없음)
+
+1. `Data/Workshop`의 의뢰 하나를 복제(Ctrl+D)하고 이름을 `DMQuest_영어이름`으로 바꿔요. 이 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
+2. 화면에 나오는 이름과 설명, 시간, 할 일, 몬스터, 보수, 조건을 적어요.
+   - 청소를 켜면 `stainField`에 `StainField` 프리팹을, `startProps`에 대걸레와 양동이를 넣어요. `DMQuest_StainedManor`를 보고 하면 쉬워요.
+   - 다른 골동품을 쓰려면 새 목록(Valuable Set)을 만들어 `valuables`에 넣어요.
+3. `DMQuestBoard_Default`의 목록에 넣어요.
+
+확인: `DMWorkshopTests`.
+
+## 장비
+
+**있는 효과를 쓰는 장비 (코드 없음)**
+
+1. 효과 에셋을 골라요 (`DMEffect_…`). 숫자를 다르게 하려면 복제해요.
+2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지를 적어요. 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
+3. `DMEquipmentCatalog_Default`의 목록에 넣어요. 선반에 이 순서로 나와요.
+
+**새 효과 (코드 한 파일)**
+
+1. `Scripts/Runtime/Workshop/Equipment/Effects`에 `DMEquipmentEffect`를 물려받은 클래스를 만들어요.
+   - 들고만 있어도 되는 것: `DMSocksEffect`를 따라 해요. `IsWorn`과 배율(`FootstepScale`, `SpotScale`)만 바꿔요.
+   - 키를 눌러 쓰는 것: `DMDecoyEffect`를 따라 해요. `Use`에서 일을 하고, 못 쓸 때는 이유를 한국어로 돌려줘요. 방장 컴퓨터에서만 실행돼요.
+2. 소환하는 프리팹이 있으면 `Gameplay/NetworkPrefabs`에 넣어요.
+3. 에셋을 만들고 위의 순서대로 장비에 넣어요.
+
+확인: `DMEquipmentTests`. 새 효과라면 확인하는 줄도 더해요.
+
+## 몬스터
+
+**있는 몬스터의 다른 버전 (코드 없음)**: 더 빠른 집사처럼 숫자만 다른 것
+
+1. `Data/Monsters`에서 프로필(`DMMonster_…`)을 복제하고 숫자를 바꿔요. 눈·귀·기억도 다르게 하려면 그 에셋도 복제해서 바꿔 끼워요.
+2. `Gameplay`에서 프리팹을 복제하고 `profile`에 새 프로필을 넣어요.
+3. `Gameplay/NetworkPrefabs`에 새 프리팹을 넣어요.
+4. 꿈 씬 `GameMode`의 `butlerPrefab`이나 `bellHorsePrefab`에 끼우면 그 몬스터 대신 나와요.
+
+**완전히 새로운 몬스터 (코드)**
+
+1. `DMMonsterProfile`을 물려받아 이 몬스터만의 숫자를 담는 클래스를 만들어요 (`DMBellHorseProfile`이 가장 짧아요).
+2. `DMMonster`를 물려받아 행동을 만들어요 (`DMBellHorse`를 따라 해요).
+   - `BuildBody`: 임시 모양. `DisplayName`, `Radius`, `Height`: 이름과 크기.
+   - `ServerThink`: 매번 무엇을 할지. 방장에서만 실행돼요.
+   - `OnHeard`: 들었을 때. 눈과 귀는 프로필에 에셋을 넣으면 저절로 달려요.
+3. 나오게 하기: `DMLevelFiller`의 `Prefabs`와 `SpawnMonsters`, `DMGameMode`의 프리팹 칸, `DMQuestData`의 켜고 끄는 칸(`butler`, `bellHorse` 옆)에 하나씩 더해요.
+4. 도구: `GameDataBuilder`에 프로필, `GameplayPrefabBuilder.Build`에 프리팹 한 줄. 그다음 메뉴 **Build Gameplay Prefabs**를 누르면 프리팹이 생기고 목록에도 들어가요.
+5. 소리: 새 순간이면 `DMSoundCue`에 새 번호로 더하고(있는 번호는 바꾸지 않아요) `DMSoundList`에 짝을 지어요.
+6. 점검: 새로 만든 비면 안 되는 칸을 `Scripts/Editor/Check/SceneCheck`의 표에 한 줄 더해요.
+
+확인: `DMMonsterTests`, `DMSenseTests`, `DMGameplayTests`. 새 몬스터가 하는 일마다 테스트를 하나씩 더하고, 둘이 할 때는 두 프로세스 점검(`-dmnettest`)으로 봐요.

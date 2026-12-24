@@ -1,0 +1,73 @@
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// The owner's keys and mouse as one <see cref="DMDollInput"/> a frame, from the shared, rebindable
+    /// <see cref="DMControls"/> (so key changes apply at once).
+    /// </summary>
+    public class DMDollControls
+    {
+        readonly DMDollSettings settings;
+        bool open;
+        /// <summary>Input reached the doll last frame; when a menu or alt-tab cuts it off, held buttons are let go once.</summary>
+        bool wasLive;
+
+        public DMDollControls(DMDollSettings settings) => this.settings = settings;
+
+        public void Open()
+        {
+            DMControls.Map.Enable();
+            open = true;
+        }
+
+        public void Close()
+        {
+            if (open)
+            {
+                DMControls.Map.Disable();
+                open = false;
+            }
+        }
+
+        /// <summary>crouched: how the doll is now, kept while no input comes in.</summary>
+        public DMDollInput Read(bool crouched)
+        {
+            if (!open || !DMControls.Map.enabled || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
+            {
+                // The release of a held grab never arrives once input stops (pause menu, alt-tab): let go here.
+                bool cutOff = wasLive;
+                wasLive = false;
+                // Posture stays as it was (a menu must not stand the doll up and give it away).
+                return new DMDollInput { GrabReleased = cutOff, Crouch = crouched };
+            }
+            wasLive = true;
+            return new DMDollInput
+            {
+                Move = DMControls.Move.ReadValue<Vector2>(),
+                Look = LookDelta(),
+                Jump = DMControls.Jump.WasPressedThisFrame(),
+                Sprint = DMControls.Sprint.IsPressed(),
+                Crouch = DMControls.Crouch.IsPressed(),
+                GrabPressed = DMControls.Grab.WasPressedThisFrame(),
+                GrabReleased = DMControls.Grab.WasReleasedThisFrame(),
+                HoldDistance = DMControls.HoldDistance.ReadValue<float>(),
+                Interact = DMControls.Interact.WasPressedThisFrame(),
+                Rotate = DMControls.Rotate.IsPressed(),
+                UseSlot = DMControls.UseFirst.WasPressedThisFrame() ? 1 : DMControls.UseSecond.WasPressedThisFrame() ? 2 : 0
+            };
+        }
+
+        /// <summary>Mouse look scaled by the player's sensitivity, Y flipped if they asked.</summary>
+        Vector2 LookDelta()
+        {
+            DMSettings player = DMSettings.Current;
+            Vector2 look = DMControls.Look.ReadValue<Vector2>() * (settings.lookSensitivity * player.mouseSensitivity);
+            if (player.invertY)
+            {
+                look.y = -look.y;
+            }
+            return look;
+        }
+    }
+}

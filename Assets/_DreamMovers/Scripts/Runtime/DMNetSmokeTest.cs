@@ -71,12 +71,10 @@ namespace DreamMovers
             {
                 yield break;
             }
-            if (!DMArgs.TryGet("dmprofile=", out _))
-            {
-                // Run without its own profile: never touch the player's real settings file.
-                DMSettings.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, $"settings_nettest_{System.Diagnostics.Process.GetCurrentProcess().Id}.json");
-                DMSettings.Reload();
-            }
+            // Its own new files every time, also with -dmprofile: the workshop starts empty (a save left by the last run
+            // counts as already repaired and bought), and the player's real settings and save are never touched.
+            DMSettings.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, $"settings_nettest_{System.Guid.NewGuid():N}.json");
+            DMSettings.Reload();
             // Both in the same clothes, so the checks below see real changes, not last run's values.
             DMSettings.Current.SetLook(FirstLook);
             DMSettings.Current.voiceMode = DMVoiceMode.AlwaysOn;
@@ -399,9 +397,9 @@ namespace DreamMovers
             if (DMArgs.Has("dmkick"))
             {
                 yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
-                Check(DMSession.LastLeaveReason == DMSession.KickedReason, "client_told_it_was_kicked", DMSession.LastLeaveReason ?? "no reason");
+                Check(DMSession.LastLeaveReason == DMJoinRules.KickedReason, "client_told_it_was_kicked", DMSession.LastLeaveReason ?? "no reason");
                 yield return ComeBack(false);
-                Check(DMSession.LastLeaveReason == DMSession.KickedReason, "kicked_client_is_refused", DMSession.LastLeaveReason ?? "no reason");
+                Check(DMSession.LastLeaveReason == DMJoinRules.KickedReason, "kicked_client_is_refused", DMSession.LastLeaveReason ?? "no reason");
                 yield break;
             }
             // The host ends the test by closing the room; this side must say so, not "connection lost".
