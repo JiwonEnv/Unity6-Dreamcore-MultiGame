@@ -495,17 +495,18 @@ namespace DreamMovers.Tests
             workshop.EnterWorkshop();
             Assert.IsTrue(workshop.QuestOf(workshop.Offers[0]).IsOpenTo(workshop));
 
-            // Off to the stained manor: its own time, tasks and seed.
+            // Off to the stained manor: its own tasks and seed.
             workshop.DebugBook.Save.offers[0] = new DMSavedOffer { quest = "DMQuest_StainedManor", seed = 535117761 };
             workshop.DebugCommit();
             yield return Use(DMStationKind.QuestBoard);
             Assert.IsTrue(screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("나르기: ")) && screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("청소: ")), "the board lists the tasks");
+            Assert.IsFalse(screens.Panel.Cards[0].Notes.Any(n => n.Contains("깨기까지")), "and no time");
             screens.Panel.Page.Press(0);
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the quest's dream starts");
             DMQuestData stained = workshop.Rules.questBoard.Find("DMQuest_StainedManor");
             Assert.AreSame(stained, workshop.ActiveQuest);
             Assert.AreEqual(535117761, DMGameState.Instance.LevelSeed);
-            Assert.AreEqual(stained.roundSeconds, DMGameState.Instance.RoundDuration);
+            Assert.IsFalse(DMGameState.Instance.HasTimeLimit, "it lasts as long as they need");
             // The same list the board showed.
             List<DMDreamTask> promised = stained.DrawTasks(535117761);
             Assert.AreEqual(promised.Count, DMGameState.Instance.Objectives.Count);
@@ -533,7 +534,7 @@ namespace DreamMovers.Tests
             yield return Until(() => DMGameState.Instance.CollectedValue > 0, 5f, "it is banked");
             workshop.DebugBook.Save.money = 5000;
             int before = 5000;
-            DMGameState.Instance.DebugDrainStability(DMGameState.Instance.RemainingSeconds);
+            DMGameState.Instance.DebugLimitTime(0f);
             yield return Until(() => workshop.LastRound.IsSet, 5f, "the round is settled");
             Assert.IsFalse(workshop.LastRound.Success);
             Assert.AreEqual(1, workshop.LastRound.LootCount);
@@ -557,7 +558,7 @@ namespace DreamMovers.Tests
             yield return null;
             Assert.IsTrue(workshop.Depart(0));
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the next dream starts");
-            DMGameState.Instance.DebugDrainStability(DMGameState.Instance.RemainingSeconds);
+            DMGameState.Instance.DebugLimitTime(0f);
             yield return Until(() => workshop.LastRound.IsSet, 5f, "settled again");
             Assert.AreEqual(DMGameOverReason.RepairFee, workshop.LastRound.GameOver);
             yield return Until(() => SceneManager.GetActiveScene().name == DMRoomFlow.WaitingRoomScene && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 40f, "back in the waiting room");

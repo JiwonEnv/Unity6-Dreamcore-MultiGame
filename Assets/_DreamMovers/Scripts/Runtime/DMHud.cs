@@ -85,14 +85,11 @@ namespace DreamMovers
                 switch (state.RoundState)
                 {
                     case DMRoundState.Playing:
-                        if (state.RoundDuration > 0f)
-                        {
-                            // Full color until stability drops to Collapse Starts At, then fade toward the sketch.
-                            target = Mathf.Lerp(0f, collapseAtWake, Mathf.InverseLerp(collapseStartsAt, 0f, state.Stability));
-                        }
+                        // Full color until stability drops to Collapse Starts At, then fade toward the sketch.
+                        target = Mathf.Lerp(0f, collapseAtWake, Mathf.InverseLerp(collapseStartsAt, 0f, state.Stability));
                         break;
                     case DMRoundState.Failed:
-                        target = 1f; // the dream woke up: only the sketch is left
+                        target = 1f; // the dream is lost: only the sketch is left
                         break;
                 }
             }
@@ -223,7 +220,7 @@ namespace DreamMovers
                         break;
                     }
                     bool won = state.RoundState == DMRoundState.Success;
-                    Text(won ? "수거 성공!" : "꿈이 깨버렸다...", new Vector2(centerX, y), won ? Good : Warning, 48);
+                    Text(won ? "수거 성공!" : "수거 실패...", new Vector2(centerX, y), won ? Good : Warning, 48);
                     Text(GoingBack, new Vector2(centerX, y + 50f), Paper, 18);
                     break;
             }
@@ -234,8 +231,7 @@ namespace DreamMovers
 
         void DrawTasksAndTimer(DMGameState state, float centerX)
         {
-            int seconds = Mathf.CeilToInt(state.RemainingSeconds);
-            // One line per task, then stability below them (with the one carrying task the layout is as before).
+            // One line per task, then stability below them if the dream has a time limit.
             float lineY = 40f;
             for (int i = 0; i < state.Objectives.Count; i++)
             {
@@ -247,10 +243,15 @@ namespace DreamMovers
             {
                 lineY += 32f;
             }
-            Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, lineY), seconds <= 60 ? Warning : Paper, 18);
+            if (state.HasTimeLimit)
+            {
+                int seconds = Mathf.CeilToInt(state.RemainingSeconds);
+                Text($"꿈 안정도 {Mathf.CeilToInt(state.Stability * 100f)}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}", new Vector2(centerX, lineY), seconds <= 60 ? Warning : Paper, 18);
+                lineY += 28f;
+            }
             if (state.BrokenValue > 0)
             {
-                Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, lineY + 28f), Warning, 14);
+                Text($"깨뜨린 금액 {state.BrokenValue:N0}", new Vector2(centerX, lineY), Warning, 14);
             }
         }
 

@@ -7,7 +7,7 @@ namespace DreamMovers
     [CreateAssetMenu(menuName = "Dream Movers/Dream Stir Settings (꿈 뒤척임)", fileName = "DMStirSettings_New")]
     public class DMStirSettings : ScriptableObject
     {
-        [Tooltip("안정도가 이 값 아래로 내려갈 때마다 한 번씩 뒤척인다 (큰 값부터).")]
+        [Tooltip("제한 시간이 있는 꿈에서만 뒤척인다. 안정도가 이 값 아래로 내려갈 때마다 한 번씩 뒤척인다 (큰 값부터).")]
         public List<float> thresholds = new List<float> { 0.5f, 0.25f };
         [Range(0.5f, 10f)] public float seconds = 3f;
         [Tooltip("중력이 기우는 각도. 크면 물건이 빨리 굴러 깨지기 쉽다.")]

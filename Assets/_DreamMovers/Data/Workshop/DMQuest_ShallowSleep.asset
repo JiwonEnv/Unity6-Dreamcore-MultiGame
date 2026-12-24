@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: DMQuest_ShallowSleep
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuestData
   displayName: "\uC595\uC740 \uC7A0 \uC800\uD0DD"
-  description: "\uAFC8\uC774 \uAE08\uBC29 \uAE70 \uAC83 \uAC19\uB2E4. \uC9E7\uACE0
-    \uBE60\uB974\uAC8C."
+  description: "\uC595\uC740 \uC7A0 \uC18D\uC758 \uC800\uD0DD. \uAC00\uC838\uC62C \uAC83\uC774 \uC870\uAE08 \uB354 \uB9CE\uB2E4."
   difficulty: 3
   roundSeconds: 480
   objectives:

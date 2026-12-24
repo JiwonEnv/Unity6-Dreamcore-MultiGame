@@ -55,7 +55,7 @@ namespace DreamMovers
         void Fill(DMWorkshopRules rules, int broken)
         {
             bool over = shown.GameOver != DMGameOverReason.None;
-            title.text = over ? "공방이 문을 닫았다" : shown.Success ? "수거 성공!" : "꿈이 깨버렸다...";
+            title.text = over ? "공방이 문을 닫았다" : shown.Success ? "수거 성공!" : "수거 실패...";
             title.EnableInClassList("result-title--bad", over || !shown.Success);
             text.Clear();
             if (shown.Success)

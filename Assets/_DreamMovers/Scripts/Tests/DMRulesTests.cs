@@ -217,7 +217,7 @@ namespace DreamMovers.Tests
             Vector3 rest = globe.transform.position;
             float fastest = 0f;
             float leaned = 0f;
-            State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.49f);
+            State.DebugLimitTime(State.Settings.roundSeconds * 0.49f);
             yield return Until(() => stir.IsStirring, 2f, "stirs at 50%");
             bool tilted = false;
             while (stir.IsStirring)
@@ -244,7 +244,7 @@ namespace DreamMovers.Tests
 
             // With the lean turned off the picture stays level while things still roll.
             DMSettings.Current.reduceShake = true;
-            State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.24f);
+            State.DebugLimitTime(State.Settings.roundSeconds * 0.24f);
             yield return Until(() => stir.IsStirring, 2f, "stirs at 25%");
             tilted = false;
             leaned = 0f;
@@ -266,6 +266,7 @@ namespace DreamMovers.Tests
         public IEnumerator PausingAloneStopsTheClock()
         {
             yield return StartDream();
+            State.DebugLimitTime(300f);
             // The pause rule asks whether this is a solo room; the direct start of this scene is not marked as one.
             PropertyInfo solo = typeof(DMSession).GetProperty(nameof(DMSession.IsSolo));
             bool was = DMSession.IsSolo;
@@ -320,6 +321,30 @@ namespace DreamMovers.Tests
             Assert.AreEqual(DMRoundState.Success, State.RoundState);
         }
 
+        /// <summary>As the game is set: no clock on the screen, no stirring, and nothing but the players ends the dream.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TheDreamHasNoTimeLimit()
+        {
+            yield return StartDream();
+            VisualElement hud = Object.FindAnyObjectByType<DMHudView>().Root;
+            yield return new WaitForSeconds(2f);
+            Assert.IsFalse(State.LimitsTime);
+            Assert.IsFalse(State.HasTimeLimit);
+            Assert.AreEqual(1f, State.Stability);
+            Assert.AreEqual(DMRoundState.Playing, State.RoundState);
+            Assert.AreEqual(0, DMDreamStir.Instance.StirCount);
+            Assert.AreEqual(DisplayStyle.None, hud.Q("stability-text").resolvedStyle.display, "no clock");
+            Assert.AreEqual(DisplayStyle.None, hud.Q("stability-fill").parent.resolvedStyle.display, "and no bar");
+
+            // Turned on again, everything about it is there.
+            State.DebugLimitTime(50f);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(DisplayStyle.Flex, hud.Q("stability-text").resolvedStyle.display);
+            StringAssert.Contains("깨기까지 0:5", hud.Q<Label>("stability-text").text);
+            Assert.IsTrue(hud.Q("round").ClassListContains("round--hurry"), "red in the last minute");
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator LeavingTooLateStillFails()
         {
@@ -327,7 +352,7 @@ namespace DreamMovers.Tests
             Doll.OwnerTeleport(InHall(0f, 0.05f, 3f), 0f);
             yield return FinishTask();
             yield return Until(() => State.EscapeOpen, 2f, "the way out opens");
-            State.DebugDrainStability(State.RemainingSeconds - 0.5f);
+            State.DebugLimitTime(0.5f);
             yield return Until(() => State.RoundState != DMRoundState.Playing, 5f, "the round ends");
             Assert.AreEqual(DMRoundState.Failed, State.RoundState, "nobody was out in time");
         }
@@ -358,8 +383,7 @@ namespace DreamMovers.Tests
             int value = item.CurrentValue;
             Doll.Grab.ServerDropHeld();
             yield return Until(() => State.CollectedValue == value, 5f, "delivered");
-            yield return Until(() => News(hud).Any(line => line.StartsWith($"납품 +{value:N0}")), 1f, "the delivery is told");
-            StringAssert.Contains($"{Mathf.RoundToInt(State.DrainSeconds(value))}초", News(hud).Last(), "with the time it cost");
+            yield return Until(() => News(hud).Contains($"납품 +{value:N0}"), 1f, "the delivery is told");
 
             DMValuable fragile = Antique(v => v.MassKg < 1f && !v.IsExtracted && !v.IsSturdy);
             Place(fragile, stand + Vector3.up * 0.5f - to.normalized);
@@ -398,7 +422,7 @@ namespace DreamMovers.Tests
             {
                 if (DMValuable.All.Count(v => v.IsSturdy && !v.IsExtracted) == 0)
                 {
-                    State.DebugDrainStability(State.RemainingSeconds);
+                    State.DebugLimitTime(0f);
                 }
             }
             State.Banked += OnBanked;
