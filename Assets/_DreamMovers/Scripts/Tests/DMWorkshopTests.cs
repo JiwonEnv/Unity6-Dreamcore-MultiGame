@@ -554,7 +554,8 @@ namespace DreamMovers.Tests
             Assert.IsTrue(workshop.QuestOf(workshop.Offers[0]).IsOpenTo(workshop));
 
             // Off to the stained manor: its own tasks and seed.
-            workshop.DebugBook.Save.offers[0] = new DMSavedOffer { quest = "DMQuest_StainedManor", seed = 535117761 };
+            int seed = DMTaskSeed.With(workshop.Rules.questBoard.Quests.First(q => q.name == "DMQuest_StainedManor"), DMObjectiveKind.Carry, DMObjectiveKind.Clean);
+            workshop.DebugBook.Save.offers[0] = new DMSavedOffer { quest = "DMQuest_StainedManor", seed = seed };
             workshop.DebugCommit();
             yield return Use(DMStationKind.QuestBoard);
             Assert.IsTrue(screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("나르기: ")) && screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("청소: ")), "the board lists the tasks");
@@ -562,9 +563,9 @@ namespace DreamMovers.Tests
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the quest's dream starts");
             DMQuestData stained = workshop.Rules.questBoard.Find("DMQuest_StainedManor");
             Assert.AreSame(stained, workshop.ActiveQuest);
-            Assert.AreEqual(535117761, DMGameState.Instance.LevelSeed);
+            Assert.AreEqual(seed, DMGameState.Instance.LevelSeed);
             // The same list the board showed.
-            List<DMDreamTask> promised = stained.DrawTasks(535117761);
+            List<DMDreamTask> promised = stained.DrawTasks(seed);
             Assert.AreEqual(promised.Count, DMGameState.Instance.Objectives.Count);
             for (int i = 0; i < promised.Count; i++)
             {

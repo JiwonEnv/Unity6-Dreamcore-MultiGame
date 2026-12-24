@@ -9,7 +9,7 @@ namespace DreamMovers
     /// Fills a generated map (server): wardrobes, antiques, what the quest brings, and later the monsters. What goes where
     /// comes from the map's spawn slots and its seed, so the same seed gives the same dream.
     /// </summary>
-    public class DMLevelFiller
+    public sealed class DMLevelFiller : System.IDisposable
     {
         /// <summary>The butler starts in the chapel (GDD 6.3), or the deepest room if this layout has none.</summary>
         const string ButlerTheme = "Chapel";
@@ -25,6 +25,8 @@ namespace DreamMovers
             public NetworkObject[] CleaningTools;
             /// <summary>Beside the starts when there are monsters to drive off.</summary>
             public NetworkObject[] Weapons;
+            /// <summary>Beside the starts when there are frightened antiques.</summary>
+            public NetworkObject[] Purifiers;
         }
 
         readonly PLGGenerator generator;
@@ -35,6 +37,8 @@ namespace DreamMovers
         readonly DMDreamTasks tasks;
         /// <summary>Every antique and weapon with the place it was put.</summary>
         readonly List<(DMValuable Item, Vector3 Home)> placed = new List<(DMValuable, Vector3)>();
+        readonly DMFearReturn returning;
+        List<PLGSpawnSlot> itemSlots = new List<PLGSpawnSlot>();
 
         public DMLevelFiller(PLGGenerator generator, DMQuestData quest, DMDreamTasks tasks, Prefabs prefabs)
         {
@@ -42,7 +46,10 @@ namespace DreamMovers
             this.quest = quest;
             this.tasks = tasks;
             this.prefabs = prefabs;
+            returning = new DMFearReturn(PlaceAgain);
         }
+
+        public void Dispose() => returning.Dispose();
 
         /// <summary>Antiques that should be in the map, and how many spawn spots were already blocked.</summary>
         public int ExpectedAntiques { get; private set; }
@@ -73,8 +80,8 @@ namespace DreamMovers
             }
             Physics.SyncTransforms();
 
-            // Antiques: every piece the tasks ask for, then the rest of the chapter's set, each once, on shuffled floor spots.
-            List<PLGSpawnSlot> itemSlots = generator.GetSpawnSlots("Item");
+            // Antiques: every piece the tasks ask for, the frightened ones, then the rest of the chapter's set, each once, on shuffled floor spots.
+            itemSlots = generator.GetSpawnSlots("Item");
             if (set == null)
             {
                 Debug.LogError("[DreamMovers] this dream has no valuable set: no antiques to place");
@@ -84,6 +91,7 @@ namespace DreamMovers
             List<DMValuableData> others = set != null ? set.CopyItems().FindAll(item => !antiques.Contains(item)) : new List<DMValuableData>();
             Shuffle(itemSlots, rng);
             Shuffle(others, rng);
+            int scared = TakeScared(antiques, others, tasks.ScaredPieces());
             antiques.AddRange(others);
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
             ExpectedAntiques = antiques.Count;
@@ -100,40 +108,110 @@ namespace DreamMovers
                     ++BlockedAntiqueSpawns;
                     Debug.LogWarning($"[DreamMovers] antique spot {i} ({position}) is already blocked");
                 }
-                NetworkObject item = Object.Instantiate(prefabs.Valuable, position, rotation);
-                var valuable = item.GetComponent<DMValuable>();
-                valuable.InitFromData(antique);
-                if (i < asked)
-                {
-                    valuable.MakeSturdy();
-                }
-                item.Spawn(true);
-                placed.Add((valuable, position));
-                Physics.SyncTransforms();
+                Place(antique, position, rotation, i < asked, i >= asked && i < asked + scared);
             }
-            Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {count} of {ExpectedAntiques} antiques ({asked} asked for) on {itemSlots.Count} spots " +
+            tasks.ScaredTotal = Mathf.Clamp(count - asked, 0, scared);
+            Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {count} of {ExpectedAntiques} antiques ({asked} asked for, {scared} frightened) on {itemSlots.Count} spots " +
                 $"({BlockedAntiqueSpawns} spots blocked), {Wardrobes} wardrobes");
             if (tasks.Has(DMObjectiveKind.Clean))
             {
                 PlaceCleaning(itemSlots, count);
             }
+            else if (scared > 0)
+            {
+                // Empty until fear bursts somewhere.
+                Object.Instantiate(prefabs.StainField, generator.transform.position, generator.transform.rotation).Spawn(true);
+            }
+            if (scared > 0)
+            {
+                PlaceBesideStarts(prefabs.Purifiers, -2.6f);
+            }
             if (tasks.Has(DMObjectiveKind.Defeat))
             {
-                PlaceWeapons();
+                PlaceBesideStarts(prefabs.Weapons, -3.6f);
             }
         }
 
-        /// <summary>One of each beside the starts, across from the cleaning tools, so the task can always be done; for a bigger crew the first kind once more.</summary>
-        void PlaceWeapons()
+        void Place(DMValuableData antique, Vector3 position, Quaternion rotation, bool sturdy, bool scared)
+        {
+            NetworkObject item = Object.Instantiate(prefabs.Valuable, position, rotation);
+            var valuable = item.GetComponent<DMValuable>();
+            valuable.InitFromData(antique);
+            if (sturdy)
+            {
+                valuable.MakeSturdy();
+            }
+            if (scared)
+            {
+                valuable.Fear.MakeScared();
+                returning.Watch(valuable.Fear, antique);
+            }
+            item.Spawn(true);
+            placed.Add((valuable, position));
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>The first few that one doll can lift go from the others to the antiques; the same again when there are not enough. How many.</summary>
+        static int TakeScared(List<DMValuableData> antiques, List<DMValuableData> others, int wanted)
+        {
+            const float oneDollLifts = 20f;
+            var chosen = new List<DMValuableData>();
+            for (int i = 0; i < others.Count && chosen.Count < wanted; i++)
+            {
+                if (others[i].massKg <= oneDollLifts)
+                {
+                    chosen.Add(others[i]);
+                }
+            }
+            others.RemoveAll(chosen.Contains);
+            for (int i = 0, kinds = chosen.Count; kinds > 0 && chosen.Count < wanted; i++)
+            {
+                chosen.Add(chosen[i % kinds]);
+            }
+            antiques.AddRange(chosen);
+            return chosen.Count;
+        }
+
+        /// <summary>A frightened antique that broke is back, on a free spot away from there and not right in front of anybody.</summary>
+        void PlaceAgain(DMValuableData antique, Vector3 burstAt, float away)
+        {
+            const float awayFromDolls = 5f;
+            int best = -1;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < itemSlots.Count; i++)
+            {
+                PLGSpawnSlot slot = itemSlots[i];
+                Vector3 spot = slot.Pose.position + Vector3.up * (antique.size.y * 0.5f + 0.01f);
+                float far = Vector3.Distance(spot, burstAt);
+                bool free = !Physics.CheckBox(spot, antique.size * 0.5f, slot.Pose.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                bool alone = DMDoll.All.TrueForAll(doll => Vector3.Distance(doll.transform.position, spot) > awayFromDolls);
+                // Any spot that will do, by chance; without one, the least bad.
+                float score = (free ? 1000f : 0f) + (alone ? 100f : 0f) + (far >= away ? 100f + Random.value : far * 0.1f);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = i;
+                }
+            }
+            if (best >= 0)
+            {
+                Pose pose = itemSlots[best].Pose;
+                Place(antique, pose.position + Vector3.up * (antique.size.y * 0.5f + 0.01f), pose.rotation, false, true);
+                Debug.Log($"[DreamMovers] frightened {antique.displayName} is back, {Vector3.Distance(pose.position, burstAt):0} m from where it burst");
+            }
+        }
+
+        /// <summary>One of each in a row beside the starts, across from the cleaning tools, so the task can always be done; for a bigger crew the first kind once more.</summary>
+        void PlaceBesideStarts(NetworkObject[] tools, float x)
         {
             const int biggerCrew = 3;
-            int extra = prefabs.Weapons.Length > 0 && NetworkManager.Singleton.ConnectedClientsIds.Count >= biggerCrew ? 1 : 0;
-            for (int i = 0; i < prefabs.Weapons.Length + extra; i++)
+            int extra = tools.Length > 0 && NetworkManager.Singleton.ConnectedClientsIds.Count >= biggerCrew ? 1 : 0;
+            for (int i = 0; i < tools.Length + extra; i++)
             {
-                Vector3 at = generator.transform.TransformPoint(new Vector3(-3.6f, 0.6f, -1.5f + i * 1.2f));
-                NetworkObject weapon = Object.Instantiate(prefabs.Weapons[i % prefabs.Weapons.Length], at, generator.transform.rotation);
-                weapon.Spawn(true);
-                placed.Add((weapon.GetComponent<DMValuable>(), at));
+                Vector3 at = generator.transform.TransformPoint(new Vector3(x, 0.6f, -1.5f + i * 1.2f));
+                NetworkObject tool = Object.Instantiate(tools[i % tools.Length], at, generator.transform.rotation);
+                tool.Spawn(true);
+                placed.Add((tool.GetComponent<DMValuable>(), at));
             }
         }
 
@@ -181,9 +259,10 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>What fell out of the map goes back to its spot: the tasks may need it.</summary>
-        public void BringBackFallen()
+        /// <summary>Now and then: what fell out of the map goes back to its spot, and what burst turns up again. The tasks may need it.</summary>
+        public void BringBack()
         {
+            returning.Tick();
             const float lostBelow = 10f;
             foreach ((DMValuable item, Vector3 home) in placed)
             {

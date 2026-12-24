@@ -14,7 +14,9 @@
 | `Rules` | 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMEscapePoint` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
-| `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 퇴치 (정화는 자리만) | `DMObjectiveSet` |
+| `HandTools` | 손에 남는 도구의 공통 부분: 집기, 들고 있는 모습, 바닥에 놓인 모습. 무기와 정화 도구가 물려받는다 | `DMHandTool` |
+| `Purify` | 겁먹은 물건과 달래는 도구, 깨졌을 때 터지는 겁 | `DMFear` |
+| `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 정화, 퇴치 | `DMObjectiveSet` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
 | `Shop` | 골동품상 화면과 값 매기기 | `DMMerchantView` |

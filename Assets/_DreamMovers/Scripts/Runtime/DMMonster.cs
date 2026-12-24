@@ -246,6 +246,15 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: something there has woken it. Like a blow from there; not while it reels or is gone.</summary>
+        public void ServerCall(Vector3 at)
+        {
+            if (!IsHelpless)
+            {
+                ServerHurt(at);
+            }
+        }
+
         /// <summary>Server: a blow came from there.</summary>
         protected virtual void OnHurt(Vector3 from) { }
 

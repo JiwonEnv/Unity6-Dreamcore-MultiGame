@@ -1,0 +1,142 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// A tool that plays for as long as its button is down. A frightened antique it points at grows calmer
+    /// (<see cref="DMFear"/>), and everything with ears hears it. The server decides what it reaches.
+    /// </summary>
+    public class DMPurifier : DMHandTool
+    {
+        readonly NetworkVariable<bool> playing = new NetworkVariable<bool>();
+        /// <summary>Its holder's machine: the button is down.</summary>
+        bool pressed;
+        /// <summary>With the button down it has pointed at something frightened: whoever just calmed it needs no lesson.</summary>
+        bool foundOne;
+        float nextSound;
+        Transform crank;
+        float turned;
+        float raised;
+
+        DMPurifierData Own => (DMPurifierData)ToolData;
+
+        bool Plays => pressed || playing.Value;
+
+        public override DMToolHudState HudState
+        {
+            get
+            {
+                DMFear target = Holder != null ? Target(Holder) : null;
+                foundOne |= pressed && target != null;
+                return new DMToolHudState
+                {
+                    Charge = target != null ? target.Calm : 0f,
+                    Readiness = 1f,
+                    RefusedAt = -100f,
+                    Blocked = pressed && !foundOne ? "겁먹은 물건에 대야 한다" : null
+                };
+            }
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            crank = Look.Find(Own.turningPiece);
+        }
+
+        // ---- Its holder's machine ----
+
+        public override bool OwnerPress(DMDoll by)
+        {
+            pressed = true;
+            foundOne = false;
+            return false;
+        }
+
+        public override bool OwnerRelease(DMDoll by, Vector3 aim, out float power)
+        {
+            pressed = false;
+            return base.OwnerRelease(by, aim, out power);
+        }
+
+        public override void OwnerCancel() => pressed = false;
+
+        // ---- Server ----
+
+        public override void ServerHold(bool on) => playing.Value = on && DMMonster.RoundIsOn;
+
+        protected override void OnLetGo() => playing.Value = false;
+
+        void Update()
+        {
+            if (!IsSpawned || !IsServer || !playing.Value || Holder == null)
+            {
+                return;
+            }
+            if (!DMMonster.RoundIsOn || Holder.IsDowned || Holder.IsHiding)
+            {
+                playing.Value = false;
+                return;
+            }
+            if (Time.time >= nextSound)
+            {
+                nextSound = Time.time + Own.soundEvery;
+                DMSounds.PlayForEveryone(Own.playSound, Holder.Center);
+                DMNoise.Report(Holder.Center, Own.noiseRadius, Holder.gameObject, DMNoiseKind.Lullaby);
+            }
+            DMFear target = Target(Holder);
+            if (target != null)
+            {
+                target.ServerSoothe(Time.deltaTime / Own.seconds);
+                if (!target.IsScared)
+                {
+                    DMSounds.PlayForEveryone(DMSoundCue.Purified, target.transform.position);
+                }
+            }
+        }
+
+        /// <summary>The frightened antique this doll points at: the one closest to where it looks, within reach, with no wall between.</summary>
+        DMFear Target(DMDoll by)
+        {
+            Vector3 eye = by.EyePosition;
+            Vector3 aim = by.ViewRotation * Vector3.forward;
+            DMFear best = null;
+            float least = float.MaxValue;
+            foreach (DMFear fear in DMFear.Scared)
+            {
+                Vector3 to = fear.transform.position - eye;
+                float half = fear.Item.Size.magnitude * 0.5f;
+                float along = Mathf.Clamp(Vector3.Dot(to, aim), 0f, Own.reach + half);
+                float off = Vector3.Distance(to, aim * along) - half;
+                if (off <= Own.leeway && off < least && !DMPhysics.StaticLinecast(eye, fear.transform.position, by.transform, fear.transform))
+                {
+                    best = fear;
+                    least = off;
+                }
+            }
+            return best;
+        }
+
+        // ---- Look ----
+
+        protected override void PoseInHand(Vector3 eye, Quaternion view)
+        {
+            raised = Mathf.MoveTowards(raised, Plays ? 1f : 0f, Time.deltaTime * 6f);
+            float up = Mathf.SmoothStep(0f, 1f, raised);
+            Look.SetPositionAndRotation(eye + view * Vector3.Lerp(ToolData.holdPosition, Own.playPosition, up), view * Quaternion.Slerp(Quaternion.Euler(ToolData.holdEuler), Quaternion.identity, up));
+            if (Plays && crank != null)
+            {
+                turned = Mathf.Repeat(turned + Own.turnSpeed * Time.deltaTime, 360f);
+                // Around its own axle: the piece turns where it sits.
+                crank.localRotation = Quaternion.Euler(turned, 0f, 0f);
+            }
+        }
+
+        protected override void PoseLoose()
+        {
+            pressed = false;
+            raised = 0f;
+        }
+    }
+}

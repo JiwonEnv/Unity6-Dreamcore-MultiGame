@@ -139,6 +139,11 @@ namespace DreamMovers
                     save.facilities.Add(new DMSavedFacility { key = facility.name, level = 2 });
                 }
                 save.offers[0].quest = quest;
+                DMQuestData chosen = DMWorkshop.Instance.Rules.questBoard.Quests.First(q => q.name == quest);
+                if (chosen.objectives.Defeat.Weight > 0)
+                {
+                    save.offers[0].seed = DMTaskSeed.With(chosen, DMObjectiveKind.Defeat, DMObjectiveKind.Purify);
+                }
                 DMWorkshop.Instance.DebugCommit();
                 Check(DMWorkshop.Instance.Depart(0), "host_departs", quest);
             }
@@ -345,9 +350,10 @@ namespace DreamMovers
                 stains.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
             }
             yield return DriveOff();
+            yield return Purify();
             while (IsPlaying && !State.EscapeOpen)
             {
-                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
+                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && v.CanExtract && !v.IsExtracted);
                 if (item == null)
                 {
                     break;
@@ -408,6 +414,64 @@ namespace DreamMovers
             yield return Pockets(friend);
             StepAway();
             yield return new WaitForSeconds(1f);
+        }
+
+        /// <summary>One frightened antique breaks: stains, and it is back elsewhere. Then all of them are calmed, a friend and the host together.</summary>
+        IEnumerator Purify()
+        {
+            if (!State.TryGetObjective(DMObjectiveKind.Purify, out DMObjectiveProgress line))
+            {
+                yield break;
+            }
+            List<DMPurifier> boxes = DMValuable.All.OfType<DMPurifier>().ToList();
+            // One who left asks for less, but what lies in the dream stays.
+            int frightened = DMFear.Scared.Count;
+            Check(boxes.Count == 2 && frightened >= line.Target, "frightened_antiques", $"{frightened}, {line.Target} to calm, {boxes.Count} boxes for {crew}");
+            DMFear first = DMFear.Scared[0];
+            int stains = DMStainField.Instance.Count;
+            var breakable = first.GetComponent<DMBreakable>();
+            yield return new WaitForSeconds(1f);
+            for (int i = breakable.MaxCracks; i > 0 && first.IsSpawned; i--)
+            {
+                breakable.ServerCrack(10f);
+            }
+            Check(DMFear.Scared.Count == frightened - 1 && DMStainField.Instance.Count > stains, "fear_leaves_stains", $"{DMStainField.Instance.Count - stains} more");
+            yield return Expect(() => DMFear.Scared.Count == frightened, 15f, "it_is_back", () => $"{DMFear.Scared.Count} of {frightened}");
+            DMDoll friend = DMDoll.All.First(d => !d.IsOwner);
+            var dolls = new[] { friend, DMDoll.Local };
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            for (int i = 0; i < 2; i++)
+            {
+                dolls[i].ServerTeleport(hall.TransformPoint(new Vector3(-0.6f + i * 1.2f, 0.05f, 0.2f)), hall.eulerAngles.y + 25f - i * 50f);
+                yield return new WaitForSeconds(0.5f);
+                boxes[i].ServerPlace(dolls[i].EyePosition + dolls[i].ViewRotation * Vector3.forward * 0.6f, dolls[i].ViewRotation);
+                Check(dolls[i].Grab.ServerGrab(boxes[i], boxes[i].transform.position), "takes_a_lullaby_box");
+                boxes[i].ServerHold(true);
+            }
+            while (DMFear.Scared.Count > 0)
+            {
+                DMFear fear = DMFear.Scared[0];
+                fear.Item.Body.isKinematic = true;
+                fear.Item.ServerPlace(friend.EyePosition + hall.forward * 1.3f + hall.right * 0.6f, Quaternion.identity);
+                float until = Time.time + 12f;
+                yield return new WaitForSeconds(2f);
+                yield return Snap("13_soothing");
+                while (fear.IsScared && Time.time < until)
+                {
+                    yield return null;
+                }
+                Check(!fear.IsScared, "purified", $"{fear.Item.DisplayName}, {until - Time.time:0.0} s to spare");
+                fear.Item.Body.isKinematic = false;
+                if (fear.IsScared)
+                {
+                    yield break;
+                }
+            }
+            foreach (DMDoll doll in dolls)
+            {
+                doll.Grab.ServerDropHeld();
+            }
+            yield return new WaitForSeconds(0.5f);
         }
 
         /// <summary>A friend's tool goes away and a small antique beside it; then all of it on the floor again.</summary>
@@ -540,6 +604,9 @@ namespace DreamMovers
             int monstersGone = 0;
             bool shot = false;
             int hidden = 0;
+            int fears = 0;
+            bool allCalm = true;
+            bool askedToPurify = false;
             bool backAgain = false;
             float until = Time.realtimeSinceStartup + 180f;
             while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
@@ -550,6 +617,12 @@ namespace DreamMovers
                 {
                     monstersAsked = line.Target;
                     monstersGone = DMMonster.All.Count(m => m.Health.IsDefeated);
+                }
+                fears = Mathf.Max(fears, DMFear.Scared.Count);
+                askedToPurify |= IsPlaying && State.TryGetObjective(DMObjectiveKind.Purify, out _);
+                if (IsPlaying)
+                {
+                    allCalm = DMFear.Scared.Count == 0;
                 }
                 // In a friend's pocket: seen by nobody, in the way of nobody.
                 int inside = DMValuable.All.Count(v => v.IsPocketed && !v.GetComponentsInChildren<Renderer>().Any(r => r.enabled) && !v.GetComponentsInChildren<Collider>().Any(c => c.enabled));
@@ -576,6 +649,7 @@ namespace DreamMovers
             Check(hidden >= 2 && backAgain, "saw_the_pocket", $"{hidden} hidden, back {backAgain}");
             // One swing may drive off two that stand together.
             Check(monstersGone >= monstersAsked, "saw_the_monsters_go", $"{monstersGone} of {monstersAsked}");
+            Check(!askedToPurify || (fears > 0 && allCalm), "saw_the_fear_go", $"{fears} frightened");
             Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");

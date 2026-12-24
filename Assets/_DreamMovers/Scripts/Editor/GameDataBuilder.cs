@@ -145,6 +145,33 @@ namespace DreamMovers.Editor
             w.holdEuler = Vector3.zero;
         });
 
+        // ---- Purifying (first values, for testing) ----
+
+        const string Purify = Folder + "/Purify";
+
+        public static DMFearSettings Fear() => Get<DMFearSettings>(Purify + "/DMFear_Default.asset");
+
+        /// <summary>A brass drum in a wooden cradle with a crank on its side: a music box for one tune.</summary>
+        public static DMPurifierData LullabyBox() => Get<DMPurifierData>(Purify + "/DMPurifier_LullabyBox.asset", p =>
+        {
+            var wood = new Color(0.5f, 0.32f, 0.2f);
+            var brass = new Color(0.86f, 0.68f, 0.32f);
+            var plum = new Color(0.45f, 0.2f, 0.36f);
+            p.displayName = "자장가 태엽통";
+            p.useLabel = "누르고 있는 동안 달래기";
+            p.hud = LullabyHud();
+            p.look.Add(Piece("Cradle", DMShape.Cube, new Vector3(0f, -0.06f, 0f), new Vector3(0.2f, 0.06f, 0.15f), wood));
+            p.look.Add(Piece("Drum", DMShape.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(0.13f, 0.17f, 0.13f), brass, new Vector3(0f, 0f, 90f)));
+            p.look.Add(Piece("Cap", DMShape.Cylinder, new Vector3(-0.09f, 0.02f, 0f), new Vector3(0.15f, 0.02f, 0.15f), plum, new Vector3(0f, 0f, 90f)));
+            p.look.Add(Piece("Axle", DMShape.Cylinder, new Vector3(0.11f, 0.02f, 0f), new Vector3(0.025f, 0.06f, 0.025f), plum, new Vector3(0f, 0f, 90f)));
+            p.look.Add(Piece("Crank", DMShape.Cube, new Vector3(0.14f, 0.02f, 0f), new Vector3(0.02f, 0.16f, 0.03f), brass));
+            p.size = new Vector3(0.24f, 0.2f, 0.16f);
+            p.center = Vector3.zero;
+            p.massKg = 0.8f;
+            p.holdPosition = new Vector3(0.36f, -0.36f, 0.8f);
+            p.holdEuler = new Vector3(0f, -20f, 0f);
+        });
+
         /// <summary>An asset, so its shader is in the build.</summary>
         public static Material ShotPathMaterial()
         {
@@ -175,10 +202,18 @@ namespace DreamMovers.Editor
             h.fullText = "꽉 당김!";
         });
 
+        public static DMToolHudData LullabyHud() => Get<DMToolHudData>(ToolHuds + "/DMToolHud_LullabyBox.asset", h =>
+        {
+            h.icon = ToolIcon("Icon_Lullaby");
+            h.showCharge = true;
+            h.showCooldown = false;
+            h.chargeColor = new Color(1f, 0.86f, 0.55f);
+        });
+
         static Texture2D ToolIcon(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(ProjectFolders.Root + "/Art/UI/Hud/Icons/" + name + ".png");
 
-        static DMWeaponPiece Piece(string name, DMShape shape, Vector3 position, Vector3 size, Color color, Vector3 euler = default) =>
-            new DMWeaponPiece { name = name, shape = shape, position = position, size = size, color = color, euler = euler };
+        static DMToolPiece Piece(string name, DMShape shape, Vector3 position, Vector3 size, Color color, Vector3 euler = default) =>
+            new DMToolPiece { name = name, shape = shape, position = position, size = size, color = color, euler = euler };
 
         // ---- The wardrobe (simple shapes until the models are in) ----
 
@@ -343,6 +378,7 @@ namespace DreamMovers.Editor
                 DMSoundCue.HorseRear => 30f,
                 DMSoundCue.WeaponSwing => 8f,
                 DMSoundCue.MonsterDefeated => 30f,
+                DMSoundCue.FearBurst => 30f,
                 _ => 18f
             };
         }
@@ -498,7 +534,7 @@ namespace DreamMovers.Editor
             var quests = new List<Object>
             {
                 Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 500, 10,
-                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65), Mix(2, 2, 2, 2, 0)),
+                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65), Mix(2, 2, 2, 2, 0, purify: 0)),
                 Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 900, 12,
                     new Vector2Int(1, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(75, 95), Mix(2, 3, 2, 3, 1, always: "clean")),
                 Quest("ShallowSleep", "얕은 잠 저택", "얕은 잠 속의 저택. 몬스터를 물리쳐야 돌아올 수 있다.", 3, 1500, 15,
@@ -506,9 +542,9 @@ namespace DreamMovers.Editor
                 Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 1800, 15,
                     new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(20f, 40f), new Vector2Int(40, 55), Mix(2, 3, 3, 1, 1, always: "carry"), players),
                 Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 2500, 20,
-                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), Mix(2, 4, 2, 1, 2, 1, 2), facility),
+                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), Mix(2, 4, 2, 1, 2, 1, 2, purify: 2, mostThings: 2), facility),
                 Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 할 일이 많고 위험하다.", 5, 4000, 30,
-                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), Mix(3, 4, 2, 2, 2, 2, 2), facility2, reputation),
+                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), Mix(3, 4, 2, 2, 2, 2, 2, purify: 2, things: 2, mostThings: 2), facility2, reputation),
             };
             Set(board, ("quests", quests));
         });
@@ -527,7 +563,7 @@ namespace DreamMovers.Editor
             Set(quest, ("objectives.carry.kinds", carryKinds), ("objectives.carry.pieces", carryPieces), ("objectives.carry.piecesPerExtraPlayer", perExtraPlayer),
                 ("objectives.carry.massKg", carryKg), ("objectives.clean.percent", cleanPercent), ("objectives.kindCount", mix.Kinds),
                 ("objectives.carry.weight", mix.Carry), ("objectives.clean.weight", mix.Clean), ("objectives.defeat.weight", mix.Defeat),
-                ("objectives.defeat.monsters", mix.Monsters));
+                ("objectives.defeat.monsters", mix.Monsters), ("objectives.purify.weight", mix.Purify), ("objectives.purify.things", mix.Things));
             if (mix.Always != null)
             {
                 Set(quest, ($"objectives.{mix.Always}.always", true));
@@ -542,12 +578,15 @@ namespace DreamMovers.Editor
             public int Clean;
             public int Defeat;
             public Vector2Int Monsters;
+            public int Purify;
+            public Vector2Int Things;
             public string Always;
         }
 
-        static TaskMix Mix(int fewest, int most, int carry, int clean, int defeat, int monsters = 1, int mostMonsters = 1, string always = null) => new TaskMix
+        static TaskMix Mix(int fewest, int most, int carry, int clean, int defeat, int monsters = 1, int mostMonsters = 1, string always = null, int purify = 1, int things = 1, int mostThings = 1) => new TaskMix
         {
-            Kinds = new Vector2Int(fewest, most), Carry = carry, Clean = clean, Defeat = defeat, Monsters = new Vector2Int(monsters, mostMonsters), Always = always
+            Kinds = new Vector2Int(fewest, most), Carry = carry, Clean = clean, Defeat = defeat, Monsters = new Vector2Int(monsters, mostMonsters), Always = always,
+            Purify = purify, Things = new Vector2Int(things, mostThings)
         };
 
         static void Set(ScriptableObject target, params (string Field, object Value)[] values)

@@ -60,7 +60,11 @@ namespace DreamMovers
 
         public Rigidbody Body => body;
         public virtual string DisplayName => displayName;
-        public virtual bool CanExtract => deliverable != null && deliverable.enabled;
+        /// <summary>Frightened: it has to be calmed before anything else can be done with it (<see cref="DMFear"/>).</summary>
+        public bool IsScared => Fear != null && Fear.IsScared;
+        /// <summary>Its name as the screen shows it.</summary>
+        public string Title => IsScared ? $"겁먹은 {DisplayName}" : DisplayName;
+        public virtual bool CanExtract => deliverable != null && deliverable.enabled && !IsScared;
         public virtual bool ShowsPrice => priceTag != null && priceTag.enabled;
         protected virtual int InitialValue => baseValue;
         public int CurrentValue => currentValue.Value;
@@ -68,6 +72,8 @@ namespace DreamMovers
         public int MaxCracks => breakable != null ? breakable.MaxCracks : 0;
         /// <summary>How a holder may turn it, or null when it cannot be turned.</summary>
         public DMRotatable Rotatable { get; private set; }
+        /// <summary>Null when it can never be frightened.</summary>
+        public DMFear Fear { get; private set; }
         public int NumHolders => numHolders.Value;
         public float MassKg => massKg;
         public int Padding => breakable != null ? breakable.Padding : 0;
@@ -120,6 +126,7 @@ namespace DreamMovers
             deliverable = GetComponent<DMDeliverable>();
             priceTag = GetComponent<DMPriceTag>();
             Rotatable = GetComponent<DMRotatable>();
+            Fear = GetComponent<DMFear>();
             if (breakable != null)
             {
                 breakable.Cracked += OnCracked;

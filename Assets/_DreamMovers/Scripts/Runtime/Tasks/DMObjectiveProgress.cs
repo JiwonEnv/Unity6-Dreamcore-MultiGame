@@ -21,6 +21,7 @@ namespace DreamMovers
         {
             DMObjectiveKind.Clean => $"얼룩 지우기 {Current} / {Target}",
             DMObjectiveKind.Defeat => $"몬스터 퇴치 {Current} / {Target}",
+            DMObjectiveKind.Purify => $"겁먹은 물건 정화 {Current} / {Target}",
             DMObjectiveKind.Carry => $"{Name} {Current} / {Target}",
             _ => $"{Kind} {Current:N0} / {Target:N0}"
         };

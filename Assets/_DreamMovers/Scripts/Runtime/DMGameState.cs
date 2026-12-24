@@ -237,6 +237,10 @@ namespace DreamMovers
             for (int i = 0; i < objectives.Count; i++)
             {
                 DMObjectiveProgress task = objectives[i];
+                if (task.Kind == DMObjectiveKind.Purify && !task.IsComplete && item.IsScared)
+                {
+                    return true;
+                }
                 if (task.Kind == DMObjectiveKind.Carry && !task.IsComplete && item.ShowsPrice && task.Name.Equals(item.CurrentSpec.Name))
                 {
                     return true;

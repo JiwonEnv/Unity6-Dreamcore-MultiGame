@@ -85,3 +85,9 @@ MonoBehaviour:
     sound: {fileID: 11400000, guid: 63b137f4437a71149abb6d5c47e039c4, type: 2}
   - cue: 72
     sound: {fileID: 11400000, guid: e9884cce3f16a074ab3f876a263057b9, type: 2}
+  - cue: 80
+    sound: {fileID: 11400000, guid: 6f89bbc5c0133b742bb439ef56a4fe1b, type: 2}
+  - cue: 81
+    sound: {fileID: 11400000, guid: 496d4fdc94933c242a173d9ccccd2c71, type: 2}
+  - cue: 82
+    sound: {fileID: 11400000, guid: 4118ea4bf72bd934696f447d6fee4308, type: 2}

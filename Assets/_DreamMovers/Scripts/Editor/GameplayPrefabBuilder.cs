@@ -34,6 +34,7 @@ namespace DreamMovers.Editor
         public const string DecoyPath = Folder + "/Decoy.prefab";
         public const string KnittingNeedlePath = Folder + "/KnittingNeedle.prefab";
         public const string SlingshotPath = Folder + "/Slingshot.prefab";
+        public const string LullabyBoxPath = Folder + "/LullabyBox.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
         [MenuItem("Dream Movers/Build Gameplay Prefabs")]
@@ -47,15 +48,16 @@ namespace DreamMovers.Editor
             GameObject bucket = GetOrMake(SpawnedBucketPath, MakeSpawnedBucket);
             GameObject cart = GetOrMake(CartPath, MakeCart);
             GameObject decoy = GetOrMake(DecoyPath, MakeDecoy);
-            GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeWeapon<DMMeleeWeapon>("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
-            GameObject slingshot = GetOrMake(SlingshotPath, () => MakeWeapon<DMRangedWeapon>("Slingshot", GameDataBuilder.Slingshot()));
+            GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeTool<DMMeleeWeapon>("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
+            GameObject slingshot = GetOrMake(SlingshotPath, () => MakeTool<DMRangedWeapon>("Slingshot", GameDataBuilder.Slingshot()));
+            GameObject lullaby = GetOrMake(LullabyBoxPath, () => MakeTool<DMPurifier>("LullabyBox", GameDataBuilder.LullabyBox()));
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
                 WithPart<DMRoundSounds>(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState))))),
                 WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())),
-                GetOrMake(ValuablePath, MakeAntique),
+                WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
                 WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()), GameDataBuilder.ButlerHealth()),
@@ -67,6 +69,7 @@ namespace DreamMovers.Editor
                 decoy,
                 needle,
                 slingshot,
+                lullaby,
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -268,7 +271,7 @@ namespace DreamMovers.Editor
             return root;
         }
 
-        static GameObject MakeWeapon<T>(string name, DMWeaponData data) where T : DMWeapon
+        static GameObject MakeTool<T>(string name, DMHandToolData data) where T : DMHandTool
         {
             var root = new GameObject(name);
             ValuableParts.AddCarryBase(root);
