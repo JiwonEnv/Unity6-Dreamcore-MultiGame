@@ -24,6 +24,8 @@ namespace DreamMovers
             head = DMShapes.AddPart(root, "Head", DMShape.Sphere, new Vector3(0f, 1f, 0f), Vector3.one * 0.45f, Color.white);
         }
 
+        public void SetOn(bool on) => root.gameObject.SetActive(on);
+
         /// <summary>True when it changed clothes.</summary>
         public bool Dress(DMLook look)
         {
@@ -34,6 +36,22 @@ namespace DreamMovers
             dressedAs = look;
             DMWardrobeData.Current.Dress(look, torso, head, parts);
             return true;
+        }
+
+        /// <summary>Nobody in particular: a bare shape in one color.</summary>
+        public void Shade(Color color)
+        {
+            if (dressedAs.HasValue)
+            {
+                dressedAs = null;
+                foreach (Renderer part in parts)
+                {
+                    Object.Destroy(part.gameObject);
+                }
+                parts.Clear();
+            }
+            DMShapes.Tint(torso, color, 1f);
+            DMShapes.Tint(head, color, 1f);
         }
 
         /// <summary>Only this, hanging in the air where the doll would wear it, for its picture. What there is to see of it.</summary>
@@ -48,6 +66,13 @@ namespace DreamMovers
                 bounds.Encapsulate(part.bounds);
             }
             return bounds;
+        }
+
+        /// <summary>On its side with the face towards the camera, in the middle of its place.</summary>
+        public void LieDown()
+        {
+            root.localRotation = Quaternion.Euler(0f, 0f, 90f) * Quaternion.Euler(0f, 180f, 0f);
+            root.localPosition = new Vector3(0.6f, 0.25f, 0f);
         }
 
         /// <summary>All the way around, to see the back too; 0 is towards the camera.</summary>

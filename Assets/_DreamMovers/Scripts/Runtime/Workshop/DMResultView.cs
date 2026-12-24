@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
-    /// <summary>The settlement after a dream of a run: what came home, what it cost, or why the workshop closes.</summary>
+    /// <summary>The settlement after a dream of a run: a photo of everyone, what came home, what it cost, or why the workshop closes.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class DMResultView : MonoBehaviour
     {
@@ -14,6 +15,10 @@ namespace DreamMovers
         Label title;
         VisualElement rows;
         Label footer;
+        VisualElement photo;
+        VisualElement picture;
+        Label caption;
+        DMGroupPhoto group;
         DMRoundSettlement shown;
 
         /// <summary>It is up, so the HUD leaves its own result text out.</summary>
@@ -26,12 +31,20 @@ namespace DreamMovers
             title = root.Q<Label>("result-title");
             rows = root.Q("result-rows");
             footer = root.Q<Label>("result-footer");
+            photo = root.Q("result-photo");
+            picture = root.Q("result-picture");
+            caption = root.Q<Label>("result-caption");
             root.style.display = DisplayStyle.None;
             shown = default;
             IsShowing = false;
         }
 
-        void OnDisable() => IsShowing = false;
+        void OnDisable()
+        {
+            IsShowing = false;
+            group?.Dispose();
+            group = null;
+        }
 
         void LateUpdate()
         {
@@ -49,6 +62,7 @@ namespace DreamMovers
             {
                 shown = workshop.LastRound;
                 Fill(workshop.Rules, state.BrokenValue);
+                TakePhoto(state);
             }
         }
 
@@ -102,6 +116,21 @@ namespace DreamMovers
             footer.text = shown.GameOver == DMGameOverReason.Payment ? "납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다"
                 : over ? "수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다"
                 : shown.MerchantDay ? "골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다" : "잠시 후 공방으로 돌아갑니다";
+        }
+
+        void TakePhoto(DMGameState state)
+        {
+            var people = new List<(DMLook, bool)>();
+            for (int i = 0; i < state.Players.Count; i++)
+            {
+                DMPlayerEntry entry = state.Players[i];
+                people.Add((entry.Look, DMCottonBall.ForClient(entry.ClientId) != null));
+            }
+            group ??= new DMGroupPhoto(1080, 880);
+            group.Take(people);
+            picture.style.backgroundImage = Background.FromRenderTexture(group.Picture);
+            caption.text = shown.Success ? $"{shown.Round}번째 꿈, 다 같이 찰칵" : $"{shown.Round}번째 꿈, 다음엔 꼭";
+            photo.EnableInClassList("result-photo--bad", !shown.Success);
         }
 
         /// <summary>One line: what it is on the left, how much on the right.</summary>

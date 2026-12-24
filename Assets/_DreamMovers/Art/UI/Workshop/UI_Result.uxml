@@ -2,9 +2,15 @@
     <Style src="UI_Workshop.uss" />
     <ui:VisualElement picking-mode="Ignore" class="result-holder dm-safe-inside">
         <ui:Label name="result-title" picking-mode="Ignore" text="수거 성공!" class="result-title" />
+        <ui:VisualElement picking-mode="Ignore" class="result-body">
         <ui:VisualElement picking-mode="Ignore" class="dm-label result-panel">
             <!-- 줄은 DMResultView가 채운다. -->
             <dm:DMStitchBorder name="result-rows" picking-mode="Ignore" class="dm-stitch result-inner" />
+        </ui:VisualElement>
+        <ui:VisualElement name="result-photo" picking-mode="Ignore" class="result-photo">
+            <ui:VisualElement name="result-picture" picking-mode="Ignore" class="result-picture" />
+            <ui:Label name="result-caption" picking-mode="Ignore" text="첫 번째 꿈" class="result-caption" />
+        </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="result-footer" picking-mode="Ignore" text="잠시 후 공방으로 돌아갑니다" class="result-footer" />
     </ui:VisualElement>

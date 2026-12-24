@@ -19,6 +19,14 @@ namespace DreamMovers
         [Tooltip("How fast the figure sways from side to side (degrees of the swing per second).")]
         [SerializeField] float turnSpeed = 25f;
 
+        [Header("다 같이 서기")]
+        [Tooltip("인형 사이의 거리 (m).")]
+        [SerializeField] float lineupSpacing = 1.1f;
+        [Tooltip("다 같이 볼 때 카메라의 자리 (이 방 기준).")]
+        [SerializeField] Vector3 lineupCamera = new Vector3(0f, 1f, -2.7f);
+        [Tooltip("다 같이 볼 때 카메라가 내려다보는 각도 (도). 크면 인형이 위로 올라가고 아래에 이름 자리가 넓어진다.")]
+        [SerializeField] float lineupPitch = 9f;
+
         static readonly Color Wood = new Color(0.45f, 0.28f, 0.18f);
         static readonly Color Brass = new Color(0.85f, 0.7f, 0.3f);
         static readonly Color Glass = new Color(0.55f, 0.65f, 0.75f);
@@ -29,7 +37,11 @@ namespace DreamMovers
         /// <summary>The pieces on the rack: the picked color in the middle, its neighbors beside it.</summary>
         readonly Renderer[] rackClothes = new Renderer[3];
         float yaw;
-        bool spinning;
+        DMOutfitPage page;
+        DMLineup lineup;
+        /// <summary>Where the camera stands for one doll, as built in the scene.</summary>
+        Vector3 oneCamera;
+        Quaternion oneCameraTurn;
 
         /// <summary>The dressing room's camera is showing (the outfit screen is up).</summary>
         public bool Showing => roomCamera != null && roomCamera.enabled;
@@ -65,6 +77,12 @@ namespace DreamMovers
             if (spot != null)
             {
                 figure = new DMLookFigure(spot);
+                lineup = new DMLineup(spot, lineupSpacing);
+            }
+            if (roomCamera != null)
+            {
+                oneCamera = roomCamera.transform.localPosition;
+                oneCameraTurn = roomCamera.transform.localRotation;
             }
             SetRoomOn(false);
         }
@@ -120,11 +138,21 @@ namespace DreamMovers
                     }
                 }
             }
-            bool spin = DMOutGameUI.Instance.OutfitView.ShowsCosmetics;
+            DMOutfitView outfit = DMOutGameUI.Instance.OutfitView;
             // Another page starts with the face towards the camera.
-            yaw = spin == spinning ? yaw + turnSpeed * Time.unscaledDeltaTime : 0f;
-            spinning = spin;
-            if (spin)
+            yaw = outfit.Page == page ? yaw + turnSpeed * Time.unscaledDeltaTime : 0f;
+            page = outfit.Page;
+            bool together = page == DMOutfitPage.Lineup && DMGameState.Instance != null;
+            figure.SetOn(!together);
+            lineup.SetOn(together);
+            roomCamera.transform.localPosition = together ? lineupCamera : oneCamera;
+            roomCamera.transform.localRotation = together ? Quaternion.Euler(lineupPitch, 0f, 0f) : oneCameraTurn;
+            if (together)
+            {
+                lineup.Tick(DMGameState.Instance, turnSpeed);
+                outfit.Lineup.Tick(DMGameState.Instance, lineup, roomCamera);
+            }
+            else if (page == DMOutfitPage.Cosmetics)
             {
                 // All the way around: some hang on the back.
                 figure.Spin(yaw);

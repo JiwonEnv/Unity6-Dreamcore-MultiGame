@@ -116,11 +116,14 @@ namespace DreamMovers
         {
             yield return Expect(() => DMRoomFlow.InWaitingRoom && DMDoll.Local != null && DMDoll.All.Count == crew && State.Players.Count == crew, 90f, "everyone_in_waiting_room",
                 () => $"{DMDoll.All.Count} dolls, {(State != null ? State.Players.Count : 0)} players");
+            int me = (int)Net.LocalClientId;
+            DMMyLook.Wear(new DMLook(me % DMWardrobeData.Current.costumes.Count, (me + 1) % DMWardrobeData.Current.colors.Count, me % DMWardrobeData.Current.hats.Count));
             if (host)
             {
                 yield return Expect(() => DMWaitingRoom.Instance.CanStart, 20f, "host_can_start");
                 yield return new WaitForSeconds(2f);
                 yield return Shoot("01_waiting_room");
+                yield return LineUp();
                 Check(DMRoomFlow.EnterWorkshop(), "host_opens_workshop");
             }
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew, 60f, "everyone_in_workshop", () => $"{DMDoll.All.Count} dolls");
@@ -157,6 +160,26 @@ namespace DreamMovers
             DMGameMode.Instance.IgnoreAllDown = true;
             yield return Shoot("03_dream");
             Check(Target == Promised(crew), "the_list_the_board_showed", $"{Target} antiques for {crew}: {Tasks()}");
+        }
+
+        /// <summary>The wardrobe's page with everyone side by side, small and large.</summary>
+        IEnumerator LineUp()
+        {
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            ui.OpenOutfit();
+            Check(ui.Current == DMOutGameScreen.Outfit, "wardrobe_opens");
+            ui.OutfitView.Show(DMOutfitPage.Lineup);
+            foreach (float size in new[] { 1f, 1.6f })
+            {
+                DMSettings.Current.uiSize = size;
+                DMSettings.Current.Apply();
+                yield return new WaitForSeconds(0.5f);
+                Check(DMLayoutCheck.Look($"line-up at {size}") == 0, $"lineup_fits_at_{size}");
+                yield return Snap($"01b_lineup_{size * 100f:0}");
+            }
+            DMSettings.Current.uiSize = 1f;
+            DMSettings.Current.Apply();
+            ui.CloseOutfit();
         }
 
         /// <summary>All the antiques asked for.</summary>
@@ -572,6 +595,9 @@ namespace DreamMovers
                 }
             }
             yield return Expect(() => State.RoundState == DMRoundState.Success, 5f, "leaving_together_wins", () => State.RoundState.ToString());
+            yield return new WaitForSeconds(0.5f);
+            Check(DMResultView.IsShowing, "result_shows");
+            yield return Snap("09_result");
         }
 
         // ---- Clients ----

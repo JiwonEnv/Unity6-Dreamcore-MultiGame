@@ -1,13 +1,21 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <ui:Template name="LineupPlace" src="UI_LineupPlace.uxml" />
     <Style src="UI_OutGame.uss" />
     <Style src="../Workshop/UI_Collection.uss" />
     <ui:VisualElement name="outfit-screen" class="dm-safe-inside screen outfit-screen" picking-mode="Ignore">
+        <ui:VisualElement name="outfit-lineup" picking-mode="Ignore" class="outfit-lineup">
+            <ui:Instance template="LineupPlace" name="lineup-0" picking-mode="Ignore" class="lineup-place" />
+            <ui:Instance template="LineupPlace" name="lineup-1" picking-mode="Ignore" class="lineup-place" />
+            <ui:Instance template="LineupPlace" name="lineup-2" picking-mode="Ignore" class="lineup-place" />
+            <ui:Instance template="LineupPlace" name="lineup-3" picking-mode="Ignore" class="lineup-place" />
+        </ui:VisualElement>
         <ui:VisualElement name="outfit-panel" class="panel outfit-panel">
             <ui:VisualElement class="settings-head">
                 <ui:Label text="옷장" class="heading" />
                 <ui:VisualElement class="tabs">
                     <ui:Button name="outfit-clothes-tab" text="옷" class="tab" />
                     <ui:Button name="outfit-cosmetics-tab" text="장식품" class="tab" />
+                    <ui:Button name="outfit-lineup-tab" text="다 같이" class="tab" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:ScrollView name="outfit-clothes" horizontal-scroller-visibility="Hidden" class="dm-scroll">
@@ -30,7 +38,7 @@
                 <ui:Button name="hat-next" text="&gt;" class="button--small outfit-arrow" />
             </ui:VisualElement>
             <ui:TextField name="doll-name" label="이름" max-length="12" class="field outfit-field" />
-            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Tab: 장식품   Enter · Esc: 닫기" class="hint" />
+            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫기" class="hint" />
             <ui:Label text="친구와 똑같이 입어도 됩니다. 이름은 머리 위에 보입니다." class="hint" />
             </ui:ScrollView>
             <ui:VisualElement name="outfit-cosmetics" class="outfit-cosmetics">
