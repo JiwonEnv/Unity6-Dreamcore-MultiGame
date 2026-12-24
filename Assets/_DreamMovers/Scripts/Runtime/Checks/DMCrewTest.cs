@@ -425,8 +425,26 @@ namespace DreamMovers
             yield return new WaitForSeconds(1f);
             yield return Shoot("06_names_in_a_row");
             Check(names.ShownCount == 1, "nearer_name_only", $"{names.ShownCount}");
+            yield return LookAtTagBehind(friends[0], hall);
             StepAway();
             yield return new WaitForSeconds(1f);
+        }
+
+        /// <summary>An antique behind a friend keeps its price to itself until the friend steps aside. Needs a window.</summary>
+        IEnumerator LookAtTagBehind(DMDoll friend, Transform hall)
+        {
+            var hud = FindAnyObjectByType<DMHudView>();
+            DMValuable item = DMValuable.All.First(v => v.CanExtract && !(v is DMCottonBall) && v.NumHolders == 0);
+            item.Body.position = hall.TransformPoint(new Vector3(0f, item.Size.y * 0.5f + 0.02f, 2.6f));
+            item.Body.linearVelocity = Vector3.zero;
+            friend.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 1.6f)), hall.eulerAngles.y + 180f);
+            yield return new WaitForSeconds(0.7f);
+            Check(!hud.HasTag(item), "no_tag_through_a_friend");
+            yield return Shoot("07_tag_behind_friend");
+            friend.ServerTeleport(hall.TransformPoint(new Vector3(-1.1f, 0.05f, 2.2f)), hall.eulerAngles.y + 180f);
+            yield return new WaitForSeconds(0.7f);
+            Check(hud.HasTag(item), "tag_beside_a_friend");
+            yield return Shoot("08_tag_beside_friend");
         }
 
         /// <summary>Everyone out of the way out, into the hall.</summary>

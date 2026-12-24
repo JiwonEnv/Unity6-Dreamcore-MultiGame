@@ -105,6 +105,28 @@ namespace DreamMovers
 
         public Vector3 Center => transform.position + Vector3.up * (Height * 0.5f);
 
+        /// <summary>Its body, ears included, is in front of the point for someone looking from eye.</summary>
+        public bool Covers(Vector3 eye, Vector3 point)
+        {
+            const float HalfWidth = 0.3f;
+            const float Ears = 0.2f;
+            if (IsHiding)
+            {
+                return false;
+            }
+            Vector3 way = point - eye;
+            Vector3 flat = new Vector3(way.x, 0f, way.z);
+            Vector3 to = transform.position - eye;
+            to.y = 0f;
+            float along = Vector3.Dot(to, flat) / Mathf.Max(flat.sqrMagnitude, 1e-4f);
+            if (along <= 0f || along >= 1f || (to - flat * along).sqrMagnitude > HalfWidth * HalfWidth)
+            {
+                return false;
+            }
+            float height = eye.y + way.y * along - transform.position.y;
+            return height > 0f && height < Height + Ears;
+        }
+
         public Quaternion ViewRotation => Quaternion.Euler(pitch.Value, transform.eulerAngles.y, 0f);
 
         public static DMDoll ForClient(ulong clientId)
