@@ -160,5 +160,5 @@
 - 꿈속 화면: `Art/UI/Hud/UI_Hud.uxml`, 가격표 `UI_PriceTag.uxml`
 - 상인 창문: `Art/UI/Workshop/UI_Merchant.uxml`
 - 공방 화면: `Art/UI/Workshop`의 `UI_Station`(게시판·수리·장부 공통), `UI_StationCard`(카드 한 장), `UI_WorkshopHud`(왼쪽 위 숫자), `UI_Result`(정산)
-- **색과 글자 크기는 `Art/UI/Hud/UI_Palette.uss` 한 곳**에서 바꿔요.
+- **색은 `Art/UI/Theme/UI_Palette.uss`, 크기는 `Art/UI/Theme/UI_Sizes.uss` 한 곳**에서 바꿔요.
 - UI Builder로 열어 배치를 바꿔도 되지만, 코드가 찾는 **요소 이름(name)은 그대로** 두세요.

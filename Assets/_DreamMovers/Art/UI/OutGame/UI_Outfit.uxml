@@ -1,8 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="outfit-screen" class="screen outfit-screen" picking-mode="Ignore">
+    <ui:VisualElement name="outfit-screen" class="dm-safe-inside screen outfit-screen" picking-mode="Ignore">
         <ui:VisualElement class="panel outfit-panel">
             <ui:Label text="옷장" class="heading" />
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
             <ui:VisualElement name="costume-row" class="outfit-row">
                 <ui:Label text="동물 옷" class="outfit-label" />
                 <ui:Button name="costume-prev" text="&lt;" class="button--small outfit-arrow" />
@@ -24,7 +25,8 @@
             <ui:TextField name="doll-name" label="이름" max-length="12" class="field outfit-field" />
             <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Enter · Esc: 닫기" class="hint" />
             <ui:Label text="친구와 똑같이 입어도 됩니다. 이름은 머리 위에 보입니다." class="hint" />
-            <ui:Button name="outfit-done" text="다 입었어요" class="button" />
+            </ui:ScrollView>
+            <ui:Button name="outfit-done" text="다 입었어요" class="button dm-primary" />
         </ui:VisualElement>
         <ui:VisualElement name="outfit-fade" class="outfit-fade" picking-mode="Ignore" />
     </ui:VisualElement>

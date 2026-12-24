@@ -1,9 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="credits-screen" class="screen screen--solid">
+    <ui:VisualElement name="credits-screen" class="dm-safe-inside screen screen--dim">
         <ui:VisualElement class="panel">
             <ui:Label text="크레딧" class="heading" />
-            <ui:ScrollView style="max-height: 420px;">
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
                 <ui:Label text="꿈 수거반 (Dream Movers)" class="body" />
                 <ui:Label text="기획 · 아트 · 개발: (이름)" class="body" />
                 <ui:Label text="3D 모델 일부는 Tripo AI로 만들었습니다." class="body" />

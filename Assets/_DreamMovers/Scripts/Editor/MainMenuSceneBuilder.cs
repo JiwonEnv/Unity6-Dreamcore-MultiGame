@@ -6,9 +6,8 @@ using UnityEngine.SceneManagement;
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// Builds Assets/_DreamMovers/Scenes/MainMenu.unity, the scene the game starts in: a camera, a light and the
-    /// out-game UI (title, main menu, room create and join, settings, credits). The backdrop is a plain color until
-    /// the title art exists. Menu: Dream Movers/Build Main Menu Scene.
+    /// Builds Assets/_DreamMovers/Scenes/MainMenu.unity, the scene the game starts in: the out-game UI (title, main
+    /// menu, room create and join, settings, credits) over a small graybox stage with the player's doll on the right. Menu: Dream Movers/Build Main Menu Scene.
     /// Batch: -executeMethod DreamMovers.Editor.MainMenuSceneBuilder.Build
     /// </summary>
     public static class MainMenuSceneBuilder
@@ -29,13 +28,65 @@ namespace DreamMovers.Editor
             var sun = new GameObject("Sun", typeof(Light));
             Light light = sun.GetComponent<Light>();
             light.type = LightType.Directional;
+            light.intensity = 0.25f;
             sun.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
 
+            AddStage();
             OutGameUIBuilder.AddTo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             OutGameUIBuilder.OrderBuildScenes();
             Debug.Log($"[DreamMovers] built {ScenePath}");
+        }
+
+        /// <summary>
+        /// A rug, a floor and a wall. The doll stands at about two thirds of the screen's width: the words are on the left,
+        /// and the lamp is over the doll, so the left stays dark behind them.
+        /// </summary>
+        static void AddStage()
+        {
+            Material graybox = ProcGenSceneBuilder.GrayboxMaterial();
+            var root = new GameObject("MenuStage");
+            Renderer floor = Part(root, "Floor", PrimitiveType.Cube, new Vector3(0f, -0.1f, 4f), new Vector3(16f, 0.2f, 8f), graybox);
+            Renderer wall = Part(root, "Wall", PrimitiveType.Cube, new Vector3(0f, 3f, 6f), new Vector3(16f, 6.4f, 0.2f), graybox);
+            Renderer rug = Part(root, "Rug", PrimitiveType.Cylinder, new Vector3(1.05f, 0.01f, 3.6f), new Vector3(1.8f, 0.01f, 1.8f), graybox);
+
+            var spot = new GameObject("Spot").transform;
+            spot.SetParent(root.transform, false);
+            spot.localPosition = new Vector3(1.05f, 0.02f, 3.6f);
+
+            var lamp = new GameObject("Lamp", typeof(Light)).GetComponent<Light>();
+            lamp.transform.SetParent(root.transform, false);
+            lamp.transform.localPosition = new Vector3(1.6f, 2.6f, 2.2f);
+            lamp.type = LightType.Point;
+            lamp.range = 6f;
+            lamp.intensity = 3f;
+            lamp.color = new Color(1f, 0.88f, 0.72f);
+            lamp.shadows = LightShadows.Soft;
+
+            Camera.main.transform.localPosition = new Vector3(0f, 1.05f, 0f);
+            Camera.main.transform.localRotation = Quaternion.Euler(5f, 0f, 0f);
+            Camera.main.fieldOfView = 34f;
+
+            var serialized = new SerializedObject(root.AddComponent<DMMenuStage>());
+            serialized.FindProperty("spot").objectReferenceValue = spot;
+            serialized.FindProperty("floor").objectReferenceValue = floor;
+            serialized.FindProperty("wall").objectReferenceValue = wall;
+            serialized.FindProperty("rug").objectReferenceValue = rug;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static Renderer Part(GameObject parent, string name, PrimitiveType shape, Vector3 center, Vector3 size, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(shape);
+            part.name = name;
+            part.transform.SetParent(parent.transform, false);
+            part.transform.localPosition = center;
+            part.transform.localScale = size;
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            var look = part.GetComponent<MeshRenderer>();
+            look.sharedMaterial = material;
+            return look;
         }
 
         /// <summary>Every scene, in order (batch: -executeMethod DreamMovers.Editor.MainMenuSceneBuilder.BuildAll).</summary>

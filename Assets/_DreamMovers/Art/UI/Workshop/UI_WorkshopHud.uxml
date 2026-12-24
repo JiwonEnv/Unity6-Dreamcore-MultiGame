@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Workshop.uss" />
+    <ui:VisualElement picking-mode="Ignore" class="dm-safe">
     <ui:VisualElement picking-mode="Ignore" class="dm-label workshop-corner">
         <dm:DMStitchBorder picking-mode="Ignore" class="dm-stitch">
             <ui:Label name="workshop-money" picking-mode="Ignore" text="0" class="workshop-money" />
@@ -7,5 +8,6 @@
             <ui:Label name="workshop-merchant" picking-mode="Ignore" text="골동품상" class="workshop-line" />
             <ui:Label name="workshop-payment" picking-mode="Ignore" text="납부일" class="workshop-line" />
         </dm:DMStitchBorder>
+    </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

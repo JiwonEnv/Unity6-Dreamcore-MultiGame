@@ -645,8 +645,8 @@ namespace DreamMovers
                 yield break;
             }
             Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
-            // The needle from the fight may be in there, too.
-            Check(hidden >= 2 && backAgain, "saw_the_pocket", $"{hidden} hidden, back {backAgain}");
+            // Only a quest with monsters to drive off shows it. The needle from the fight may be in there, too.
+            Check(monstersAsked == 0 || (hidden >= 2 && backAgain), "saw_the_pocket", $"{hidden} hidden, back {backAgain}");
             // One swing may drive off two that stand together.
             Check(monstersGone >= monstersAsked, "saw_the_monsters_go", $"{monstersGone} of {monstersAsked}");
             Check(!askedToPurify || (fears > 0 && allCalm), "saw_the_fear_go", $"{fears} frightened");

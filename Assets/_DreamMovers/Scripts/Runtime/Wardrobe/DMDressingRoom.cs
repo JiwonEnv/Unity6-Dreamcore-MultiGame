@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace DreamMovers
@@ -26,13 +25,9 @@ namespace DreamMovers
         static readonly Color Rug = new Color(0.55f, 0.22f, 0.28f);
         static readonly Color Curtain = new Color(0.35f, 0.18f, 0.32f);
 
-        Transform figure;
-        MeshRenderer torso;
-        MeshRenderer head;
-        readonly List<Renderer> parts = new List<Renderer>();
+        DMLookFigure figure;
         /// <summary>The pieces on the rack: the picked color in the middle, its neighbors beside it.</summary>
         readonly Renderer[] rackClothes = new Renderer[3];
-        DMLook? dressedAs;
         float yaw;
 
         /// <summary>The dressing room's camera is showing (the outfit screen is up).</summary>
@@ -68,11 +63,7 @@ namespace DreamMovers
             }
             if (spot != null)
             {
-                figure = new GameObject("Figure").transform;
-                figure.SetParent(spot, false);
-                // The same body as a doll standing (DMDoll.FitBody).
-                torso = DMShapes.AddPart(figure, "Torso", DMShape.Cylinder, new Vector3(0f, 0.4f, 0f), new Vector3(0.5f, 0.8f, 0.5f), Color.white);
-                head = DMShapes.AddPart(figure, "Head", DMShape.Sphere, new Vector3(0f, 1f, 0f), Vector3.one * 0.45f, Color.white);
+                figure = new DMLookFigure(spot);
             }
             SetRoomOn(false);
         }
@@ -117,11 +108,9 @@ namespace DreamMovers
                 return;
             }
             DMLook look = DMMyLook.Worn;
-            if (!dressedAs.HasValue || !dressedAs.Value.Equals(look))
+            if (figure.Dress(look))
             {
-                dressedAs = look;
                 DMWardrobeData all = DMWardrobeData.Current;
-                all.Dress(look, torso, head, parts);
                 for (int i = 0; i < rackClothes.Length && all.colors.Count > 0; i++)
                 {
                     if (rackClothes[i] != null)
@@ -130,9 +119,8 @@ namespace DreamMovers
                     }
                 }
             }
-            // Facing the camera (180° from the spot's forward), swaying 60° either way to show the sides of the clothes and hat.
             yaw += turnSpeed * Time.unscaledDeltaTime;
-            figure.localRotation = Quaternion.Euler(0f, 180f + Mathf.Sin(yaw * Mathf.Deg2Rad) * 60f, 0f);
+            figure.Turn(yaw);
         }
     }
 }

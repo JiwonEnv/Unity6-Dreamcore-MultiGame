@@ -23,6 +23,8 @@ namespace DreamMovers
         static readonly string[] LanguageLabels = { "한국어", "English" };
 
         readonly VisualElement root;
+        readonly DMOptionNote note;
+        string shownTab;
         readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         InputActionRebindingExtensions.RebindingOperation rebinding;
         int rebindEndedFrame = -10;
@@ -49,6 +51,15 @@ namespace DreamMovers
         Toggle showRoomBar;
         Slider collapseIntensity;
         Toggle subtitles;
+        DropdownField uiSize;
+        DropdownField textSize;
+        Label sizeNote;
+        SliderInt screenMargin;
+        VisualElement safeFrame;
+        Toggle showKeyHints;
+        Toggle highContrast;
+        /// <summary>What the size lists offer, in their order.</summary>
+        readonly List<float> sizes = new List<float>();
         DropdownField language;
 
         static DMSettings Settings => DMSettings.Current;
@@ -99,6 +110,22 @@ namespace DreamMovers
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
             subtitles = Bind<Toggle, bool>("subtitles", v => { Settings.subtitles = v; Changed(); });
 
+            for (float size = 1f; size < DMScreenSettings.Current.largest + 0.001f; size += DMScreenSettings.Current.step)
+            {
+                sizes.Add(size);
+            }
+            uiSize = Bind<DropdownField, string>("ui-size", _ => { Settings.uiSize = sizes[Mathf.Max(0, uiSize.index)]; Changed(); TellSizes(); });
+            textSize = Bind<DropdownField, string>("text-size", _ => { Settings.textSize = sizes[Mathf.Max(0, textSize.index)]; Changed(); TellSizes(); });
+            sizeNote = root.Q<Label>("size-note");
+            screenMargin = Bind<SliderInt, int>("screen-margin", v => { Settings.screenMargin = v / 100f; Changed(); });
+            if (screenMargin != null)
+            {
+                screenMargin.highValue = Mathf.RoundToInt(DMScreenSettings.Current.largestMargin * 100f);
+            }
+            safeFrame = root.Q("safe-frame");
+            showKeyHints = Bind<Toggle, bool>("show-key-hints", v => { Settings.showKeyHints = v; Changed(); });
+            highContrast = Bind<Toggle, bool>("high-contrast", v => { Settings.highContrast = v; Changed(); });
+
             language = Bind<DropdownField, string>("language", _ => { Settings.language = DMSettings.Languages[Mathf.Max(0, language.index)]; Changed(); });
 
             Button defaults = root.Q<Button>("defaults");
@@ -106,6 +133,7 @@ namespace DreamMovers
             {
                 defaults.clicked += ResetAll;
             }
+            note = new DMOptionNote(root);
             ShowTab(TabNames[0]);
         }
 
@@ -127,8 +155,21 @@ namespace DreamMovers
             Settings.Apply();
         }
 
+        /// <summary>Which page is up (tests).</summary>
+        public string ShownTab => shownTab;
+
+        /// <summary>The next (+1) or previous (-1) page, for Q and E. Not while a number is being typed.</summary>
+        public void StepTab(int step)
+        {
+            if (rebinding == null && !(root.focusController?.focusedElement is VisualElement focused && (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null)))
+            {
+                ShowTab(TabNames[DMMyLook.Wrap(Array.IndexOf(TabNames, shownTab) + step, TabNames.Length)]);
+            }
+        }
+
         public void ShowTab(string name)
         {
+            shownTab = name;
             foreach (string tab in TabNames)
             {
                 VisualElement page = root.Q<VisualElement>($"page-{tab}");
@@ -138,6 +179,8 @@ namespace DreamMovers
                 }
                 root.Q<Button>($"tab-{tab}")?.EnableInClassList("tab--selected", tab == name);
             }
+            DMScreenKit.SetVisible(safeFrame, name == "accessibility");
+            note.ShowFirst(root.Q($"page-{name}"));
         }
 
         /// <summary>Fill every field from the saved settings.</summary>
@@ -187,9 +230,30 @@ namespace DreamMovers
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
             subtitles?.SetValueWithoutNotify(settings.subtitles);
+            List<string> percents = sizes.Select(s => $"{s * 100f:0}%").ToList();
+            SetChoices(uiSize, percents, Nearest(settings.uiSize));
+            SetChoices(textSize, percents, Nearest(settings.textSize));
+            TellSizes();
+            screenMargin?.SetValueWithoutNotify(Mathf.RoundToInt(settings.screenMargin * 100f));
+            showKeyHints?.SetValueWithoutNotify(settings.showKeyHints);
+            highContrast?.SetValueWithoutNotify(settings.highContrast);
 
             int languageIndex = Array.IndexOf(DMSettings.Languages, settings.language);
             SetChoices(language, LanguageLabels.ToList(), languageIndex < 0 ? 0 : languageIndex);
+        }
+
+        int Nearest(float size) => Mathf.Max(0, sizes.FindIndex(s => Mathf.Abs(s - size) < DMScreenSettings.Current.step * 0.5f));
+
+        /// <summary>Both sizes together have an end: say so when it is reached, or picking a larger text would seem broken.</summary>
+        void TellSizes()
+        {
+            if (sizeNote == null)
+            {
+                return;
+            }
+            string most = $"둘을 합쳐 {DMScreenSettings.Current.largestTogether * 100f:0}%까지 커집니다.";
+            bool held = DMScreenScale.Text < Settings.textSize - 0.001f;
+            sizeNote.text = held ? $"{most} 지금 화면 크기에서는 글자를 {DMScreenScale.Text * 100f:0}%로 보여 줍니다." : most;
         }
 
         static void SetChoices(DropdownField field, List<string> choices, int index)

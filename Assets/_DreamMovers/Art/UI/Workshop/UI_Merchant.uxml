@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Merchant.uss" />
-    <ui:VisualElement name="shop" class="shop">
+    <ui:VisualElement name="shop" class="shop dm-safe-inside">
         <ui:VisualElement name="window" class="window">
             <ui:VisualElement class="moon" />
             <ui:VisualElement class="carriage" />
@@ -31,7 +31,7 @@
                         <ui:Label name="money" text="0" class="money" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:ScrollView name="items" class="items" />
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" name="items" class="items" />
                 <ui:VisualElement class="foot">
                     <ui:Button name="select-all" text="모두 고르기" class="shop-button" />
                     <ui:Label name="count" text="0개 고름" class="count" />

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_Decoy
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uBBF8\uB07C \uC624\uB974\uACE8"
+  icon: {fileID: 2800000, guid: 00adb18cde71408885eede6ab67e158a, type: 3}
   description: "\uB358\uC9C0\uBA74 10\uCD08 \uB3D9\uC548 \uC18C\uB9AC\uB97C \uB0B4\uC11C
     \uBAAC\uC2A4\uD130\uB97C \uBD80\uB978\uB2E4."
   forSale: 1

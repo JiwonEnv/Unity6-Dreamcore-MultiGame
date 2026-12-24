@@ -1,0 +1,321 @@
+/* UI_Sizes.uss에서 저절로 만든 파일 (Dream Movers > 글자 크기 단계 다시 만들기). 직접 고치지 않는다. */
+
+.dm-text-110 {
+    --dm-size-small: 20px;
+    --dm-size-body: 22px;
+    --dm-size-lead: 24px;
+    --dm-size-title: 29px;
+    --dm-size-heading: 37px;
+    --dm-size-huge: 44px;
+    --dm-size-result: 53px;
+    --dm-size-logo: 79px;
+    --dm-size-row: 37px;
+    --dm-size-field: 253px;
+    --dm-size-number: 79px;
+    --dm-size-col: 121px;
+    --dm-size-wide: 242px;
+    --dm-size-arrow: 53px;
+    --dm-size-menu: 51px;
+    --dm-size-menu-small: 31px;
+    --dm-size-switch: 66px;
+    --dm-size-round-switch: 14px;
+    --dm-size-control: 462px;
+    --dm-size-check: 29px;
+    --dm-size-round: 506px;
+    --dm-size-round-compact: 363px;
+    --dm-size-slot: 92px;
+    --dm-size-slot-chosen: 106px;
+    --dm-size-slot-icon: 59px;
+    --dm-size-slot-compact: 75px;
+    --dm-size-slot-chosen-compact: 86px;
+    --dm-size-slot-icon-compact: 48px;
+    --dm-size-card: 328px;
+}
+
+.dm-text-120 {
+    --dm-size-small: 22px;
+    --dm-size-body: 24px;
+    --dm-size-lead: 26px;
+    --dm-size-title: 31px;
+    --dm-size-heading: 41px;
+    --dm-size-huge: 48px;
+    --dm-size-result: 58px;
+    --dm-size-logo: 86px;
+    --dm-size-row: 41px;
+    --dm-size-field: 276px;
+    --dm-size-number: 86px;
+    --dm-size-col: 132px;
+    --dm-size-wide: 264px;
+    --dm-size-arrow: 58px;
+    --dm-size-menu: 55px;
+    --dm-size-menu-small: 34px;
+    --dm-size-switch: 72px;
+    --dm-size-round-switch: 16px;
+    --dm-size-control: 504px;
+    --dm-size-check: 31px;
+    --dm-size-round: 552px;
+    --dm-size-round-compact: 396px;
+    --dm-size-slot: 101px;
+    --dm-size-slot-chosen: 115px;
+    --dm-size-slot-icon: 65px;
+    --dm-size-slot-compact: 82px;
+    --dm-size-slot-chosen-compact: 94px;
+    --dm-size-slot-icon-compact: 53px;
+    --dm-size-card: 358px;
+}
+
+.dm-text-130 {
+    --dm-size-small: 23px;
+    --dm-size-body: 26px;
+    --dm-size-lead: 29px;
+    --dm-size-title: 34px;
+    --dm-size-heading: 44px;
+    --dm-size-huge: 52px;
+    --dm-size-result: 62px;
+    --dm-size-logo: 94px;
+    --dm-size-row: 44px;
+    --dm-size-field: 299px;
+    --dm-size-number: 94px;
+    --dm-size-col: 143px;
+    --dm-size-wide: 286px;
+    --dm-size-arrow: 62px;
+    --dm-size-menu: 60px;
+    --dm-size-menu-small: 36px;
+    --dm-size-switch: 78px;
+    --dm-size-round-switch: 17px;
+    --dm-size-control: 546px;
+    --dm-size-check: 34px;
+    --dm-size-round: 598px;
+    --dm-size-round-compact: 429px;
+    --dm-size-slot: 109px;
+    --dm-size-slot-chosen: 125px;
+    --dm-size-slot-icon: 70px;
+    --dm-size-slot-compact: 88px;
+    --dm-size-slot-chosen-compact: 101px;
+    --dm-size-slot-icon-compact: 57px;
+    --dm-size-card: 387px;
+}
+
+.dm-text-140 {
+    --dm-size-small: 25px;
+    --dm-size-body: 28px;
+    --dm-size-lead: 31px;
+    --dm-size-title: 36px;
+    --dm-size-heading: 48px;
+    --dm-size-huge: 56px;
+    --dm-size-result: 67px;
+    --dm-size-logo: 101px;
+    --dm-size-row: 48px;
+    --dm-size-field: 322px;
+    --dm-size-number: 101px;
+    --dm-size-col: 154px;
+    --dm-size-wide: 308px;
+    --dm-size-arrow: 67px;
+    --dm-size-menu: 64px;
+    --dm-size-menu-small: 39px;
+    --dm-size-switch: 84px;
+    --dm-size-round-switch: 18px;
+    --dm-size-control: 588px;
+    --dm-size-check: 36px;
+    --dm-size-round: 644px;
+    --dm-size-round-compact: 462px;
+    --dm-size-slot: 118px;
+    --dm-size-slot-chosen: 134px;
+    --dm-size-slot-icon: 76px;
+    --dm-size-slot-compact: 95px;
+    --dm-size-slot-chosen-compact: 109px;
+    --dm-size-slot-icon-compact: 62px;
+    --dm-size-card: 417px;
+}
+
+.dm-text-150 {
+    --dm-size-small: 27px;
+    --dm-size-body: 30px;
+    --dm-size-lead: 33px;
+    --dm-size-title: 39px;
+    --dm-size-heading: 51px;
+    --dm-size-huge: 60px;
+    --dm-size-result: 72px;
+    --dm-size-logo: 108px;
+    --dm-size-row: 51px;
+    --dm-size-field: 345px;
+    --dm-size-number: 108px;
+    --dm-size-col: 165px;
+    --dm-size-wide: 330px;
+    --dm-size-arrow: 72px;
+    --dm-size-menu: 69px;
+    --dm-size-menu-small: 42px;
+    --dm-size-switch: 90px;
+    --dm-size-round-switch: 20px;
+    --dm-size-control: 630px;
+    --dm-size-check: 39px;
+    --dm-size-round: 690px;
+    --dm-size-round-compact: 495px;
+    --dm-size-slot: 126px;
+    --dm-size-slot-chosen: 144px;
+    --dm-size-slot-icon: 81px;
+    --dm-size-slot-compact: 102px;
+    --dm-size-slot-chosen-compact: 117px;
+    --dm-size-slot-icon-compact: 66px;
+    --dm-size-card: 447px;
+}
+
+.dm-text-160 {
+    --dm-size-small: 29px;
+    --dm-size-body: 32px;
+    --dm-size-lead: 35px;
+    --dm-size-title: 42px;
+    --dm-size-heading: 54px;
+    --dm-size-huge: 64px;
+    --dm-size-result: 77px;
+    --dm-size-logo: 115px;
+    --dm-size-row: 54px;
+    --dm-size-field: 368px;
+    --dm-size-number: 115px;
+    --dm-size-col: 176px;
+    --dm-size-wide: 352px;
+    --dm-size-arrow: 77px;
+    --dm-size-menu: 74px;
+    --dm-size-menu-small: 45px;
+    --dm-size-switch: 96px;
+    --dm-size-round-switch: 21px;
+    --dm-size-control: 672px;
+    --dm-size-check: 42px;
+    --dm-size-round: 736px;
+    --dm-size-round-compact: 528px;
+    --dm-size-slot: 134px;
+    --dm-size-slot-chosen: 154px;
+    --dm-size-slot-icon: 86px;
+    --dm-size-slot-compact: 109px;
+    --dm-size-slot-chosen-compact: 125px;
+    --dm-size-slot-icon-compact: 70px;
+    --dm-size-card: 477px;
+}
+
+.dm-text-170 {
+    --dm-size-small: 31px;
+    --dm-size-body: 34px;
+    --dm-size-lead: 37px;
+    --dm-size-title: 44px;
+    --dm-size-heading: 58px;
+    --dm-size-huge: 68px;
+    --dm-size-result: 82px;
+    --dm-size-logo: 122px;
+    --dm-size-row: 58px;
+    --dm-size-field: 391px;
+    --dm-size-number: 122px;
+    --dm-size-col: 187px;
+    --dm-size-wide: 374px;
+    --dm-size-arrow: 82px;
+    --dm-size-menu: 78px;
+    --dm-size-menu-small: 48px;
+    --dm-size-switch: 102px;
+    --dm-size-round-switch: 22px;
+    --dm-size-control: 714px;
+    --dm-size-check: 44px;
+    --dm-size-round: 782px;
+    --dm-size-round-compact: 561px;
+    --dm-size-slot: 143px;
+    --dm-size-slot-chosen: 163px;
+    --dm-size-slot-icon: 92px;
+    --dm-size-slot-compact: 116px;
+    --dm-size-slot-chosen-compact: 133px;
+    --dm-size-slot-icon-compact: 75px;
+    --dm-size-card: 507px;
+}
+
+.dm-text-180 {
+    --dm-size-small: 32px;
+    --dm-size-body: 36px;
+    --dm-size-lead: 40px;
+    --dm-size-title: 47px;
+    --dm-size-heading: 61px;
+    --dm-size-huge: 72px;
+    --dm-size-result: 86px;
+    --dm-size-logo: 130px;
+    --dm-size-row: 61px;
+    --dm-size-field: 414px;
+    --dm-size-number: 130px;
+    --dm-size-col: 198px;
+    --dm-size-wide: 396px;
+    --dm-size-arrow: 86px;
+    --dm-size-menu: 83px;
+    --dm-size-menu-small: 50px;
+    --dm-size-switch: 108px;
+    --dm-size-round-switch: 23px;
+    --dm-size-control: 756px;
+    --dm-size-check: 47px;
+    --dm-size-round: 828px;
+    --dm-size-round-compact: 594px;
+    --dm-size-slot: 151px;
+    --dm-size-slot-chosen: 173px;
+    --dm-size-slot-icon: 97px;
+    --dm-size-slot-compact: 122px;
+    --dm-size-slot-chosen-compact: 140px;
+    --dm-size-slot-icon-compact: 79px;
+    --dm-size-card: 536px;
+}
+
+.dm-text-190 {
+    --dm-size-small: 34px;
+    --dm-size-body: 38px;
+    --dm-size-lead: 42px;
+    --dm-size-title: 49px;
+    --dm-size-heading: 65px;
+    --dm-size-huge: 76px;
+    --dm-size-result: 91px;
+    --dm-size-logo: 137px;
+    --dm-size-row: 65px;
+    --dm-size-field: 437px;
+    --dm-size-number: 137px;
+    --dm-size-col: 209px;
+    --dm-size-wide: 418px;
+    --dm-size-arrow: 91px;
+    --dm-size-menu: 87px;
+    --dm-size-menu-small: 53px;
+    --dm-size-switch: 114px;
+    --dm-size-round-switch: 25px;
+    --dm-size-control: 798px;
+    --dm-size-check: 49px;
+    --dm-size-round: 874px;
+    --dm-size-round-compact: 627px;
+    --dm-size-slot: 160px;
+    --dm-size-slot-chosen: 182px;
+    --dm-size-slot-icon: 103px;
+    --dm-size-slot-compact: 129px;
+    --dm-size-slot-chosen-compact: 148px;
+    --dm-size-slot-icon-compact: 84px;
+    --dm-size-card: 566px;
+}
+
+.dm-text-200 {
+    --dm-size-small: 36px;
+    --dm-size-body: 40px;
+    --dm-size-lead: 44px;
+    --dm-size-title: 52px;
+    --dm-size-heading: 68px;
+    --dm-size-huge: 80px;
+    --dm-size-result: 96px;
+    --dm-size-logo: 144px;
+    --dm-size-row: 68px;
+    --dm-size-field: 460px;
+    --dm-size-number: 144px;
+    --dm-size-col: 220px;
+    --dm-size-wide: 440px;
+    --dm-size-arrow: 96px;
+    --dm-size-menu: 92px;
+    --dm-size-menu-small: 56px;
+    --dm-size-switch: 120px;
+    --dm-size-round-switch: 26px;
+    --dm-size-control: 840px;
+    --dm-size-check: 52px;
+    --dm-size-round: 920px;
+    --dm-size-round-compact: 660px;
+    --dm-size-slot: 168px;
+    --dm-size-slot-chosen: 192px;
+    --dm-size-slot-icon: 108px;
+    --dm-size-slot-compact: 136px;
+    --dm-size-slot-chosen-compact: 156px;
+    --dm-size-slot-icon-compact: 88px;
+    --dm-size-card: 596px;
+}

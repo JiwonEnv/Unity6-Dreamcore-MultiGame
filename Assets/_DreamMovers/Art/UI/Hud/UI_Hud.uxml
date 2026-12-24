@@ -1,8 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Hud.uss" />
-    <ui:VisualElement name="hud" class="hud">
+    <ui:VisualElement name="hud" class="layer">
         <ui:VisualElement name="tags" class="layer" />
         <ui:VisualElement name="notes" class="layer" />
+        <ui:VisualElement class="dm-safe">
         <ui:VisualElement class="top">
             <ui:VisualElement name="round" class="dm-label round">
                 <dm:DMStitchBorder class="dm-stitch">
@@ -29,6 +30,7 @@
                     <ui:Label name="card-keys" text="R 누르고 마우스: 돌리기" class="card-keys" />
                 </dm:DMStitchBorder>
             </ui:VisualElement>
+        </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

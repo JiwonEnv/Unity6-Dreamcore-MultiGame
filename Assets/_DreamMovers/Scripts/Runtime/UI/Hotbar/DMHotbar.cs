@@ -34,8 +34,7 @@ namespace DreamMovers
 
         void OnEnable()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             pocketRow = root.Q("pocket");
             equipmentRow = root.Q("equipment");
             line = root.Q<Label>("hotbar-line");
@@ -139,7 +138,7 @@ namespace DreamMovers
                     line.text = Describe(item);
                 }
             }
-            Visibility wanted = item != null && Time.unscaledTime < lineUntil ? Visibility.Visible : Visibility.Hidden;
+            Visibility wanted = item != null && DMSettings.Current.showKeyHints && Time.unscaledTime < lineUntil ? Visibility.Visible : Visibility.Hidden;
             if (line.style.visibility != wanted)
             {
                 line.style.visibility = wanted;
@@ -166,7 +165,7 @@ namespace DreamMovers
                     continue;
                 }
                 bool worn = item.effect == null || item.effect.IsWorn;
-                equipment[i].ShowEquipment(item.displayName, loadout.DreamsLeft(i), loadout.IsUsed(i), !worn && item.effect.IsOn(gear));
+                equipment[i].ShowEquipment(item.icon, item.displayName, loadout.DreamsLeft(i), loadout.IsUsed(i), !worn && item.effect.IsOn(gear));
                 if (keysToo)
                 {
                     equipment[i].SetKey(worn ? "" : DMControls.KeyName(i == 0 ? DMControls.UseFirst : DMControls.UseSecond));

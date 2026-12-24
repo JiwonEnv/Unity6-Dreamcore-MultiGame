@@ -67,6 +67,7 @@ namespace DreamMovers
                 cards.Add(new DMStationCard
                 {
                     Title = item.displayName,
+                    Icon = item.icon,
                     Detail = item.description,
                     Notes = notes.ToArray(),
                     Button = !item.forSale ? null : full ? "가득 참" : "사기",

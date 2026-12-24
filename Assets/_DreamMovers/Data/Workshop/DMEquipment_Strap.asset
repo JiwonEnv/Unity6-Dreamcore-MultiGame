@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_Strap
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uB2F4\uC694 \uB048"
+  icon: {fileID: 2800000, guid: 8c9f29cc686143c0853002e883cf879e, type: 3}
   description: "\uBB34\uAC70\uC6B4 \uBB3C\uAC74\uC5D0 \uBB36\uC73C\uBA74 \uD544\uC694\uD55C
     \uC0AC\uB78C\uC774 \uD55C \uBA85 \uC904\uC5B4\uB4E0\uB2E4."
   forSale: 1

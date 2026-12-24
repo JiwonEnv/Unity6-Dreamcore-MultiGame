@@ -7,7 +7,7 @@ namespace DreamMovers
     /// <summary>
     /// The in-game HUD's UI Toolkit part: tasks and the way out at the top, a tag on every antique nearby, a
     /// card for the one in hand or aimed at. Layouts are UI_Hud.uxml and UI_PriceTag.uxml,
-    /// colors and fonts UI_Palette.uss (Art/UI/Hud); this only finds elements by name, so they can be redesigned in
+    /// colors and sizes in Art/UI/Theme; this only finds elements by name, so they can be redesigned in
     /// UI Builder. Texts are rewritten only when their numbers change.
     /// After the camera has moved (order), so tags do not trail behind it.
     /// </summary>
@@ -69,8 +69,7 @@ namespace DreamMovers
 
         void Start()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             // Never in the way of a menu's buttons.
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
@@ -283,6 +282,10 @@ namespace DreamMovers
             if (item.IsScared && !armed)
             {
                 keys = "자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다" + (keys != null ? "\n" + keys : "");
+            }
+            if (!DMSettings.Current.showKeyHints && !letGo && !item.IsScared)
+            {
+                keys = null;
             }
             Show(cardKeys, keys != null);
             cardKeys.text = keys ?? "";

@@ -16,7 +16,7 @@
 | `Cleaning` | 얼룩 종류와 청소 |
 | `Sounds` | 소리 하나하나 |
 
-소리 목록(`DMSoundList`)과 옷(`DMWardrobe`)은 `Resources` 폴더에 있어요. 폴더마다 자세한 표는 [부품 설명서](../Scripts/Runtime/Parts/README.md)에 있어요.
+소리 목록(`DMSoundList`), 옷(`DMWardrobe`), 화면 크기 설정의 범위(`DMScreen`)는 `Resources` 폴더에 있어요. 폴더마다 자세한 표는 [부품 설명서](../Scripts/Runtime/Parts/README.md)에 있어요.
 
 ## 조심할 것
 

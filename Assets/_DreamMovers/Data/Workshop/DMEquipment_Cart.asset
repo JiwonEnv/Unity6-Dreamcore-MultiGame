@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_Cart
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uC190\uC218\uB808"
+  icon: {fileID: 2800000, guid: 98d2a6b383b24ce5b9136a4d77596c01, type: 3}
   description: "\uC5EC\uB7EC \uAC1C\uB97C \uC2E3\uACE0 \uBBFC\uB2E4. \uB35C \uAE68\uC9C0\uC9C0\uB9CC
     \uAD6C\uB974\uB294 \uC18C\uB9AC\uAC00 \uB09C\uB2E4."
   forSale: 1

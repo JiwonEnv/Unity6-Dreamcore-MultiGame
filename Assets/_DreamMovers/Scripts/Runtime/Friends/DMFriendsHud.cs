@@ -26,8 +26,7 @@ namespace DreamMovers
 
         void OnEnable()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
             speakers = root.Q("speakers");

@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>A doll that only stands and shows clothes (dressing room, main menu): no physics, nobody plays it.</summary>
+    public class DMLookFigure
+    {
+        /// <summary>How far it turns to either side, to show the sides of the clothes and the hat.</summary>
+        const float Sway = 60f;
+
+        readonly Transform root;
+        readonly MeshRenderer torso;
+        readonly MeshRenderer head;
+        readonly List<Renderer> parts = new List<Renderer>();
+        DMLook? dressedAs;
+
+        public DMLookFigure(Transform spot)
+        {
+            root = new GameObject("Figure").transform;
+            root.SetParent(spot, false);
+            // The same body as a doll standing (DMDoll.FitBody).
+            torso = DMShapes.AddPart(root, "Torso", DMShape.Cylinder, new Vector3(0f, 0.4f, 0f), new Vector3(0.5f, 0.8f, 0.5f), Color.white);
+            head = DMShapes.AddPart(root, "Head", DMShape.Sphere, new Vector3(0f, 1f, 0f), Vector3.one * 0.45f, Color.white);
+        }
+
+        /// <summary>True when it changed clothes.</summary>
+        public bool Dress(DMLook look)
+        {
+            if (dressedAs.HasValue && dressedAs.Value.Equals(look))
+            {
+                return false;
+            }
+            dressedAs = look;
+            DMWardrobeData.Current.Dress(look, torso, head, parts);
+            return true;
+        }
+
+        /// <summary>Facing against the spot's forward (the camera is there), swaying to either side.</summary>
+        public void Turn(float yaw)
+        {
+            root.localRotation = Quaternion.Euler(0f, 180f + Mathf.Sin(yaw * Mathf.Deg2Rad) * Sway, 0f);
+        }
+    }
+}

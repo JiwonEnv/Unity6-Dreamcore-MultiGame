@@ -20,6 +20,7 @@ namespace DreamMovers.Editor
             ("끊어진 연결", ReferenceCheck.Run),
             ("데이터 숫자", DataCheck.Run),
             ("프리팹과 씬", SceneCheck.Run),
+            ("화면 글자 크기", StyleCheck.Run),
         };
 
         [MenuItem("Dream Movers/프로젝트 점검", priority = 0)]

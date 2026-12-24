@@ -63,7 +63,7 @@ namespace DreamMovers
             {
                 Color color = charging ? DMHudPen.Warning : DMHudPen.Paper;
                 color.a = Mathf.Clamp01(0.25f + jingle);
-                pen.Text(charging ? "딸랑딸랑딸랑! 종소리가 달려온다" : "딸랑… 딸랑…", new Vector2(Screen.width * 0.5f, Screen.height * 0.82f), color, Mathf.RoundToInt(14f + 10f * jingle));
+                pen.Text(charging ? "딸랑딸랑딸랑! 종소리가 달려온다" : "딸랑… 딸랑…", new Vector2(Screen.width * 0.5f, DMHudPen.Above(0.82f, 160f)), color, Mathf.RoundToInt(14f + 10f * jingle));
             }
             if (grabbing)
             {

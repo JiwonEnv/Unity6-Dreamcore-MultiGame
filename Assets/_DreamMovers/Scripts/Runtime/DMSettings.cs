@@ -52,6 +52,15 @@ namespace DreamMovers
         /// <summary>How far the picture may fade toward the sketch when the dream is lost (1 = all the way).</summary>
         public float collapseIntensity = 1f;
         public bool subtitles = true;
+        /// <summary>How large the UI is drawn, 1..2 (<see cref="DMScreenScale"/>).</summary>
+        public float uiSize = 1f;
+        /// <summary>How large its texts are on top of that, 1..2.</summary>
+        public float textSize = 1f;
+        /// <summary>The edge of the screen kept free, as a part of it.</summary>
+        public float screenMargin;
+        /// <summary>What the keys do, beside the thing in the hand or aimed at.</summary>
+        public bool showKeyHints = true;
+        public bool highContrast;
 
         // Language and profile.
         public string language = "ko";
@@ -131,9 +140,21 @@ namespace DreamMovers
                 Debug.LogWarning($"[DreamMovers] settings could not be read, using defaults: {e.Message}");
                 settings = new DMSettings();
             }
+            TakeFromCommandLine(settings);
             settings.Sanitize();
             return settings;
         }
+
+        /// <summary>-dmuisize=200 -dmtextsize=150 -dmmargin=5 -dmcontrast (dev builds): the size options for one automatic run.</summary>
+        static void TakeFromCommandLine(DMSettings settings)
+        {
+            settings.uiSize = Percent("dmuisize=", settings.uiSize);
+            settings.textSize = Percent("dmtextsize=", settings.textSize);
+            settings.screenMargin = Percent("dmmargin=", settings.screenMargin);
+            settings.highContrast |= DMArgs.Has("dmcontrast");
+        }
+
+        static float Percent(string flag, float otherwise) => DMArgs.TryGet(flag, out string text) && int.TryParse(text, out int percent) ? percent / 100f : otherwise;
 
         /// <summary>Forget the loaded copy (tests, after changing <see cref="PathOverride"/>).</summary>
         public static void Reload()
@@ -182,6 +203,9 @@ namespace DreamMovers
             mouseSensitivity = Mathf.Clamp(mouseSensitivity, 0.1f, 3f);
             collapseIntensity = Mathf.Clamp01(collapseIntensity);
             frameLimit = Mathf.Max(0, frameLimit);
+            uiSize = DMScreenSettings.Current.Fit(uiSize);
+            textSize = DMScreenSettings.Current.Fit(textSize);
+            screenMargin = DMScreenSettings.Current.FitMargin(screenMargin);
             if (Array.IndexOf(Languages, language) < 0)
             {
                 language = Languages[0];

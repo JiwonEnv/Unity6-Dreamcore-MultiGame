@@ -29,7 +29,7 @@ namespace DreamMovers.Editor
             ("popupScreen", "UI_Popup.uxml"),
         };
 
-        /// <summary>Laid out for 1920 x 1080 and scaled to the screen.</summary>
+        /// <summary>Laid out for 1920 x 1080 and scaled to the screen; other shapes only get more room (<see cref="DMScreenScale"/>).</summary>
         public static PanelSettings PanelSettings()
         {
             var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
@@ -42,8 +42,7 @@ namespace DreamMovers.Editor
             settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
             settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             settings.referenceResolution = new Vector2Int(1920, 1080);
-            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            settings.match = 0.5f;
+            settings.screenMatchMode = PanelScreenMatchMode.Expand;
             settings.sortingOrder = 10;
             AssetDatabase.CreateAsset(settings, PanelSettingsPath);
             AssetDatabase.SaveAssets();

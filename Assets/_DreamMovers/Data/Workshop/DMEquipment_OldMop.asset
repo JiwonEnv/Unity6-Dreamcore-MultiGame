@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DMEquipment_OldMop
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
   displayName: "\uB0A1\uC740 \uB300\uAC78\uB808"
+  icon: {fileID: 2800000, guid: c1fb5750a6614c5b8b57cbd760f27f36, type: 3}
   description: "\uAFC8\uC5D0\uC11C \uB0B4 \uC55E\uC5D0 \uC138\uC6CC \uB193\uACE0,
     \uC7A1\uC544\uC11C \uC5BC\uB8E9\uC744 \uB2E6\uB294\uB2E4."
   forSale: 0

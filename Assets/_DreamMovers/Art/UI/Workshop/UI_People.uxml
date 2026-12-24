@@ -1,16 +1,16 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <ui:Template name="Participant" src="../OutGame/UI_Participant.uxml" />
     <Style src="UI_Workshop.uss" />
-    <ui:VisualElement name="people-board" class="station-shade">
+    <ui:VisualElement name="people-board" class="station-shade dm-safe-inside">
         <ui:VisualElement class="dm-label people-panel">
             <dm:DMStitchBorder class="dm-stitch station-inner">
-                <ui:VisualElement name="people">
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" name="people" class="dm-scroll">
                     <ui:Label name="people-title" text="방에 있는 사람 2/4" class="station-title people-title" />
                     <ui:Instance template="Participant" name="participant-0" />
                     <ui:Instance template="Participant" name="participant-1" />
                     <ui:Instance template="Participant" name="participant-2" />
                     <ui:Instance template="Participant" name="participant-3" />
-                </ui:VisualElement>
+                </ui:ScrollView>
                 <ui:Button name="people-close" text="닫기 (Esc)" class="station-button station-button--quiet" />
             </dm:DMStitchBorder>
         </ui:VisualElement>

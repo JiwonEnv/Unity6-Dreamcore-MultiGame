@@ -126,20 +126,9 @@ namespace DreamMovers
                 return;
             }
             built = true;
-            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            var document = GetComponent<UIDocument>();
+            VisualElement root = document.rootVisualElement;
             DMUISounds.Attach(root);
-            // Drop-down lists open on the panel's own top element, above this root, and would fall back to the theme's
-            // font, which has no Hangul ("친구만", "전체 화면" ...): give the whole panel the Korean font.
-            if (root.panel != null)
-            {
-                root.panel.visualTree.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
-            }
-            else
-            {
-                root.RegisterCallback<AttachToPanelEvent>(e => ((IPanel)e.destinationPanel).visualTree.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont));
-            }
-
             VisualElement title = Add(root, DMOutGameScreen.Title, titleScreen);
             VisualElement menu = Add(root, DMOutGameScreen.Menu, mainMenuScreen);
             VisualElement create = Add(root, DMOutGameScreen.CreateRoom, createRoomScreen);
@@ -150,6 +139,9 @@ namespace DreamMovers
             VisualElement outfit = Add(root, DMOutGameScreen.Outfit, outfitScreen);
             loading.Bind(DMScreenKit.Holder(root, loadingScreen, "loading"));
             popup.Bind(DMScreenKit.Holder(root, popupScreen, "popup"));
+
+            // Now that every screen is in.
+            DMScreenScale.Attach(document);
 
             string version = $"v{Application.version}";
             DMScreenKit.SetText(title, "version", version);
@@ -407,6 +399,14 @@ namespace DreamMovers
                 {
                     Resume();
                     return;
+                }
+            }
+            if (current == DMOutGameScreen.Settings && !PopupOpen && keyboard != null)
+            {
+                int step = (keyboard.eKey.wasPressedThisFrame ? 1 : 0) - (keyboard.qKey.wasPressedThisFrame ? 1 : 0);
+                if (step != 0)
+                {
+                    settingsView?.StepTab(step);
                 }
             }
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || (settingsView != null && settingsView.EatsEscape))

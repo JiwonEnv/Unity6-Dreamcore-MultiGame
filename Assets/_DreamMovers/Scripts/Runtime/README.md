@@ -56,6 +56,7 @@
 | 로딩 화면의 말과 도움말 | `Menu/DMLoadingView` |
 | 설정 화면 / 저장되는 설정 | `DMSettingsScreen` / `DMSettings` |
 | 조준점, 안내 말, 몬스터 신호 | `DMHud` |
+| 화면 크기 · 글자 크기 · 여백 · 고대비를 모든 화면에 / 고를 수 있는 범위 | `UI/Scale/DMScreenScale` / `Resources/DMScreen` |
 | 방금 일어난 일 알리기 (납품, 금, 깨짐, 잡힌 친구) / 소식 줄 / 떠오르는 숫자 | `UI/DMHudMoments` / `UI/DMHudNews` / `UI/DMFloatingNotes` |
 
 ## 지키는 것
@@ -65,4 +66,4 @@
 - 바꿀 만한 숫자는 코드에 쓰지 않고 에셋(ScriptableObject)에 둬요. 설명(`Tooltip`)은 한국어로 달아요.
 - 한 파일이 두 가지 일을 하기 시작하면 나눠요. 나눌 때는 움직임을 바꾸지 않고, 테스트가 그대로 통과하는지 봐요.
 - `UI/DMGlyphWarmup`은 게임이 켜질 때 쓰는 글자를 조금씩 미리 만들어요. 처음 나오는 한글을 놀이 중에 만들면 화면이 멈칫하기 때문이에요. 글자 목록은 빌드할 때 `GlyphListBuilder`가 저절로 다시 써요.
-- `Checks/DMCrewTest`(네 명이 한 판), `DMNetSmokeTest`, `DMPlaythrough`, `DMUIShots`는 자동 점검용이에요. 실행할 때 옵션을 줄 때만 움직여요.
+- `Checks/DMCrewTest`(네 명이 한 판), `DMNetSmokeTest`, `DMPlaythrough`, `DMUIShots`(모든 화면 찍기), `Checks/DMLayoutCheck`(잘리거나 겹친 글자 찾기)는 자동 점검용이에요. 실행할 때 옵션을 줄 때만 움직여요.

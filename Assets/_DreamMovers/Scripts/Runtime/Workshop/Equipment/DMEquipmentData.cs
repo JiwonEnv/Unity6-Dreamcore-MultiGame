@@ -12,6 +12,8 @@ namespace DreamMovers
     {
         [Tooltip("화면에 나오는 이름.")]
         public string displayName = "장비";
+        [Tooltip("아래 칸과 선반에 나오는 그림 (흰 그림, 128 × 128). 비워 두면 이름을 적는다.")]
+        public Texture2D icon;
         [TextArea] public string description = "";
         [Tooltip("끄면 선반에 나오지 않는다. 이미 산 것은 남는다.")]
         public bool forSale = true;

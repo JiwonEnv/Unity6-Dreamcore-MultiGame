@@ -1,15 +1,17 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="create-room-screen" class="screen screen--solid">
-        <ui:VisualElement class="panel">
+    <ui:VisualElement name="create-room-screen" class="dm-safe-inside screen screen--dim">
+        <ui:VisualElement class="panel" style="width: 860px;">
             <ui:Label text="친구와 하기" class="heading" />
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
             <ui:DropdownField name="max-players" label="최대 인원" class="field" />
             <ui:DropdownField name="visibility" label="누가 들어올 수 있나" class="field" />
             <ui:Toggle name="join-during-round" label="꿈 도중에도 들어오기" class="field" />
             <ui:Label text="친구만: Steam 친구가 친구 목록에서 &quot;게임 참가&quot;로 들어옵니다. 초대만: 내가 초대한 친구만 들어옵니다. 방을 만든 뒤 Esc 화면의 &quot;초대 대기&quot;나 Shift+Tab으로 초대하세요." class="hint" />
+            </ui:ScrollView>
             <ui:VisualElement class="row">
                 <ui:Button name="back" text="뒤로" class="button--small" />
-                <ui:Button name="create" text="만들기" class="button--small" />
+                <ui:Button name="create" text="만들기" class="button--small dm-primary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

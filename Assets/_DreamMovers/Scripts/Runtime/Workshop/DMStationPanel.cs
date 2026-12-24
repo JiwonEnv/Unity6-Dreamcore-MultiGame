@@ -31,8 +31,7 @@ namespace DreamMovers
 
         void Awake()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             DMUISounds.Attach(root);
             list = root.Q("station-cards");
             panel = root.Q("station-panel");
@@ -99,6 +98,9 @@ namespace DreamMovers
             element.AddToClassList("station-card-holder");
             element.Q<Label>("card-title").text = card.Title;
             element.Q<Label>("card-detail").text = card.Detail;
+            VisualElement icon = element.Q("card-icon");
+            icon.style.backgroundImage = new StyleBackground(card.Icon);
+            icon.style.display = card.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
             VisualElement notes = element.Q("card-notes");
             foreach (string note in card.Notes)
             {
