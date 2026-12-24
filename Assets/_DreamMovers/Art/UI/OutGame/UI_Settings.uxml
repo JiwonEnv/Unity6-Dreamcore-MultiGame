@@ -26,7 +26,6 @@
                 <ui:SliderInt name="music-volume" label="음악" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="effects-volume" label="효과음" low-value="0" high-value="100" show-input-field="true" class="field" />
                 <ui:SliderInt name="voice-volume" label="보이스챗" low-value="0" high-value="100" show-input-field="true" class="field" />
-                <ui:Label text="음악 · 효과음 볼륨은 사운드가 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
             </ui:VisualElement>
 
             <ui:VisualElement name="page-controls" class="tab-page">
@@ -47,10 +46,11 @@
 
             <ui:VisualElement name="page-accessibility" class="tab-page">
                 <ui:Toggle name="reduce-shake" label="화면 흔들림 끄기" class="field" />
+                <ui:Label text="화면이 흔들리거나 기울 때 아주 조금만 움직입니다." class="hint" />
                 <ui:Slider name="collapse-intensity" label="화풍 전환 강도" low-value="0" high-value="1" show-input-field="true" class="field" />
                 <ui:Label text="꿈이 무너질 때 그림이 스케치로 바래는 정도. 낮추면 끝까지 색이 남습니다 (괘종시계는 그대로)." class="hint" />
                 <ui:Toggle name="subtitles" label="자막" class="field" />
-                <ui:Label text="흔들림과 자막은 해당 연출이 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
+                <ui:Label text="자막은 해당 연출이 들어오면 적용됩니다 (지금은 저장만)." class="hint" />
             </ui:VisualElement>
 
             <ui:VisualElement name="page-language" class="tab-page">

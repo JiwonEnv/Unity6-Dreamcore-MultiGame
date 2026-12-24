@@ -7,8 +7,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// The player's options and profile, saved as JSON in the user's data folder (settings.json) and applied at start.
-    /// Some options only take effect once their system exists (music and effects volume need the mixer, the voice
-    /// options need voice chat, shake and subtitles need something that shakes or speaks); they are saved already.
+    /// Subtitles and language only take effect once something speaks and there is a translation; they are saved already.
     /// </summary>
     [Serializable]
     public class DMSettings
