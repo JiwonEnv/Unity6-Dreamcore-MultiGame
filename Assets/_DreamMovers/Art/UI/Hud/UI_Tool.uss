@@ -16,26 +16,3 @@
     padding: 2px 14px;
 }
 .tool-hint--bad { background-color: var(--dm-warn); }
-
-/* 챙긴 장비 칸(UI_Equipment) 바로 위. */
-.tool-corner { position: absolute; right: 24px; bottom: 124px; min-width: 260px; }
-.tool-corner--waiting { opacity: 0.6; }
-.tool-row { flex-direction: row; align-items: center; }
-.tool-icon { width: 52px; height: 52px; margin-right: 12px; -unity-background-image-tint-color: var(--dm-plum); }
-.tool-name { font-size: var(--dm-size-body); color: var(--dm-ink); -unity-font-style: bold; }
-.tool-count-row { flex-direction: row; align-items: flex-end; }
-.tool-count {
-    font-size: 36px;
-    color: var(--dm-ink);
-    -unity-font-style: bold;
-    padding: 0;
-    margin: 0 6px 0 0;
-    transition-property: scale;
-    transition-duration: 0.12s;
-}
-.tool-total { font-size: var(--dm-size-small); color: var(--dm-ink-soft); padding: 0 0 6px 0; }
-.tool-keys { font-size: var(--dm-size-small); color: var(--dm-ink-soft); margin-top: 2px; }
-
-.tool-corner--low .tool-count { color: var(--dm-warn); }
-.tool-corner--low .tool-icon { -unity-background-image-tint-color: var(--dm-warn); }
-.tool-corner--empty .tool-icon { opacity: 0.4; }

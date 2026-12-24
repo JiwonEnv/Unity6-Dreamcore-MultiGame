@@ -151,7 +151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMNameTags
   distance: 12
   throughWalls: 0
---- !u!1 &3268704667882609490
+--- !u!1 &3665755436572415610
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -159,23 +159,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4801442036353923339}
-  - component: {fileID: 88890661054353835}
-  - component: {fileID: 53910557496602336}
+  - component: {fileID: 9214974378815344549}
+  - component: {fileID: 1586053471054133062}
+  - component: {fileID: 7361842594810109906}
   m_Layer: 0
-  m_Name: EquipmentUI
+  m_Name: HotbarUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4801442036353923339
+--- !u!4 &9214974378815344549
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3268704667882609490}
+  m_GameObject: {fileID: 3665755436572415610}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -184,13 +184,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6833525501857741777}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &88890661054353835
+--- !u!114 &1586053471054133062
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3268704667882609490}
+  m_GameObject: {fileID: 3665755436572415610}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -198,7 +198,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 436a3b9555d8a9e4b84ff8d4d103b01d, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: ae3279a71ce2a794392b309e9e20fd23, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 2da69fbb2000b2e4eb18434cabfa0b36, type: 3}
   m_SortingOrder: -6
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -207,18 +207,18 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &53910557496602336
+--- !u!114 &7361842594810109906
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3268704667882609490}
+  m_GameObject: {fileID: 3665755436572415610}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a837a78fcba20d43b200fc2bc6742c9, type: 3}
+  m_Script: {fileID: 11500000, guid: 265164175ca4a344abb7d422f8790a26, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentHud
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHotbar
 --- !u!1 &4687913526299692993
 GameObject:
   m_ObjectHideFlags: 0
@@ -259,8 +259,8 @@ Transform:
   m_Children:
   - {fileID: 5905116694053681672}
   - {fileID: 2953870386598821892}
-  - {fileID: 4801442036353923339}
   - {fileID: 1827511655198305403}
+  - {fileID: 9214974378815344549}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3670707628085723451

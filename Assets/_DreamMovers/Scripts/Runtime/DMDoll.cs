@@ -9,7 +9,7 @@ namespace DreamMovers
     /// <summary>
     /// First-person doll, one per player. Small capsule (the dolls are about 2.5 heads tall), a placeholder body that
     /// only other players see, and the thread grab (<see cref="DMGrab"/>). Hold Ctrl to crouch (60 cm, slow, silent),
-    /// Shift to sprint (loud), E to climb into a wardrobe. Input comes from the shared, rebindable DMControls.
+    /// Shift to sprint (loud), E to climb into a wardrobe or to pocket something small. Input comes from the shared, rebindable DMControls.
     /// Movement is owner-driven (the owner's NetworkTransform pushes position and yaw); the server reads the synced
     /// state for noise, sight and catching. Ported from the UE5 ADMCharacter. Pivot at the feet.
     /// </summary>
@@ -56,6 +56,8 @@ namespace DreamMovers
         public DMGrab Grab => grab;
         /// <summary>What it took along, or null on a doll without that part.</summary>
         public DMDollEquipment Equipment { get; private set; }
+        /// <summary>Its slots for tools and small things, or null on a doll without that part.</summary>
+        public DMPocket Pocket { get; private set; }
 
         IDMExposure[] exposures;
 
@@ -149,6 +151,7 @@ namespace DreamMovers
             networkTransform = GetComponent<NetworkTransform>();
             grab = GetComponent<DMGrab>();
             Equipment = GetComponent<DMDollEquipment>();
+            Pocket = GetComponent<DMPocket>();
             exposures = GetComponents<IDMExposure>();
             mover = new DMDollMover(controller, settings);
             body = new DMDollBody(transform);
@@ -272,6 +275,10 @@ namespace DreamMovers
                 {
                     grab.UseTool();
                 }
+                else if (Pocket != null && Pocket.InHand != null)
+                {
+                    Pocket.TakeOutRpc();
+                }
                 else
                 {
                     grab.TryGrab();
@@ -283,7 +290,22 @@ namespace DreamMovers
             }
             if (Mathf.Abs(input.HoldDistance) > 0.01f)
             {
-                grab.AdjustHoldDistance(input.HoldDistance);
+                if (Pocket == null || (grab.HeldValuable != null && grab.HeldTool == null))
+                {
+                    grab.AdjustHoldDistance(input.HoldDistance);
+                }
+                else
+                {
+                    Pocket.Scroll(input.HoldDistance > 0f ? -1 : 1);
+                }
+            }
+            if (input.Pocket > 0 && Pocket != null)
+            {
+                Pocket.Choose(input.Pocket - 1);
+            }
+            if (input.Drop && Pocket != null)
+            {
+                Pocket.DropRpc();
             }
             if (input.UseSlot > 0 && Equipment != null)
             {
@@ -293,7 +315,7 @@ namespace DreamMovers
             {
                 // In front of the waiting room's wardrobe the key changes clothes (this machine only); otherwise the
                 // server decides (wardrobes in the dream, the host's "into the dream" in the waiting room).
-                if (grab.HeldTool != null)
+                if (grab.HeldTool != null && Pocket == null)
                 {
                     grab.PutDown();
                 }
@@ -305,7 +327,7 @@ namespace DreamMovers
                 {
                     usable.Use();
                 }
-                else
+                else if (IsHiding || Pocket == null || DMWaitingRoom.Instance != null || (grab.HeldValuable == null && DMHidingSpot.FindReachable(this) != null) || !Pocket.TryStore())
                 {
                     InteractRpc();
                 }
@@ -430,7 +452,7 @@ namespace DreamMovers
                 return;
             }
             // Climbing in with an antique on the thread is not allowed: let go first.
-            if (grab.HeldValuable != null)
+            if (grab.HeldValuable != null && (grab.HeldTool == null || Pocket == null))
             {
                 return;
             }
@@ -447,6 +469,10 @@ namespace DreamMovers
             if (!IsServer || spot == null)
             {
                 return;
+            }
+            if (Pocket != null)
+            {
+                Pocket.ServerPutAway();
             }
             grab.ServerDropHeld();
             hidingSpot.Value = spot.NetworkObject;
@@ -478,6 +504,10 @@ namespace DreamMovers
             if (spot != null)
             {
                 spot.Release(this);
+            }
+            if (Pocket != null)
+            {
+                Pocket.ServerEmpty();
             }
             grab.ServerDropHeld();
             if (DMGameMode.Instance != null)

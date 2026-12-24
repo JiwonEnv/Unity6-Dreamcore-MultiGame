@@ -405,9 +405,25 @@ namespace DreamMovers
             yield return Expect(() => State.ShotsLeft == shots - 1, 8f, "friend_shoots", () => $"{State.ShotsLeft} of {shots} left");
             yield return new WaitForSeconds(0.1f);
             Check(FindObjectsByType<DMWeaponShot>(FindObjectsSortMode.None).Length > 0, "their_button_flies_here");
-            friend.Grab.ServerDropHeld();
+            yield return Pockets(friend);
             StepAway();
             yield return new WaitForSeconds(1f);
+        }
+
+        /// <summary>A friend's tool goes away and a small antique beside it; then all of it on the floor again.</summary>
+        IEnumerator Pockets(DMDoll friend)
+        {
+            DMValuable tool = friend.Grab.HeldValuable;
+            DMValuable small = DMValuable.All.First(v => !(v is IDMHandTool) && !v.IsPocketed && v.NumHolders == 0 && friend.Pocket.Settings.Fits(v));
+            Put(small, friend.EyePosition + friend.ViewRotation * Vector3.forward);
+            Check(friend.Pocket.ServerStore(small, small.GetComponentInChildren<Collider>().ClosestPoint(friend.EyePosition)), "friend_pockets", small.DisplayName);
+            friend.Pocket.ServerPutAway();
+            Check(tool.IsPocketed && small.IsPocketed && friend.Grab.HeldValuable == null, "friend_has_free_hands");
+            // Long enough for the others to look (see WatchPockets).
+            yield return new WaitForSeconds(1.5f);
+            friend.Pocket.ServerEmpty();
+            yield return new WaitForSeconds(0.5f);
+            Check(!tool.IsPocketed && !small.IsPocketed && !tool.Body.isKinematic, "friend_empties_the_pocket");
         }
 
         /// <summary>Two friends beside each other: two names. One behind the other: only the nearer one's. Needs a window.</summary>
@@ -523,6 +539,8 @@ namespace DreamMovers
             int monstersAsked = 0;
             int monstersGone = 0;
             bool shot = false;
+            int hidden = 0;
+            bool backAgain = false;
             float until = Time.realtimeSinceStartup + 180f;
             while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
             {
@@ -533,6 +551,10 @@ namespace DreamMovers
                     monstersAsked = line.Target;
                     monstersGone = DMMonster.All.Count(m => m.Health.IsDefeated);
                 }
+                // In a friend's pocket: seen by nobody, in the way of nobody.
+                int inside = DMValuable.All.Count(v => v.IsPocketed && !v.GetComponentsInChildren<Renderer>().Any(r => r.enabled) && !v.GetComponentsInChildren<Collider>().Any(c => c.enabled));
+                backAgain |= hidden >= 2 && inside == 0 && DMValuable.All.All(v => !v.IsPocketed);
+                hidden = Mathf.Max(hidden, inside);
                 if (won && InOpenWorkshop)
                 {
                     break;
@@ -550,6 +572,8 @@ namespace DreamMovers
                 yield break;
             }
             Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
+            // The needle from the fight may be in there, too.
+            Check(hidden >= 2 && backAgain, "saw_the_pocket", $"{hidden} hidden, back {backAgain}");
             // One swing may drive off two that stand together.
             Check(monstersGone >= monstersAsked, "saw_the_monsters_go", $"{monstersGone} of {monstersAsked}");
             Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");

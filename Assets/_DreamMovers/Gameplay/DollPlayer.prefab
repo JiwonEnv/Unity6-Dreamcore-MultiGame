@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 3221670060121346222}
   - component: {fileID: 6035609407960830527}
   - component: {fileID: 3047341302441476530}
+  - component: {fileID: 7217501223216692839}
   m_Layer: 0
   m_Name: DollPlayer
   m_TagString: Player
@@ -218,3 +219,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDollExposure
   settings: {fileID: 11400000, guid: 43e0a03e5993e17418a2cddefce6a267, type: 2}
+--- !u!114 &7217501223216692839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834347706784982921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbc85628663cfef4988c1b8a4036d7c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPocket
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 4b7a433e60cf1814c857bbcc92905b46, type: 2}

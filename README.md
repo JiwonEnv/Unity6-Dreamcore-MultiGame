@@ -75,7 +75,7 @@ UE5 버전은 전체 화면 포스트 프로세스 머티리얼 하나에 다섯
 - 플레이: 타이틀에서 아무 키 → 메인 메뉴에서 **혼자 하기**(Steam 없이, 아무도 못 들어옴), **친구와 하기**(Steam 로비, 최대 2~4명, 친구만 / 초대만), **친구 방 참가**(Steam 친구 목록의 "게임 참가"나 초대 수락). IP 주소는 화면에 나오지 않습니다. 방에서는 Esc 메뉴의 **친구 초대**로 Steam 초대 창을 엽니다.
   - 아웃게임 화면: 타이틀, 메인 메뉴(닉네임), 방 만들기·참가, 설정(그래픽·오디오·조작 키 바꾸기·보이스챗·접근성·언어, `settings.json`에 저장), 크레딧, Esc 일시정지(시간은 안 멈춤, 참가자 목록, 친구 초대, 방 나가기), 로딩 화면, 접속 실패·연결 끊김 알림. 방장은 버전이 다르거나 방이 가득 찬 참가를 거절합니다.
   - 화면 배치는 `Assets/_DreamMovers/Art/UI/OutGame`의 `UI_*.uxml`·`UI_OutGame.uss`에 있어 UI Builder에서 바꿀 수 있습니다. 코드는 요소 이름으로만 찾으니 이름(`name`)만 유지하면 됩니다.
-  - 조작: WASD 이동, 마우스 시점, 왼쪽 클릭(누르고 있기) 실로 잡기, 휠 거리 조절, Shift 달리기(시끄러움), Ctrl 웅크리기(조용함), Space 점프, E 서랍장 숨기·나오기, Esc 일시정지 (키는 설정에서 바꿀 수 있음)
+  - 조작: WASD 이동, 마우스 시점, 왼쪽 클릭(누르고 있기) 실로 잡기, 휠 거리 조절, Shift 달리기(시끄러움), Ctrl 웅크리기(조용함), Space 점프, E 작은 물건 주머니에 넣기 · 서랍장 숨기·나오기, 1~4 주머니 칸, G 바닥에 놓기, Q · F 챙긴 장비, Esc 일시정지 (키는 설정에서 바꿀 수 있음)
   - 한 PC에서 둘이 해 보기: 메뉴 **Dream Movers > Build Windows Player**로 `Builds/Windows/DreamMovers.exe`를 만들고 하나는 `DreamMovers.exe -dmhost`, 하나는 `DreamMovers.exe -dmclient=127.0.0.1 -dmprofile=2`로 실행 (IP 접속은 개발용이라 메뉴에는 없음, `-dmprofile`은 닉네임이 겹치지 않게)
 - 씬 다시 만들기: 메뉴 **Dream Movers > Build All Scenes** (메인 메뉴 + 대기실 + 생성 맵, 게임 프리팹도 같이 다시 만듦. 따로: **Build Main Menu Scene**, **Build Waiting Room Scene**, **Build ProcGen Scene**, **Build Gameplay Prefabs**). 방 씬마다 네트워크 오브젝트가 꺼진 채 들어 있고(`DMNetworkBootstrap`), 그 씬에서 방을 열 때만 켜집니다
 - 폴더 구조 만들기·정리: 메뉴 **Dream Movers > Create Folder Structure** (몇 번 실행해도 안전)

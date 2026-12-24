@@ -42,6 +42,7 @@ namespace DreamMovers.Editor
             Exposure();
             Doll();
             Grab();
+            Pocket();
             AssetDatabase.SaveAssets();
         }
 
@@ -57,6 +58,7 @@ namespace DreamMovers.Editor
 
         public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");
         public static DMGrabSettings Grab() => Get<DMGrabSettings>(Folder + "/Doll/DMGrab_Default.asset");
+        public static DMPocketSettings Pocket() => Get<DMPocketSettings>(Folder + "/Doll/DMPocket_Default.asset");
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");

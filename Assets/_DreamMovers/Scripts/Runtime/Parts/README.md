@@ -50,6 +50,7 @@
 |---|---|
 | `DMDoll_Default` | 걷기·달리기·웅크리기 속도, 점프, 공중 조작, 발소리가 들리는 거리 |
 | `DMGrab_Default` | 잡는 거리, 혼자 드는 무게, 줄의 힘과 끊어지는 거리 |
+| `DMPocket_Default` | 주머니 칸 수, 들어가는 무게와 크기, 손에 보이는 자리 |
 
 숫자를 나눠 시험하려면 에셋을 복제하고 `Gameplay/DollPlayer.prefab`에 바꿔 끼워요.
 

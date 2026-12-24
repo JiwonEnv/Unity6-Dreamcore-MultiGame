@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Hotbar.uss" />
+    <!-- 화면 가운데 아래: 주머니 칸, 그 옆에 챙긴 장비. 칸은 DMHotbar가 채운다. -->
+    <ui:VisualElement class="hotbar">
+        <ui:Label name="hotbar-line" text="단추 새총  ·  왼쪽 클릭: 당겼다 놓아 쏘기" class="hotbar-line" />
+        <ui:VisualElement class="hotbar-row">
+            <ui:VisualElement name="pocket" class="hotbar-group" />
+            <ui:VisualElement name="equipment" class="hotbar-group hotbar-group--equipment" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

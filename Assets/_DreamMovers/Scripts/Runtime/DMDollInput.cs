@@ -22,5 +22,9 @@ namespace DreamMovers
         public bool Rotate;
         /// <summary>Use the equipment in this slot: 1 or 2, 0 for none.</summary>
         public int UseSlot;
+        /// <summary>The key of this pocket slot: 1 to 4, 0 for none.</summary>
+        public int Pocket;
+        /// <summary>Lay what is in the hand on the floor.</summary>
+        public bool Drop;
     }
 }

@@ -205,7 +205,7 @@ namespace DreamMovers
             foreach (DMValuable valuable in DMValuable.All)
             {
                 Vector3 tag = valuable.transform.position + Vector3.up * (valuable.Size.magnitude * 0.5f + 0.2f);
-                if ((tag - eye).sqrMagnitude > tagDistance * tagDistance || !DMHudPen.Project(view, tag, out Vector2 at))
+                if (valuable.IsPocketed || (tag - eye).sqrMagnitude > tagDistance * tagDistance || !DMHudPen.Project(view, tag, out Vector2 at))
                 {
                     continue;
                 }
@@ -289,7 +289,7 @@ namespace DreamMovers
             {
                 return;
             }
-            if (doll.Grab.HeldValuable != null)
+            if (doll.Grab.HeldValuable != null && (doll.Grab.HeldTool == null || doll.Pocket == null))
             {
                 pen.Text(doll.Grab.HeldTool != null ? $"{DMHudPen.InteractKey}: 손에 든 것 내려놓기 (그래야 숨을 수 있다)" : "물건을 놓아야 숨을 수 있다", position, DMHudPen.Warning, 16);
             }

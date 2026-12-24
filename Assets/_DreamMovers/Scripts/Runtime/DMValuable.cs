@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 namespace DreamMovers
@@ -39,6 +40,8 @@ namespace DreamMovers
         readonly NetworkVariable<int> numHolders = new NetworkVariable<int>();
         /// <summary>People a strap around it stands in for.</summary>
         readonly NetworkVariable<byte> strapHelp = new NetworkVariable<byte>();
+        /// <summary>In somebody's pocket (<see cref="DMPocket"/>): out of sight, touching nothing.</summary>
+        readonly NetworkVariable<bool> pocketed = new NetworkVariable<bool>();
         /// <summary>Unset for items placed by hand, which carry their look in the fields above.</summary>
         readonly NetworkVariable<DMValuableSpec> spec = new NetworkVariable<DMValuableSpec>();
         /// <summary>Set before Spawn, sent with it: a network value cannot be written earlier.</summary>
@@ -49,6 +52,9 @@ namespace DreamMovers
         DMDeliverable deliverable;
         DMPriceTag priceTag;
         Renderer[] looks = System.Array.Empty<Renderer>();
+        /// <summary>What was switched off when it went into a pocket, to be switched on again.</summary>
+        readonly List<Renderer> hidden = new List<Renderer>();
+        readonly List<Collider> untouchable = new List<Collider>();
         Transform shapeTransform;
         bool extracted;
 
@@ -68,6 +74,7 @@ namespace DreamMovers
         /// <summary>One the dream asks for: it cannot crack.</summary>
         public bool IsSturdy => breakable != null && breakable.IsSturdy;
         public bool IsStrapped => strapHelp.Value > 0;
+        public bool IsPocketed => pocketed.Value;
 
         /// <summary>How many have to pull together to lift it, each this strong.</summary>
         public virtual int PeopleNeeded(float maxLiftKg) => Mathf.Max(1, Mathf.CeilToInt(massKg / maxLiftKg) - strapHelp.Value);
@@ -160,6 +167,7 @@ namespace DreamMovers
                 spec.Value = startSpec;
             }
             spec.OnValueChanged += OnSpecChanged;
+            pocketed.OnValueChanged += OnPocketedChanged;
             ApplySpec(spec.Value);
             if (IsServer)
             {
@@ -171,6 +179,7 @@ namespace DreamMovers
         {
             All.Remove(this);
             spec.OnValueChanged -= OnSpecChanged;
+            pocketed.OnValueChanged -= OnPocketedChanged;
         }
 
         void OnSpecChanged(DMValuableSpec previous, DMValuableSpec current) => ApplySpec(current);
@@ -190,7 +199,96 @@ namespace DreamMovers
             }
             BuildShape();
             ApplyLook();
+            ApplyPocketed();
         }
+
+        // ---- In a pocket ----
+
+        void OnPocketedChanged(bool before, bool now) => ApplyPocketed();
+
+        /// <summary>Server: into a pocket, or out of it. Nobody may be holding it.</summary>
+        public void ServerPocket(bool into)
+        {
+            if (into && !body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            body.isKinematic = into;
+            pocketed.Value = into;
+            ApplyPocketed();
+        }
+
+        /// <summary>Server: there at once, without gliding over on the others' screens.</summary>
+        public void ServerPlace(Vector3 at, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(at, rotation);
+            body.position = at;
+            body.rotation = rotation;
+            if (TryGetComponent(out NetworkTransform sync))
+            {
+                sync.Teleport(at, rotation, transform.localScale);
+            }
+            Physics.SyncTransforms();
+        }
+
+        void ApplyPocketed()
+        {
+            foreach (Renderer look in hidden)
+            {
+                if (look != null)
+                {
+                    look.enabled = true;
+                }
+            }
+            hidden.Clear();
+            foreach (Collider part in untouchable)
+            {
+                if (part != null)
+                {
+                    part.enabled = true;
+                }
+            }
+            untouchable.Clear();
+            if (shapeTransform != null)
+            {
+                shapeTransform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
+            if (!IsPocketed)
+            {
+                return;
+            }
+            foreach (Renderer look in GetComponentsInChildren<Renderer>())
+            {
+                if (look.enabled)
+                {
+                    look.enabled = false;
+                    hidden.Add(look);
+                }
+            }
+            foreach (Collider part in GetComponentsInChildren<Collider>())
+            {
+                if (part.enabled)
+                {
+                    part.enabled = false;
+                    untouchable.Add(part);
+                }
+            }
+        }
+
+        /// <summary>This machine, every frame it is the chosen thing of a pocket: only its look, there.</summary>
+        public void ShowInHand(Vector3 at, Quaternion rotation)
+        {
+            if (shapeTransform == null)
+            {
+                return;
+            }
+            shapeTransform.GetComponent<Renderer>().enabled = true;
+            shapeTransform.SetPositionAndRotation(at, rotation);
+        }
+
+        /// <summary>Still in the pocket, but no longer in the hand.</summary>
+        public void PutOutOfSight() => ApplyPocketed();
 
         /// <summary>The child that holds the mesh and the collider, rebuilt when the shape changes.</summary>
         void BuildShape()

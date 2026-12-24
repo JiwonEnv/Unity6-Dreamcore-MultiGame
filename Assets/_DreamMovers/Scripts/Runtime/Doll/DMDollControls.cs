@@ -54,8 +54,22 @@ namespace DreamMovers
                 HoldDistance = DMControls.HoldDistance.ReadValue<float>(),
                 Interact = DMControls.Interact.WasPressedThisFrame(),
                 Rotate = DMControls.Rotate.IsPressed(),
-                UseSlot = DMControls.UseFirst.WasPressedThisFrame() ? 1 : DMControls.UseSecond.WasPressedThisFrame() ? 2 : 0
+                UseSlot = DMControls.UseFirst.WasPressedThisFrame() ? 1 : DMControls.UseSecond.WasPressedThisFrame() ? 2 : 0,
+                Pocket = PocketKey(),
+                Drop = DMControls.Drop.WasPressedThisFrame()
             };
+        }
+
+        static int PocketKey()
+        {
+            for (int i = 0; i < DMControls.PocketKeys; i++)
+            {
+                if (DMControls.Pocket(i).WasPressedThisFrame())
+                {
+                    return i + 1;
+                }
+            }
+            return 0;
         }
 
         /// <summary>Mouse look scaled by the player's sensitivity, Y flipped if they asked.</summary>

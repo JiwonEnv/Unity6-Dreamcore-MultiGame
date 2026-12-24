@@ -32,6 +32,7 @@ namespace DreamMovers.Editor
             [typeof(DMNetworkBootstrap)] = new[] { "network" },
             [typeof(DMDoll)] = new[] { "settings" },
             [typeof(DMGrab)] = new[] { "settings" },
+            [typeof(DMPocket)] = new[] { "settings" },
             [typeof(DMDollExposure)] = new[] { "settings" },
             [typeof(DMMonster)] = new[] { "profile" },
             [typeof(DMMonsterHealth)] = new[] { "settings" },

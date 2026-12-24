@@ -168,7 +168,7 @@ namespace DreamMovers.Tests
             Assert.IsTrue(lamp.IsOn && lamp.IsShining);
             Assert.Greater(gear.SpotScale, 1f);
             yield return new WaitForSeconds(0.2f);
-            StringAssert.Contains("켜짐", Object.FindFirstObjectByType<DMEquipmentHud>().Line(0));
+            Assert.IsTrue(Object.FindFirstObjectByType<DMHotbar>().Equipment(0).ClassListContains("slot--on"));
             Assert.IsTrue(gear.ServerUse(0));
             yield return null;
             Assert.IsFalse(lamp.IsShining);

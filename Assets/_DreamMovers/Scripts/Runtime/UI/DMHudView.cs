@@ -185,7 +185,7 @@ namespace DreamMovers
                     Vector3 to = at - eye;
                     // A weapon in a friend's hand needs no name either.
                     bool inAnyHand = item == inHand || (item is IDMHandTool && item.NumHolders > 0);
-                    if (inAnyHand || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
+                    if (inAnyHand || item.IsPocketed || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
                         || IsBehindFriend(eye, at))
                     {
                         continue;
@@ -228,16 +228,15 @@ namespace DreamMovers
                 grabs++;
             }
             wasHeld = held;
-            cardAnchor.EnableInClassList("card-anchor--held", held);
-            if (!held && doll != null)
+            // The slot of what is in the hand says all about it (DMHotbar): the card is for what the player looks at beside it.
+            bool armed = item is IDMHandTool || (doll != null && doll.Pocket != null && doll.Pocket.InHand != null);
+            if (doll != null && (!held || armed))
             {
+                held = false;
                 item = doll.Grab.TraceForValuable();
             }
-            else if (held && item is IDMToolHudSource)
-            {
-                // The tool's own corner says all of it (DMToolHud).
-                item = null;
-            }
+            cardAnchor.EnableInClassList("card-anchor--held", held);
+            cardAnchor.EnableInClassList("card-anchor--armed", armed);
             Show(card, item != null);
             if (item == null)
             {
@@ -247,7 +246,7 @@ namespace DreamMovers
             bool wanted = DMGameState.Instance.Wants(item);
             var tool = item as IDMHandTool;
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, held && IsOverMusicBox(item)));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, held && IsOverMusicBox(item)));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -274,7 +273,10 @@ namespace DreamMovers
             }
             keysAt = Time.unscaledTime;
             bool letGo = held && IsOverMusicBox(item);
-            string keys = tool != null ? ToolText(tool, held) : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
+            bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
+            // With something in the hand the grab button is for that.
+            string keys = armed ? fits ? StoreText : null : tool != null ? $"{DMControls.KeyName(DMControls.Grab)}: 집기" : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
+                : fits ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기  ·  {StoreText}"
                 : grabs < GrabsToLearn ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기" : null;
             Show(cardKeys, keys != null);
             cardKeys.text = keys ?? "";
@@ -291,12 +293,7 @@ namespace DreamMovers
             return ball ? $"{who} 다시 일어난다" : $"{who} 납품된다";
         }
 
-        /// <summary>A tool works differently from everything on the thread, so its keys always show.</summary>
-        public static string ToolText(IDMHandTool tool, bool held)
-        {
-            string use = DMControls.KeyName(DMControls.Grab);
-            return held ? $"{use}: {tool.UseLabel}  ·  {DMControls.KeyName(DMControls.Interact)}: 내려놓기" : $"{use}: 집기";
-        }
+        static string StoreText => $"{DMControls.KeyName(DMControls.Interact)}: 주머니에 넣기";
 
         static string HeldText(DMDoll doll, DMValuable item, bool ball)
         {
@@ -304,6 +301,10 @@ namespace DreamMovers
             if (doll.Grab.CanRotateHeld)
             {
                 text += $"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 마우스: 돌리기";
+            }
+            if (doll.Pocket != null && doll.Pocket.Settings.Fits(item))
+            {
+                text += $"  ·  {StoreText}";
             }
             // Until the first delivery: where it goes.
             return !ball && item.CanExtract && !DMHudMoments.SawDelivery ? $"현관 홀의 오르골 위에 놓으면 납품\n{text}" : text;

@@ -27,9 +27,14 @@ namespace DreamMovers
             { "Talk", "말하기 (누르고 있기)" },
             { "People", "참가자 목록 (Esc 화면)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
+            { "Pocket1", "주머니 1" },
+            { "Pocket2", "주머니 2" },
+            { "Pocket3", "주머니 3" },
+            { "Pocket4", "주머니 4" },
+            { "Drop", "손에 든 것 바닥에 놓기" },
             { "UseFirst", "장비 1 쓰기" },
             { "UseSecond", "장비 2 쓰기" },
-            { "Interact", "서랍장 숨기 · 나오기 · 무기 내려놓기 / 대기실에서 꿈 시작 (방장)" },
+            { "Interact", "주머니에 넣기 · 서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
         };
 
         static readonly Dictionary<string, string> PartLabels = new Dictionary<string, string>
@@ -76,6 +81,14 @@ namespace DreamMovers
         public static InputAction UseFirst => Map["UseFirst"];
         public static InputAction UseSecond => Map["UseSecond"];
 
+        public static InputAction Drop => Map["Drop"];
+
+        public const int PocketKeys = 4;
+        static readonly string[] PocketNames = { "Pocket1", "Pocket2", "Pocket3", "Pocket4" };
+
+        /// <summary>The key of a pocket slot (0 is the first), or null: there are more slots than keys.</summary>
+        public static InputAction Pocket(int slot) => slot < PocketKeys ? Map[PocketNames[slot]] : null;
+
         static InputActionMap Build()
         {
             var actions = new InputActionMap("DreamMovers");
@@ -92,8 +105,13 @@ namespace DreamMovers
             actions.AddAction("People", InputActionType.Button).AddBinding(string.Empty);
             actions.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
             actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
-            actions.AddAction("UseFirst", InputActionType.Button, "<Keyboard>/1");
-            actions.AddAction("UseSecond", InputActionType.Button, "<Keyboard>/2");
+            actions.AddAction("UseFirst", InputActionType.Button, "<Keyboard>/q");
+            actions.AddAction("UseSecond", InputActionType.Button, "<Keyboard>/f");
+            for (int i = 0; i < PocketKeys; i++)
+            {
+                actions.AddAction(PocketNames[i], InputActionType.Button, $"<Keyboard>/{i + 1}");
+            }
+            actions.AddAction("Drop", InputActionType.Button, "<Keyboard>/g");
             return actions;
         }
 
@@ -167,7 +185,7 @@ namespace DreamMovers
             {
                 lines.Add($"{key.Label}: {KeyName(key)}");
             }
-            lines.Add("시점: 마우스 · 실 거리: 휠 · 일시정지: Esc");
+            lines.Add("시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc");
             return string.Join("\n", lines);
         }
     }

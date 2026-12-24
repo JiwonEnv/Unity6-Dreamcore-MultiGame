@@ -12,7 +12,7 @@ namespace DreamMovers
         public override string Use(DMDollEquipment by)
         {
             DMDoll doll = by.Doll;
-            if (doll.Grab.HeldValuable != null)
+            if (doll.Grab.HeldValuable != null && doll.Grab.HeldTool == null)
             {
                 return "들고 있는 것을 먼저 놓아야 한다";
             }
@@ -24,7 +24,11 @@ namespace DreamMovers
             NetworkObject weapon = Instantiate(weaponPrefab, doll.EyePosition + aim * 0.5f, doll.ViewRotation);
             weapon.Spawn(true);
             Physics.SyncTransforms();
-            doll.Grab.ServerGrab(weapon.GetComponent<DMValuable>(), weapon.transform.position);
+            if (!doll.Grab.ServerGrab(weapon.GetComponent<DMValuable>(), weapon.transform.position))
+            {
+                weapon.Despawn(true);
+                return "주머니가 꽉 찼다";
+            }
             return null;
         }
     }

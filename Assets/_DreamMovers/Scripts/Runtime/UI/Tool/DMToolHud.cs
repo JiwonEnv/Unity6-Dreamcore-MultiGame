@@ -6,8 +6,8 @@ namespace DreamMovers
     /// <summary>
     /// The display of whatever tool is in this player's hand (<see cref="IDMToolHudSource"/>), and only while it is there. What
     /// matters this very moment (drawn how far, ready again when) is a ring around the crosshair, so nobody has to look away;
-    /// name, count and keys are in the lower right corner. Made for any tool: which parts show is in its
-    /// <see cref="DMToolHudData"/>. On the GameState prefab; layout UI_Tool.uxml, elements by name.
+    /// name, count and keys are on the bar at the bottom (<see cref="DMHotbar"/>). Made for any tool: which parts show is in
+    /// its <see cref="DMToolHudData"/>. On the GameState prefab; layout UI_Tool.uxml, elements by name.
     /// </summary>
     [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(UIDocument))]
@@ -17,26 +17,13 @@ namespace DreamMovers
         const float FullRadius = 18f;
         const float FlashSeconds = 0.3f;
         const float ShakeSeconds = 0.35f;
-        const float PopSeconds = 0.12f;
-        const float KeysSeconds = 1f;
 
         VisualElement root;
         DMToolRing ring;
         Label hint;
-        VisualElement corner;
-        VisualElement icon;
-        Label toolName;
-        VisualElement countRow;
-        Label count;
-        Label total;
-        Label keys;
 
         IDMToolHudSource shown;
-        int shownLeft = -1;
-        int shownTotal = -1;
         float fullSince = -1f;
-        float popUntil;
-        float nextKeys;
 
         /// <summary>The layout's root (tests).</summary>
         public VisualElement Root => root;
@@ -50,13 +37,6 @@ namespace DreamMovers
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
             ring = root.Q<DMToolRing>("tool-ring");
             hint = root.Q<Label>("tool-hint");
-            corner = root.Q("tool-corner");
-            icon = root.Q("tool-icon");
-            toolName = root.Q<Label>("tool-name");
-            countRow = root.Q("tool-count-row");
-            count = root.Q<Label>("tool-count");
-            total = root.Q<Label>("tool-total");
-            keys = root.Q<Label>("tool-keys");
             root.style.display = DisplayStyle.None;
         }
 
@@ -80,10 +60,7 @@ namespace DreamMovers
             {
                 shown = source;
                 root.style.display = source != null ? DisplayStyle.Flex : DisplayStyle.None;
-                if (source != null)
-                {
-                    Begin(source);
-                }
+                fullSince = -1f;
             }
             if (source == null)
             {
@@ -91,51 +68,9 @@ namespace DreamMovers
             }
             DMToolHudData data = source.HudData;
             DMToolHudState state = source.HudState;
-            UpdateCount(data, state);
             UpdateRing(data, state);
             UpdateHint(data, state);
-            UpdateCorner(state);
-            if (Time.unscaledTime >= nextKeys)
-            {
-                // The keys can be changed in the settings.
-                nextKeys = Time.unscaledTime + KeysSeconds;
-                string text = source is IDMHandTool tool ? DMHudView.ToolText(tool, true) : "";
-                if (keys.text != text)
-                {
-                    keys.text = text;
-                }
-            }
-        }
-
-        void Begin(IDMToolHudSource source)
-        {
-            DMToolHudData data = source.HudData;
-            toolName.text = source.DisplayName;
-            icon.style.display = data.icon != null ? DisplayStyle.Flex : DisplayStyle.None;
-            icon.style.backgroundImage = new StyleBackground(data.icon);
-            countRow.style.display = data.showCount ? DisplayStyle.Flex : DisplayStyle.None;
-            shownLeft = shownTotal = -1;
-            fullSince = -1f;
-            popUntil = 0f;
-            nextKeys = 0f;
-        }
-
-        void UpdateCount(DMToolHudData data, in DMToolHudState state)
-        {
-            if (!data.showCount || (state.Left == shownLeft && state.Total == shownTotal))
-            {
-                return;
-            }
-            if (shownLeft >= 0 && state.Left != shownLeft)
-            {
-                popUntil = Time.unscaledTime + PopSeconds;
-            }
-            shownLeft = state.Left;
-            shownTotal = state.Total;
-            count.text = state.Left.ToString();
-            total.text = $"/ {state.Total}  {data.countName}";
-            corner.EnableInClassList("tool-corner--low", state.Left <= data.lowAt);
-            corner.EnableInClassList("tool-corner--empty", state.Left == 0);
+            Shake(state);
         }
 
         void UpdateRing(DMToolHudData data, in DMToolHudState state)
@@ -180,15 +115,11 @@ namespace DreamMovers
             hint.EnableInClassList("tool-hint--low", low && !empty && !full);
         }
 
-        void UpdateCorner(in DMToolHudState state)
+        void Shake(in DMToolHudState state)
         {
-            // Dimmed while it cannot be used.
-            corner.EnableInClassList("tool-corner--waiting", state.Blocked != null);
             float since = Time.time - state.RefusedAt;
-            float shake = since >= 0f && since < ShakeSeconds ? Mathf.Sin(since * 60f) * 7f * (1f - since / ShakeSeconds) : 0f;
-            corner.style.translate = new Translate(shake, 0f);
-            hint.style.translate = new Translate(shake, 0f);
-            count.style.scale = new Scale(Vector3.one * (Time.unscaledTime < popUntil ? 1.35f : 1f));
+            float by = since >= 0f && since < ShakeSeconds ? Mathf.Sin(since * 60f) * 7f * (1f - since / ShakeSeconds) : 0f;
+            hint.style.translate = new Translate(by, 0f);
         }
     }
 }
