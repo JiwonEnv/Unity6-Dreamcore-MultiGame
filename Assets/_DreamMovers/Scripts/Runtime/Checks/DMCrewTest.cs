@@ -13,6 +13,7 @@ namespace DreamMovers
     /// while holding an antique; the rest deliver until the way out opens, and only when all of them stand there the round
     /// is won and they go back to the workshop. Every side logs "[DMCrew] PASS/FAIL" lines and its frame times, then
     /// quits (exit code 1 on any failure). -dmnetshots=FOLDER on a side with a window: pictures of the crew.
+    /// -dmcrewquest=NAME on the host: this quest (DMQuest_ShallowSleep) and not the quiet manor.
     /// </summary>
     public class DMCrewTest : MonoBehaviour
     {
@@ -84,15 +85,25 @@ namespace DreamMovers
         static IEnumerator Shoot(string name)
         {
             List<Vector3> friends = DMDoll.All.Where(d => !d.IsOwner).Select(d => d.transform.position).ToList();
-            if (!DMArgs.TryGet("dmnetshots=", out string folder) || DMDoll.Local == null || friends.Count == 0)
+            if (DMDoll.Local == null || friends.Count == 0)
             {
                 yield break;
             }
-            System.IO.Directory.CreateDirectory(folder);
             Vector3 to = friends.Aggregate((a, b) => a + b) / friends.Count - DMDoll.Local.transform.position;
             DMDoll.Local.OwnerTeleport(DMDoll.Local.transform.position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             DMDoll.Local.OwnerSetPitch(5f);
             yield return new WaitForSeconds(0.5f);
+            yield return Snap(name);
+        }
+
+        /// <summary>The picture as it is.</summary>
+        static IEnumerator Snap(string name)
+        {
+            if (!DMArgs.TryGet("dmnetshots=", out string folder))
+            {
+                yield break;
+            }
+            System.IO.Directory.CreateDirectory(folder);
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, name + ".png"));
             yield return new WaitForSeconds(0.3f);
@@ -116,9 +127,20 @@ namespace DreamMovers
                 yield return Expect(() => DMWaitingRoom.Instance.CanStart, 20f, "host_can_depart");
                 yield return new WaitForSeconds(2f);
                 yield return Shoot("02_workshop");
-                DMWorkshop.Instance.DebugBook.Save.offers[0].quest = "DMQuest_QuietManor";
+                if (!DMArgs.TryGet("dmcrewquest=", out string quest))
+                {
+                    quest = "DMQuest_QuietManor";
+                }
+                // Far enough along for every quest.
+                DMWorkshopSave save = DMWorkshop.Instance.DebugBook.Save;
+                save.reputation = 100;
+                foreach (DMFacilityData facility in DMWorkshop.Instance.Rules.facilities)
+                {
+                    save.facilities.Add(new DMSavedFacility { key = facility.name, level = 2 });
+                }
+                save.offers[0].quest = quest;
                 DMWorkshop.Instance.DebugCommit();
-                Check(DMWorkshop.Instance.Depart(0), "host_departs");
+                Check(DMWorkshop.Instance.Depart(0), "host_departs", quest);
             }
             yield return Expect(() => IsPlaying && DMLevelSync.Ready && DMDoll.Local != null && DMDoll.All.Count == crew, 120f, "everyone_in_dream", () => $"{DMDoll.All.Count} dolls");
             if (!host || failures > 0)
@@ -201,7 +223,9 @@ namespace DreamMovers
             int target = Target;
             DMDoll.ForClient(victim).Down();
             yield return Expect(() => DMCottonBall.ForClient(victim) != null && DMDoll.All.Count == crew - 1, 5f, "caught_friend_is_a_cotton_ball");
-            yield return new WaitForSeconds(3f);
+            yield return new WaitForSeconds(1f);
+            yield return Snap("07_friend_caught");
+            yield return new WaitForSeconds(2f);
             Check(IsPlaying && Target == target, "caught_friend_still_counts", $"target {Target}");
             yield return BringBack();
             yield return Expect(() => DMDoll.ForClient(victim) != null && DMCottonBall.Balls.Count == 0, 10f, "caught_friend_is_back");
@@ -211,6 +235,7 @@ namespace DreamMovers
             StepAway();
             yield return new WaitForSeconds(1f);
             yield return LookAtNames();
+            yield return HandOverByHand();
             yield return Deliver();
             if (failures == 0)
             {
@@ -262,9 +287,49 @@ namespace DreamMovers
             Check(Target < targetBefore, "target_falls_with_one_less", $"{targetBefore} -> {Target}");
         }
 
+        /// <summary>The host carries one antique onto the music box and lets go, with another cracking beside it: what the HUD says.</summary>
+        IEnumerator HandOverByHand()
+        {
+            Transform box = DMExtractionZone.Instance.transform;
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            DMDoll host = DMDoll.Local;
+            Vector3 stand = box.position + box.forward * 3f;
+            stand.y = hall.position.y + 0.05f;
+            Vector3 to = box.position - stand;
+            host.ServerTeleport(stand, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            yield return new WaitForSeconds(0.5f);
+            List<DMValuable> small = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.MassKg <= 5f).OrderBy(v => v.CurrentValue).Take(2).ToList();
+            DMValuable item = small[0];
+            Vector3 ahead = host.ViewRotation * Vector3.forward;
+            Put(item, host.EyePosition + ahead);
+            Check(host.Grab.ServerGrab(item, item.GetComponentInChildren<Collider>().ClosestPoint(host.EyePosition)), "host_holds_an_antique", item.DisplayName);
+            host.Grab.ServerSetHoldDistance(1f);
+            yield return new WaitForSeconds(0.5f);
+            yield return Snap("08_in_hand");
+            host.Grab.ServerSetHoldDistance(2.4f);
+            yield return Expect(() => DMExtractionZone.Instance.Contains(item.transform.position), 5f, "held_over_the_music_box");
+            yield return new WaitForSeconds(0.3f);
+            yield return Snap("09_let_go");
+            int before = State.CollectedValue;
+            host.Grab.ServerDropHeld();
+            yield return Expect(() => State.CollectedValue > before, 5f, "delivered_by_letting_go");
+            Vector3 side = Vector3.Cross(Vector3.up, ahead);
+            Put(small[1], stand + ahead * 1.6f + side * 1.2f + Vector3.up * 0.9f);
+            yield return null;
+            small[1].GetComponent<DMBreakable>().ServerCrack(small[1].GetComponent<DMBreakable>().CrackSpeed);
+            yield return new WaitForSeconds(0.4f);
+            yield return Snap("10_delivered_and_cracked");
+            StepAway();
+        }
+
         IEnumerator Deliver()
         {
             int delivered = 0;
+            DMStainField stains = DMStainField.Instance;
+            for (int i = 0; stains != null && i < stains.Count; i++)
+            {
+                stains.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
+            }
             while (IsPlaying && !State.EscapeOpen)
             {
                 DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && !v.IsExtracted).OrderByDescending(v => v.CurrentValue).FirstOrDefault();
@@ -372,6 +437,7 @@ namespace DreamMovers
                 Check(DMSession.LastLeaveReason == DMConnectionMessages.Kicked, "told_it_was_sent_away", DMSession.LastLeaveReason);
                 yield break;
             }
+            Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
             Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
