@@ -102,6 +102,11 @@
     color: var(--ink);
 }
 
+/* The number beside a slider: wide enough for "100". */
+.field .unity-base-slider__text-field {
+    width: 72px;
+}
+
 .tabs {
     flex-direction: row;
     margin-bottom: 12px;
