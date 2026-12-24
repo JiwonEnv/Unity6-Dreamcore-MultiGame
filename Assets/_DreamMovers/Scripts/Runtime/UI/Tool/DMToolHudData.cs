@@ -6,10 +6,10 @@ namespace DreamMovers
     [CreateAssetMenu(menuName = "Dream Movers/Tool HUD (도구 화면)", fileName = "DMToolHud_New")]
     public class DMToolHudData : ScriptableObject
     {
-        [Tooltip("구석 칸의 그림. 비우면 그림 없이 이름만 나온다.")]
+        [Tooltip("주머니 칸의 그림. 비우면 그림 없이 이름만 나온다.")]
         public Texture2D icon;
 
-        [Header("남은 개수 (구석 칸)")]
+        [Header("남은 개수 (주머니 칸)")]
         public bool showCount;
         [Tooltip("세는 말 (예: 단추).")]
         public string countName = "";

@@ -147,6 +147,11 @@
     align-items: flex-start;
 }
 
+/* 손에 도구가 있으면 조준점 아래 말(UI_Tool의 .tool-hint)과 겹치지 않게 내려간다. */
+.card-anchor--armed {
+    top: 58%;
+}
+
 .card-row {
     flex-direction: row;
     align-items: center;

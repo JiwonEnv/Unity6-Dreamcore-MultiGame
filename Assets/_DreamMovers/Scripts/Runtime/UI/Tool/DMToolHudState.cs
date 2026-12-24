@@ -10,7 +10,7 @@ namespace DreamMovers
         public float Charge;
         /// <summary>0 right after a use, 1 when it can be used again.</summary>
         public float Readiness;
-        /// <summary>When its holder last tried in vain (<see cref="UnityEngine.Time.time"/>): the corner shakes.</summary>
+        /// <summary>When its holder last tried in vain (<see cref="UnityEngine.Time.time"/>): its slot shakes.</summary>
         public float RefusedAt;
         /// <summary>Why it cannot be used right now, or null.</summary>
         public string Blocked;

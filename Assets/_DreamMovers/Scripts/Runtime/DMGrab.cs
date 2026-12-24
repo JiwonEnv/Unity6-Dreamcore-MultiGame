@@ -25,6 +25,8 @@ namespace DreamMovers
         const float MaxRotatePerMessage = 180f;
 
         DMDoll doll;
+        /// <summary>May be missing: then a tool just stays in the hand.</summary>
+        DMPocket pocket;
         /// <summary>Owner: degrees turned but not sent yet.</summary>
         Vector2 pendingRotation;
         float lastRotateSent;
@@ -39,6 +41,8 @@ namespace DreamMovers
 
         public float MaxLiftKg => settings.maxLiftKg;
         public float GrabRange => settings.grabRange;
+        /// <summary>The closest something can hang on the thread (m from the eye).</summary>
+        public float NearestHold => settings.minHoldDistance;
 
         /// <summary>What this doll holds, on every machine.</summary>
         public DMValuable HeldValuable
@@ -56,6 +60,7 @@ namespace DreamMovers
         void Awake()
         {
             doll = GetComponent<DMDoll>();
+            pocket = GetComponent<DMPocket>();
             // Purely cosmetic and rebuilt on every machine from the synced grab state.
             var threadObject = new GameObject("Grab Thread");
             threadObject.transform.SetParent(transform, false);
@@ -272,7 +277,26 @@ namespace DreamMovers
         /// </summary>
         public bool ServerGrab(DMValuable target, Vector3 worldGrabPoint)
         {
-            if (!IsServer || target == null || !target.IsSpawned || target.IsExtracted)
+            if (!ServerReaches(target, worldGrabPoint))
+            {
+                return false;
+            }
+            if (pocket != null && target is IDMHandTool && !pocket.ServerMakeRoom(target))
+            {
+                return false;
+            }
+            if (pocket != null && HeldTool != null)
+            {
+                pocket.ServerPutAway();
+            }
+            Take(target, worldGrabPoint);
+            return true;
+        }
+
+        /// <summary>Server: whether this doll could take hold of it at that point now.</summary>
+        public bool ServerReaches(DMValuable target, Vector3 worldGrabPoint)
+        {
+            if (!IsServer || target == null || !target.IsSpawned || target.IsExtracted || target.IsPocketed)
             {
                 return false;
             }
@@ -313,14 +337,21 @@ namespace DreamMovers
                 return false;
             }
 
+            return true;
+        }
+
+        /// <summary>Server: out of the doll's own pocket, so nothing to check.</summary>
+        public void ServerHold(DMValuable item) => Take(item, item.transform.position);
+
+        void Take(DMValuable target, Vector3 worldGrabPoint)
+        {
             ServerDropHeld();
             serverHeld = target;
             held.Value = target.NetworkObject;
             localGrabOffset.Value = target.transform.InverseTransformPoint(worldGrabPoint);
-            holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
+            holdDistance = Mathf.Clamp(Vector3.Distance(ViewLocation, worldGrabPoint), settings.minHoldDistance, settings.maxHoldDistance);
             orienting = false;
             target.AddHolder();
-            return true;
         }
 
         /// <summary>Server: use the tool in the hand that way, with this much power (0..1).</summary>

@@ -125,7 +125,7 @@ namespace DreamMovers.Tests
                 Assert.Less(new Vector2(at.x + 3.6f, at.z).magnitude, 2.5f, $"{weapon.DisplayName} is where it was put ({at})");
             }
 
-            // One press takes it, letting go of the button does not drop it, the interact key does.
+            // One press takes it, letting go of the button does not drop it, its own key does.
             Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, 0.5f)), Hall.eulerAngles.y);
             Doll.OwnerSetPitch(0f);
             yield return new WaitForSeconds(0.3f);
@@ -151,7 +151,7 @@ namespace DreamMovers.Tests
             yield return Land(needle);
             Assert.AreEqual(butler.Health.Max, butler.Health.Left, "not from the safe room");
             butler.transform.position = home;
-            yield return Input(new DMDollInput { Interact = true });
+            yield return Input(new DMDollInput { Drop = true });
             Assert.IsNull(Doll.Grab.HeldValuable, "put down");
             Assert.IsFalse(needle.Body.isKinematic);
             yield return new WaitForSeconds(1f);
@@ -260,7 +260,7 @@ namespace DreamMovers.Tests
             yield return new WaitForSeconds(0.1f);
             DMToolHud hud = Object.FindFirstObjectByType<DMToolHud>();
             Assert.IsTrue(hud.IsShown, "in the hand it says what it has");
-            Assert.AreEqual(State.ShotsLeft.ToString(), hud.Root.Q<Label>("tool-count").text);
+            Assert.AreEqual(State.ShotsLeft.ToString(), Object.FindFirstObjectByType<DMHotbar>().Pocket(0).Count);
 
             // A tap is not a shot; a menu in between is not one either.
             int shots = State.ShotsLeft;

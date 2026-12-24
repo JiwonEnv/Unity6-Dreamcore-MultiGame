@@ -118,7 +118,7 @@ namespace DreamMovers.Tests
             Assert.AreEqual("V", DMControls.Talk.GetBindingDisplayString(0), "and talking keeps its key");
             DMControls.LoadOverrides(string.Empty);
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
-            Assert.AreEqual(14, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact, two for equipment");
+            Assert.AreEqual(19, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact, two for equipment, four slots, drop");
         }
 
         [Test]
@@ -149,7 +149,7 @@ namespace DreamMovers.Tests
             Assert.AreEqual("<Mouse>/leftButton", DMControls.Grab.bindings[grab.BindingIndex].effectivePath, "grab keeps the left button");
             Assert.AreEqual("<Keyboard>/e", DMControls.Interact.bindings[0].effectivePath, "interact keeps E");
             // To a free key it moves fine.
-            DMControls.Grab.ApplyBindingOverride(grab.BindingIndex, "<Keyboard>/f");
+            DMControls.Grab.ApplyBindingOverride(grab.BindingIndex, "<Keyboard>/x");
             Assert.IsNull(DMSettingsScreen.ResolveDuplicate(grab, "<Mouse>/leftButton"));
             DMControls.Map.RemoveAllBindingOverrides();
         }

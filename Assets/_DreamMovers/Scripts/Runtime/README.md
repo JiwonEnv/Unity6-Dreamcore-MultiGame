@@ -25,7 +25,8 @@
 | `Voice` | 음성 채팅 | `DMVoiceChat` |
 | `Sound` | 소리 내기, 음악, 발소리 | `DMSounds` |
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
-| `UI` | 꿈속 화면의 조각 (가격표, 할 일, 장비 칸). `Tool`은 손에 든 도구의 고리와 구석 칸 | `DMHudView` |
+| `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
+| `Pocket` | 인형의 주머니: 도구와 작은 골동품을 넣고 꺼내기 | `DMPocket` |
 | `Environment` | 하늘과 시간대 | `DMSkyWorld` |
 
 ## 무엇을 고치려면 어디를 여나
@@ -36,6 +37,7 @@
 | 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
 | 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
+| 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
 | 집사의 순찰과 추격 / 고개와 몸 돌리기 / 언제 쉬고 어디로 가는지 | `DMButler` / `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
 | 집사의 의심과 확인 / 찾는 자리 돌기 / 옷장 열기 / 모양과 촛불 | `Monsters/DMButlerSuspicion` / `DMButlerSpots` / `DMButlerWardrobe` / `DMButlerBody` |

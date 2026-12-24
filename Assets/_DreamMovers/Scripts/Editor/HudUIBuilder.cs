@@ -36,19 +36,19 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMNameTags>();
         }
 
-        /// <summary>What this player took along, over the HUD.</summary>
-        public static void AddEquipmentTo(Transform parent)
+        /// <summary>The boxes at the bottom: the pocket and what this player took along.</summary>
+        public static void AddHotbarTo(Transform parent)
         {
-            var ui = new GameObject("EquipmentUI");
+            var ui = new GameObject("HotbarUI");
             ui.transform.SetParent(parent, false);
             var document = ui.AddComponent<UIDocument>();
             document.panelSettings = OutGameUIBuilder.PanelSettings();
-            document.visualTreeAsset = Layout("UI_Equipment.uxml");
+            document.visualTreeAsset = Layout("UI_Hotbar.uxml");
             document.sortingOrder = -6f;
-            ui.AddComponent<DMEquipmentHud>();
+            ui.AddComponent<DMHotbar>();
         }
 
-        /// <summary>What the tool in the hand says: the ring at the crosshair and its corner.</summary>
+        /// <summary>What the tool in the hand says: the ring at the crosshair.</summary>
         public static void AddToolTo(Transform parent)
         {
             var ui = new GameObject("ToolUI");

@@ -334,7 +334,7 @@ namespace DreamMovers
         }
 
         /// <summary>Stands the doll in front of an antique placed in the entrance hall and takes hold of it with the grab button.</summary>
-        IEnumerator TakeInHall(DMValuable item, float height)
+        IEnumerator TakeInHall(DMValuable item, float height, bool grab = true)
         {
             DMDoll doll = DMDoll.Local;
             Transform start = DMGameMode.Instance.Generator.transform;
@@ -351,6 +351,11 @@ namespace DreamMovers
             Vector3 to = item.transform.position - doll.EyePosition;
             doll.OwnerSetPitch(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
             yield return null;
+            if (!grab)
+            {
+                yield return new WaitForSeconds(0.2f);
+                yield break;
+            }
             doll.ScriptedInput = new DMDollInput { GrabPressed = true };
             yield return null;
             doll.ScriptedInput = new DMDollInput();
@@ -404,10 +409,10 @@ namespace DreamMovers
             Transform start = DMGameMode.Instance.Generator.transform;
             for (int i = 0; i < 12 && (!State.EscapeOpen || State.CollectedValue == 0); i++)
             {
-                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
+                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted && !v.IsPocketed);
                 if (item == null && State.CollectedValue == 0)
                 {
-                    item = DMValuable.All.Where(v => v.CanExtract && v.MassKg <= 5f).OrderByDescending(v => v.CurrentValue).First();
+                    item = DMValuable.All.Where(v => v.CanExtract && !v.IsPocketed && v.MassKg <= 5f).OrderByDescending(v => v.CurrentValue).First();
                 }
                 if (item == null)
                 {
@@ -463,9 +468,10 @@ namespace DreamMovers
                 weapon.transform.SetPositionAndRotation(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
                 weapon.Body.position = weapon.transform.position;
                 Physics.SyncTransforms();
-                doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+                // The second one with the needle in the hand: its button would swing that, the pocket's key takes the new one.
+                doll.ScriptedInput = ranged ? new DMDollInput { Interact = true } : new DMDollInput { GrabPressed = true };
                 yield return null;
-                doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+                doll.ScriptedInput = new DMDollInput { GrabReleased = !ranged };
                 yield return null;
                 doll.ScriptedInput = new DMDollInput();
                 yield return new WaitForSeconds(0.4f);
@@ -491,13 +497,60 @@ namespace DreamMovers
                 {
                     yield return RunOut(doll);
                 }
-                doll.ScriptedInput = new DMDollInput { Interact = true };
-                yield return null;
-                doll.ScriptedInput = new DMDollInput();
-                yield return new WaitForSeconds(0.3f);
-                Check(doll.Grab.HeldValuable == null, "weapon_put_down");
+                if (ranged)
+                {
+                    yield return FillPocket(doll);
+                }
             }
             Check(State.TryGetObjective(DMObjectiveKind.Defeat, out line) && line.IsComplete, "monster_task_done", line.Label.ToString());
+        }
+
+        /// <summary>Both weapons are in the pocket by now: two small antiques beside them, then the slingshot on the floor.</summary>
+        IEnumerator FillPocket(DMDoll doll)
+        {
+            DMValuable[] small = DMValuable.All.Where(v => !(v is IDMHandTool) && !v.IsPocketed && !State.Wants(v) && doll.Pocket.Settings.Fits(v)).Take(2).ToArray();
+            for (int i = 0; i < small.Length; i++)
+            {
+                yield return TakeInHall(small[i], 0.6f, false);
+                yield return Capture($"small_antique_{i}");
+                yield return Tap(new DMDollInput { Interact = true });
+                Check(small[i].IsPocketed && doll.Pocket.SlotOf(small[i]) == 2 + i, "into_the_pocket", small[i].DisplayName);
+            }
+            yield return Capture("pocket_full");
+            yield return Tap(new DMDollInput { Pocket = 3 });
+            Check(doll.Pocket.InHand == small[0], "small_antique_in_hand");
+            yield return Capture("pocket_antique");
+            yield return Tap(new DMDollInput { Pocket = 1 });
+            Check(doll.Grab.HeldTool is DMMeleeWeapon, "needle_by_its_key");
+            yield return Capture("pocket_needle");
+            yield return OtherScreens();
+            yield return Tap(new DMDollInput { Drop = true });
+            Check(doll.Grab.HeldValuable == null && doll.Pocket.Item(0) == null, "weapon_put_down");
+        }
+
+        /// <summary>The same picture on a larger, a wide and a small screen.</summary>
+        IEnumerator OtherScreens()
+        {
+            Vector2Int usual = new Vector2Int(Screen.width, Screen.height);
+            foreach (Vector2Int size in new[] { new Vector2Int(2560, 1440), new Vector2Int(3440, 1440), new Vector2Int(1280, 800) })
+            {
+                Screen.SetResolution(size.x, size.y, FullScreenMode.Windowed);
+                yield return new WaitForSecondsRealtime(0.5f);
+                // Chosen again, so its line is up.
+                yield return Tap(new DMDollInput { Pocket = 2 });
+                yield return Capture($"screen_{size.x}x{size.y}");
+                yield return Tap(new DMDollInput { Pocket = 1 });
+            }
+            Screen.SetResolution(usual.x, usual.y, FullScreenMode.Windowed);
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        static IEnumerator Tap(DMDollInput input)
+        {
+            DMDoll.Local.ScriptedInput = input;
+            yield return null;
+            DMDoll.Local.ScriptedInput = new DMDollInput();
+            yield return new WaitForSeconds(0.4f);
         }
 
         /// <summary>Drawn half and all the way, then let go, with the button; after that the last buttons one by one on the counter.</summary>

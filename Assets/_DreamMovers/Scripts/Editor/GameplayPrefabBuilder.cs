@@ -53,7 +53,7 @@ namespace DreamMovers.Editor
             var prefabs = new List<GameObject>
             {
                 WithPart<DMRoundSounds>(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState))))),
-                WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll))))),
+                WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
@@ -182,9 +182,9 @@ namespace DreamMovers.Editor
                 {
                     root.AddComponent<DMLoadouts>();
                 }
-                if (root.GetComponentInChildren<DMEquipmentHud>(true) == null)
+                if (root.GetComponentInChildren<DMHotbar>(true) == null)
                 {
-                    HudUIBuilder.AddEquipmentTo(root.transform);
+                    HudUIBuilder.AddHotbarTo(root.transform);
                 }
                 if (root.GetComponentInChildren<DMToolHud>(true) == null)
                 {
@@ -326,6 +326,9 @@ namespace DreamMovers.Editor
             PrefabUtility.SavePrefabAsset(prefab);
             return prefab;
         }
+
+        static GameObject WithPocket(GameObject prefab) =>
+            WithPart<DMPocket>(prefab, pocket => Reference(pocket, "settings", GameDataBuilder.Pocket()));
 
         static void FillEmpty(Component target, string field, Object value)
         {

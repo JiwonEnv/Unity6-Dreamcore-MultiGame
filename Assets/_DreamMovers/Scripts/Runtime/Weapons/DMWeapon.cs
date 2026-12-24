@@ -4,7 +4,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// A weapon lying in the dream. One press takes it into the hand, where it stays until it is put down; while it is there
+    /// A weapon lying in the dream. One press takes it into the hand (and a slot of the pocket), where it stays until it is put
+    /// away or down; while it is there
     /// the thread carries nothing else. On the floor it is a body like any other: it falls, rolls and is pushed. Its numbers
     /// and its look are in its <see cref="DMWeaponData"/>. The server decides what it hits; each machine draws it right in its
     /// holder's hand, without waiting for the synced position.
@@ -135,7 +136,7 @@ namespace DreamMovers
             Holder = by;
             if (!IsServer)
             {
-                solid.enabled = by == null;
+                solid.enabled = by == null && !IsPocketed;
             }
             if (by == null)
             {
