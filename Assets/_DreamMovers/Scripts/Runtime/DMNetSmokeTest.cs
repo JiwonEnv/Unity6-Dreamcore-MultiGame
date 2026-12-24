@@ -397,9 +397,9 @@ namespace DreamMovers
             if (DMArgs.Has("dmkick"))
             {
                 yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
-                Check(DMSession.LastLeaveReason == DMJoinRules.KickedReason, "client_told_it_was_kicked", DMSession.LastLeaveReason ?? "no reason");
+                Check(DMSession.LastLeaveReason == DMConnectionMessages.Kicked, "client_told_it_was_kicked", DMSession.LastLeaveReason ?? "no reason");
                 yield return ComeBack(false);
-                Check(DMSession.LastLeaveReason == DMJoinRules.KickedReason, "kicked_client_is_refused", DMSession.LastLeaveReason ?? "no reason");
+                Check(DMSession.LastLeaveReason == DMConnectionMessages.Kicked, "kicked_client_is_refused", DMSession.LastLeaveReason ?? "no reason");
                 yield break;
             }
             // The host ends the test by closing the room; this side must say so, not "connection lost".

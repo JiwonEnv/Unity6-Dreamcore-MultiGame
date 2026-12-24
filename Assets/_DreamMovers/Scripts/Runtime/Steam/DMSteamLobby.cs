@@ -181,14 +181,14 @@ namespace DreamMovers
                 Debug.Log($"[DreamMovers] Steam lobby {lobbyId} join: {result}");
                 if (result != RoomEnter.Success)
                 {
-                    DMSession.ShowMenuMessage(result == RoomEnter.Full ? "친구의 방이 가득 찼습니다" : "친구의 방에 들어가지 못했습니다. 방이 닫혔거나 판이 진행 중일 수 있습니다");
+                    DMSession.ShowMenuMessage(result == RoomEnter.Full ? DMConnectionMessages.FriendRoomFull : DMConnectionMessages.FriendRoomNotOpen);
                     return;
                 }
                 string version = lobby.GetData(VersionKey);
                 if (version != Application.version)
                 {
                     lobby.Leave();
-                    DMSession.ShowMenuMessage($"게임 버전이 다릅니다 (방: {(string.IsNullOrEmpty(version) ? "알 수 없음" : version)}, 나: {Application.version})");
+                    DMSession.ShowMenuMessage(DMConnectionMessages.OtherVersion(version, Application.version));
                     return;
                 }
                 ulong host = ulong.TryParse(lobby.GetData(HostKey), out ulong parsed) ? parsed : lobby.Owner.Id.Value;
@@ -196,7 +196,7 @@ namespace DreamMovers
                 {
                     // Same Steam account on two copies of the game: Steam cannot connect an account to itself.
                     lobby.Leave();
-                    DMSession.ShowMenuMessage("같은 Steam 계정의 방에는 참가할 수 없습니다. 다른 계정으로 접속해 주세요");
+                    DMSession.ShowMenuMessage(DMConnectionMessages.SameSteamAccount);
                     return;
                 }
                 current = lobby;
@@ -214,7 +214,7 @@ namespace DreamMovers
             catch (Exception e)
             {
                 Debug.LogWarning($"[DreamMovers] joining Steam lobby {lobbyId} failed: {e.Message}");
-                DMSession.ShowMenuMessage("친구의 방에 들어가지 못했습니다");
+                DMSession.ShowMenuMessage(DMConnectionMessages.FriendRoomFailed);
             }
             finally
             {
@@ -242,7 +242,7 @@ namespace DreamMovers
             }
             if (!made.HasValue)
             {
-                DMSession.Leave("Steam 로비를 만들지 못했습니다. Steam 연결을 확인해 주세요");
+                DMSession.Leave(DMConnectionMessages.LobbyFailed);
                 return;
             }
             Lobby lobby = made.Value;
@@ -347,7 +347,7 @@ namespace DreamMovers
             {
                 // Only while waiting: once in the room, the room itself says when the host closes it.
                 LeaveRoom();
-                DMSession.ShowMenuMessage("방장이 방을 닫았습니다");
+                DMSession.ShowMenuMessage(DMConnectionMessages.HostClosedRoom);
             }
         }
 

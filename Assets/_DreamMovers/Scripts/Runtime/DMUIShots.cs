@@ -85,7 +85,9 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(0.5f);
             DMDoll.Local.ServerInteract();
             yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible);
-            yield return Capture("10_loading");
+            // At once, not two frames later like the others: alone the loading is over by then.
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder, "10_loading.png"));
+            yield return null;
             yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
             yield return Capture("10b_workshop");
             DMWorkshop.Instance.Depart(0);

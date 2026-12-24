@@ -157,21 +157,21 @@ namespace DreamMovers.Tests
         [Test]
         public void LoadingScreenNeverHidesAFailedRound()
         {
-            Assert.IsTrue(DMOutGameUI.WaitingForMap(null, false, false), "no game state yet");
-            Assert.IsTrue(DMOutGameUI.WaitingForMap(DMRoundState.Preparing, true, false));
-            Assert.IsTrue(DMOutGameUI.WaitingForMap(DMRoundState.Playing, false, false), "joined mid-round, map still building");
-            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Playing, true, false));
-            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Aborted, false, false), "generation failed: the HUD says so");
-            Assert.IsFalse(DMOutGameUI.WaitingForMap(DMRoundState.Playing, false, true), "this PC's build failed: sent back instead");
+            Assert.IsTrue(DMLoadingView.WaitingForMap(null, false, false), "no game state yet");
+            Assert.IsTrue(DMLoadingView.WaitingForMap(DMRoundState.Preparing, true, false));
+            Assert.IsTrue(DMLoadingView.WaitingForMap(DMRoundState.Playing, false, false), "joined mid-round, map still building");
+            Assert.IsFalse(DMLoadingView.WaitingForMap(DMRoundState.Playing, true, false));
+            Assert.IsFalse(DMLoadingView.WaitingForMap(DMRoundState.Aborted, false, false), "generation failed: the HUD says so");
+            Assert.IsFalse(DMLoadingView.WaitingForMap(DMRoundState.Playing, false, true), "this PC's build failed: sent back instead");
         }
 
         [Test]
         public void DroppedPlayersReadKoreanReasons()
         {
-            Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMJoinRules.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");
-            Assert.AreEqual("방장이 방을 닫았습니다", DMJoinRules.ReasonForPlayer("Disconnected due to host shutting down.", true, "1.2.3.4"));
-            StringAssert.Contains("접속하지 못했습니다", DMJoinRules.ReasonForPlayer("[Disconnect Event][Client-0][MaxConnectionAttempts] Connection closed", false, "1.2.3.4"));
-            Assert.AreEqual("방장과 연결이 끊겼습니다", DMJoinRules.ReasonForPlayer(null, true, "1.2.3.4"));
+            Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMConnectionMessages.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");
+            Assert.AreEqual("방장이 방을 닫았습니다", DMConnectionMessages.ReasonForPlayer("Disconnected due to host shutting down.", true, "1.2.3.4"));
+            StringAssert.Contains("접속하지 못했습니다", DMConnectionMessages.ReasonForPlayer("[Disconnect Event][Client-0][MaxConnectionAttempts] Connection closed", false, "1.2.3.4"));
+            Assert.AreEqual("방장과 연결이 끊겼습니다", DMConnectionMessages.ReasonForPlayer(null, true, "1.2.3.4"));
         }
 
         [Test]
