@@ -30,11 +30,12 @@ namespace DreamMovers
                     : !next ? "앞 단계를 먼저 고쳐야 한다"
                     : billOpen ? "!먼저 장부의 돈을 내야 한다"
                     : (canPay ? "" : "!") + $"수리비 {workshop.Rules.Money(step.cost)}";
+                string risk = next && canPay ? DMRunForecast.PurchaseNote(workshop, step.cost) : null;
                 cards.Add(new DMStationCard
                 {
                     Title = $"{i + 1}단계",
                     Detail = step.unlocks,
-                    Notes = new[] { note },
+                    Notes = risk != null ? new[] { note, risk } : new[] { note },
                     Button = next ? "고치기" : null,
                     Enabled = next && canPay
                 });

@@ -55,7 +55,7 @@ namespace DreamMovers
                 : shown.MerchantOnHisWay ? $"골동품상 도착까지 {merchantTime}" : $"골동품상 {shown.RoundsToMerchant}판 뒤";
             payment.text = shown.Bill > 0 ? $"납부일: {workshop.Rules.Money(shown.Bill)}"
                 : $"납부일 {shown.RoundsToPayment}판 뒤 · {workshop.Rules.Money(shown.NextPayment)}";
-            payment.EnableInClassList("workshop-line--due", shown.Bill > 0);
+            payment.EnableInClassList("workshop-line--due", shown.Bill > 0 || (shown.RoundsToPayment == 1 && shown.Money < shown.NextPayment));
         }
     }
 }

@@ -101,6 +101,32 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, book.Save.items.Count);
         }
 
+        /// <summary>What the quest board warns about before leaving is what the book does afterwards, for any amount of money on any day.</summary>
+        [Test]
+        public void ForecastSaysWhatTheBookWillDo()
+        {
+            for (int played = 0; played < 6; played++)
+            {
+                for (int money = 0; money <= 6000; money += 100)
+                {
+                    foreach (int spend in new[] { 0, 300 })
+                    {
+                        foreach (bool success in new[] { true, false })
+                        {
+                            DMWorkshopBook book = NewBook();
+                            book.Save.roundsPlayed = played;
+                            book.Save.paymentsMade = played / rules.paymentEveryRounds;
+                            book.Save.money = money;
+                            var forecast = new DMRunForecast(rules, book.Status(true), quest.reward, spend);
+                            book.Save.money -= spend;
+                            bool ends = book.FinishRound(success, Loot(900), quest).GameOver != DMGameOverReason.None;
+                            Assert.AreEqual(ends, success ? forecast.BillMissingAfterSuccess : forecast.FailureEndsTheRun, $"after {played} rounds with {money} - {spend}, success {success}");
+                        }
+                    }
+                }
+            }
+        }
+
         [Test]
         public void FailureCostsLootFeeAndReputation()
         {

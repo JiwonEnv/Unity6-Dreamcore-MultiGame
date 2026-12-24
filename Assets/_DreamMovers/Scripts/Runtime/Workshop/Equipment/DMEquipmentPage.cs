@@ -45,6 +45,11 @@ namespace DreamMovers
                     }
                 }
                 notes.Add((canPay || full ? "" : "!") + workshop.Rules.Money(item.price));
+                string risk = open && !full && canPay ? DMRunForecast.PurchaseNote(workshop, item.price) : null;
+                if (risk != null)
+                {
+                    notes.Add(risk);
+                }
                 DMLoadouts loadouts = DMLoadouts.Instance;
                 int taken = loadouts != null ? loadouts.TakenOf(i) : 0;
                 notes.Add($"가진 것 {count}/{item.most}" + (taken > 0 ? $"  ·  챙긴 사람 {taken}" : ""));
