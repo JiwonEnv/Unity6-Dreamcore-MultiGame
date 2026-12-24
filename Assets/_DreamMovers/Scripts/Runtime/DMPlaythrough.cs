@@ -76,7 +76,9 @@ namespace DreamMovers
             if (failures == 0)
             {
                 yield return LookAround();
-                yield return EnterDream("DMQuest_QuietManor");
+                // Known well enough for the quest with a monster to drive off.
+                DMWorkshop.Instance.DebugBook.Save.reputation = 20;
+                yield return EnterDream("DMQuest_ShallowSleep");
             }
             if (failures == 0)
             {
@@ -366,11 +368,16 @@ namespace DreamMovers
             {
                 stains.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
             }
-            // Deliver until the list is done.
+            yield return DriveOff();
+            // Deliver until the list is done; one antique at least, for the store.
             Transform start = DMGameMode.Instance.Generator.transform;
-            for (int i = 0; i < 12 && !State.EscapeOpen; i++)
+            for (int i = 0; i < 12 && (!State.EscapeOpen || State.CollectedValue == 0); i++)
             {
                 DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
+                if (item == null && State.CollectedValue == 0)
+                {
+                    item = DMValuable.All.Where(v => v.CanExtract && v.MassKg <= 5f).OrderByDescending(v => v.CurrentValue).First();
+                }
                 if (item == null)
                 {
                     break;
@@ -410,6 +417,52 @@ namespace DreamMovers
             Check(InState(DMRoundState.Success), "escape_wins", $"state {State.RoundState}");
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("result_success");
+        }
+
+        /// <summary>The weapon taken and swung with the buttons, the blows that follow on the server.</summary>
+        IEnumerator DriveOff()
+        {
+            DMDoll doll = DMDoll.Local;
+            Check(State.TryGetObjective(DMObjectiveKind.Defeat, out DMObjectiveProgress line), "a_monster_to_drive_off");
+            Transform start = DMGameMode.Instance.Generator.transform;
+            doll.OwnerTeleport(start.TransformPoint(new Vector3(-1.6f, 0.05f, -0.9f)), start.eulerAngles.y - 90f);
+            doll.OwnerSetPitch(30f);
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture("weapons");
+            for (int i = 0; i < DMMonster.All.Count && i < 2; i++)
+            {
+                DMMonster monster = DMMonster.All[i];
+                bool ranged = i > 0;
+                DMWeapon weapon = DMValuable.All.OfType<DMWeapon>().First(w => w.Data is DMRangedWeaponData == ranged);
+                yield return DMFightCheck.StandBefore(doll, monster, ranged ? 5f : 1.6f);
+                weapon.transform.SetPositionAndRotation(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
+                weapon.Body.position = weapon.transform.position;
+                Physics.SyncTransforms();
+                doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+                yield return null;
+                doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+                yield return null;
+                doll.ScriptedInput = new DMDollInput();
+                yield return new WaitForSeconds(0.4f);
+                Check(doll.Grab.HeldValuable == weapon, "weapon_in_hand", weapon.DisplayName);
+                yield return Capture($"weapon_{i}");
+                doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+                yield return null;
+                doll.ScriptedInput = new DMDollInput();
+                yield return new WaitForSeconds(0.1f);
+                yield return Capture($"strike_{i}");
+                Check(monster.Health.Left < monster.Health.Max, "blow_lands", $"{monster.name} {monster.Health.Left} of {monster.Health.Max}");
+                yield return new WaitForSeconds(weapon.Data.cooldown);
+                yield return DMFightCheck.StrikeUntilGone(doll, monster);
+                yield return Capture($"gone_{i}");
+                Check(monster.Health.IsDefeated, "monster_gone", monster.name);
+                doll.ScriptedInput = new DMDollInput { Interact = true };
+                yield return null;
+                doll.ScriptedInput = new DMDollInput();
+                yield return new WaitForSeconds(0.3f);
+                Check(doll.Grab.HeldValuable == null, "weapon_put_down");
+            }
+            Check(State.TryGetObjective(DMObjectiveKind.Defeat, out line) && line.IsComplete, "monster_task_done", line.Label.ToString());
         }
 
         IEnumerator LoseRound(string shotName)

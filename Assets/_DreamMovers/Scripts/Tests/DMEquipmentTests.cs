@@ -254,6 +254,20 @@ namespace DreamMovers.Tests
             Assert.Greater(heardRadius, 10f);
             yield return Until(() => decoy == null, 12f, "it stops");
 
+            // A weapon from the shelf: straight into the hand, one per dream.
+            foreach (string weapon in new[] { "KnittingNeedle", "Slingshot" })
+            {
+                Give(weapon);
+                Assert.IsTrue(gear.ServerUse(0), weapon);
+                Assert.IsInstanceOf<DMWeapon>(Doll.Grab.HeldTool);
+                Assert.IsFalse(gear.ServerUse(0), "one per dream");
+                var taken = (DMWeapon)Doll.Grab.HeldTool;
+                Doll.Grab.ServerDropHeld();
+                yield return null;
+                taken.NetworkObject.Despawn(true);
+                yield return null;
+            }
+
             // Needle: a caught friend stands up where they lie (here a second ball, sewn up by hand for the only player).
             // Away from the bed, which would sew the ball up by itself.
             Doll.OwnerTeleport(InHall(0f, 0.05f, 1.5f), Hall.eulerAngles.y);

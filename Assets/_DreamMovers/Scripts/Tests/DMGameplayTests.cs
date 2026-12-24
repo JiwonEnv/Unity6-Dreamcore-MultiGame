@@ -199,12 +199,12 @@ namespace DreamMovers.Tests
 
             // ---- Content ----
             Generator.RunGenerationChecks((passed, what) => Check(passed, "generation", what));
-            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && !(v is DMMop));
+            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && v.CanExtract);
             // Alone, one piece of each antique asked for: those that are there anyway.
             Check(antiques == Mode.ExpectedAntiques && antiques == 15, "antique_count", $"{antiques} in the map, {Mode.ExpectedAntiques} expected");
             Check(Mode.BlockedAntiqueSpawns == 0, "antique_spots_free_at_spawn", $"{Mode.BlockedAntiqueSpawns} blocked");
             int onFloor = DMValuable.All.Count(v => Physics.Raycast(v.transform.position, Vector3.down, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                && !(v is DMMop) && v.transform.position.y > -0.5f);
+                && v.CanExtract && v.transform.position.y > -0.5f);
             Check(onFloor == antiques, "antiques_on_floor", $"{onFloor} of {antiques}");
             int hideSlots = Generator.GetSpawnSlots("HideSmall").Count + Generator.GetSpawnSlots("HideLarge").Count;
             Check(DMHidingSpot.All.Count == hideSlots && hideSlots > 0, "wardrobes", $"{DMHidingSpot.All.Count} wardrobes for {hideSlots} hiding spots");
@@ -401,7 +401,7 @@ namespace DreamMovers.Tests
             }
             Check(SceneManager.GetActiveScene().name == DMSession.GameScene && State != null && State.RoundState == DMRoundState.Playing && DMDoll.Local != null,
                 "next_dream_from_workshop", $"scene {SceneManager.GetActiveScene().name}, state {(State != null ? State.RoundState.ToString() : "none")}");
-            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall) && !(v is DMMop)) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
+            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall) && v.CanExtract) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
                 $"collected {(State != null ? State.CollectedValue : -1)}, antiques {DMValuable.All.Count}");
 
             Check(errors.Count == 0, "no_errors_logged", string.Join(" | ", errors.Take(5)));

@@ -344,6 +344,7 @@ namespace DreamMovers
             {
                 stains.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
             }
+            yield return DriveOff();
             while (IsPlaying && !State.EscapeOpen)
             {
                 DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
@@ -362,6 +363,41 @@ namespace DreamMovers
                 yield return new WaitForSeconds(0.6f);
             }
             Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, worth {State.CollectedValue}, {Tasks()}, {Time.timeSinceLevelLoad:0} s in the dream");
+        }
+
+        /// <summary>When the list asks for it: a friend goes for the first monster with the needle, the host shoots the second.</summary>
+        IEnumerator DriveOff()
+        {
+            if (!State.TryGetObjective(DMObjectiveKind.Defeat, out DMObjectiveProgress line))
+            {
+                yield break;
+            }
+            List<DMWeapon> weapons = DMValuable.All.OfType<DMWeapon>().ToList();
+            Check(weapons.Count == 3, "weapons_beside_the_starts", $"{weapons.Count} for {crew}");
+            DMDoll friend = DMDoll.All.First(d => !d.IsOwner);
+            DMMonster[] monsters = DMMonster.All.Where(m => m.Health != null && !m.Health.IsDefeated).Take(line.Target).ToArray();
+            for (int i = 0; i < monsters.Length; i++)
+            {
+                DMDoll fighter = i == 0 ? friend : DMDoll.Local;
+                DMWeapon weapon = weapons.First(w => w.Data is DMRangedWeaponData == i > 0);
+                yield return DMFightCheck.StandBefore(fighter, monsters[i], i == 0 ? 1.4f : 3f);
+                if (i == 0)
+                {
+                    // Watched from a few steps further back.
+                    yield return DMFightCheck.StandBefore(DMDoll.Local, monsters[i], 3f);
+                }
+                Check(DMFightCheck.Take(fighter, weapon), "takes_" + weapon.Data.name);
+                yield return new WaitForSeconds(0.5f);
+                fighter.Grab.ServerUseTool(DMFightCheck.AimAt(fighter, monsters[i]));
+                yield return new WaitForSeconds(0.15f);
+                yield return Snap($"11_fight_{i}");
+                yield return DMFightCheck.StrikeUntilGone(fighter, monsters[i]);
+                yield return Snap($"12_gone_{i}");
+                Check(monsters[i].Health.IsDefeated, "drives_off_" + monsters[i].name, $"{monsters[i].Health.Left} of {monsters[i].Health.Max} left");
+                fighter.Grab.ServerDropHeld();
+            }
+            StepAway();
+            yield return new WaitForSeconds(1f);
         }
 
         /// <summary>Two friends beside each other: two names. One behind the other: only the nearer one's. Needs a window.</summary>
@@ -435,11 +471,18 @@ namespace DreamMovers
             // Sent away, or part of the crew to the end: each hears what fits.
             bool won = false;
             bool openSeen = false;
+            int monstersAsked = 0;
+            int monstersGone = 0;
             float until = Time.realtimeSinceStartup + 180f;
             while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
             {
                 won |= State != null && State.RoundState == DMRoundState.Success;
                 openSeen |= State != null && State.EscapeOpen;
+                if (IsPlaying && State.TryGetObjective(DMObjectiveKind.Defeat, out DMObjectiveProgress line))
+                {
+                    monstersAsked = line.Target;
+                    monstersGone = DMMonster.All.Count(m => m.Health.IsDefeated);
+                }
                 if (won && InOpenWorkshop)
                 {
                     break;
@@ -452,6 +495,7 @@ namespace DreamMovers
                 yield break;
             }
             Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
+            Check(monstersGone == monstersAsked, "saw_the_monsters_go", $"{monstersGone} of {monstersAsked}");
             Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
