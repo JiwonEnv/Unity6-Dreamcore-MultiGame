@@ -1,10 +1,6 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,9 +9,8 @@ namespace DreamMovers
     /// <summary>
     /// Getting into a room and out of it: the menu asks to host or join, the game scene loads, the network starts, and
     /// leaving (or being dropped) shuts it down and goes back to the menu with the reason.
-    /// The host checks every player who knocks: same game version, room not full, and (if turned off) no joining
-    /// while a round runs. Players connect over Steam's relay to the host's Steam ID (<see cref="DMSteamTransport"/>),
-    /// or by IP address on port 7777 for development and tests (<see cref="UnityTransport"/>).
+    /// Who the host lets in is up to <see cref="DMDoorkeeper"/>; how the network starts, over Steam or an IP address, is in
+    /// <see cref="DMNetworkStart"/>.
     /// </summary>
     public static class DMSession
     {
@@ -32,15 +27,11 @@ namespace DreamMovers
         public const float CommandLineConnectTimeoutSeconds = 60f;
         /// <summary>Longest a closing host waits for its players to receive "the room was closed".</summary>
         const float CloseRoomTimeoutSeconds = 6f;
-        /// <summary>Host: who dropped out and who was sent away, for as long as the room is open.</summary>
-        public static readonly DMRoomMemory Memory = new DMRoomMemory();
         /// <summary>
         /// Once let in, a player has this long to load the room and sync before giving up (client) — loading a slow
         /// PC's waiting room is not counted in the connect timeout.
         /// </summary>
         public const float SyncTimeoutSeconds = 60f;
-        /// <summary>Host: someone let in who still has not arrived after this long is dropped (they would hold back every dream).</summary>
-        const float ApprovedTimeoutSeconds = SyncTimeoutSeconds + 15f;
         /// <summary>Client: when the host let this player in (0 = not yet).</summary>
         static float approvedAt;
         static NetworkManager hooked;
@@ -87,7 +78,7 @@ namespace DreamMovers
         static void ResetStatics()
         {
             DMRoomPlayers.Clear();
-            Memory.Clear();
+            DMDoorkeeper.Memory.Clear();
             approvedAt = 0f;
             hooked = null;
             closing = false;
@@ -188,27 +179,6 @@ namespace DreamMovers
         }
 
         /// <summary>
-        /// Host: someone is still coming in (a dream must not start under them): knocking, let in but not connected, or
-        /// in the room's Steam lobby but not in the room yet.
-        /// </summary>
-        public static bool HasPendingJoins
-        {
-            get
-            {
-                if (DMRoomPlayers.Arriving.Count > 0)
-                {
-                    return true;
-                }
-                NetworkManager net = Net;
-                if (net == null || !net.IsServer)
-                {
-                    return false;
-                }
-                return net.PendingClients.Count > 0 || DMSteamLobby.HasMembersComingIn(net.ConnectedClientsIds.Count);
-            }
-        }
-
-        /// <summary>
         /// The game scene is up: start what the menu asked for. Dev and test runs can ask from the command line
         /// instead (-dmhost, -dmclient[=IP]). Returns false (with <see cref="MenuMessage"/>) when the network would not start.
         /// </summary>
@@ -234,11 +204,11 @@ namespace DreamMovers
             Pending = DMSessionRole.None;
             Hook(net);
             net.NetworkConfig.ConnectionApproval = true;
-            net.ConnectionApprovalCallback = Approve;
+            net.ConnectionApprovalCallback = DMDoorkeeper.Approve;
             string nickname = DMSettings.Current.EnsureNickname();
             net.NetworkConfig.ConnectionData = DMJoinRequest.Payload(Application.version, nickname, Connection == DMConnection.Steam ? DMSteam.MySteamId : 0, DMSettings.Current.EnsureLook());
             DMRoomPlayers.Clear();
-            Memory.Clear();
+            DMDoorkeeper.Memory.Clear();
             approvedAt = 0f;
             WasConnected = false;
             LastLeaveReason = null;
@@ -247,7 +217,11 @@ namespace DreamMovers
                 Fail(DMSteam.LastError);
                 return false;
             }
-            bool started = Connection == DMConnection.Steam ? StartOverSteam(net, role) : StartOverAddress(net, role);
+            if (role == DMSessionRole.Client)
+            {
+                connectStartedAt = Time.unscaledTime;
+            }
+            bool started = Connection == DMConnection.Steam ? DMNetworkStart.OverSteam(net, role) : DMNetworkStart.OverAddress(net, role);
             if (!started)
             {
                 Fail(DMConnectionMessages.CouldNotStart(role == DMSessionRole.Host, Connection == DMConnection.Steam, Port));
@@ -256,48 +230,6 @@ namespace DreamMovers
             Role = role;
             DMRoomFlow.Hook(net);
             return true;
-        }
-
-        static bool StartOverAddress(NetworkManager net, DMSessionRole role)
-        {
-            var transport = net.GetComponent<UnityTransport>();
-            net.NetworkConfig.NetworkTransport = transport;
-            if (role == DMSessionRole.Host)
-            {
-                // Alone: listen on this PC only, so nobody on the network can even knock, and on any free port
-                // (port 0: the system picks one), so another program on 7777 cannot stop a solo game.
-                transport.SetConnectionData("127.0.0.1", IsSolo ? (ushort)0 : Port, IsSolo ? "127.0.0.1" : "0.0.0.0");
-                return net.StartHost();
-            }
-            transport.SetConnectionData(Address, Port);
-            transport.ConnectTimeoutMS = 1000;
-            transport.MaxConnectAttempts = Mathf.CeilToInt(ConnectTimeoutSeconds);
-            connectStartedAt = Time.unscaledTime;
-            return net.StartClient();
-        }
-
-        static bool StartOverSteam(NetworkManager net, DMSessionRole role)
-        {
-            // Added here rather than in the scene: the network object is rebuilt with every game scene anyway.
-            var transport = net.GetComponent<DMSteamTransport>();
-            if (transport == null)
-            {
-                transport = net.gameObject.AddComponent<DMSteamTransport>();
-            }
-            net.NetworkConfig.NetworkTransport = transport;
-            if (role == DMSessionRole.Host)
-            {
-                bool hosted = net.StartHost();
-                if (hosted)
-                {
-                    Debug.Log($"[DreamMovers] hosting over Steam as {DMSteam.MySteamId}");
-                    DMSteamLobby.CreateForRoom(MaxPlayers, InviteOnly);
-                }
-                return hosted;
-            }
-            transport.TargetSteamId = SteamHost;
-            connectStartedAt = Time.unscaledTime;
-            return net.StartClient();
         }
 
         /// <summary>
@@ -459,26 +391,7 @@ namespace DreamMovers
                     Leave(DMConnectionMessages.ReasonForPlayer(null, false, Connection == DMConnection.Steam ? null : Address));
                 }
             }
-            DropApprovedWhoNeverArrived();
-        }
-
-        /// <summary>Host: someone let in long ago who still has not finished coming in is dropped, so dreams can start.</summary>
-        static void DropApprovedWhoNeverArrived()
-        {
-            NetworkManager net = Net;
-            if (net == null || !net.IsServer || DMRoomPlayers.Arriving.Count == 0)
-            {
-                return;
-            }
-            foreach (KeyValuePair<ulong, float> entry in DMRoomPlayers.Arriving.ToList())
-            {
-                if (Time.unscaledTime - entry.Value > ApprovedTimeoutSeconds)
-                {
-                    DMRoomPlayers.Arriving.Remove(entry.Key);
-                    Debug.Log($"[DreamMovers] client {entry.Key} was let in {ApprovedTimeoutSeconds:0} s ago and never arrived: dropped");
-                    net.DisconnectClient(entry.Key, DMConnectionMessages.TooSlowForHost);
-                }
-            }
+            DMDoorkeeper.DropWhoNeverArrived();
         }
 
         static void Fail(string message)
@@ -547,7 +460,7 @@ namespace DreamMovers
                 // Someone approved who never got in has not been in this dream.
                 if (!DMRoomFlow.InWaitingRoom && DMRoomPlayers.IsKnown(clientId) && !DMRoomPlayers.Arriving.ContainsKey(clientId))
                 {
-                    Memory.LeftDuringRound(DMRoomMemory.KeyFor(DMRoomPlayers.SteamIdFor(clientId), DMRoomPlayers.NameFor(clientId)));
+                    DMDoorkeeper.Memory.LeftDuringRound(DMRoomMemory.KeyFor(DMRoomPlayers.SteamIdFor(clientId), DMRoomPlayers.NameFor(clientId)));
                 }
                 DMRoomPlayers.Remove(clientId);
                 return;
@@ -572,81 +485,6 @@ namespace DreamMovers
         static void OnTransportFailure()
         {
             Leave(DMConnectionMessages.NetworkError(Net != null && Net.IsServer));
-        }
-
-        // ---- Who may come in ----
-
-        static void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
-        {
-            NetworkManager net = Net;
-            DMJoinRequest join = DMJoinRequest.Read(request.Payload);
-            bool isHost = net != null && request.ClientNetworkId == NetworkManager.ServerClientId;
-            // Players let in on an earlier knock this frame are not in the connected list yet.
-            int inRoom = net != null ? net.ConnectedClientsIds.Count + DMRoomPlayers.Arriving.Keys.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
-            // Players come in only while the host sits in the waiting room (not in a dream, not mid scene change).
-            bool roundRunning = !DMRoomFlow.InWaitingRoom;
-            string reason = string.Empty;
-            bool approved;
-            if (closing)
-            {
-                // Knocked in the seconds the host spends telling everyone the room is closing.
-                approved = false;
-                reason = DMConnectionMessages.RoomClosing;
-            }
-            else
-            {
-                string person = DMRoomMemory.KeyFor(join.SteamId, join.Nickname);
-                // Mid-dream only while it is really running, and not for someone who dropped out of this very one.
-                bool duringRound = AllowJoinDuringRound && !DMRoomFlow.IsChangingScene && !Memory.MustWait(person)
-                    && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
-                approved = isHost || (IsWelcome(net, join, person, out reason)
-                    && DMJoinRules.Evaluate(join, Application.version, inRoom, MaxPlayers, roundRunning, duringRound, out reason));
-            }
-            response.Approved = approved;
-            response.Reason = approved ? string.Empty : reason;
-            // Dolls are spawned by the game mode, not as automatic player objects.
-            response.CreatePlayerObject = false;
-            response.Pending = false;
-            if (approved)
-            {
-                if (!isHost)
-                {
-                    DMRoomPlayers.Arriving[request.ClientNetworkId] = Time.unscaledTime;
-                }
-                DMRoomPlayers.Add(request.ClientNetworkId, join);
-            }
-        }
-
-        /// <summary>Not sent away before, and really the Steam account they say they are.</summary>
-        static bool IsWelcome(NetworkManager net, DMJoinRequest join, string person, out string reason)
-        {
-            reason = string.Empty;
-            if (Memory.IsKicked(person))
-            {
-                reason = DMConnectionMessages.Kicked;
-                return false;
-            }
-            var steam = net != null ? net.NetworkConfig.NetworkTransport as DMSteamTransport : null;
-            if (steam != null && (!steam.IsConnectedAccount(join.SteamId) || DMRoomPlayers.HasAccount(join.SteamId)))
-            {
-                reason = DMConnectionMessages.SteamAccountUnknown;
-                return false;
-            }
-            return true;
-        }
-
-        /// <summary>Host: send a player away. They cannot come back while this room is open.</summary>
-        public static bool Kick(ulong clientId)
-        {
-            NetworkManager net = Net;
-            if (net == null || !net.IsServer || clientId == NetworkManager.ServerClientId || !net.ConnectedClientsIds.Contains(clientId))
-            {
-                return false;
-            }
-            Memory.Kick(DMRoomMemory.KeyFor(DMRoomPlayers.SteamIdFor(clientId), DMRoomPlayers.NameFor(clientId)));
-            Debug.Log($"[DreamMovers] client {clientId} was sent away");
-            net.DisconnectClient(clientId, DMConnectionMessages.Kicked);
-            return true;
         }
     }
 }

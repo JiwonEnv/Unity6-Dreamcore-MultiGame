@@ -283,7 +283,7 @@ namespace DreamMovers
             yield return new WaitForSeconds(4f);
             if (DMArgs.Has("dmkick") && RemoteDoll != null)
             {
-                Check(DMSession.Kick(RemoteDoll.OwnerClientId), "host_kicks_client");
+                Check(DMDoorkeeper.Kick(RemoteDoll.OwnerClientId), "host_kicks_client");
                 yield return WaitFor(() => net.ConnectedClientsIds.Count == 1, 10f);
                 Check(net.ConnectedClientsIds.Count == 1 && DMGameState.Instance.Players.Count == 1, "kicked_client_is_gone");
                 // The client knocks once more meanwhile.
