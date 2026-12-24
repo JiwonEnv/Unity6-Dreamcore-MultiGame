@@ -8,9 +8,6 @@ namespace DreamMovers
     /// </summary>
     public class DMCameraShake
     {
-        /// <summary>The "reduce shake" setting leaves this much.</summary>
-        const float ReducedShare = 0.15f;
-
         DMShakeSettings settings = new DMShakeSettings();
         float trauma;
         float clock;
@@ -23,8 +20,8 @@ namespace DreamMovers
             trauma = Mathf.Clamp01(trauma + amount);
         }
 
-        /// <summary>One frame: what to add to the camera's own position and rotation.</summary>
-        public void Step(float deltaTime, bool reduced, out Vector3 offset, out Quaternion rotation)
+        /// <summary>One frame: what to add to the camera's own position and rotation; nothing when the player wants a still picture.</summary>
+        public void Step(float deltaTime, bool off, out Vector3 offset, out Quaternion rotation)
         {
             offset = Vector3.zero;
             rotation = Quaternion.identity;
@@ -33,9 +30,13 @@ namespace DreamMovers
                 return;
             }
             clock += deltaTime * settings.frequency;
-            float power = trauma * trauma * (reduced ? ReducedShare : 1f);
-            rotation = Quaternion.Euler(settings.maxAngles.x * power * Noise(0f), settings.maxAngles.y * power * Noise(10f), settings.maxAngles.z * power * Noise(20f));
-            offset = new Vector3(Noise(30f), Noise(40f), 0f) * (settings.maxOffset * power);
+            if (!off)
+            {
+                float power = trauma * trauma;
+                rotation = Quaternion.Euler(settings.maxAngles.x * power * Noise(0f), settings.maxAngles.y * power * Noise(10f), settings.maxAngles.z * power * Noise(20f));
+                offset = new Vector3(Noise(30f), Noise(40f), 0f) * (settings.maxOffset * power);
+            }
+            // It drains either way, so turning the setting back on does not bring an old shake back.
             trauma = Mathf.Max(0f, trauma - settings.decayPerSecond * deltaTime);
         }
 
