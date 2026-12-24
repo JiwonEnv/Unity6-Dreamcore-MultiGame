@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// The in-game HUD's UI Toolkit part: tasks, stability (with a time limit) and the way out at the top, a tag on every antique nearby, a
-    /// card for the one in hand or aimed at, and the dream stir warning. Layouts are UI_Hud.uxml and UI_PriceTag.uxml,
+    /// The in-game HUD's UI Toolkit part: tasks and the way out at the top, a tag on every antique nearby, a
+    /// card for the one in hand or aimed at. Layouts are UI_Hud.uxml and UI_PriceTag.uxml,
     /// colors and fonts UI_Palette.uss (Art/UI/Hud); this only finds elements by name, so they can be redesigned in
     /// UI Builder. Texts are rewritten only when their numbers change.
     /// After the camera has moved (order), so tags do not trail behind it.
@@ -20,16 +20,11 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset priceTagLayout;
         [Tooltip("이 거리(m)보다 가까운 골동품에만 가격표가 보인다.")]
         [SerializeField] float tagDistance = 7f;
-        [Tooltip("시간 표시가 붉게 바뀌는 때.")]
-        [SerializeField] DMRoundSettings settings;
 
         readonly List<DMTaskRow> tasks = new List<DMTaskRow>();
         readonly List<DMPriceTagView> tags = new List<DMPriceTagView>();
         VisualElement root;
-        VisualElement roundPanel;
         VisualElement taskList;
-        VisualElement stabilityFill;
-        Label stabilityText;
         Label brokenText;
         VisualElement escapePanel;
         Label escapeText;
@@ -41,11 +36,7 @@ namespace DreamMovers
         Label cardCracks;
         Label cardHeavy;
         Label cardKeys;
-        VisualElement stir;
-        Label stirText;
 
-        int shownSeconds = -1;
-        int shownPercent = -1;
         int shownBroken = -1;
         int shownEscape = -1;
         int shownCard;
@@ -83,10 +74,7 @@ namespace DreamMovers
             root.pickingMode = PickingMode.Ignore;
             // Never in the way of a menu's buttons.
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
-            roundPanel = root.Q("round");
             taskList = root.Q("tasks");
-            stabilityFill = root.Q("stability-fill");
-            stabilityText = root.Q<Label>("stability-text");
             brokenText = root.Q<Label>("broken-text");
             escapePanel = root.Q("escape");
             escapeText = root.Q<Label>("escape-text");
@@ -98,8 +86,6 @@ namespace DreamMovers
             cardCracks = root.Q<Label>("card-cracks");
             cardHeavy = root.Q<Label>("card-heavy");
             cardKeys = root.Q<Label>("card-keys");
-            stir = root.Q("stir");
-            stirText = root.Q<Label>("stir-text");
             moments = new DMHudMoments(root.Q("news"), root.Q("notes"));
         }
 
@@ -136,13 +122,6 @@ namespace DreamMovers
             UpdateTags();
             UpdateCard();
             moments.Draw(DMViewCamera.Instance != null ? DMViewCamera.Instance.Camera : null);
-            DMDreamStir dream = DMDreamStir.Instance;
-            bool stirring = playing && dream != null && dream.IsStirring;
-            Show(stir, stirring);
-            if (stirring && stirText.text != dream.Settings.warningText)
-            {
-                stirText.text = dream.Settings.warningText;
-            }
         }
 
         void UpdateRound(DMGameState state)
@@ -162,35 +141,11 @@ namespace DreamMovers
                     tasks[i].Set(state.Objectives[i]);
                 }
             }
-            UpdateStability(state);
             if (state.BrokenValue != shownBroken)
             {
                 shownBroken = state.BrokenValue;
                 brokenText.text = $"깨뜨린 금액 {shownBroken:N0}";
                 Show(brokenText, shownBroken > 0);
-            }
-        }
-
-        /// <summary>How long the dream lasts, only when it has a time limit.</summary>
-        void UpdateStability(DMGameState state)
-        {
-            Show(stabilityText, state.HasTimeLimit);
-            Show(stabilityFill.parent, state.HasTimeLimit);
-            if (!state.HasTimeLimit)
-            {
-                return;
-            }
-            int seconds = Mathf.CeilToInt(state.RemainingSeconds);
-            int percent = Mathf.CeilToInt(state.Stability * 100f);
-            // Once the round is over the clock reads 0: keep what was left when it ended.
-            bool counting = state.RoundState == DMRoundState.Playing || shownSeconds <= 1;
-            if (counting && (seconds != shownSeconds || percent != shownPercent))
-            {
-                shownSeconds = seconds;
-                shownPercent = percent;
-                stabilityText.text = $"꿈 안정도 {percent}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}";
-                stabilityFill.style.width = Length.Percent(percent);
-                roundPanel.EnableInClassList("round--hurry", seconds <= settings.hurrySeconds);
             }
         }
 

@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// Notices the moments that change the round and tells the player: a delivery and the time it cost (if there is a limit), an antique cracked
+    /// Notices the moments that change the round and tells the player: a delivery, an antique cracked
     /// or broken, a friend caught or back up. Every machine sees them for itself in the synced numbers, nothing extra is sent.
     /// </summary>
     public class DMHudMoments
@@ -63,10 +63,8 @@ namespace DreamMovers
         {
             if (state.CollectedValue > collected)
             {
-                int value = state.CollectedValue - collected;
                 SawDelivery = true;
-                string cost = state.HasTimeLimit ? $"  ·  꿈이 {Mathf.RoundToInt(state.DrainSeconds(value))}초 짧아졌다" : "";
-                news.Add($"납품 +{value:N0}{cost}", false);
+                news.Add($"납품 +{state.CollectedValue - collected:N0}", false);
             }
             collected = state.CollectedValue;
             if (state.BrokenValue > broken)

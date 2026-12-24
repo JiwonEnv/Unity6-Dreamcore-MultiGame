@@ -437,10 +437,6 @@ namespace DreamMovers
             yield return new WaitForSeconds(2f);
             yield return Capture("escape_open");
             Check(InState(DMRoundState.Playing), "round_waits_for_the_doll");
-            Check(!State.HasTimeLimit && DMDreamStir.Instance.StirCount == 0, "no_time_limit");
-            DMDreamStir.Instance.ServerStir();
-            yield return new WaitForSeconds(0.5f);
-            Check(!DMDreamStir.Instance.IsStirring && Physics.gravity.x == 0f && Physics.gravity.z == 0f, "nothing_tilts");
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -2f)), start.eulerAngles.y + 180f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 5f);
             Check(InState(DMRoundState.Success), "escape_wins", $"state {State.RoundState}");
@@ -543,9 +539,10 @@ namespace DreamMovers
         IEnumerator LoseRound(string shotName)
         {
             Check(!State.EscapeOpen && State.CollectedValue == 0, "round_starts_fresh");
-            State.DebugLimitTime(2f);
+            yield return new WaitForSeconds(1f);
+            DMDoll.Local.Down();
             yield return WaitFor(() => !InState(DMRoundState.Playing), 10f);
-            Check(InState(DMRoundState.Failed), "time_out_fails", $"state {State.RoundState}");
+            Check(InState(DMRoundState.Failed), "everyone_caught_fails", $"state {State.RoundState}");
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture(shotName);
         }

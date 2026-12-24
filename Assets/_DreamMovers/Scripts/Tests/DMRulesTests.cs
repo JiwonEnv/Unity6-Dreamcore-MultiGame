@@ -204,102 +204,9 @@ namespace DreamMovers.Tests
         }
 
         [UnityTest, Timeout(120000)]
-        public IEnumerator DreamStirsOnceAtEachThreshold()
+        public IEnumerator PausingAloneStopsTheGame()
         {
             yield return StartDream();
-            DMDreamStir stir = DMDreamStir.Instance;
-            TurnStirringOn();
-            DMValuable globe = Antique(v => v.DisplayName == "별자리 지구본");
-            // It rolls a random way: not into the delivery spot next to it, where it would be banked and gone.
-            DMExtractionZone.Instance.enabled = false;
-            Place(globe, InHall(0f, globe.Size.y * 0.5f + 0.01f, 1f));
-            yield return new WaitForSeconds(1f);
-            Assert.AreEqual(0, stir.StirCount);
-            Vector3 rest = globe.transform.position;
-            float fastest = 0f;
-            float leaned = 0f;
-            State.DebugLimitTime(State.Settings.roundSeconds * 0.49f);
-            yield return Until(() => stir.IsStirring, 2f, "stirs at 50%");
-            bool tilted = false;
-            while (stir.IsStirring)
-            {
-                yield return new WaitForFixedUpdate();
-                float angle = Vector3.Angle(Physics.gravity, Vector3.down);
-                Assert.LessOrEqual(angle, stir.Settings.tiltDegrees + 0.1f);
-                tilted |= angle > stir.Settings.tiltDegrees * 0.5f;
-                fastest = Mathf.Max(fastest, globe.Body.linearVelocity.magnitude);
-                leaned = Mathf.Max(leaned, CameraLean());
-            }
-            yield return new WaitForFixedUpdate();
-            yield return new WaitForFixedUpdate();
-            Assert.IsTrue(tilted, "gravity tilted");
-            Assert.Greater(leaned, 1f, "and the picture with it");
-            Assert.LessOrEqual(leaned, stir.Settings.tiltDegrees * stir.Settings.cameraTiltShare + 0.1f, "without shaking");
-            Assert.AreEqual(0f, DMViewCamera.Instance.Shake.Trauma, "no shake at all");
-            Assert.Less(Vector3.Angle(Physics.gravity, Vector3.down), 0.01f, "and is level again");
-            float rolled = Vector3.Distance(rest, globe.transform.position);
-            Debug.Log($"[DMTest] stir rolled the globe {rolled:0.00} m, fastest {fastest:0.00} m/s, cracks {globe.Cracks}");
-            Assert.Greater(rolled, 0.2f, "round things roll");
-            yield return new WaitForSeconds(0.5f);
-            Assert.AreEqual(1, stir.StirCount, "once");
-
-            // With the lean turned off the picture stays level while things still roll.
-            DMSettings.Current.reduceShake = true;
-            State.DebugLimitTime(State.Settings.roundSeconds * 0.24f);
-            yield return Until(() => stir.IsStirring, 2f, "stirs at 25%");
-            tilted = false;
-            leaned = 0f;
-            while (stir.IsStirring)
-            {
-                yield return new WaitForFixedUpdate();
-                tilted |= Vector3.Angle(Physics.gravity, Vector3.down) > stir.Settings.tiltDegrees * 0.5f;
-                leaned = Mathf.Max(leaned, CameraLean());
-            }
-            Assert.AreEqual(2, stir.StirCount, "once more at 25%");
-            Assert.IsTrue(tilted, "gravity still tilts");
-            Assert.Less(leaned, 0.05f, "the picture stands still");
-        }
-
-        /// <summary>The game ships with it off (<see cref="TheDreamNeverStirsAsShipped"/>); a copy, so the asset stays as it is.</summary>
-        static void TurnStirringOn()
-        {
-            DMStirSettings on = Object.Instantiate(DMDreamStir.Instance.Settings);
-            on.stirs = true;
-            typeof(DMDreamStir).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(DMDreamStir.Instance, on);
-        }
-
-        /// <summary>As the game is set: even with a time limit nothing tilts, rolls or fades, and the settings do not offer to turn it off.</summary>
-        [UnityTest, Timeout(120000)]
-        public IEnumerator TheDreamNeverStirsAsShipped()
-        {
-            yield return StartDream();
-            State.DebugLimitTime(State.Settings.roundSeconds * 0.2f);
-            yield return new WaitForSeconds(0.5f);
-            DMDreamStir.Instance.ServerStir();
-            for (int i = 0; i < 30; i++)
-            {
-                yield return new WaitForFixedUpdate();
-                Assert.Less(Vector3.Angle(Physics.gravity, Vector3.down), 0.001f);
-            }
-            Assert.IsFalse(DMDreamStir.Instance.IsStirring);
-            Assert.AreEqual(0, DMDreamStir.Instance.StirCount);
-            Assert.Less(CameraLean(), 0.05f);
-            DMHud.Instance.SnapCollapse();
-            Assert.AreEqual(0f, DMHud.Instance.Collapse, 0.001f, "every color stays");
-            DMOutGameUI.Instance.Show(DMOutGameScreen.Settings);
-            yield return null;
-            VisualElement stir = DMOutGameUI.Instance.GetComponent<UIDocument>().rootVisualElement.Q("stir-settings");
-            Assert.AreEqual(DisplayStyle.None, stir.style.display.value);
-        }
-
-        /// <summary>How far the picture is turned away from where the player looks, in degrees.</summary>
-        static float CameraLean() => Quaternion.Angle(DMViewCamera.Instance.transform.rotation, Doll.ViewRotation);
-
-        [UnityTest, Timeout(120000)]
-        public IEnumerator PausingAloneStopsTheClock()
-        {
-            yield return StartDream();
-            State.DebugLimitTime(300f);
             // The pause rule asks whether this is a solo room; the direct start of this scene is not marked as one.
             PropertyInfo solo = typeof(DMSession).GetProperty(nameof(DMSession.IsSolo));
             bool was = DMSession.IsSolo;
@@ -310,16 +217,13 @@ namespace DreamMovers.Tests
                 yield return null;
                 yield return null;
                 Assert.AreEqual(0f, Time.timeScale, "stopped");
-                float remaining = State.RemainingSeconds;
+                float stood = Time.time;
                 yield return new WaitForSecondsRealtime(1.5f);
-                Assert.AreEqual(remaining, State.RemainingSeconds, 0.001f, "the clock stands");
+                Assert.AreEqual(stood, Time.time, 0.001f, "nothing moves on");
                 DMOutGameUI.Instance.Show(DMOutGameScreen.None);
                 yield return null;
                 yield return null;
                 Assert.AreEqual(1f, Time.timeScale, "runs again");
-                Assert.AreEqual(remaining, State.RemainingSeconds, 0.2f, "from where it stood");
-                yield return new WaitForSeconds(1f);
-                Assert.AreEqual(remaining - 1f, State.RemainingSeconds, 0.35f, "and counts down again");
 
                 solo.SetValue(null, false);
                 DMOutGameUI.Instance.OpenPause();
@@ -352,42 +256,6 @@ namespace DreamMovers.Tests
             Doll.OwnerTeleport(DMEscapePoint.Instance.transform.position + Vector3.down * 0.95f, 0f);
             yield return Until(() => State.RoundState != DMRoundState.Playing, 3f, "the round ends");
             Assert.AreEqual(DMRoundState.Success, State.RoundState);
-        }
-
-        /// <summary>As the game is set: no clock on the screen, no stirring, and nothing but the players ends the dream.</summary>
-        [UnityTest, Timeout(120000)]
-        public IEnumerator TheDreamHasNoTimeLimit()
-        {
-            yield return StartDream();
-            VisualElement hud = Object.FindAnyObjectByType<DMHudView>().Root;
-            yield return new WaitForSeconds(2f);
-            Assert.IsFalse(State.LimitsTime);
-            Assert.IsFalse(State.HasTimeLimit);
-            Assert.AreEqual(1f, State.Stability);
-            Assert.AreEqual(DMRoundState.Playing, State.RoundState);
-            Assert.AreEqual(0, DMDreamStir.Instance.StirCount);
-            Assert.AreEqual(DisplayStyle.None, hud.Q("stability-text").resolvedStyle.display, "no clock");
-            Assert.AreEqual(DisplayStyle.None, hud.Q("stability-fill").parent.resolvedStyle.display, "and no bar");
-
-            // Turned on again, everything about it is there.
-            State.DebugLimitTime(50f);
-            yield return null;
-            yield return null;
-            Assert.AreEqual(DisplayStyle.Flex, hud.Q("stability-text").resolvedStyle.display);
-            StringAssert.Contains("깨기까지 0:5", hud.Q<Label>("stability-text").text);
-            Assert.IsTrue(hud.Q("round").ClassListContains("round--hurry"), "red in the last minute");
-        }
-
-        [UnityTest, Timeout(120000)]
-        public IEnumerator LeavingTooLateStillFails()
-        {
-            yield return StartDream();
-            Doll.OwnerTeleport(InHall(0f, 0.05f, 3f), 0f);
-            yield return FinishTask();
-            yield return Until(() => State.EscapeOpen, 2f, "the way out opens");
-            State.DebugLimitTime(0.5f);
-            yield return Until(() => State.RoundState != DMRoundState.Playing, 5f, "the round ends");
-            Assert.AreEqual(DMRoundState.Failed, State.RoundState, "nobody was out in time");
         }
 
         /// <summary>A new player reads on the screen what to do and what just happened: grab, let go, delivered, cracked, broken, caught.</summary>
@@ -441,29 +309,6 @@ namespace DreamMovers.Tests
         }
 
         static List<string> News(VisualElement hud) => hud.Q("news").Query<Label>().ToList().Select(line => line.text).ToList();
-
-        /// <summary>The delivery that finishes the task also uses up the last of the stability: with everyone at the way out, that is a win.</summary>
-        [UnityTest, Timeout(120000)]
-        public IEnumerator LastDeliveryAsTimeRunsOutWins()
-        {
-            yield return StartDream();
-            Doll.OwnerTeleport(DMEscapePoint.Instance.transform.position + Vector3.down * 0.95f, 0f);
-            yield return new WaitForSeconds(0.3f);
-            CleanEverything();
-            // No time left in the very frame the last thing on the list lands.
-            void OnBanked(DMValuable item)
-            {
-                if (DMValuable.All.Count(v => v.IsSturdy && !v.IsExtracted) == 0)
-                {
-                    State.DebugLimitTime(0f);
-                }
-            }
-            State.Banked += OnBanked;
-            yield return FinishTask();
-            State.Banked -= OnBanked;
-            yield return Until(() => State.RoundState != DMRoundState.Playing, 3f, "the round ends");
-            Assert.AreEqual(DMRoundState.Success, State.RoundState);
-        }
 
         /// <summary>What the dream asks for cannot be lost: it does not crack, and falling out of the map brings it back. Everything else breaks as ever.</summary>
         [UnityTest, Timeout(120000)]

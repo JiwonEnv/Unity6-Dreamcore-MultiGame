@@ -46,7 +46,6 @@ namespace DreamMovers
         Toggle invertY;
         DropdownField voiceMode;
         SliderInt micVolume;
-        Toggle reduceShake;
         Toggle showRoomBar;
         Slider collapseIntensity;
         Toggle subtitles;
@@ -97,7 +96,6 @@ namespace DreamMovers
             voiceMode = Bind<DropdownField, string>("voice-mode", _ => { Settings.voiceMode = (DMVoiceMode)Mathf.Max(0, voiceMode.index); Changed(); });
             micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
 
-            reduceShake = Bind<Toggle, bool>("reduce-shake", v => { Settings.reduceShake = v; Changed(); });
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
             subtitles = Bind<Toggle, bool>("subtitles", v => { Settings.subtitles = v; Changed(); });
 
@@ -109,16 +107,6 @@ namespace DreamMovers
                 defaults.clicked += ResetAll;
             }
             ShowTab(TabNames[0]);
-        }
-
-        /// <summary>What only matters while the dream stirs is not offered when it does not.</summary>
-        public void ShowStirSettings(bool show)
-        {
-            VisualElement stir = root.Q("stir-settings");
-            if (stir != null)
-            {
-                stir.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-            }
         }
 
         TField Bind<TField, TValue>(string name, Action<TValue> onChange) where TField : BaseField<TValue>
@@ -197,7 +185,6 @@ namespace DreamMovers
             micVolume?.SetValueWithoutNotify(Mathf.RoundToInt(settings.micVolume * 100f));
 
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
-            reduceShake?.SetValueWithoutNotify(settings.reduceShake);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
             subtitles?.SetValueWithoutNotify(settings.subtitles);
 

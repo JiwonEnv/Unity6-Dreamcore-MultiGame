@@ -558,13 +558,11 @@ namespace DreamMovers.Tests
             workshop.DebugCommit();
             yield return Use(DMStationKind.QuestBoard);
             Assert.IsTrue(screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("나르기: ")) && screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("청소: ")), "the board lists the tasks");
-            Assert.IsFalse(screens.Panel.Cards[0].Notes.Any(n => n.Contains("깨기까지")), "and no time");
             screens.Panel.Page.Press(0);
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the quest's dream starts");
             DMQuestData stained = workshop.Rules.questBoard.Find("DMQuest_StainedManor");
             Assert.AreSame(stained, workshop.ActiveQuest);
             Assert.AreEqual(535117761, DMGameState.Instance.LevelSeed);
-            Assert.IsFalse(DMGameState.Instance.HasTimeLimit, "it lasts as long as they need");
             // The same list the board showed.
             List<DMDreamTask> promised = stained.DrawTasks(535117761);
             Assert.AreEqual(promised.Count, DMGameState.Instance.Objectives.Count);
@@ -592,7 +590,7 @@ namespace DreamMovers.Tests
             yield return Until(() => DMGameState.Instance.CollectedValue > 0, 5f, "it is banked");
             workshop.DebugBook.Save.money = 5000;
             int before = 5000;
-            DMGameState.Instance.DebugLimitTime(0f);
+            DMDoll.Local.Down();
             yield return Until(() => workshop.LastRound.IsSet, 5f, "the round is settled");
             Assert.IsFalse(workshop.LastRound.Success);
             Assert.AreEqual(1, workshop.LastRound.LootCount);
@@ -617,7 +615,7 @@ namespace DreamMovers.Tests
             yield return null;
             Assert.IsTrue(workshop.Depart(0));
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the next dream starts");
-            DMGameState.Instance.DebugLimitTime(0f);
+            DMDoll.Local.Down();
             yield return Until(() => workshop.LastRound.IsSet, 5f, "settled again");
             Assert.AreEqual(DMGameOverReason.RepairFee, workshop.LastRound.GameOver);
             Assert.IsFalse(loadouts.Carries(0, oldNeedle), "worn out");

@@ -26,7 +26,6 @@ namespace DreamMovers.Editor
             Shards();
             Rotate();
             Round();
-            Stir();
             Escape();
             Appraisal();
             Voice();
@@ -52,8 +51,7 @@ namespace DreamMovers.Editor
         public static DMRotatePreset Rotate() => Get<DMRotatePreset>(Presets + "/DMRotate_Default.asset");
         public static DMRoundSettings Round() => Get<DMRoundSettings>(Rules + "/DMRoundSettings_Default.asset");
         /// <summary>The cleaning test scenes: ten minutes.</summary>
-        public static DMRoundSettings CleaningTestRound() => Get<DMRoundSettings>(Folder + "/Cleaning/DMRoundSettings_CleaningTest.asset", r => r.roundSeconds = 600f);
-        public static DMStirSettings Stir() => Get<DMStirSettings>(Rules + "/DMStirSettings_Default.asset");
+        public static DMRoundSettings CleaningTestRound() => Get<DMRoundSettings>(Folder + "/Cleaning/DMRoundSettings_CleaningTest.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
@@ -322,7 +320,7 @@ namespace DreamMovers.Editor
                 }
             }
             sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicDream;
-            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Banked || cue >= DMSoundCue.DreamStirs && cue <= DMSoundCue.Repair;
+            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Banked || cue >= DMSoundCue.EscapeOpens && cue <= DMSoundCue.Repair;
             if (sound.flat)
             {
                 sound.pitch = Vector2.one;
@@ -497,30 +495,29 @@ namespace DreamMovers.Editor
             var players = Get<DMPlayerCountCondition>(WorkshopData + "/DMCondition_Players2.asset", c => Set(c, ("atLeast", 2)));
             var quests = new List<Object>
             {
-                Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 780f, 500, 10,
+                Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 500, 10,
                     new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65), Mix(2, 2, 2, 2, 0)),
-                Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 780f, 900, 12,
+                Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 900, 12,
                     new Vector2Int(1, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(75, 95), Mix(2, 3, 2, 3, 1, always: "clean")),
-                Quest("ShallowSleep", "얕은 잠 저택", "얕은 잠 속의 저택. 몬스터를 물리쳐야 돌아올 수 있다.", 3, 480f, 1500, 15,
+                Quest("ShallowSleep", "얕은 잠 저택", "얕은 잠 속의 저택. 몬스터를 물리쳐야 돌아올 수 있다.", 3, 1500, 15,
                     new Vector2Int(2, 2), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(40, 55), Mix(2, 3, 1, 1, 3, always: "defeat"), reputation),
-                Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 720f, 1800, 15,
+                Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 1800, 15,
                     new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(20f, 40f), new Vector2Int(40, 55), Mix(2, 3, 3, 1, 1, always: "carry"), players),
-                Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 720f, 2500, 20,
+                Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 2500, 20,
                     new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), Mix(2, 4, 2, 1, 2, 1, 2), facility),
-                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 할 일이 많고 위험하다.", 5, 600f, 4000, 30,
+                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 할 일이 많고 위험하다.", 5, 4000, 30,
                     new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), Mix(3, 4, 2, 2, 2, 2, 2), facility2, reputation),
             };
             Set(board, ("quests", quests));
         });
 
-        static DMQuestData Quest(string file, string name, string description, int difficulty, float seconds, int reward, int reputation,
+        static DMQuestData Quest(string file, string name, string description, int difficulty, int reward, int reputation,
             Vector2Int carryKinds, Vector2Int carryPieces, float perExtraPlayer, Vector2 carryKg, Vector2Int cleanPercent, TaskMix mix, params DMQuestCondition[] conditions) =>
             Get<DMQuestData>($"{WorkshopData}/DMQuest_{file}.asset", quest =>
         {
             quest.displayName = name;
             quest.description = description;
             quest.difficulty = difficulty;
-            quest.roundSeconds = seconds;
             quest.reward = reward;
             quest.reputationOnSuccess = reputation;
             quest.valuables = ChapterOne();

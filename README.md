@@ -14,7 +14,7 @@ Unity 6 멀티플레이 드림코어 게임 · Tripo로 만든 에셋에 오일 
 |---|---|
 | 셰이더 하나로 서로 다른 AI 생성 에셋을 **하나의 화풍**으로 묶을 수 있을까? | Tripo 원본 → 셰이더 적용 결과를 같은 각도로 비교 |
 | 텍스처 이음새와 지저분한 디테일을 **종이 질감과 그레인**이 얼마나 가려줄까? | 이음새가 보이는 에셋을 골라 셰이더 파라미터별로 비교 |
-| 게임 상태(꿈 안정도)를 **화풍 변화**로 보여줄 수 있을까? | 꿈이 깨질수록 색이 빠지고 연필 스케치만 남는 연출 |
+| 게임 상태(꿈을 잃었을 때)를 **화풍 변화**로 보여줄 수 있을까? | 실패하면 색이 빠지고 연필 스케치만 남는 연출 |
 
 ## 오일 파스텔 포스트 프로세스
 
@@ -79,7 +79,7 @@ UE5 버전은 전체 화면 포스트 프로세스 머티리얼 하나에 다섯
   - 한 PC에서 둘이 해 보기: 메뉴 **Dream Movers > Build Windows Player**로 `Builds/Windows/DreamMovers.exe`를 만들고 하나는 `DreamMovers.exe -dmhost`, 하나는 `DreamMovers.exe -dmclient=127.0.0.1 -dmprofile=2`로 실행 (IP 접속은 개발용이라 메뉴에는 없음, `-dmprofile`은 닉네임이 겹치지 않게)
 - 씬 다시 만들기: 메뉴 **Dream Movers > Build All Scenes** (메인 메뉴 + 대기실 + 생성 맵, 게임 프리팹도 같이 다시 만듦. 따로: **Build Main Menu Scene**, **Build Waiting Room Scene**, **Build ProcGen Scene**, **Build Gameplay Prefabs**). 방 씬마다 네트워크 오브젝트가 꺼진 채 들어 있고(`DMNetworkBootstrap`), 그 씬에서 방을 열 때만 켜집니다
 - 폴더 구조 만들기·정리: 메뉴 **Dream Movers > Create Folder Structure** (몇 번 실행해도 안전)
-- 테스트: Test Runner의 PlayMode에서 `DMGameplayTests`(호스트로 한 라운드: 준비·내용물·서랍장·잡힘 판정·웅크리기·잡기·운반·안정도·붕괴값·판이 끝나면 대기실로 돌아가 다음 꿈 시작), `DMOutGameTests`(설정 저장·불러오기, 키 바꾸기 저장, 참가 허용 규칙, 메뉴 → 혼자 하기(이 PC에서만 받음) → 대기실 → 옷장에서 탈의실로 가서 옷·이름 바꾸기 → 공방 → 꿈 → 일시정지 → 나가기 → 메뉴, 없는 주소 참가 시 알림과 함께 메뉴로), `DMMonsterTests`(책상 밑 가려짐, 시야 원뿔, 발견 시간, 종 → 말 돌진, 말의 작은 소리·큰 소리·돌진 예고·벽 감쇠, 집사 여러 곳 수색·숨는 걸 본 서랍장 열기, 잡기 전 손 뻗기와 그 사이 도망)와 `PLGSelfTest`
+- 테스트: Test Runner의 PlayMode에서 `DMGameplayTests`(호스트로 한 라운드: 준비·내용물·서랍장·잡힘 판정·웅크리기·잡기·운반·판이 끝나면 대기실로 돌아가 다음 꿈 시작), `DMOutGameTests`(설정 저장·불러오기, 키 바꾸기 저장, 참가 허용 규칙, 메뉴 → 혼자 하기(이 PC에서만 받음) → 대기실 → 옷장에서 탈의실로 가서 옷·이름 바꾸기 → 공방 → 꿈 → 일시정지 → 나가기 → 메뉴, 없는 주소 참가 시 알림과 함께 메뉴로), `DMMonsterTests`(책상 밑 가려짐, 시야 원뿔, 발견 시간, 종 → 말 돌진, 말의 작은 소리·큰 소리·돌진 예고·벽 감쇠, 집사 여러 곳 수색·숨는 걸 본 서랍장 열기, 잡기 전 손 뻗기와 그 사이 도망)와 `PLGSelfTest`
 - 두 프로세스 네트워크 점검: 빌드 후 `DreamMovers.exe -batchmode -nographics -dmhost -dmnettest -plgseed=535117761 -dmprofile=host`와 `DreamMovers.exe -batchmode -nographics -dmclient=127.0.0.1 -dmnettest -dmprofile=client`를 함께 실행. 둘이 같은 옷으로 대기실에 들어오는지, 참가자가 바꾼 옷과 이름이 방장에게 보이는지, 공방을 거쳐 방장이 꿈을 시작하고, 둘이 같은 맵을 만드는지, 혼자 못 드는 25kg 골동품을 둘이 같이 드는지, 둘 다 공방으로 돌아오는지, 나갔다 온 참가자의 옷이 그대로인지, 끝에 방장이 방을 닫으면 참가자가 "방장이 방을 닫았습니다"를 받는지 `[DMNetTest]` 줄로 확인
 - 네 명 점검: `DreamMovers.exe -batchmode -nographics -dmhost -dmcrew=4 -plgseed=535117761` 하나와 `DreamMovers.exe -batchmode -nographics -dmclient=127.0.0.1 -dmcrew=4` 셋을 함께 실행. 넷이 대기실·공방·꿈까지 가고, 몬스터가 깨어 있는 채로 40초 돌아다니고, 한 명이 잡혔다 돌아오고, 한 명이 골동품을 든 채 나가고, 남은 셋이 목표를 채워 같이 나온 뒤 공방으로 돌아와요. `[DMCrew] ALL PASSED`가 네 로그에 모두 나오면 통과. `frames:` 줄이 한 장면에 걸린 시간이에요(방장을 `-batchmode -nographics` 없이 창으로 띄우면 화면 그리는 시간까지)
 - Steam 접속 점검 (Steam 실행·로그인 필요, 지금은 Valve 테스트 앱 480): 게임을 켜면 Steam에 연결됩니다(배치모드는 `-dmsteam`을 줄 때만). PC 두 대에서 하나는 `DreamMovers.exe -dmsteam -dmhost`, 로그의 `hosting over Steam as <Steam ID>`를 보고 다른 PC에서 `DreamMovers.exe -dmsteam -dmclient=<Steam ID>`. `-dmsteam -dmhost`도 Steam 로비를 만들어 로그에 `Steam lobby <ID> ready`가 나옵니다. 다른 PC에서 `DreamMovers.exe +connect_lobby <로비 ID>`로 실행하면 Steam 초대를 수락한 것과 같은 경로로 들어갑니다. 같은 Steam 계정끼리는 접속할 수 없습니다. 테스트 앱 480이라 Steam 화면의 초대는 정식 App ID를 받기 전까지 "Spacewar"로 표시되고, 게임이 꺼진 상태에서 수락하면 우리 게임이 아니라 Spacewar가 켜집니다

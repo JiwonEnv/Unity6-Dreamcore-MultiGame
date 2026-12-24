@@ -105,25 +105,6 @@ namespace DreamMovers.Tests
         }
 
         [Test]
-        public void TheShakeSettingKeepsThePictureStill()
-        {
-            float Farthest(bool off)
-            {
-                var shake = new DMCameraShake();
-                shake.Add(1f, new DMShakeSettings());
-                float farthest = 0f;
-                for (int i = 0; i < 60; i++)
-                {
-                    shake.Step(1f / 60f, off, out Vector3 moved, out Quaternion turn);
-                    farthest = Mathf.Max(farthest, Quaternion.Angle(Quaternion.identity, turn), moved.magnitude);
-                }
-                return farthest;
-            }
-            Assert.Greater(Farthest(false), 0.1f, "it shakes");
-            Assert.AreEqual(0f, Farthest(true), "and not at all, once the player asks");
-        }
-
-        [Test]
         public void StepsComeFromWalking()
         {
             var stride = new DMStride(1f);

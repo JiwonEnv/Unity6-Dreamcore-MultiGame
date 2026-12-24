@@ -17,11 +17,10 @@
 | `DMRotatable` | 잡은 채 R을 누르고 마우스로 돌릴 수 있다 | `DMValuable` | `DMRotatePreset` |
 | `DMPriceTag` | 위에 가격이 뜬다 (없으면 이름만) | `DMValuable` | 모양은 `Art/UI/Hud` |
 | `DMDeliverable` | 탈출 지점에 놓으면 납품된다 | `DMValuable` | 없음 |
-| `DMStirReaction` | 꿈이 뒤척일 때 굴러간다 (지금은 꺼 둠) | Rigidbody | 뒤척임 전체는 `DMStirSettings` |
 
 - 부품을 **빼거나 체크를 끄면** 그 기능만 사라져요. 예: `DMDeliverable`을 빼면 납품할 수 없는 물건이 돼요.
 - `DMBreakable`, `DMBumpNoise`, `DMShardBurst`는 `DMValuable` 없이도 써요. 예: 부딪히면 깨지는 창문.
-- 솜뭉치는 `DMDeliverable` + `DMStirReaction`만, 대걸레는 부품이 없어요.
+- 솜뭉치는 `DMDeliverable`만, 대걸레는 부품이 없어요.
 
 ## 새 골동품 넣기
 
@@ -39,8 +38,7 @@
 
 | 에셋 | 바꿀 수 있는 것 |
 |---|---|
-| `DMRoundSettings_Default` | 꿈이 깨기까지의 시간(의뢰로 들어온 꿈은 의뢰 에셋의 시간), 납품할 때 줄어드는 시간, 시간이 붉어지는 때, 한 꿈에서 함께 쓰는 새총 단추 개수(의뢰에 따로 적을 수 있다), 결과 화면 시간 |
-| `DMStirSettings_Default` | 뒤척일지(`stirs`)와 색이 바랠지(`fadesColor`): 지금은 둘 다 끔. 켰을 때 뒤척이는 안정도(50%·25%), 시간, 기울기, 화면 흔들림, 화면에 뜨는 말 |
+| `DMRoundSettings_Default` | 한 꿈에서 함께 쓰는 새총 단추 개수(의뢰에 따로 적을 수 있다), 결과 화면 시간 |
 | `DMEscapeSettings_MusicBox` | 탈출 지점의 말("오르골로 모이세요"), 모델, 색, 뚜껑 |
 | `DMAppraisal_RemainingValue` | 상인이 값을 매기는 규칙 (다른 규칙 에셋으로 교체) |
 
@@ -106,7 +104,7 @@
 | | (납부를 켰을 때) 간격 / 첫 금액 / 오르는 폭 | 3판마다 / 3,000 / +1,500 |
 | `DMFacility_Workbench`, `DMFacility_Dispatch` | 수리 단계마다 값과 설명 | 작업장 1,500 · 4,000 / 출동 장치 2,000 · 5,000 |
 | `DMQuestBoard_Default` | 나올 수 있는 의뢰, 한 번에 거는 개수 | 6종, 2~3개 |
-| `DMQuest_…` | 의뢰 하나: 시간, 할 일 종류의 비중과 양, 몬스터, 보수, 평판, 조건 | 의뢰마다 다름 |
+| `DMQuest_…` | 의뢰 하나: 할 일 종류의 비중과 양, 몬스터, 보수, 평판, 조건 | 의뢰마다 다름 |
 | `DMCondition_…` | 조건 하나: 시설 단계, 평판, 인원 수 | 의뢰의 조건 목록에 끌어다 넣기 |
 
 | 부품 | 하는 일 |

@@ -16,7 +16,7 @@
     bottom: 0;
 }
 
-/* ---- 위쪽 가운데: 할 일, 안정도, 탈출 ---- */
+/* ---- 위쪽 가운데: 할 일, 탈출 ---- */
 
 .top {
     position: absolute;
@@ -61,26 +61,6 @@
 
 .task--done .bar-fill {
     background-color: var(--dm-good);
-}
-
-.stability-text {
-    font-size: var(--dm-size-body);
-    color: var(--dm-ink);
-    -unity-text-align: middle-center;
-    margin-top: 2px;
-}
-
-#stability-fill {
-    background-color: var(--dm-plum-soft);
-}
-
-.round--hurry .stability-text {
-    color: var(--dm-warn);
-    -unity-font-style: bold;
-}
-
-.round--hurry #stability-fill {
-    background-color: var(--dm-warn);
 }
 
 .broken-text {
@@ -248,23 +228,4 @@
     background-color: var(--dm-warn);
     border-radius: 6px;
     padding: 1px 10px;
-}
-
-/* ---- 꿈 뒤척임 ---- */
-
-.stir {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 26%;
-    align-items: center;
-}
-
-.stir-text {
-    font-size: var(--dm-size-huge);
-    color: var(--dm-label);
-    -unity-font-style: bold;
-    background-color: var(--dm-shade);
-    border-radius: 10px;
-    padding: 6px 30px;
 }

@@ -132,7 +132,6 @@ namespace DreamMovers.Editor
             root.AddComponent<NetworkObject>();
             root.AddComponent<DMGameState>();
             root.AddComponent<DMSoloPause>();
-            Reference(root.AddComponent<DMDreamStir>(), "settings", GameDataBuilder.Stir());
             Reference(root.AddComponent<DMRoundEffects>(), "shardMaterial", GameDataBuilder.ShardMaterial());
             return root;
         }
@@ -292,7 +291,6 @@ namespace DreamMovers.Editor
             ValuableParts.AddCarryBase(root);
             root.AddComponent<DMCottonBall>();
             root.AddComponent<DMDeliverable>();
-            root.AddComponent<DMStirReaction>();
             return root;
         }
 

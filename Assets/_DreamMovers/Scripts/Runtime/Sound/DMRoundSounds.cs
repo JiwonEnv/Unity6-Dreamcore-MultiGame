@@ -4,7 +4,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// Part, on the room's state: the moments of the round and the workshop that every machine sees for itself in the
-    /// synced numbers (banked, way out open, dream stirs, result, coins, repairs).
+    /// synced numbers (banked, way out open, result, coins, repairs).
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(DMGameState))]
@@ -14,7 +14,6 @@ namespace DreamMovers
         DMRoundState lastRound;
         int lastCollected;
         bool wasOpen;
-        bool wasStirring;
         int lastMoney;
         int lastLevels;
         bool wasTrading;
@@ -46,13 +45,6 @@ namespace DreamMovers
                 DMSounds.Play(DMSoundCue.EscapeOpens);
             }
             wasOpen = state.EscapeOpen;
-
-            bool stirring = DMDreamStir.Instance != null && DMDreamStir.Instance.IsStirring;
-            if (stirring && !wasStirring)
-            {
-                DMSounds.Play(DMSoundCue.DreamStirs);
-            }
-            wasStirring = stirring;
 
             WatchWorkshop();
         }

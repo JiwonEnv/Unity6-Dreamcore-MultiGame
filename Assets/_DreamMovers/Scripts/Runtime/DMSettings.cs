@@ -49,9 +49,7 @@ namespace DreamMovers
         public List<DMVoicePerson> voicePeople = new List<DMVoicePerson>();
 
         // Accessibility.
-        /// <summary>"화면 기울기 끄기": the picture never leans or shakes (the name stays, so saved settings keep working).</summary>
-        public bool reduceShake;
-        /// <summary>How far the picture may fade toward the sketch as the dream collapses (1 = as designed).</summary>
+        /// <summary>How far the picture may fade toward the sketch when the dream is lost (1 = all the way).</summary>
         public float collapseIntensity = 1f;
         public bool subtitles = true;
 

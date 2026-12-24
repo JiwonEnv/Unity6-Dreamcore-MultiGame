@@ -15,7 +15,6 @@ MonoBehaviour:
   displayName: "\uC595\uC740 \uC7A0 \uC800\uD0DD"
   description: "\uC595\uC740 \uC7A0 \uC18D\uC758 \uC800\uD0DD. \uBAAC\uC2A4\uD130\uB97C \uBB3C\uB9AC\uCCD0\uC57C \uB3CC\uC544\uC62C \uC218 \uC788\uB2E4."
   difficulty: 3
-  roundSeconds: 480
   objectives:
     kindCount: {x: 2, y: 3}
     carry:
