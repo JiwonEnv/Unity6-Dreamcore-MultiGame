@@ -59,5 +59,10 @@ namespace DreamMovers
         WeaponSwing = 70,
         WeaponShot = 71,
         WeaponHit = 72,
+
+        // Purifying
+        Lullaby = 80,
+        Purified = 81,
+        FearBurst = 82,
     }
 }

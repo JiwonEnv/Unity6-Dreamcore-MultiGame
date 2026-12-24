@@ -20,7 +20,7 @@
    - 할 일(`objectives`)은 종류마다 **비중**(`weight`)을 적어요. 0이면 안 나와요. `always`를 켜면 꼭 나와요. 몇 종류를 뽑을지는 `kindCount`(2~4)예요.
    - 운반은 가짓수 · 개수 · 무게 범위를, 청소는 지울 비율(%)을 적어요. 혼자 갈 수 있는 의뢰라면 무게를 20kg까지로 둬요.
    - 퇴치는 물리칠 몬스터 수를 적어요. 이 의뢰에 나오는 몬스터(`butler`, `bellHorse`)보다 많으면 점검이 알려 줘요.
-   - 정화는 아직 자리만 있어서 비중을 적어도 나오지 않아요.
+   - 정화는 겁먹은 물건의 수(`things`)를 적어요. 혼자 드는 물건(20kg까지) 가운데서 저절로 골라요.
    - `valuables`는 꼭 채워요. 할 일로 나를 물건도 여기서 뽑아요. 다른 골동품을 쓰려면 새 목록(Valuable Set)을 만들어 넣어요.
 3. `DMQuestBoard_Default`의 목록에 넣어요.
 
@@ -56,6 +56,16 @@
 **다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 밀어내려면 마지막 값에 방향과 거리(m)를 넣어요. 쓰는 방법이 새로운 무기는 `DMWeaponData`(숫자)와 `DMWeapon`(`OwnerPress`, `ServerStart`, `PoseInHand`)을 물려받아요. `DMMeleeWeapon`이 가장 짧아요. 맞혔을 때는 `Data.ServerStrike`를 불러요.
 
 확인: `DMDefeatTests`
+
+## 정화 도구
+
+1. `Data/Purify`의 `DMPurifier_LullabyBox`를 복제해요. 걸리는 시간(`seconds`), 닿는 거리(`reach`), 들리는 거리(`noiseRadius`), 소리, 모양을 바꿔요. 돌아가는 조각이 있으면 그 이름을 `turningPiece`에 적어요.
+2. `Gameplay/LullabyBox` 프리팹을 복제하고 `data`에 새 에셋을 넣어요. `Gameplay/NetworkPrefabs`에도 넣어요.
+3. 꿈 씬 `GameMode`의 `purifiers` 목록에 넣어요.
+
+겁이 되돌아가는 빠르기, 깨졌을 때 번지는 얼룩, 몬스터가 오는 거리, 다시 나타나는 시간은 `DMFear_Default`에 있어요. 다른 방법으로 달래려면(코드) 서버에서 `DMFear.ServerSoothe`에 그만큼(0~1)을 주면 돼요.
+
+확인: `DMPurifyTests`
 
 ## 도구에 화면 붙이기
 

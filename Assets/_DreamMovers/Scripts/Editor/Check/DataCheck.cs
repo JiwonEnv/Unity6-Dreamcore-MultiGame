@@ -29,6 +29,7 @@ namespace DreamMovers.Editor
             Monsters(report);
             Antiques(report);
             Quests(report);
+            HandTools(report);
             Weapons(report);
             Equipment(report);
             Sounds(report);
@@ -189,19 +190,33 @@ namespace DreamMovers.Editor
             }
         }
 
+        static void HandTools(ProjectCheckReport report)
+        {
+            foreach (DMHandToolData tool in All<DMHandToolData>())
+            {
+                Named(report, tool, tool.displayName);
+                if (string.IsNullOrWhiteSpace(tool.useLabel))
+                {
+                    report.Fail($"{tool.name}: 쓰는 단추 옆에 나올 말(useLabel)이 비어 있어요", tool);
+                }
+                if (tool.hud == null)
+                {
+                    report.Fail($"{tool.name}: 들고 있을 때 화면에 보일 것(hud)이 비어 있어요", tool);
+                }
+            }
+            foreach (DMFearSettings fear in All<DMFearSettings>())
+            {
+                if (fear.stains.x > fear.stains.y)
+                {
+                    report.Fail($"{fear.name}: 번지는 얼룩의 최소({fear.stains.x})가 최대({fear.stains.y})보다 많아요", fear);
+                }
+            }
+        }
+
         static void Weapons(ProjectCheckReport report)
         {
             foreach (DMWeaponData weapon in All<DMWeaponData>())
             {
-                Named(report, weapon, weapon.displayName);
-                if (string.IsNullOrWhiteSpace(weapon.useLabel))
-                {
-                    report.Fail($"{weapon.name}: 쓰는 단추 옆에 나올 말(useLabel)이 비어 있어요", weapon);
-                }
-                if (weapon.hud == null)
-                {
-                    report.Fail($"{weapon.name}: 들고 있을 때 화면에 보일 것(hud)이 비어 있어요", weapon);
-                }
                 if (weapon is DMRangedWeaponData ranged && ranged.showPath && ranged.pathMaterial == null)
                 {
                     report.Fail($"{weapon.name}: 날아갈 길을 보이는데 점선의 재질(pathMaterial)이 비어 있어요", weapon);

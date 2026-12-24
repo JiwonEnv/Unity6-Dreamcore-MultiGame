@@ -33,6 +33,8 @@ namespace DreamMovers
         [SerializeField] NetworkObject[] cleaningTools = new NetworkObject[0];
         [Tooltip("퇴치가 할 일에 있을 때 시작 지점 옆에 놓는 무기. 사람이 많으면 첫 번째를 하나 더 놓는다.")]
         [SerializeField] NetworkObject[] weapons = new NetworkObject[0];
+        [Tooltip("정화가 할 일일 때 시작 지점 옆에 놓이는 도구 (생성 맵). 세 명부터 첫째 것이 하나 더 놓인다.")]
+        [SerializeField] NetworkObject[] purifiers = new NetworkObject[0];
 
         [Header("Scene")]
         [Tooltip("Empty when the scene has no generated map (a hand-built level).")]
@@ -120,6 +122,7 @@ namespace DreamMovers
                 generator.Generated -= OnGenerated;
             }
             tasks?.Dispose();
+            filler?.Dispose();
             if (Instance == this)
             {
                 Instance = null;
@@ -193,10 +196,11 @@ namespace DreamMovers
             }
             // Antiques settle and the target is known while the navmesh builds; the timer and the monsters wait for it.
             DrawTasks(built.Seed);
+            filler?.Dispose();
             filler = new DMLevelFiller(built, quest, tasks, new DMLevelFiller.Prefabs
             {
                 Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab,
-                StainField = stainFieldPrefab, CleaningTools = cleaningTools, Weapons = weapons
+                StainField = stainFieldPrefab, CleaningTools = cleaningTools, Weapons = weapons, Purifiers = purifiers
             });
             filler.PlaceThings(quest != null ? quest.valuables : valuableSet);
             dolls.SpawnMissing();
@@ -412,7 +416,7 @@ namespace DreamMovers
                 }
                 // Measure right here: an antique banked this frame must count before anyone is found caught.
                 MeasureObjectives();
-                filler?.BringBackFallen();
+                filler?.BringBack();
                 if (IsRoundWon())
                 {
                     State.EndRound(DMRoundState.Success);

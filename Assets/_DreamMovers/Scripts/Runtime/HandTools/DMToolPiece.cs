@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>One simple shape of a weapon, until its real model is in. Z points where it strikes.</summary>
+    /// <summary>One simple shape of a tool, until its real model is in. Z points forward.</summary>
     [Serializable]
-    public struct DMWeaponPiece
+    public struct DMToolPiece
     {
         public string name;
         public DMShape shape;

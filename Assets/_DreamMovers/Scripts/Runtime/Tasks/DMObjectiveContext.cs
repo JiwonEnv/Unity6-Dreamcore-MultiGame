@@ -18,9 +18,12 @@ namespace DreamMovers
         public readonly int MonstersDefeated;
         /// <summary>How many that can be in this dream at most.</summary>
         public readonly int MonstersTotal;
+        /// <summary>Frightened antiques calmed so far, and how many were put into this dream.</summary>
+        public readonly int Purified;
+        public readonly int ScaredTotal;
 
         public DMObjectiveContext(int players, float liftKg, Func<DMValuableData, int> delivered, int stainsTotal, int stainsCleaned,
-            int monstersDefeated, int monstersTotal)
+            int monstersDefeated, int monstersTotal, int purified = 0, int scaredTotal = 0)
         {
             Players = Mathf.Max(1, players);
             LiftKg = liftKg;
@@ -29,6 +32,8 @@ namespace DreamMovers
             StainsCleaned = stainsCleaned;
             MonstersDefeated = monstersDefeated;
             MonstersTotal = monstersTotal;
+            Purified = purified;
+            ScaredTotal = scaredTotal;
         }
     }
 }

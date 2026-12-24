@@ -241,7 +241,7 @@ namespace DreamMovers
             }
             if (!settings.Fits(item))
             {
-                doll.ServerTellOwner("주머니에 넣기에는 너무 크다");
+                doll.ServerTellOwner(item.IsScared ? "겁먹은 물건은 주머니에 들어가지 않는다" : "주머니에 넣기에는 너무 크다");
                 return false;
             }
             int slot = FreeSlot();

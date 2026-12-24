@@ -63,6 +63,20 @@
     background-color: var(--dm-good);
 }
 
+/* 할 일이 네 줄부터는 작게: 여섯 줄이어도 조준점까지 내려오지 않는다 */
+.tasks--many .task {
+    margin-bottom: 4px;
+}
+
+.tasks--many .task-text {
+    font-size: var(--dm-size-body);
+}
+
+.tasks--many .bar {
+    height: 5px;
+    border-radius: 2px;
+}
+
 .broken-text {
     font-size: var(--dm-size-small);
     color: var(--dm-warn);

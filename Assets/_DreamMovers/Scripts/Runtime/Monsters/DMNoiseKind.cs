@@ -17,5 +17,6 @@ namespace DreamMovers
         Cart = 8,
         Decoy = 9,
         Weapon = 10,
+        Lullaby = 11,
     }
 }

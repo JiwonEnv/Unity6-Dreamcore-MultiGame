@@ -920,6 +920,8 @@ MonoBehaviour:
   weapons:
   - {fileID: 5157748698393114004, guid: bf0f97d356a33a147b075c2fe828a9f2, type: 3}
   - {fileID: 297601794042944940, guid: 2a31df62f8256a646ba4f23522fcb798, type: 3}
+  purifiers:
+  - {fileID: 3241517512640239999, guid: 75a88ed4f19f2be47acb5dbc43a91389, type: 3}
   generator: {fileID: 2066583108}
   playerStarts:
   - {fileID: 326298290}

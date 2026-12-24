@@ -21,6 +21,8 @@ GameObject:
   - component: {fileID: 8759360129355418225}
   - component: {fileID: 3642712666336554168}
   - component: {fileID: 4413095107137328074}
+  - component: {fileID: 6976623744252125779}
+  - component: {fileID: 8056873511921230445}
   m_Layer: 0
   m_Name: Valuable
   m_TagString: Untagged
@@ -273,3 +275,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69ea59f70c74eef45b81e1824b127145, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDeliverable
+--- !u!114 &6976623744252125779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ecd0d9927d7d24f8cd5b38888cd334, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMFear
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: f8047a7b0abfd8c4db28640c7ec425e1, type: 2}
+--- !u!114 &8056873511921230445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6302804540381458989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13a42db08b6627c46872dc8e34661642, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMFearLook

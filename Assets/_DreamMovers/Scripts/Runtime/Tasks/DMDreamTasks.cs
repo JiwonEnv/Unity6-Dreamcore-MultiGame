@@ -16,6 +16,10 @@ namespace DreamMovers
         readonly Dictionary<string, int> delivered = new Dictionary<string, int>();
 
         int defeated;
+        int purified;
+
+        /// <summary>How many frightened antiques the map was filled with.</summary>
+        public int ScaredTotal { get; set; }
 
         public IReadOnlyList<DMDreamTask> Lines { get; }
 
@@ -27,12 +31,14 @@ namespace DreamMovers
             Lines = lines;
             state.Banked += OnBanked;
             DMMonsterHealth.Defeated += OnDefeated;
+            DMFear.Calmed += OnCalmed;
         }
 
         public void Dispose()
         {
             state.Banked -= OnBanked;
             DMMonsterHealth.Defeated -= OnDefeated;
+            DMFear.Calmed -= OnCalmed;
         }
 
         public bool Has(DMObjectiveKind kind)
@@ -50,6 +56,8 @@ namespace DreamMovers
         void OnBanked(DMValuable item) => delivered[item.DisplayName] = Delivered(item.DisplayName) + 1;
 
         void OnDefeated(DMMonster monster) => defeated++;
+
+        void OnCalmed(DMFear fear) => purified++;
 
         /// <summary>Gone ones count too; as many as anyone likes when some come back.</summary>
         static int MonstersTotal()
@@ -78,7 +86,7 @@ namespace DreamMovers
         {
             DMStainField field = DMStainField.Instance;
             var context = new DMObjectiveContext(Mathf.Min(players, playersNow), liftKgEach * playersNow, Delivered,
-                field != null ? field.Count : 0, field != null ? field.CleanedCount : 0, defeated, MonstersTotal());
+                field != null ? field.Count : 0, field != null ? field.CleanedCount : 0, defeated, MonstersTotal(), purified, ScaredTotal);
             progress.Clear();
             foreach (DMDreamTask line in Lines)
             {
@@ -87,6 +95,17 @@ namespace DreamMovers
                     progress.Add(now);
                 }
             }
+        }
+
+        /// <summary>How many frightened antiques to put into the map.</summary>
+        public int ScaredPieces()
+        {
+            int count = 0;
+            foreach (DMDreamTask line in Lines)
+            {
+                count += line.Objective.Kind == DMObjectiveKind.Purify ? line.AmountFor(players) : 0;
+            }
+            return count;
         }
 
         /// <summary>The wanted antiques to place, one entry per piece.</summary>

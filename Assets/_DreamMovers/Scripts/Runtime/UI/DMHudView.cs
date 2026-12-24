@@ -132,6 +132,8 @@ namespace DreamMovers
                 tasks.Add(row);
                 taskList.Add(row);
             }
+            const int many = 4;
+            taskList.EnableInClassList("tasks--many", state.Objectives.Count >= many);
             for (int i = 0; i < tasks.Count; i++)
             {
                 bool used = i < state.Objectives.Count;
@@ -246,7 +248,7 @@ namespace DreamMovers
             bool wanted = DMGameState.Instance.Wants(item);
             var tool = item as IDMHandTool;
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, held && IsOverMusicBox(item)));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item)));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -254,14 +256,14 @@ namespace DreamMovers
             }
             shownCard = now;
             bool ball = item is DMCottonBall;
-            cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : wanted ? $"★ {item.DisplayName}  ·  이 꿈의 할 일" : item.DisplayName;
+            cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : wanted ? $"★ {item.Title}  ·  이 꿈의 할 일" : item.Title;
             bool priced = !ball && item.ShowsPrice;
             Show(cardValue, priced);
             Show(cardCracks, priced && item.MaxCracks > 0);
             if (priced)
             {
                 cardValue.text = item.CurrentValue.ToString("N0");
-                cardCracks.text = (item.IsSturdy ? "깨지지 않는다" : $"금 {item.Cracks}/{item.MaxCracks}") + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
+                cardCracks.text = (item.IsScared ? $"달램 {item.Fear.Calm * 100f:0}%  ·  " : "") + (item.IsSturdy ? "깨지지 않는다" : $"금 {item.Cracks}/{item.MaxCracks}") + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
                 cardCracks.EnableInClassList("card-cracks--hurt", item.Cracks > 0);
             }
             // Tell players up front that one of them cannot lift it alone.
@@ -275,9 +277,13 @@ namespace DreamMovers
             bool letGo = held && IsOverMusicBox(item);
             bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
             // With something in the hand the grab button is for that.
-            string keys = armed ? fits ? StoreText : null : tool != null ? $"{DMControls.KeyName(DMControls.Grab)}: 집기" : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
+            string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기" : fits ? StoreText : null : tool != null ? $"{DMControls.KeyName(DMControls.Grab)}: 집기" : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
                 : fits ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기  ·  {StoreText}"
                 : grabs < GrabsToLearn ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기" : null;
+            if (item.IsScared && !armed)
+            {
+                keys = "자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다" + (keys != null ? "\n" + keys : "");
+            }
             Show(cardKeys, keys != null);
             cardKeys.text = keys ?? "";
             cardKeys.EnableInClassList("card-keys--now", letGo);

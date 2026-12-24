@@ -152,6 +152,15 @@ namespace DreamMovers
             return index;
         }
 
+        /// <summary>Server: one more of any kind that turns up in this dream, here.</summary>
+        public int ServerAddRandom(Vector3 position, Vector3 normal)
+        {
+            int typeIndex = RandomType();
+            return typeIndex < 0 ? -1 : ServerAdd(position, normal, RandomDiameter(TypeAt(typeIndex)), typeIndex, DMStainOrigin.Spawned);
+        }
+
+        float RandomDiameter(DMStainType type) => Mathf.Max(0.01f, type.diameter + ((float)random.NextDouble() * 2f - 1f) * type.diameterVariation);
+
         public float ServerScrub(int index, float amount, DMCleaningToolKind tool)
         {
             if (!IsServer || !IsSpawned || index < 0 || index >= Count || amount <= 0f)
@@ -259,8 +268,7 @@ namespace DreamMovers
                         continue;
                     }
 
-                    float diameter = Mathf.Max(0.01f, type.diameter + ((float)random.NextDouble() * 2f - 1f) * type.diameterVariation);
-                    ServerAdd(hit.point, hit.normal, diameter, typeIndex, DMStainOrigin.Spawned);
+                    ServerAdd(hit.point, hit.normal, RandomDiameter(type), typeIndex, DMStainOrigin.Spawned);
                     break;
                 }
             }

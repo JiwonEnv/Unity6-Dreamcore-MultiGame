@@ -30,8 +30,10 @@ MonoBehaviour:
       always: 0
       percent: {x: 60, y: 75}
     purify:
-      weight: 0
+      weight: 2
       always: 0
+      things: {x: 1, y: 2}
+      thingsPerExtraPlayer: 0.34
     defeat:
       weight: 2
       always: 0

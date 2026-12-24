@@ -78,7 +78,7 @@ namespace DreamMovers
                 yield return LookAround();
                 // Known well enough for the quest with a monster to drive off.
                 DMWorkshop.Instance.DebugBook.Save.reputation = 20;
-                yield return EnterDream("DMQuest_ShallowSleep");
+                yield return EnterDream("DMQuest_ShallowSleep", DMObjectiveKind.Defeat, DMObjectiveKind.Purify, DMObjectiveKind.Carry);
             }
             if (failures == 0)
             {
@@ -321,10 +321,15 @@ namespace DreamMovers
         }
 
         /// <summary>Hangs this quest on the board first, so every run plays the same ones.</summary>
-        IEnumerator EnterDream(string quest)
+        /// <param name="kinds">A list with these tasks in it.</param>
+        IEnumerator EnterDream(string quest, params DMObjectiveKind[] kinds)
         {
             DMWorkshop workshop = DMWorkshop.Instance;
             workshop.DebugBook.Save.offers[0].quest = quest;
+            if (kinds.Length > 0)
+            {
+                workshop.DebugBook.Save.offers[0].seed = DMTaskSeed.With(workshop.Rules.questBoard.Quests.First(q => q.name == quest), kinds);
+            }
             workshop.DebugCommit();
             yield return null;
             Check(workshop.Depart(0), "depart_" + quest);
@@ -372,7 +377,7 @@ namespace DreamMovers
             yield return Capture("dream_start");
 
             // Break the cheapest light one from high up.
-            DMValuable fragile = DMValuable.All.Where(v => v.MassKg <= 1f && v.ShowsPrice && !v.IsSturdy).OrderBy(v => v.CurrentValue).First();
+            DMValuable fragile = DMValuable.All.Where(v => v.MassKg <= 1f && v.ShowsPrice && !v.IsSturdy && !v.IsScared).OrderBy(v => v.CurrentValue).First();
             yield return TakeInHall(fragile, 0.5f);
             Check(doll.Grab.HeldValuable == fragile, "grab");
             yield return Capture("held_antique");
@@ -405,11 +410,12 @@ namespace DreamMovers
                 stains.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
             }
             yield return DriveOff();
+            yield return Purify();
             // Deliver until the list is done; one antique at least, for the store.
             Transform start = DMGameMode.Instance.Generator.transform;
             for (int i = 0; i < 12 && (!State.EscapeOpen || State.CollectedValue == 0); i++)
             {
-                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted && !v.IsPocketed);
+                DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && v.CanExtract && !v.IsExtracted && !v.IsPocketed);
                 if (item == null && State.CollectedValue == 0)
                 {
                     item = DMValuable.All.Where(v => v.CanExtract && !v.IsPocketed && v.MassKg <= 5f).OrderByDescending(v => v.CurrentValue).First();
@@ -526,6 +532,48 @@ namespace DreamMovers
             yield return OtherScreens();
             yield return Tap(new DMDollInput { Drop = true });
             Check(doll.Grab.HeldValuable == null && doll.Pocket.Item(0) == null, "weapon_put_down");
+        }
+
+        /// <summary>The lullaby box taken and played with the button: at nothing, at the frightened antique, stopped too early, then to the end.</summary>
+        IEnumerator Purify()
+        {
+            DMDoll doll = DMDoll.Local;
+            Check(State.TryGetObjective(DMObjectiveKind.Purify, out DMObjectiveProgress line) && DMFear.Scared.Count == line.Target, "something_is_frightened", line.Label);
+            DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
+            yield return Tap(new DMDollInput { Pocket = 1 });
+            while (DMFear.Scared.Count > 0)
+            {
+                DMFear fear = DMFear.Scared[0];
+                yield return TakeInHall(fear.Item, 0.4f, false);
+                yield return Capture("frightened");
+                if (doll.Grab.HeldTool == null)
+                {
+                    box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
+                    yield return Tap(new DMDollInput { Interact = true });
+                    Check(ReferenceEquals(doll.Grab.HeldTool, box), "lullaby_box_in_hand", box.DisplayName);
+                }
+                doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+                yield return null;
+                doll.ScriptedInput = new DMDollInput();
+                yield return new WaitForSeconds(3f);
+                yield return Capture("soothing");
+                doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+                yield return null;
+                float reached = fear.Calm;
+                yield return new WaitForSeconds(fear.Settings.holdSeconds + 2f);
+                Check(fear.Calm < reached && fear.Calm > 0f, "calm_slips_away", $"{reached:P0} to {fear.Calm:P0}");
+                doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+                yield return null;
+                doll.ScriptedInput = new DMDollInput();
+                DMValuable item = fear.Item;
+                yield return WaitFor(() => !item.IsScared, 12f);
+                yield return Capture("purified");
+                Check(!item.IsScared && item.CanExtract, "purified", item.DisplayName);
+                doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+                yield return null;
+            }
+            Check(State.TryGetObjective(DMObjectiveKind.Purify, out line) && line.IsComplete, "purify_task_done", line.Label);
+            yield return Tap(new DMDollInput { Drop = true });
         }
 
         /// <summary>The same picture on a larger, a wide and a small screen.</summary>

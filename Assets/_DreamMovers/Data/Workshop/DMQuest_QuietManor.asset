@@ -32,6 +32,8 @@ MonoBehaviour:
     purify:
       weight: 0
       always: 0
+      things: {x: 1, y: 1}
+      thingsPerExtraPlayer: 0.34
     defeat:
       weight: 0
       always: 0

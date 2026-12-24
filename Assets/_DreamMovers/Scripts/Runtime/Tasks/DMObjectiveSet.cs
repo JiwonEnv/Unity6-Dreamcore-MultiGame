@@ -20,7 +20,7 @@ namespace DreamMovers
         [SerializeField] DMCarryObjective carry = new DMCarryObjective();
         [Tooltip("청소: 얼룩 지우기.")]
         [SerializeField] DMCleanObjective clean = new DMCleanObjective();
-        [Tooltip("정화: 방법을 정하는 중이라 아직 나오지 않는다.")]
+        [Tooltip("정화: 겁먹은 물건을 정화 도구로 달래기.")]
         [SerializeField] DMPurifyObjective purify = new DMPurifyObjective();
         [Tooltip("퇴치: 무기로 몬스터를 물리치기. 이 꿈에 나오는 몬스터보다 많이 시키지 않는다.")]
         [SerializeField] DMDefeatObjective defeat = new DMDefeatObjective();
