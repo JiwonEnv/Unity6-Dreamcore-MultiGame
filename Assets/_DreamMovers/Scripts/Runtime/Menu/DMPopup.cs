@@ -14,8 +14,12 @@ namespace DreamMovers
         Button cancel;
         Action onOk;
         Action onCancel;
+        bool onCancelShown;
 
         public bool IsOpen { get; private set; }
+        public VisualElement Root => root;
+        /// <summary>Where the arrow keys start: on the answer that changes nothing, if there is one.</summary>
+        public VisualElement FirstChoice => onCancelShown ? cancel : ok;
         public string Text => message != null ? message.text : string.Empty;
 
         public void Bind(VisualElement holder)
@@ -53,6 +57,7 @@ namespace DreamMovers
             {
                 cancel.text = cancelText;
             }
+            onCancelShown = cancel != null && cancelText != null;
             onOk = whenOk;
             onCancel = whenCancel;
             IsOpen = true;

@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -249,6 +250,65 @@ namespace DreamMovers.Tests
             while (!condition() && Time.realtimeSinceStartup < until)
             {
                 yield return null;
+            }
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator APadMovesThroughTheMenus()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            InputSettings.EditorInputBehaviorInPlayMode editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var pad = InputSystem.AddDevice<Gamepad>();
+            IEnumerator Press(GamepadButton button)
+            {
+                InputSystem.QueueStateEvent(pad, new GamepadState(button));
+                yield return null;
+                yield return null;
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                yield return null;
+                yield return null;
+            }
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+                yield return null;
+                DMOutGameUI ui = DMOutGameUI.Instance;
+                VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
+                VisualElement Focused() => root.focusController.focusedElement as VisualElement;
+                ui.Show(DMOutGameScreen.Menu);
+                yield return null;
+                Assert.IsNull(Focused(), "with the mouse nothing is chosen");
+                yield return Press(GamepadButton.DpadDown);
+                Assert.IsNotNull(Focused(), "the first press chooses a button");
+                // UI Toolkit moves on from here, but not in the editor without a window: DMPadCheck looks at that in the built game.
+
+                ui.ShowPopup("제목", "글", "예", null, "아니요");
+                yield return null;
+                yield return Press(GamepadButton.DpadDown);
+                Assert.AreEqual("popup-cancel", Focused()?.name, "a question starts on the answer that changes nothing");
+                yield return Press(GamepadButton.East);
+                Assert.IsFalse(ui.PopupOpen, "B goes back");
+                Assert.AreEqual(DMOutGameScreen.Menu, ui.Current);
+
+                ui.Show(DMOutGameScreen.Settings);
+                ui.SettingsView.Open();
+                yield return null;
+                string tab = ui.SettingsView.ShownTab;
+                yield return Press(GamepadButton.RightShoulder);
+                Assert.AreNotEqual(tab, ui.SettingsView.ShownTab, "the shoulder turns the page");
+                yield return Press(GamepadButton.East);
+                Assert.AreEqual(DMOutGameScreen.Menu, ui.Current);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+                InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
+                InputSystem.settings.backgroundBehavior = background;
+                LogAssert.ignoreFailingMessages = false;
             }
         }
 

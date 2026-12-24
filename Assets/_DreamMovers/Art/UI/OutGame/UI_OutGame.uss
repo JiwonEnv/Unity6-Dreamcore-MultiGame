@@ -125,6 +125,8 @@
 }
 
 .field:hover { background-color: var(--dm-row-on); }
+/* 화살표나 게임패드로 고른 줄 (DMOptionNote가 붙인다). */
+.field--chosen { background-color: var(--dm-row-on); border-left-width: 6px; border-left-color: var(--dm-accent); }
 
 .field > Label {
     flex-grow: 1;

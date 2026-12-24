@@ -53,6 +53,11 @@ namespace DreamMovers
                 ui.SettingsView.ShowTab(tab);
                 yield return Shot(ui, DMOutGameScreen.Settings, $"05_settings_{tab}");
             }
+            // Chosen with the arrow keys or a pad.
+            ui.SettingsView.ShowTab("audio");
+            VisualElement settings = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen");
+            settings.Query<Slider>().Where(slider => slider.canGrabFocus && slider.worldBound.width > 0f).First()?.Focus();
+            yield return Capture("05_settings_chosen");
             ui.SettingsView.Close();
             yield return Shot(ui, DMOutGameScreen.Credits, "06_credits");
             ui.Show(DMOutGameScreen.Menu);
@@ -61,6 +66,9 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(0.2f);
             yield return Capture("07_popup");
             ui.ClosePopup(false);
+            var pad = new DMPadCheck();
+            yield return pad.Run(ui);
+            problems += pad.Problems;
 
             // Alone by default. With -dmsteam a real room for friends is opened, seen by them on Steam (for the invite button).
             if (DMArgs.Has("dmsteam") && DMSteam.TryStart())

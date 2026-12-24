@@ -20,7 +20,12 @@ namespace DreamMovers
             root.Query(className: "field").ForEach(row =>
             {
                 row.RegisterCallback<PointerEnterEvent>(_ => Show(row));
-                row.RegisterCallback<FocusInEvent>(_ => Show(row));
+                row.RegisterCallback<FocusInEvent>(_ =>
+                {
+                    Show(row);
+                    row.AddToClassList("field--chosen");
+                });
+                row.RegisterCallback<FocusOutEvent>(_ => row.RemoveFromClassList("field--chosen"));
             });
         }
 

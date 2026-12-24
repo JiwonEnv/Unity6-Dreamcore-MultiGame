@@ -59,7 +59,8 @@ namespace DreamMovers
                     charging |= state == DMMonsterState.Charge && distance < jingleDistance;
                 }
             }
-            if (jingle > 0f)
+            // Under the result its own words stand there.
+            if (jingle > 0f && !DMResultView.IsShowing)
             {
                 Color color = charging ? DMHudPen.Warning : DMHudPen.Paper;
                 color.a = Mathf.Clamp01(0.25f + jingle);
