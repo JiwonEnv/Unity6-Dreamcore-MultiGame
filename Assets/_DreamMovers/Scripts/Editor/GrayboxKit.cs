@@ -26,7 +26,7 @@ namespace DreamMovers.Editor
         {
             assetFolder = folder;
             materials.Clear();
-            labelFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            labelFont = DMFontSet.Current.title;
         }
 
         // ---- Walls ----
@@ -155,7 +155,7 @@ namespace DreamMovers.Editor
             mesh.fontSize = 64;
             mesh.characterSize = size * 0.1f;
             mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.color = new Color(0.35f, 0.1f, 0.25f);
+            mesh.color = new Color(0.17f, 0.11f, 0.2f);
             label.GetComponent<MeshRenderer>().sharedMaterial = labelFont.material;
         }
 

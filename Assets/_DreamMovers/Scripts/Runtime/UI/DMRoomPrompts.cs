@@ -18,8 +18,8 @@ namespace DreamMovers
                 return;
             }
             float centerX = Screen.width * 0.5f;
-            pen.Text("대기실", new Vector2(centerX, DMHudPen.FromTop(40f)), DMHudPen.Paper, 26);
-            pen.Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, DMHudPen.FromTop(74f)), DMHudPen.Paper, 16);
+            pen.Text("대기실", new Vector2(centerX, DMHudPen.FromTop(58f)), DMHudPen.Paper, 34);
+            pen.Text($"방에 있는 사람 {state.Players.Count}명", new Vector2(centerX, DMHudPen.FromTop(104f)), DMHudPen.Paper, 24);
             if (topOnly)
             {
                 return;
@@ -32,7 +32,7 @@ namespace DreamMovers
             DMWorkshop workshop = DMWorkshop.Instance;
             if (workshop != null && workshop.Status.Started && workshop.Status.RoundsPlayed > 0)
             {
-                pen.Text($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}", new Vector2(centerX, DMHudPen.FromTop(102f)), DMHudPen.Paper, 16);
+                pen.Text($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}", new Vector2(centerX, DMHudPen.FromTop(144f)), DMHudPen.Paper, 24);
             }
             if (manager != null && manager.IsServer)
             {
@@ -48,7 +48,7 @@ namespace DreamMovers
                 }
                 if (DMSteamLobby.CanInvite)
                 {
-                    pen.Text("Esc 화면의 초대 대기를 눌러 친구를 부를 수 있습니다", new Vector2(centerX, DMHudPen.FromBottom(40f)), DMHudPen.Paper, 14);
+                    pen.Text("Esc 화면의 초대 대기를 눌러 친구를 부를 수 있습니다", new Vector2(centerX, DMHudPen.FromBottom(40f)), DMHudPen.Paper, 22);
                 }
             }
             else
@@ -61,14 +61,14 @@ namespace DreamMovers
                 key = DMHudPen.InteractKey;
                 prompt = "옷 갈아입기";
             }
-            var at = new Vector2(centerX, DMHudPen.Above(0.8f, 170f));
+            var at = new Vector2(centerX, DMHudPen.Above(0.8f, 210f));
             if (key != null)
             {
-                pen.Prompt(key, prompt, at, DMHudPen.Paper, 22);
+                pen.Prompt(key, prompt, at, DMHudPen.Paper, 30);
             }
             else
             {
-                pen.Text(prompt, at, DMHudPen.Paper, 20);
+                pen.Text(prompt, at, DMHudPen.Paper, 28);
             }
         }
 
@@ -80,7 +80,7 @@ namespace DreamMovers
                 return;
             }
             float centerX = Screen.width * 0.5f;
-            pen.Text("공방", new Vector2(centerX, DMHudPen.FromTop(40f)), DMHudPen.Paper, 26);
+            pen.Text("공방", new Vector2(centerX, DMHudPen.FromTop(58f)), DMHudPen.Paper, 34);
             if (topOnly)
             {
                 return;
@@ -91,7 +91,7 @@ namespace DreamMovers
                 : null;
             if (prompt != null)
             {
-                pen.Prompt(DMHudPen.InteractKey, prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 170f)), DMHudPen.Paper, 22);
+                pen.Prompt(DMHudPen.InteractKey, prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 210f)), DMHudPen.Paper, 30);
             }
         }
     }

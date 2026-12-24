@@ -697,9 +697,9 @@ MonoBehaviour:
   floor: {fileID: 1141989753}
   wall: {fileID: 2126789204}
   rug: {fileID: 1261809641}
-  floorColor: {r: 0.36, g: 0.25, b: 0.24, a: 1}
-  wallColor: {r: 0.33, g: 0.22, b: 0.32, a: 1}
-  rugColor: {r: 0.62, g: 0.3, b: 0.42, a: 1}
+  floorColor: {r: 0.3, g: 0.2, b: 0.42, a: 1}
+  wallColor: {r: 0.4, g: 0.28, b: 0.6, a: 1}
+  rugColor: {r: 1, g: 0.72, b: 0.24, a: 1}
 --- !u!4 &1680540490
 Transform:
   m_ObjectHideFlags: 0

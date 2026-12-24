@@ -57,6 +57,7 @@ namespace DreamMovers
             onCancel = whenCancel;
             IsOpen = true;
             DMScreenKit.SetVisible(root, true);
+            DMScreenKit.FadeIn(root);
         }
 
         public void Close(bool agreed)

@@ -116,6 +116,10 @@ namespace DreamMovers
                 wasEscapeOpen &= playing;
                 return;
             }
+            // The result is written across the middle: only the tasks stay beside it.
+            bool settled = DMResultView.IsShowing;
+            Show(tagLayer, !settled);
+            Show(cardAnchor, !settled);
             UpdateRound(state);
             UpdateEscape(state);
             UpdateTags();

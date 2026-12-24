@@ -54,11 +54,11 @@ namespace DreamMovers
             return Mathf.Max(1f, Mathf.Floor(Mathf.Min(text, room) * 10f + 0.01f) / 10f);
         }
 
-        /// <summary>For every screen, as soon as it has its elements: the Korean font and the size options.</summary>
+        /// <summary>For every screen, as soon as it has its elements: the font and the size options.</summary>
         public static VisualElement Attach(UIDocument document)
         {
             VisualElement root = document.rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+            root.style.unityFontDefinition = FontDefinition.FromFont(DMFontSet.Current.body);
             documents.RemoveAll(d => d == null);
             if (!documents.Contains(document))
             {
@@ -104,7 +104,7 @@ namespace DreamMovers
             {
                 // On the panel itself: drop-down lists open there, above every screen.
                 VisualElement top = root.panel.visualTree;
-                top.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
+                top.style.unityFontDefinition = FontDefinition.FromFont(DMFontSet.Current.body);
                 top.EnableInClassList("dm-compact", IsCompact);
                 top.EnableInClassList("dm-contrast", DMSettings.Current.highContrast);
                 int percent = Mathf.RoundToInt(Text * 100f);

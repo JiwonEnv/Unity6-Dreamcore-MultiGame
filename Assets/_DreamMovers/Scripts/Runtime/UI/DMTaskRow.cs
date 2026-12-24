@@ -3,10 +3,11 @@ using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
-    /// <summary>One task on the HUD: its line and a stitched progress bar (styles in UI_Hud.uss).</summary>
+    /// <summary>One task on the HUD: its name, how many of how many, and a progress bar (styles in UI_Hud.uss).</summary>
     public class DMTaskRow : VisualElement
     {
         readonly Label text = new Label();
+        readonly Label count = new Label();
         readonly VisualElement fill = new VisualElement();
         DMObjectiveProgress shown;
         bool any;
@@ -17,7 +18,13 @@ namespace DreamMovers
             AddToClassList("task");
             text.AddToClassList("task-text");
             text.pickingMode = PickingMode.Ignore;
-            Add(text);
+            count.AddToClassList("task-count");
+            count.pickingMode = PickingMode.Ignore;
+            var line = new VisualElement { pickingMode = PickingMode.Ignore };
+            line.AddToClassList("task-line");
+            line.Add(text);
+            line.Add(count);
+            Add(line);
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
             bar.AddToClassList("bar");
             fill.AddToClassList("bar-fill");
@@ -34,7 +41,8 @@ namespace DreamMovers
             }
             any = true;
             shown = progress;
-            text.text = progress.Label;
+            text.text = progress.Title;
+            count.text = progress.Count;
             fill.style.width = Length.Percent(progress.Target > 0 ? Mathf.Clamp01((float)progress.Current / progress.Target) * 100f : 0f);
             EnableInClassList("task--done", progress.IsComplete);
         }

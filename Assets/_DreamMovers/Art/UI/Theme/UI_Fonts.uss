@@ -1,0 +1,6 @@
+/* 글꼴. 다른 글꼴로 바꾸려면 Art/UI/Fonts의 파일을 같은 이름으로 덮어쓴다 (라이선스도 함께). 코드가 쓰는 글자는 Resources/DMFonts.
+   글꼴 자체가 굵어서 -unity-font-style: bold는 쓰지 않는다 (번져 보인다). */
+
+:root {
+    --dm-font-title: url("../Fonts/UI_FontTitle.ttf");   /* 제목, 메뉴, 단추, 숫자 */
+}

@@ -10,12 +10,15 @@ namespace DreamMovers
     public class DMHudPen
     {
         public static readonly Color Paper = new Color(1f, 0.97f, 0.9f);
-        public static readonly Color Warning = new Color(1f, 0.66f, 0.55f);
-        public static readonly Color Good = new Color(0.55f, 1f, 0.6f);
-        static readonly Color Ink = new Color(0.12f, 0.1f, 0.1f);
-        /// <summary>UI_Palette.uss: --dm-shade, and --dm-label for a key.</summary>
-        static readonly Color Shade = new Color(0.16f, 0.11f, 0.13f, 0.62f);
+        public static readonly Color Warning = new Color(1f, 0.6f, 0.51f);
+        public static readonly Color Good = new Color(0.53f, 0.9f, 0.59f);
+        static readonly Color Ink = new Color(0.17f, 0.11f, 0.2f);
+        /// <summary>As in UI_Palette.uss: --dm-shade, and --dm-text for a key.</summary>
+        static readonly Color Shade = new Color(0.08f, 0.05f, 0.11f, 0.68f);
         static readonly Color KeyPlate = new Color(1f, 0.97f, 0.9f);
+
+        /// <summary>Words of this size and more are in the title font.</summary>
+        const int TitleFrom = 34;
 
         static string interactKey;
         static float interactKeyAt = -1f;
@@ -43,7 +46,7 @@ namespace DreamMovers
         {
             style ??= new GUIStyle(GUI.skin.label)
             {
-                font = DMHud.KoreanFont, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, richText = false,
+                alignment = TextAnchor.MiddleCenter, richText = false,
                 wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset()
             };
         }
@@ -59,11 +62,17 @@ namespace DreamMovers
         /// <summary>A height as a part of the screen, but never lower than this far above the bottom (the pocket boxes are there).</summary>
         public static float Above(float part, float bottom) => Mathf.Min(Screen.height * part, FromBottom(bottom));
 
-        /// <param name="size">In pixels at 1080p; written larger or smaller with the screen and the player's sizes.</param>
-        /// <param name="boxed">On a dark plate. Not for the crosshair: it would cover what is aimed at.</param>
-        public void Text(string text, Vector2 center, Color color, int size, bool boxed = true)
+        /// <summary>The size in this screen's pixels, and the font for it: large words are in the title font.</summary>
+        void SetSize(int size)
         {
             style.fontSize = Mathf.RoundToInt(Px(Mathf.Max(size, DMScreenSettings.Current.smallestText)));
+            style.font = size >= TitleFrom ? DMFontSet.Current.title : DMFontSet.Current.body;
+        }
+
+        /// <param name="size">In pixels at 1080p; written larger or smaller with the screen and the player's sizes.</param>
+        public void Text(string text, Vector2 center, Color color, int size)
+        {
+            SetSize(size);
             var content = new GUIContent(text);
             Vector2 extent = style.CalcSize(content);
             float widest = Screen.width * 0.94f;
@@ -73,17 +82,27 @@ namespace DreamMovers
                 extent = new Vector2(widest, style.CalcHeight(content, widest));
             }
             var rect = new Rect(center.x - extent.x * 0.5f, center.y - extent.y * 0.5f, extent.x, extent.y);
-            if (boxed)
-            {
-                Plate(Grown(rect, 12f, 2f), BehindWords(color.a));
-            }
+            Plate(Grown(rect, 14f, 4f), BehindWords(color.a));
             Write(rect, content, color);
         }
+
+        /// <summary>The crosshair: light with a dark edge, so it shows on any wall.</summary>
+        public void Dot(Vector2 center)
+        {
+            // As large with larger texts: only the UI size counts.
+            float size = 7f * DMScreenScale.PixelsPerUnit;
+            float edge = size + 5f * DMScreenScale.PixelsPerUnit;
+            Disc(center, edge, new Color(Ink.r, Ink.g, Ink.b, 0.75f));
+            Disc(center, size, Paper);
+        }
+
+        static void Disc(Vector2 center, float size, Color color) =>
+            GUI.DrawTexture(new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, size * 0.5f);
 
         /// <summary>What a key does here: the key as a badge, the words after it, both on one plate.</summary>
         public void Prompt(string key, string text, Vector2 center, Color color, int size)
         {
-            style.fontSize = Mathf.RoundToInt(Px(Mathf.Max(size, DMScreenSettings.Current.smallestText)));
+            SetSize(size);
             style.wordWrap = false;
             var keyContent = new GUIContent(key);
             var content = new GUIContent(text);
@@ -106,7 +125,7 @@ namespace DreamMovers
         static Rect Grown(Rect rect, float x, float y) => new Rect(rect.x - Px(x), rect.y - Px(y), rect.width + Px(x) * 2f, rect.height + Px(y) * 2f);
 
         static void Plate(Rect rect, Color color) =>
-            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, Px(7f));
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, Px(10f));
 
         void Write(Rect rect, GUIContent content, Color color)
         {

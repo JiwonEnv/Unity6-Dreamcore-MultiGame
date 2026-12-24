@@ -8,7 +8,7 @@
                 <ui:Label text="기획 · 아트 · 개발: (이름)" class="body" />
                 <ui:Label text="3D 모델 일부는 Tripo AI로 만들었습니다." class="body" />
                 <ui:Label text="엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects" class="body" />
-                <ui:Label text="글꼴: 시스템 글꼴 (맑은 고딕). 출시 전에 라이선스가 있는 글꼴로 바꿉니다." class="hint" />
+                <ui:Label text="글꼴: SUIT (© 2022 Sun) · LINE Seed KR (© LY Corporation). SIL Open Font License 1.1" class="hint" />
                 <ui:Label text="사운드: (들어오면 출처와 라이선스를 적습니다)" class="hint" />
             </ui:ScrollView>
             <ui:VisualElement class="row">

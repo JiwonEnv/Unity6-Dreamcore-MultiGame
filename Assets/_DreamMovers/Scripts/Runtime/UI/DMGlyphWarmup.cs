@@ -9,7 +9,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// Makes every letter the game uses ahead of time, a few in each frame from the first screen on. A letter is otherwise
-    /// made the first time it is drawn, and for the Korean system font that stops the picture for up to 0.05 s: in play
+    /// made the first time it is drawn, and for a Korean font that stops the picture for up to 0.05 s: in play
     /// that happened just when something happened (a friend is caught, a new prompt). The list is written by the editor's
     /// GlyphListBuilder; letters not in it (a player's name) still work, they are made when needed.
     /// </summary>
@@ -78,8 +78,8 @@ namespace DreamMovers
             {
                 return;
             }
-            // Bold like every line of DMHud. The Latin letters, which do have such spaces, are made here the usual way.
-            style ??= new GUIStyle(GUI.skin.label) { font = DMHud.KoreanFont, fontStyle = FontStyle.Bold, fontSize = 8, wordWrap = true };
+            // The Latin letters, which do have such spaces, are made here the usual way.
+            style ??= new GUIStyle(GUI.skin.label) { font = DMFontSet.Current.body, fontSize = 8, wordWrap = true };
             style.normal.textColor = Unseen;
             GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height), new string(letters.Where(c => c <= '~').ToArray()), style);
             drawn = true;
