@@ -348,7 +348,7 @@ namespace DreamMovers
             var generator = FindAnyObjectByType<ProcLevelGen.PLGGenerator>();
             Debug.Log($"[DMNetTest] client layout seed {generator.Seed} hash {generator.LayoutHash:x8}");
             Check(generator.IsGenerated && generator.Seed == DMGameState.Instance.LevelSeed, "client_built_server_seed", $"seed {generator.Seed}");
-            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && v.CanExtract);
+            int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && (v.CanExtract || v.IsScared));
             Check(antiques == 15, "client_sees_antiques", $"{antiques}");
             Check(DMHidingSpot.All.Count > 0 && DMMonster.All.Count == 2, "client_sees_wardrobes_and_monsters", $"{DMHidingSpot.All.Count} wardrobes, {DMMonster.All.Count} monsters");
             if (DMDoll.Local == null)
