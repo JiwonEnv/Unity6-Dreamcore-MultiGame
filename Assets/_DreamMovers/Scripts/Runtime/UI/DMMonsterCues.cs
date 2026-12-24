@@ -88,7 +88,7 @@ namespace DreamMovers
             }
             Color color = health.IsStaggered ? DMHudPen.Good : DMHudPen.Paper;
             color.a = Mathf.Clamp01((ShowSeconds - since) * 2f);
-            pen.Text(new string('●', health.Left) + new string('○', health.Max - health.Left), at, color, 18);
+            pen.Text(new string('●', health.Left) + new string('○', health.Max - health.Left), at, color, 26);
         }
     }
 }

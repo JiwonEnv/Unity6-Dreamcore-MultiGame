@@ -7,13 +7,12 @@
     top: 50%;
     margin-top: 42px;
     font-size: var(--dm-size-body);
-    -unity-font-style: bold;
-    color: var(--dm-label);
+    color: var(--dm-text);
     background-color: var(--dm-shade);
     border-radius: 8px;
     padding: 2px 14px;
 }
-.tool-hint--bad { background-color: var(--dm-warn); }
+.tool-hint--bad { color: var(--dm-on-accent); background-color: var(--dm-warn); }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 .dm-compact .tool-hint { margin-top: 30px; }

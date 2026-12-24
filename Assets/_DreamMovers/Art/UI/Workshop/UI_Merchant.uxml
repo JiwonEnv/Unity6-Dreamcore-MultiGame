@@ -37,7 +37,7 @@
                     <ui:Label name="count" text="0개 고름" class="count" />
                     <ui:Label text="받을 돈" class="total-label" />
                     <ui:Label name="total" text="0" class="total" />
-                    <ui:Button name="sell" text="팔기" class="shop-button shop-button--main" />
+                    <ui:Button name="sell" text="팔기" class="shop-button shop-button--main dm-primary" />
                     <ui:Button name="close" text="창문 닫기" class="shop-button" />
                 </ui:VisualElement>
             </dm:DMStitchBorder>

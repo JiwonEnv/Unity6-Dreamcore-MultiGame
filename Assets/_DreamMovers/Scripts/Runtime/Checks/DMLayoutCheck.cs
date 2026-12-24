@@ -101,8 +101,9 @@ namespace DreamMovers
         static Rect Letters(TextElement text)
         {
             Rect inside = text.LocalToWorld(text.contentRect);
+            // One more unit of room: the width is rounded to whole pixels, and a hair less would count as a second line.
             bool wraps = text.resolvedStyle.whiteSpace == WhiteSpace.Normal;
-            Vector2 size = text.MeasureTextSize(text.text, text.contentRect.width, wraps ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            Vector2 size = text.MeasureTextSize(text.text, text.contentRect.width + 1f, wraps ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
             TextAnchor align = text.resolvedStyle.unityTextAlign;
             int column = (int)align % 3;
             int row = (int)align / 3;

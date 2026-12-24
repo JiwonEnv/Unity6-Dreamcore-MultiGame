@@ -1,34 +1,34 @@
 /* 크기는 모두 여기에서 바꾼다 (1080p 기준 px). 설정의 글자 크기에 따라 함께 커져야 하는 것만 적는다.
+   실제 게임을 재어 정한 값이다: Docs/UI_Layout.md.
    바꾼 뒤에는 메뉴 Dream Movers > 글자 크기 단계 다시 만들기 (UI_SizeSteps.uss를 새로 쓴다). */
 
 :root {
-    --dm-size-small: 18px;            /* 가장 작은 글자. 1080p에서 18px보다 작게 쓰지 않는다 */
-    --dm-size-body: 20px;             /* 보통 글자 */
-    --dm-size-lead: 22px;             /* 단추, 이름 */
-    --dm-size-title: 26px;            /* 작은 제목 */
-    --dm-size-heading: 34px;          /* 창 제목, 큰 숫자 */
-    --dm-size-huge: 40px;             /* 큰 제목 */
-    --dm-size-result: 48px;           /* 결과 */
-    --dm-size-logo: 72px;             /* 게임 이름 */
-    --dm-size-row: 34px;              /* 목록 한 줄의 높이 */
-    --dm-size-field: 230px;           /* 설정 이름의 너비 */
-    --dm-size-number: 72px;           /* 숫자 칸 */
-    --dm-size-col: 110px;             /* 표의 한 칸 */
-    --dm-size-wide: 220px;            /* 표의 넓은 칸 */
-    --dm-size-arrow: 48px;            /* 화살표 단추 */
-    --dm-size-menu: 46px;            /* 왼쪽 목록의 큰 줄 */
-    --dm-size-menu-small: 28px;      /* 왼쪽 목록의 작은 줄 */
-    --dm-size-switch: 60px;          /* 켜고 끄는 스위치 너비 */
-    --dm-size-round-switch: 13px;    /* 스위치 끝의 둥근 정도: 높이의 절반 */
-    --dm-size-control: 420px;        /* 설정 한 줄의 오른쪽 칸 */
-    --dm-size-check: 26px;            /* 켜고 끄는 네모 */
-    --dm-size-round: 460px;           /* 할 일 목록의 너비 */
-    --dm-size-round-compact: 330px;   /* 좁을 때 할 일 목록의 너비 */
-    --dm-size-slot: 84px;             /* 주머니 칸 */
-    --dm-size-slot-chosen: 96px;      /* 고른 칸 */
-    --dm-size-slot-icon: 54px;        /* 칸 안의 그림 */
-    --dm-size-slot-compact: 68px;     /* 좁을 때의 칸 */
-    --dm-size-slot-chosen-compact: 78px;/* 좁을 때 고른 칸 */
-    --dm-size-slot-icon-compact: 44px;/* 좁을 때 칸 안의 그림 */
-    --dm-size-card: 298px;            /* 여러 장일 때 카드의 너비 */
+    --dm-size-small:                22px;     /* 가장 작은 글자. 1080p에서 이보다 작게 쓰지 않는다 */
+    --dm-size-body:                 26px;     /* 보통 글자 */
+    --dm-size-lead:                 28px;     /* 단추, 이름 */
+    --dm-size-title:                32px;     /* 작은 제목 */
+    --dm-size-heading:              44px;     /* 창 제목, 큰 숫자 */
+    --dm-size-huge:                 56px;     /* 큰 제목 */
+    --dm-size-result:               96px;     /* 결과 */
+    --dm-size-logo:                 128px;    /* 게임 이름 */
+    --dm-size-menu:                 56px;     /* 왼쪽 목록의 큰 줄 */
+    --dm-size-menu-small:           36px;     /* 왼쪽 목록의 작은 줄 */
+    --dm-size-row:                  46px;     /* 목록 한 줄의 높이 */
+    --dm-size-number:               92px;     /* 숫자 칸 */
+    --dm-size-col:                  130px;    /* 표의 한 칸 */
+    --dm-size-wide:                 270px;    /* 표의 넓은 칸 */
+    --dm-size-arrow:                60px;     /* 화살표 단추 */
+    --dm-size-switch:               76px;     /* 켜고 끄는 스위치 너비 */
+    --dm-size-round-switch:         17px;     /* 스위치 끝의 둥근 정도: 높이의 절반 */
+    --dm-size-check:                34px;     /* 스위치 높이 */
+    --dm-size-control:              480px;    /* 설정 한 줄의 오른쪽 칸 */
+    --dm-size-round:                430px;    /* 할 일 목록의 너비 */
+    --dm-size-round-compact:        360px;    /* 좁을 때 할 일 목록의 너비 */
+    --dm-size-slot:                 88px;     /* 주머니 칸 */
+    --dm-size-slot-chosen:          108px;    /* 고른 칸 */
+    --dm-size-slot-icon:            60px;     /* 칸 안의 그림 */
+    --dm-size-slot-compact:         70px;     /* 좁을 때의 칸 */
+    --dm-size-slot-chosen-compact:  82px;     /* 좁을 때 고른 칸 */
+    --dm-size-slot-icon-compact:    46px;     /* 좁을 때 칸 안의 그림 */
+    --dm-size-card:                 400px;    /* 여러 장일 때 카드의 너비 */
 }

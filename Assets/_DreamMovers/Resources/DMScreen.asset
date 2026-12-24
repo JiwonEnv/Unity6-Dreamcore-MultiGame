@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad0726f0c0134fc5a59edbcf747c507a, type: 3}
   m_Name: DMScreen
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMScreenSettings
-  largest: 2
+  largest: 1.6
   step: 0.1
-  largestTogether: 2
-  compactFrom: 1.4
+  largestTogether: 1.6
+  compactFrom: 1.2
   largestMargin: 0.1
-  smallestText: 18
+  smallestText: 22

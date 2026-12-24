@@ -14,9 +14,9 @@ namespace DreamMovers
         [SerializeField] Renderer floor;
         [SerializeField] Renderer wall;
         [SerializeField] Renderer rug;
-        [SerializeField] Color floorColor = new Color(0.36f, 0.25f, 0.24f);
-        [SerializeField] Color wallColor = new Color(0.33f, 0.22f, 0.32f);
-        [SerializeField] Color rugColor = new Color(0.62f, 0.3f, 0.42f);
+        [SerializeField] Color floorColor = new Color(0.3f, 0.2f, 0.42f);
+        [SerializeField] Color wallColor = new Color(0.4f, 0.28f, 0.6f);
+        [SerializeField] Color rugColor = new Color(1f, 0.72f, 0.24f);
 
         DMLookFigure figure;
         float yaw;

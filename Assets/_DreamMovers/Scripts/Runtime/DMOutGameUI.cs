@@ -202,10 +202,15 @@ namespace DreamMovers
         public void Show(DMOutGameScreen screen)
         {
             DMScreenKit.DropFocus(GetComponent<UIDocument>().rootVisualElement);
+            bool opened = current != screen;
             current = screen;
             foreach (KeyValuePair<DMOutGameScreen, VisualElement> entry in screens)
             {
                 DMScreenKit.SetVisible(entry.Value, entry.Key == screen);
+                if (opened && entry.Key == screen)
+                {
+                    DMScreenKit.FadeIn(entry.Value);
+                }
             }
             switch (screen)
             {

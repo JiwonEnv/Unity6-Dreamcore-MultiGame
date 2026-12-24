@@ -7,6 +7,7 @@
         <ui:VisualElement class="top">
             <ui:VisualElement name="round" class="dm-label round">
                 <dm:DMStitchBorder class="dm-stitch">
+                    <ui:Label text="이 꿈에서 할 일" class="round-title" />
                     <ui:VisualElement name="tasks" />
                     <ui:Label name="broken-text" text="깨뜨린 금액 0" class="broken-text" />
                 </dm:DMStitchBorder>

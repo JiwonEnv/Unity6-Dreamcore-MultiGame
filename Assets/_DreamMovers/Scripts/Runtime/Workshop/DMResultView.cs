@@ -1,4 +1,3 @@
-using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,12 +7,14 @@ namespace DreamMovers
     [RequireComponent(typeof(UIDocument))]
     public class DMResultView : MonoBehaviour
     {
+        const string Good = "result-value--good";
+        const string Bad = "result-value--bad";
+
         VisualElement root;
         Label title;
-        Label lines;
+        VisualElement rows;
         Label footer;
         DMRoundSettlement shown;
-        readonly StringBuilder text = new StringBuilder();
 
         /// <summary>It is up, so the HUD leaves its own result text out.</summary>
         public static bool IsShowing { get; private set; }
@@ -23,7 +24,7 @@ namespace DreamMovers
             root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             title = root.Q<Label>("result-title");
-            lines = root.Q<Label>("result-lines");
+            rows = root.Q("result-rows");
             footer = root.Q<Label>("result-footer");
             root.style.display = DisplayStyle.None;
             shown = default;
@@ -56,43 +57,70 @@ namespace DreamMovers
             bool over = shown.GameOver != DMGameOverReason.None;
             title.text = over ? "공방이 문을 닫았다" : shown.Success ? "수거 성공!" : "수거 실패...";
             title.EnableInClassList("result-title--bad", over || !shown.Success);
-            text.Clear();
+            rows.Clear();
             if (shown.Success)
             {
-                text.AppendLine($"공방으로 가져온 회수품 {shown.LootCount}개 · 가치 {shown.LootValue:N0}");
+                Row($"공방으로 가져온 회수품 {shown.LootCount}개", $"{shown.LootValue:N0}", Good);
                 if (shown.Reward > 0)
                 {
-                    text.AppendLine($"의뢰 보수 +{rules.Money(shown.Reward)}");
+                    Row("의뢰 보수", $"+{rules.Money(shown.Reward)}", Good);
                 }
             }
             else
             {
-                text.AppendLine(shown.LootCount == 0 ? "납품한 회수품이 없다"
-                    : rules.keepsDeliveredOnFailure ? $"납품해 둔 회수품 {shown.LootCount}개는 공방에 남았다 · 가치 {shown.LootValue:N0}"
-                    : $"가져오던 회수품 {shown.LootCount}개를 잃었다 · 가치 {shown.LootValue:N0}");
-                text.AppendLine("의뢰 보수는 받지 못했다");
+                if (shown.LootCount == 0)
+                {
+                    Row("납품한 회수품", "없음");
+                }
+                else if (rules.keepsDeliveredOnFailure)
+                {
+                    Row($"공방에 남은 회수품 {shown.LootCount}개", $"{shown.LootValue:N0}", Good);
+                }
+                else
+                {
+                    Row($"잃은 회수품 {shown.LootCount}개", $"-{shown.LootValue:N0}", Bad);
+                }
+                Row("의뢰 보수", "받지 못함", Bad);
                 if (shown.RepairFee > 0)
                 {
-                    text.AppendLine($"인형 수선비 -{rules.Money(shown.RepairFee)}");
+                    Row("인형 수선비", $"-{rules.Money(shown.RepairFee)}", Bad);
                 }
             }
             if (broken > 0)
             {
-                text.AppendLine($"깨뜨린 금액 {broken:N0}");
+                Row("깨뜨린 금액", $"{broken:N0}", Bad);
             }
             if (shown.ReputationChange != 0)
             {
-                text.AppendLine($"평판 {shown.ReputationChange:+#;-#}");
+                Row("평판", $"{shown.ReputationChange:+#;-#}", shown.ReputationChange > 0 ? Good : Bad);
             }
-            text.AppendLine($"가진 돈 {rules.Money(shown.Money)}");
             if (shown.PaymentDay)
             {
-                text.AppendLine($"오늘은 납부일: {rules.Money(shown.Bill)}");
+                Row("오늘은 납부일", rules.Money(shown.Bill), Bad);
             }
-            lines.text = text.ToString().TrimEnd();
+            Row("가진 돈", rules.Money(shown.Money)).AddToClassList("result-row--total");
             footer.text = shown.GameOver == DMGameOverReason.Payment ? "납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다"
                 : over ? "수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다"
                 : shown.MerchantDay ? "골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다" : "잠시 후 공방으로 돌아갑니다";
+        }
+
+        /// <summary>One line: what it is on the left, how much on the right.</summary>
+        VisualElement Row(string name, string value, string mood = null)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.AddToClassList("result-row");
+            var left = new Label(name) { pickingMode = PickingMode.Ignore };
+            left.AddToClassList("result-name");
+            row.Add(left);
+            var right = new Label(value) { pickingMode = PickingMode.Ignore };
+            right.AddToClassList("result-value");
+            if (mood != null)
+            {
+                right.AddToClassList(mood);
+            }
+            row.Add(right);
+            rows.Add(row);
+            return row;
         }
     }
 }

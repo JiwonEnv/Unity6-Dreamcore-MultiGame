@@ -1,19 +1,7 @@
 /* 화면 가운데 아래의 칸. 크기와 간격은 여기에서, 색은 Theme/UI_Palette.uss에서 바꾼다. 숫자는 1080p 기준 px. */
 
-.hotbar { position: absolute; left: 0; right: 0; bottom: 40px; align-items: center; }
-.hotbar-line {
-    font-size: var(--dm-size-body);
-    -unity-font-style: bold;
-    color: var(--dm-label);
-    background-color: var(--dm-shade);
-    border-radius: 8px;
-    padding: 3px 16px;
-    /* 고른 칸 위의 큰 숫자 자리를 비워 둔다. */
-    margin-bottom: var(--dm-size-result);
-    white-space: normal;
-    max-width: 96%;
-    -unity-text-align: middle-center;
-}
+.hotbar { position: absolute; left: 0; right: 0; bottom: 76px; align-items: center; }
+.hotbar-line { font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; padding: 5px 20px; margin-bottom: var(--dm-size-huge); white-space: normal; max-width: 96%; -unity-text-align: middle-center; }
 .hotbar-row { flex-direction: row; align-items: flex-end; height: var(--dm-size-slot-chosen); }
 .hotbar-group { flex-direction: row; align-items: flex-end; }
 .hotbar-group--equipment { margin-left: 26px; }
@@ -24,63 +12,66 @@
     margin: 0 7px;
     border-radius: 12px;
     border-width: 3px;
-    border-color: var(--dm-stitch);
-    background-color: var(--dm-label);
+    border-color: var(--dm-text);
+    background-color: var(--dm-shade);
     align-items: center;
     justify-content: center;
     transition-property: width, height;
     transition-duration: 0.08s;
 }
 .slot--empty { background-color: var(--dm-shade); border-color: var(--dm-empty); }
-.slot--chosen { width: var(--dm-size-slot-chosen); height: var(--dm-size-slot-chosen); border-width: 5px; border-color: var(--dm-chosen); }
+.slot--chosen { width: var(--dm-size-slot-chosen); height: var(--dm-size-slot-chosen); border-width: 5px; border-color: var(--dm-accent); }
 .slot--on { border-color: var(--dm-good); border-width: 5px; }
 
-.slot-icon { width: var(--dm-size-slot-icon); height: var(--dm-size-slot-icon); -unity-background-image-tint-color: var(--dm-plum); }
+.slot-icon { width: var(--dm-size-slot-icon); height: var(--dm-size-slot-icon); -unity-background-image-tint-color: var(--dm-text); }
 .slot-glyph { width: var(--dm-size-slot-icon); height: var(--dm-size-slot-icon); }
-.slot-word { font-size: var(--dm-size-small); -unity-font-style: bold; color: var(--dm-ink); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; width: 96%; }
-.slot--spent > .slot-icon, .slot--spent > .slot-word { opacity: 0.35; }
+.slot--chosen > .slot-icon { -unity-background-image-tint-color: var(--dm-accent); }
+.slot-word { font-size: var(--dm-size-small); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; width: 96%; }
+.slot--spent > .slot-icon, .slot--spent > .slot--chosen > .slot-icon { -unity-background-image-tint-color: var(--dm-accent); }
+.slot-word { opacity: 0.35; }
 
+/* 키는 칸 아래 가운데에 걸친다. */
 .slot-key {
     position: absolute;
-    left: -5px;
-    top: -9px;
-    min-width: 28px;
+    left: 50%;
+    bottom: -20px;
+    translate: -50% 0;
+    min-width: 34px;
     margin: 0;
-    padding: 0 5px;
+    padding: 0 8px;
     font-size: var(--dm-size-small);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
-    color: var(--dm-label);
-    background-color: var(--dm-ink);
-    border-radius: 7px;
+    color: var(--dm-on-accent);
+    background-color: var(--dm-text);
+    border-radius: 8px;
 }
 
 /* 남은 개수: 고르지 않은 칸은 구석에 작게, 고른 칸은 위에 크게. */
 .slot-count {
     position: absolute;
-    right: 1px;
-    bottom: 0;
+    right: -8px;
+    top: -12px;
     margin: 0;
     padding: 0 6px;
     font-size: var(--dm-size-lead);
-    -unity-font-style: bold;
     -unity-text-align: middle-center;
-    color: var(--dm-ink);
-    background-color: var(--dm-label-dim);
+    color: var(--dm-text);
+    background-color: var(--dm-panel);
     border-radius: 7px;
     transition-property: scale;
     transition-duration: 0.12s;
 }
 .slot--chosen > .slot-count {
-    right: 8px;
-    left: 8px;
+    right: 6px;
+    left: 6px;
+    top: auto;
     bottom: 100%;
     font-size: var(--dm-size-heading);
-    color: var(--dm-label);
-    background-color: var(--dm-ink);
+    color: var(--dm-accent);
+    background-color: var(--dm-panel);
 }
 .slot-count--pop { scale: 1.3 1.3; }
-.slot-count--low, .slot--chosen > .slot-count--low { color: var(--dm-label); background-color: var(--dm-warn); }
+.slot-count--low, .slot--chosen > .slot-count--low { color: var(--dm-on-accent); background-color: var(--dm-warn); }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 

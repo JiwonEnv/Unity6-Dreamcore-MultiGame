@@ -8,47 +8,45 @@
 
 /* ---- 왼쪽 위: 할 일, 탈출, 방금 일어난 일. 눈앞(가운데)은 비워 둔다 ---- */
 
-.top {
-    position: absolute;
-    top: 28px;
-    left: 32px;
-    right: 60%;
-    align-items: flex-start;
-}
+.top { position: absolute; top: 40px; left: 48px; right: 60%; align-items: flex-start; }
+
+/* 게임 위에 늘 떠 있는 판은 비치는 그늘뿐, 박음질은 창에만. */
+.round.dm-label { background-color: var(--dm-shade); }
+.round .dm-stitch { --dm-stitch-color: rgba(0, 0, 0, 0); padding: 10px 18px 4px 18px; }
+.round-title { font-size: var(--dm-size-small); color: var(--dm-text-soft); margin-bottom: 8px; }
+.task-line { flex-direction: row; justify-content: space-between; align-items: center; }
+.task-count { font-size: var(--dm-size-title); color: var(--dm-accent); margin-left: 14px; }
+.task--done > .task-line > .task-count { color: var(--dm-good); }
 
 .round {
     width: var(--dm-size-round);
     max-width: 96%;
 }
 
-.task {
-    margin-bottom: 6px;
-}
+.task { margin-bottom: 12px; }
 
 .task-text {
-    font-size: var(--dm-size-title);
-    color: var(--dm-ink);
-    -unity-font-style: bold;
+    flex-shrink: 1;
+    font-size: var(--dm-size-body);
+    color: var(--dm-text);
     -unity-text-align: middle-left;
     white-space: normal;
 }
 
-.task--done > .task-text {
+.task--done > .task-line > .task-text {
     color: var(--dm-good);
 }
 
 .bar {
     height: 10px;
     border-radius: 5px;
-    background-color: var(--dm-label-dim);
-    border-width: 1px;
-    border-color: var(--dm-stitch);
+    background-color: var(--dm-solid);
     overflow: hidden;
 }
 
 .bar-fill {
     height: 100%;
-    background-color: var(--dm-plum);
+    background-color: var(--dm-accent);
 }
 
 .task--done .bar-fill {
@@ -60,8 +58,8 @@
     margin-bottom: 4px;
 }
 
-.tasks--many .task-text {
-    font-size: var(--dm-size-body);
+.tasks--many .task-count {
+    font-size: var(--dm-size-lead);
 }
 
 .tasks--many .bar {
@@ -77,18 +75,17 @@
 
 .escape {
     margin-top: 10px;
-    background-color: var(--dm-plum);
+    background-color: var(--dm-accent);
 }
 
-.escape-stitch, .dm-contrast .escape-stitch {
-    --dm-stitch-color: rgb(255, 247, 230);
-    padding: 8px 24px;
+.escape-stitch {
+    --dm-stitch-color: var(--dm-on-accent);
+    padding: 10px 26px;
 }
 
 .escape-text {
     font-size: var(--dm-size-title);
-    color: var(--dm-label);
-    -unity-font-style: bold;
+    color: var(--dm-on-accent);
     -unity-text-align: middle-center;
     white-space: normal;
 }
@@ -101,23 +98,21 @@
     translate: -50% -100%;
     flex-direction: row;
     align-items: center;
-    background-color: var(--dm-label);
+    background-color: var(--dm-panel);
     border-radius: 5px;
     border-width: 2px;
-    border-color: var(--dm-stitch);
+    border-color: var(--dm-line);
     padding: 1px 8px;
 }
 
 .tag-text {
     font-size: var(--dm-size-small);
-    color: var(--dm-ink);
-    -unity-font-style: bold;
+    color: var(--dm-text);
 }
 
 .tag-cracks {
     font-size: var(--dm-size-small);
     color: var(--dm-warn);
-    -unity-font-style: bold;
     margin-left: 4px;
 }
 
@@ -166,28 +161,25 @@
 }
 
 .card-name {
-    font-size: var(--dm-size-body);
-    color: var(--dm-ink);
-    -unity-font-style: bold;
+    font-size: var(--dm-size-lead);
+    color: var(--dm-text);
     -unity-text-align: middle-center;
     white-space: normal;
 }
 
 .card-value {
-    font-size: var(--dm-size-body);
-    color: var(--dm-plum);
-    -unity-font-style: bold;
+    font-size: var(--dm-size-title);
+    color: var(--dm-accent);
     margin-right: 12px;
 }
 
 .card-cracks {
     font-size: var(--dm-size-small);
-    color: var(--dm-ink-soft);
+    color: var(--dm-text-soft);
 }
 
 .card-cracks--hurt {
     color: var(--dm-warn);
-    -unity-font-style: bold;
 }
 
 .card-heavy {
@@ -200,14 +192,13 @@
 .card-keys {
     white-space: normal;
     font-size: var(--dm-size-small);
-    color: var(--dm-ink-soft);
+    color: var(--dm-text-soft);
     -unity-text-align: middle-center;
 }
 
 .card-keys--now {
     font-size: var(--dm-size-body);
     color: var(--dm-good);
-    -unity-font-style: bold;
 }
 
 /* ---- 방금 일어난 일 (납품, 깨짐, 잡힌 친구) ---- */
@@ -220,8 +211,7 @@
 .news-line {
     white-space: normal;
     font-size: var(--dm-size-body);
-    color: var(--dm-label);
-    -unity-font-style: bold;
+    color: var(--dm-text);
     background-color: var(--dm-shade);
     border-radius: 8px;
     padding: 3px 16px;
@@ -229,6 +219,7 @@
 }
 
 .news-line--bad {
+    color: var(--dm-on-accent);
     background-color: var(--dm-warn);
 }
 
@@ -238,9 +229,8 @@
     left: 0;
     top: 0;
     margin: 0;
-    font-size: var(--dm-size-body);
-    color: var(--dm-label);
-    -unity-font-style: bold;
+    font-size: var(--dm-size-lead);
+    color: var(--dm-on-accent);
     background-color: var(--dm-warn);
     border-radius: 6px;
     padding: 1px 10px;
@@ -250,7 +240,10 @@
 
 .dm-compact .top { top: 12px; left: 16px; }
 .dm-compact .round { width: var(--dm-size-round-compact); max-width: 100%; }
-.dm-compact .task-text { font-size: var(--dm-size-body); }
+.dm-compact .task-text { font-size: var(--dm-size-small); }
+.dm-compact .task-count { font-size: var(--dm-size-body); }
+.dm-compact .round-title { display: none; }
+.dm-compact .round .dm-stitch { padding: 4px 10px 0 10px; }
 .dm-compact .task { margin-bottom: 3px; }
 .dm-compact .bar { height: 5px; border-radius: 2px; }
 .dm-compact .escape-stitch { padding: 4px 12px; }

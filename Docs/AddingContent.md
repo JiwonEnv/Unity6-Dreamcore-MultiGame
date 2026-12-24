@@ -94,11 +94,11 @@
 2. 글자가 들어가는 상자는 `height` 대신 `min-height`, 긴 글은 `white-space: normal`로 둬요.
 3. 화면 가장자리에 붙는 것은 `dm-safe` 안에 넣어요. 화면 전체를 덮는 창은 바깥 요소에 `dm-safe-inside`를 붙여요.
 4. 길어질 수 있는 내용은 `ScrollView`에 `dm-scroll`을 붙여 넣고, 닫기 단추는 그 밖에 둬요.
-5. 크게 볼 때 자리가 모자라면 `.dm-compact`로 시작하는 규칙을 더해요 (화면과 글자를 곱해 140%부터 붙어요). 200%에서 화면은 960 × 540 크기로 봐요.
+5. 크게 볼 때 자리가 모자라면 `.dm-compact`로 시작하는 규칙을 더해요 (화면과 글자를 곱해 120%부터 붙어요). 160%에서 화면은 1200 × 675 크기로 봐요.
 6. 스크립트에서는 `DMScreenScale.Attach(document)` 한 줄이면 글꼴과 크기 설정이 다 붙어요. `Panel Settings`는 `UI_PanelSettings` 하나만 써요.
 7. 색은 `UI_Palette.uss`의 이름으로 써요. 그래야 고대비가 먹어요.
 
-확인: `DMScreenScaleTests`, 프로젝트 점검(숫자로 적은 글자 크기와 18px보다 작은 글자를 찾아요). 빌드를 `-dmuishot=폴더 -dmuisize=200`(또는 `-dmtextsize=200`)으로 켜면 모든 화면을 찍고, 잘리거나 겹친 글자를 `[DMLayout] PROBLEM`으로 알려 줘요. 새 화면은 `DMUIShots`에도 한 줄 더해요.
+확인: `DMScreenScaleTests`, 프로젝트 점검(숫자로 적은 글자 크기와 22px보다 작은 글자를 찾아요). 빌드를 `-dmuishot=폴더 -dmuisize=160`(또는 `-dmtextsize=200`)으로 켜면 모든 화면을 찍고, 잘리거나 겹친 글자를 `[DMLayout] PROBLEM`으로 알려 줘요. 새 화면은 `DMUIShots`에도 한 줄 더해요.
 
 ## 몬스터
 

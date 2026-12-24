@@ -16,15 +16,20 @@ namespace DreamMovers
 
         public bool IsComplete => Target > 0 && Current >= Target;
 
-        /// <summary>The HUD line for this task.</summary>
-        public string Label => Kind switch
+        /// <summary>What to do, in words.</summary>
+        public string Title => Kind switch
         {
-            DMObjectiveKind.Clean => $"얼룩 지우기 {Current} / {Target}",
-            DMObjectiveKind.Defeat => $"몬스터 퇴치 {Current} / {Target}",
-            DMObjectiveKind.Purify => $"겁먹은 물건 정화 {Current} / {Target}",
-            DMObjectiveKind.Carry => $"{Name} {Current} / {Target}",
-            _ => $"{Kind} {Current:N0} / {Target:N0}"
+            DMObjectiveKind.Clean => "얼룩 지우기",
+            DMObjectiveKind.Defeat => "몬스터 퇴치",
+            DMObjectiveKind.Purify => "겁먹은 물건 정화",
+            DMObjectiveKind.Carry => Name.ToString(),
+            _ => Kind.ToString()
         };
+
+        public string Count => $"{Current:N0} / {Target:N0}";
+
+        /// <summary>Both in one line.</summary>
+        public string Label => $"{Title} {Count}";
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

@@ -7,17 +7,17 @@
     justify-content: center;
     background-color: var(--dm-shade);
 }
-.station-panel { width: 1320px; max-width: 96%; max-height: 90%; }
+.station-panel { width: 1500px; max-width: 96%; max-height: 90%; }
 /* 카드가 아홉 장부터: 다섯 장씩. 그래도 넘치면 휠로 내린다. */
-.station-panel--wide { width: 1700px; }
+.station-panel--wide { width: 1780px; }
 .station-scroll { flex-shrink: 1; }
-.people-panel { width: 860px; max-width: 96%; max-height: 90%; }
+.people-panel { width: 1040px; max-width: 96%; max-height: 90%; }
 .people-title { margin-bottom: 14px; flex-shrink: 0; }
 .station-inner { padding: 24px 32px; flex-shrink: 1; }
 .station-head { flex-shrink: 0; flex-direction: row; justify-content: space-between; align-items: center; }
-.station-title { font-size: var(--dm-size-huge); color: var(--dm-ink); -unity-font-style: bold; }
-.station-money { font-size: var(--dm-size-title); color: var(--dm-plum); -unity-font-style: bold; }
-.station-body { flex-shrink: 0; font-size: var(--dm-size-body); color: var(--dm-ink-soft); white-space: normal; margin: 6px 0 16px 0; }
+.station-title { font-size: var(--dm-size-huge); color: var(--dm-text); }
+.station-money { font-size: var(--dm-size-title); color: var(--dm-accent); }
+.station-body { flex-shrink: 0; font-size: var(--dm-size-body); color: var(--dm-text-soft); white-space: normal; margin: 6px 0 16px 0; }
 .station-cards { flex-direction: row; justify-content: center; align-items: stretch; }
 .station-card-holder { flex-grow: 1; flex-basis: 0; margin: 0 8px; }
 /* 카드가 다섯 장부터: 네 장씩 두 줄 (장비 선반) */
@@ -25,54 +25,48 @@
 .station-cards--many > .station-card-holder { flex-grow: 0; flex-basis: auto; width: var(--dm-size-card); margin: 0 6px 12px 6px; }
 .station-cards--many .station-card { min-height: 280px; padding: 12px 16px; }
 .station-cards--many .station-card-detail { font-size: var(--dm-size-small); margin: 4px 0 8px 0; }
-.station-cards--many .station-button { min-height: 44px; margin-top: 8px; }
+.station-cards--many .station-button { min-height: 54px; margin-top: 8px; }
 .station-card {
     flex-grow: 1;
     min-height: 340px;
-    padding: 18px 20px;
-    border-radius: 8px;
-    border-width: 2px;
-    border-color: var(--dm-label-dim);
-    background-color: var(--dm-paper);
+    padding: 22px 26px;
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: var(--dm-line);
+    background-color: var(--dm-row);
 }
 .station-card-head { flex-direction: row; align-items: center; }
-.station-card-icon { width: var(--dm-size-slot-icon-compact); height: var(--dm-size-slot-icon-compact); margin-right: 10px; flex-shrink: 0; -unity-background-image-tint-color: var(--dm-plum); }
-.station-card-title { flex-shrink: 1; font-size: var(--dm-size-title); color: var(--dm-ink); -unity-font-style: bold; white-space: normal; }
-.station-card-detail { font-size: var(--dm-size-body); color: var(--dm-ink); white-space: normal; margin: 8px 0 12px 0; }
+.station-card-icon { width: var(--dm-size-slot-icon-compact); height: var(--dm-size-slot-icon-compact); margin-right: 10px; flex-shrink: 0; -unity-background-image-tint-color: var(--dm-accent); }
+.station-card-title { flex-shrink: 1; font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; }
+.station-card-detail { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 8px 0 12px 0; }
 .station-card-notes { flex-grow: 1; }
 .station-card-buttons { flex-direction: row; }
 .station-card-button { flex-grow: 1; flex-basis: 0; margin-left: 3px; margin-right: 3px; }
-.station-note { font-size: var(--dm-size-small); color: var(--dm-good); white-space: normal; margin: 2px 0; }
+.station-note { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; margin: 2px 0; }
 .station-note--missing { color: var(--dm-warn); }
-.station-button {
-    min-height: 52px;
-    white-space: normal;
-    margin-top: 12px;
-    font-size: var(--dm-size-body);
-    border-radius: 8px;
-    border-width: 2px;
-    border-color: var(--dm-plum);
-    background-color: var(--dm-plum);
-    color: var(--dm-label);
-    -unity-font-style: bold;
-}
-.station-button:hover:enabled { background-color: var(--dm-plum-light); }
-.station-button:disabled { opacity: 0.45; }
-.station-button--quiet { align-self: flex-end; min-width: 180px; flex-shrink: 0; background-color: var(--dm-label-dim); border-color: var(--dm-stitch); color: var(--dm-ink); }
-.station-button--quiet:hover:enabled { background-color: var(--dm-paper); }
+.station-button { min-height: 66px; white-space: normal; margin-top: 14px; font-size: var(--dm-size-lead); }
+.station-button--quiet { align-self: flex-end; min-width: 240px; flex-shrink: 0; }
 
-.workshop-corner { position: absolute; left: 32px; top: 28px; min-width: 300px; }
-.workshop-money { font-size: var(--dm-size-heading); color: var(--dm-ink); -unity-font-style: bold; }
-.workshop-line { font-size: var(--dm-size-small); color: var(--dm-ink-soft); }
-.workshop-line--due { color: var(--dm-warn); -unity-font-style: bold; }
+.workshop-corner { position: absolute; left: 48px; top: 40px; min-width: 320px; background-color: var(--dm-shade); }
+.workshop-corner .dm-stitch { --dm-stitch-color: rgba(0, 0, 0, 0); }
+.workshop-money { font-size: var(--dm-size-heading); color: var(--dm-accent); }
+.workshop-line { font-size: var(--dm-size-small); color: var(--dm-text-soft); }
+.workshop-line--due { color: var(--dm-warn); }
 
-.result-holder { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
-.result-panel { min-width: 680px; max-width: 96%; }
-.result-inner { padding: 26px 48px; align-items: center; }
-.result-title { font-size: var(--dm-size-result); color: var(--dm-good); -unity-font-style: bold; }
+/* 정산: 결과는 위에 아주 크게, 아래는 왼쪽 이름 · 오른쪽 숫자. */
+.result-holder { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: var(--dm-dim); }
+.result-title { font-size: var(--dm-size-result); color: var(--dm-good); margin-bottom: 20px; }
 .result-title--bad { color: var(--dm-warn); }
-.result-lines { font-size: var(--dm-size-title); color: var(--dm-ink); white-space: normal; -unity-text-align: middle-center; margin: 14px 0; }
-.result-footer { font-size: var(--dm-size-small); color: var(--dm-ink-soft); white-space: normal; -unity-text-align: middle-center; }
+.result-panel { width: 960px; max-width: 96%; }
+.result-inner { padding: 22px 40px; }
+.result-row { flex-direction: row; justify-content: space-between; align-items: center; min-height: 62px; border-bottom-width: 2px; border-color: var(--dm-row-on); }
+.result-row--total { border-bottom-width: 0; min-height: 84px; }
+.result-name { flex-shrink: 1; white-space: normal; font-size: var(--dm-size-lead); color: var(--dm-text); }
+.result-value { font-size: var(--dm-size-title); color: var(--dm-text); margin-left: 24px; }
+.result-value--good { color: var(--dm-good); }
+.result-value--bad { color: var(--dm-warn); }
+.result-row--total > .result-value { font-size: var(--dm-size-heading); color: var(--dm-accent); }
+.result-footer { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin-top: 22px; max-width: 92%; }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 
@@ -88,7 +82,10 @@
 .dm-compact .workshop-corner { left: 16px; top: 12px; min-width: 0; }
 .dm-compact .workshop-money { font-size: var(--dm-size-title); }
 .dm-compact .people-title { margin-bottom: 6px; }
-.dm-compact .result-panel { min-width: 0; }
-.dm-compact .result-inner { padding: 12px 24px; }
-.dm-compact .result-title { font-size: var(--dm-size-heading); }
-.dm-compact .result-lines { font-size: var(--dm-size-body); margin: 6px 0; }
+.dm-compact .result-inner { padding: 8px 20px; }
+.dm-compact .result-title { font-size: var(--dm-size-huge); margin-bottom: 8px; }
+.dm-compact .result-row { min-height: 40px; }
+.dm-compact .result-name { font-size: var(--dm-size-small); }
+.dm-compact .result-value { font-size: var(--dm-size-body); }
+.dm-compact .result-row--total > .result-value { font-size: var(--dm-size-title); }
+.dm-compact .result-footer { font-size: var(--dm-size-small); margin-top: 8px; }

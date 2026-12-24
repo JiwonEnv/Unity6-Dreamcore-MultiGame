@@ -50,9 +50,10 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1.5f, DMSettings.Current.textSize, 1e-4f, "on a 10% step");
             Assert.AreEqual(DMScreenSettings.Current.largestMargin, DMSettings.Current.screenMargin, 1e-4f);
 
-            Assert.AreEqual(2f, DMScreenScale.TextBeside(1f, 2f), 1e-4f);
-            Assert.AreEqual(1.3f, DMScreenScale.TextBeside(1.5f, 2f), 1e-4f, "both together stop at 200%");
-            Assert.AreEqual(1f, DMScreenScale.TextBeside(2f, 2f), 1e-4f);
+            float most = DMScreenSettings.Current.largestTogether;
+            Assert.AreEqual(most, DMScreenScale.TextBeside(1f, 2f), 1e-4f);
+            Assert.LessOrEqual(1.3f * DMScreenScale.TextBeside(1.3f, 2f), most + 1e-4f, "both together stop there");
+            Assert.AreEqual(1f, DMScreenScale.TextBeside(most, 2f), 1e-4f);
         }
 
         [UnityTest]
@@ -75,22 +76,22 @@ namespace DreamMovers.Tests
             Assert.GreaterOrEqual(top.layout.height, 1079f);
             Assert.IsFalse(top.ClassListContains("dm-compact"));
 
-            DMSettings.Current.uiSize = 2f;
+            DMSettings.Current.uiSize = DMScreenSettings.Current.largest;
             DMSettings.Current.Apply();
             yield return null;
             yield return null;
-            Assert.AreEqual(width * 0.5f, top.layout.width, 2f, "twice as large, half the room");
+            Assert.AreEqual(width / DMScreenSettings.Current.largest, top.layout.width, 2f, "larger, less room");
             Assert.IsTrue(top.ClassListContains("dm-compact"));
 
             DMSettings.Current.uiSize = 1f;
-            DMSettings.Current.textSize = 1.3f;
+            DMSettings.Current.textSize = 1.1f;
             DMSettings.Current.highContrast = true;
             DMSettings.Current.screenMargin = 0.05f;
             DMSettings.Current.Apply();
             yield return null;
             yield return null;
             Assert.AreEqual(width, top.layout.width, 2f);
-            Assert.AreEqual(text * 1.3f, button.resolvedStyle.fontSize, 1f, "only the texts grow");
+            Assert.AreEqual(text * 1.1f, button.resolvedStyle.fontSize, 1f, "only the texts grow");
             Assert.IsTrue(top.ClassListContains("dm-contrast"));
             VisualElement edge = document.rootVisualElement.Q(className: "dm-safe");
             Assert.AreEqual(5f, edge.style.left.value.value, 1e-3f);
@@ -101,7 +102,7 @@ namespace DreamMovers.Tests
             ui.SettingsView.ShowTab("accessibility");
             yield return null;
             var size = document.rootVisualElement.Q<DropdownField>("ui-size");
-            Assert.AreEqual(11, size.choices.Count);
+            Assert.AreEqual(1 + Mathf.RoundToInt((DMScreenSettings.Current.largest - 1f) / DMScreenSettings.Current.step), size.choices.Count, "every step up to the largest");
             size.value = "150%";
             yield return null;
             Assert.AreEqual(1.5f, DMSettings.Current.uiSize, 1e-4f);
