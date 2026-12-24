@@ -1,14 +1,16 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Workshop.uss" />
     <ui:VisualElement name="station" class="station-shade">
-        <ui:VisualElement class="dm-label station-panel">
+        <ui:VisualElement name="station-panel" class="dm-label station-panel">
             <dm:DMStitchBorder class="dm-stitch station-inner">
                 <ui:VisualElement class="station-head">
                     <ui:Label name="station-title" text="의뢰 게시판" class="station-title" />
                     <ui:Label name="station-money" text="0" class="station-money" />
                 </ui:VisualElement>
                 <ui:Label name="station-body" text="설명" class="station-body" />
-                <ui:VisualElement name="station-cards" class="station-cards" />
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" class="station-scroll">
+                    <ui:VisualElement name="station-cards" class="station-cards" />
+                </ui:ScrollView>
                 <ui:Button name="station-close" text="닫기 (Esc)" class="station-button station-button--quiet" />
             </dm:DMStitchBorder>
         </ui:VisualElement>

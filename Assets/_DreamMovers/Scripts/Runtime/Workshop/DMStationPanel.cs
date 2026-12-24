@@ -17,6 +17,7 @@ namespace DreamMovers
         readonly List<DMStationCard> cards = new List<DMStationCard>();
         VisualElement root;
         VisualElement list;
+        VisualElement panel;
         Label title;
         Label body;
         Label money;
@@ -34,6 +35,7 @@ namespace DreamMovers
             root.style.unityFontDefinition = FontDefinition.FromFont(DMHud.KoreanFont);
             DMUISounds.Attach(root);
             list = root.Q("station-cards");
+            panel = root.Q("station-panel");
             title = root.Q<Label>("station-title");
             body = root.Q<Label>("station-body");
             money = root.Q<Label>("station-money");
@@ -84,6 +86,7 @@ namespace DreamMovers
             Page.GetCards(cards);
             list.Clear();
             list.EnableInClassList("station-cards--many", cards.Count > 4);
+            panel.EnableInClassList("station-panel--wide", cards.Count > 8);
             for (int i = 0; i < cards.Count; i++)
             {
                 list.Add(MakeCard(cards[i], i));

@@ -10,6 +10,9 @@
     background-color: var(--dm-shade);
 }
 .station-panel { width: 1320px; max-height: 88%; }
+/* 카드가 아홉 장부터: 다섯 장씩. 그래도 넘치면 휠로 내린다. */
+.station-panel--wide { width: 1700px; }
+.station-scroll { flex-shrink: 1; }
 .people-panel { width: 860px; }
 .people-title { margin-bottom: 14px; }
 .station-inner { padding: 24px 32px; }
