@@ -149,15 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDoll
   ShowTopMostFoldoutHeaderGroup: 1
-  walkSpeed: 3.3
-  sprintSpeed: 5.2
-  crouchSpeed: 1.5
-  jumpSpeed: 3.8
-  airControl: 0.35
-  lookSensitivity: 0.1
-  sprintNoiseRadius: 8
-  walkNoiseRadius: 4
-  landingNoiseRadius: 5
+  settings: {fileID: 11400000, guid: 5be741f9deff5f540bf66c654d383fe0, type: 2}
 --- !u!114 &4966452362536590164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,16 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMGrab
   ShowTopMostFoldoutHeaderGroup: 1
-  grabRange: 4
-  minHoldDistance: 0.9
-  maxHoldDistance: 4
-  holdDistanceStep: 0.25
-  grabPointTolerance: 0.3
-  maxLiftKg: 20
-  springFrequency: 9
-  springDampingRatio: 0.9
-  breakDistance: 2.5
-  threadColor: {r: 1, g: 0.35, b: 0.55, a: 1}
+  settings: {fileID: 11400000, guid: bd9d91c44cda1164a8726b76dab9794e, type: 2}
 --- !u!114 &3374289415194699535
 MonoBehaviour:
   m_ObjectHideFlags: 0

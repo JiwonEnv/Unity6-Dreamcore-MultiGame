@@ -48,7 +48,7 @@ namespace DreamMovers.Editor
             var prefabs = new List<GameObject>
             {
                 WithPart<DMRoundSounds>(WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState)))),
-                WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(GetOrMake(DollPath, MakeDoll)))),
+                WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())),
                 GetOrMake(ValuablePath, MakeAntique),
                 GetOrMake(CottonBallPath, MakeCottonBall),
@@ -291,6 +291,23 @@ namespace DreamMovers.Editor
             root.AddComponent<NetworkObject>();
             root.AddComponent<DMHidingSpot>();
             return root;
+        }
+
+        /// <summary>The doll's and its thread's numbers, unless it has some already.</summary>
+        static GameObject WithDollNumbers(GameObject prefab)
+        {
+            FillEmpty(prefab.GetComponent<DMDoll>(), "settings", GameDataBuilder.Doll());
+            FillEmpty(prefab.GetComponent<DMGrab>(), "settings", GameDataBuilder.Grab());
+            PrefabUtility.SavePrefabAsset(prefab);
+            return prefab;
+        }
+
+        static void FillEmpty(Component target, string field, Object value)
+        {
+            if (new SerializedObject(target).FindProperty(field).objectReferenceValue == null)
+            {
+                Reference(target, field, value);
+            }
         }
 
         /// <summary>Its numbers, unless it has some already.</summary>

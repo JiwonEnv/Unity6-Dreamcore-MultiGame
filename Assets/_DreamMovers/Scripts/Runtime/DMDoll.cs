@@ -30,22 +30,8 @@ namespace DreamMovers
         /// <summary>This machine's own doll, if it has one.</summary>
         public static DMDoll Local { get; private set; }
 
-        [Header("Movement (m, m/s)")]
-        [SerializeField] float walkSpeed = 3.3f;
-        [SerializeField] float sprintSpeed = 5.2f;
-        [Tooltip("Crouched dolls make no footstep noise at this speed.")]
-        [SerializeField] float crouchSpeed = 1.5f;
-        [SerializeField] float jumpSpeed = 3.8f;
-        [SerializeField, Range(0f, 1f)] float airControl = 0.35f;
-        [Tooltip("Degrees per pixel of mouse movement.")]
-        [SerializeField] float lookSensitivity = 0.1f;
-
-        [Header("Noise (m)")]
-        [Tooltip("Sprinting footsteps are heard this far.")]
-        [SerializeField] float sprintNoiseRadius = 8f;
-        [Tooltip("Walking footsteps are heard this far (a faint sound: the horse turns, and charges if they keep coming). Crouched dolls are silent.")]
-        [SerializeField] float walkNoiseRadius = 4f;
-        [SerializeField] float landingNoiseRadius = 5f;
+        [Tooltip("움직이는 빠르기와 발소리. 숫자는 이 에셋에서 바꾼다.")]
+        [SerializeField] DMDollSettings settings;
 
         // Owner-written view state the server aims the grab from.
         readonly NetworkVariable<float> pitch = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -66,11 +52,9 @@ namespace DreamMovers
         Vector3 velocity;
         bool downed;
 
-        // Owner input.
-        /// <summary>This doll reads the shared controls (<see cref="DMControls"/>), so key changes apply at once.</summary>
-        bool readsControls;
-        /// <summary>Input reached the doll last frame; when a menu or alt-tab cuts it off, held buttons are let go once.</summary>
-        bool inputWasLive;
+        /// <summary>Owner: the keys and the mouse.</summary>
+        DMDollControls controls;
+        DMDollSilhouette silhouette;
 
         // Server bookkeeping.
         Vector3 lastServerPosition;
@@ -152,6 +136,8 @@ namespace DreamMovers
 
         void Awake()
         {
+            controls = new DMDollControls(settings);
+            silhouette = new DMDollSilhouette(this);
             controller = GetComponent<CharacterController>();
             networkTransform = GetComponent<NetworkTransform>();
             grab = GetComponent<DMGrab>();
@@ -185,7 +171,7 @@ namespace DreamMovers
                 // Only other players see the body; its shadow stays.
                 bodyRenderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 headRenderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                BuildInput();
+                controls.Open();
             }
             lastServerPosition = transform.position;
             ApplyHiding();
@@ -201,21 +187,11 @@ namespace DreamMovers
             {
                 Local = null;
             }
-            if (readsControls)
-            {
-                DMControls.Map.Disable();
-                readsControls = false;
-            }
+            controls.Close();
             if (IsServer && HidingSpot != null)
             {
                 HidingSpot.Release(this);
             }
-        }
-
-        void BuildInput()
-        {
-            DMControls.Map.Enable();
-            readsControls = true;
         }
 
         void FitController(bool isCrouched)
@@ -249,7 +225,7 @@ namespace DreamMovers
         {
             if (IsServer && current && !previous && !IsHiding)
             {
-                DMNoise.Report(transform.position, landingNoiseRadius, gameObject, DMNoiseKind.Landing);
+                DMNoise.Report(transform.position, settings.landingNoiseRadius, gameObject, DMNoiseKind.Landing);
             }
         }
 
@@ -307,49 +283,6 @@ namespace DreamMovers
             }
         }
 
-        DMDollInput ReadInput()
-        {
-            if (ScriptedInput.HasValue)
-            {
-                return ScriptedInput.Value;
-            }
-            if (!readsControls || !DMControls.Map.enabled || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
-            {
-                // The release of a held grab never arrives once input stops (pause menu, alt-tab): let go here.
-                bool cutOff = inputWasLive;
-                inputWasLive = false;
-                // Posture stays as it was (a menu must not stand the doll up and give it away).
-                return new DMDollInput { GrabReleased = cutOff, Crouch = crouched.Value };
-            }
-            inputWasLive = true;
-            return new DMDollInput
-            {
-                Move = DMControls.Move.ReadValue<Vector2>(),
-                Look = LookDelta(),
-                Jump = DMControls.Jump.WasPressedThisFrame(),
-                Sprint = DMControls.Sprint.IsPressed(),
-                Crouch = DMControls.Crouch.IsPressed(),
-                GrabPressed = DMControls.Grab.WasPressedThisFrame(),
-                GrabReleased = DMControls.Grab.WasReleasedThisFrame(),
-                HoldDistance = DMControls.HoldDistance.ReadValue<float>(),
-                Interact = DMControls.Interact.WasPressedThisFrame(),
-                Rotate = DMControls.Rotate.IsPressed(),
-                UseSlot = DMControls.UseFirst.WasPressedThisFrame() ? 1 : DMControls.UseSecond.WasPressedThisFrame() ? 2 : 0
-            };
-        }
-
-        /// <summary>Mouse look scaled by the player's sensitivity, Y flipped if they asked.</summary>
-        Vector2 LookDelta()
-        {
-            DMSettings settings = DMSettings.Current;
-            Vector2 look = DMControls.Look.ReadValue<Vector2>() * (lookSensitivity * settings.mouseSensitivity);
-            if (settings.invertY)
-            {
-                look.y = -look.y;
-            }
-            return look;
-        }
-
         void OwnerUpdate()
         {
             if (Cursor.lockState != CursorLockMode.Locked && Application.isFocused && Mouse.current != null
@@ -366,7 +299,7 @@ namespace DreamMovers
                 Cursor.visible = true;
             }
 
-            DMDollInput input = ReadInput();
+            DMDollInput input = ScriptedInput ?? controls.Read(crouched.Value);
             if (input.Rotate && grab.CanRotateHeld)
             {
                 // The mouse turns the held item; the view stays on it.
@@ -431,7 +364,7 @@ namespace DreamMovers
                 FitController(wantCrouch);
             }
 
-            float speed = crouched.Value ? crouchSpeed : input.Sprint ? sprintSpeed : walkSpeed;
+            float speed = crouched.Value ? settings.crouchSpeed : input.Sprint ? settings.sprintSpeed : settings.walkSpeed;
             Vector3 wish = transform.TransformDirection(new Vector3(input.Move.x, 0f, input.Move.y));
             wish = Vector3.ClampMagnitude(wish, 1f) * speed;
             bool onGround = controller.isGrounded;
@@ -442,14 +375,14 @@ namespace DreamMovers
                 velocity.y = -1f;
                 if (input.Jump && !crouched.Value)
                 {
-                    velocity.y = jumpSpeed;
+                    velocity.y = settings.jumpSpeed;
                 }
             }
             else
             {
                 // A little steering in the air.
                 Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
-                flat = Vector3.MoveTowards(flat, wish, speed * airControl * 4f * Time.deltaTime);
+                flat = Vector3.MoveTowards(flat, wish, speed * settings.airControl * 4f * Time.deltaTime);
                 velocity.x = flat.x;
                 velocity.z = flat.z;
                 velocity.y += Physics.gravity.y * Time.deltaTime;
@@ -569,14 +502,14 @@ namespace DreamMovers
             // Smoothed: owner updates arrive in steps, not every frame.
             serverSpeed = Mathf.Lerp(serverSpeed, measured, 1f - Mathf.Exp(-Time.deltaTime * 8f));
             bool onFeet = !crouched.Value && grounded.Value && !IsHiding;
-            bool sprinting = onFeet && serverSpeed > walkSpeed + 0.3f;
+            bool sprinting = onFeet && serverSpeed > settings.walkSpeed + 0.3f;
             // Faster than a crouch: a crouched doll (1.5 m/s) never gets here, a walking one (3.3 m/s) does.
-            bool walking = onFeet && serverSpeed > crouchSpeed + 0.5f;
+            bool walking = onFeet && serverSpeed > settings.crouchSpeed + 0.5f;
             footstepTimer -= Time.deltaTime;
             if ((sprinting || walking) && footstepTimer <= 0f)
             {
-                footstepTimer = sprinting ? 0.35f : 0.5f;
-                DMNoise.Report(position, (sprinting ? sprintNoiseRadius : walkNoiseRadius) * FootstepScale, gameObject, DMNoiseKind.Footstep);
+                footstepTimer = sprinting ? settings.sprintStepSeconds : settings.walkStepSeconds;
+                DMNoise.Report(position, (sprinting ? settings.sprintNoiseRadius : settings.walkNoiseRadius) * FootstepScale, gameObject, DMNoiseKind.Footstep);
             }
         }
 
@@ -673,80 +606,10 @@ namespace DreamMovers
             NetworkObject.Despawn(true);
         }
 
-        // Head, chest, four around the hips, two feet. x: right, y: share of the height, z: forward (both in radii).
-        static readonly Vector3[] PartOffsets =
-        {
-            new Vector3(0f, 0.82f, 0f), new Vector3(0f, 0.62f, 0f),
-            new Vector3(0f, 0.45f, 0.75f), new Vector3(0.75f, 0.45f, 0f), new Vector3(0f, 0.45f, -0.75f), new Vector3(-0.75f, 0.45f, 0f),
-            new Vector3(0.45f, 0.12f, 0f), new Vector3(-0.45f, 0.12f, 0f),
-        };
-        static readonly float[] StandingWeights = { 0.2f, 0.24f, 0.1f, 0.1f, 0.1f, 0.1f, 0.08f, 0.08f };
-        /// <summary>Crouched, the chest is what counts and a head peeking out over something hardly does: peeking is fair.</summary>
-        static readonly float[] CrouchedWeights = { 0.06f, 0.34f, 0.11f, 0.11f, 0.11f, 0.11f, 0.08f, 0.08f };
+        /// <summary>What eyes look for and hands grab at; see <see cref="DMDollSilhouette"/>.</summary>
+        public DMBodyPoint[] BodyParts() => silhouette.Parts();
 
-        readonly DMBodyPoint[] bodyParts = new DMBodyPoint[PartOffsets.Length];
-        int partsFrame = -1;
-        Vector3 partsAt;
-        float partsYaw;
-        bool partsCrouched;
-
-        /// <summary>
-        /// Eight parts of the body for eyes to look for, worked out once a frame however many monsters look. A part with
-        /// something static right above it is under cover: a doll fully under a desk shows nothing, even from far away
-        /// where a line would pass below the tablecloth, and one sticking out shows what sticks out.
-        /// </summary>
-        public DMBodyPoint[] BodyParts()
-        {
-            Vector3 position = transform.position;
-            float yaw = transform.eulerAngles.y;
-            if (partsFrame == Time.frameCount && partsAt == position && partsYaw == yaw && partsCrouched == IsCrouched)
-            {
-                return bodyParts;
-            }
-            partsFrame = Time.frameCount;
-            partsAt = position;
-            partsYaw = yaw;
-            partsCrouched = IsCrouched;
-            Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
-            float[] weights = partsCrouched ? CrouchedWeights : StandingWeights;
-            for (int i = 0; i < PartOffsets.Length; ++i)
-            {
-                Vector3 offset = PartOffsets[i];
-                Vector3 point = position + facing * new Vector3(offset.x * Radius, offset.y * Height, offset.z * Radius);
-                // From at least the middle up: a desk above the head is above the feet too.
-                Vector3 above = point;
-                above.y = Mathf.Max(point.y, position.y + Height * 0.5f) + 0.6f;
-                bodyParts[i] = new DMBodyPoint(point, weights[i], !DMPhysics.StaticLinecast(point, above, transform));
-            }
-            return bodyParts;
-        }
-
-        /// <summary>
-        /// Points a monster can grab: the eyes, plus every point around the body (at its middle) that has
-        /// nothing static within 60 cm above it. A doll fully under a desk gives only its eyes; one sticking out past
-        /// the edge also gives the part that sticks out.
-        /// </summary>
-        public void GetExposedPoints(List<Vector3> points, bool includeEyes = true)
-        {
-            points.Clear();
-            // The eyes count only when nothing is above them, like the body points: a crouched doll fully under a desk
-            // has its eyes below the tablecloth, which a candle far away would otherwise see under the hem.
-            Vector3 eye = EyePosition;
-            if (includeEyes && !DMPhysics.StaticLinecast(eye, eye + Vector3.up * 0.6f, transform))
-            {
-                points.Add(eye);
-            }
-            Vector3 center = Center;
-            // Three quarters of the radius: a doll whose side pokes out a few centimeters still counts as under cover.
-            float radius = Radius * 0.75f;
-            for (int step = 0; step < 8; ++step)
-            {
-                Vector3 point = center + Quaternion.Euler(0f, step * 45f, 0f) * Vector3.forward * radius;
-                if (!DMPhysics.StaticLinecast(point, point + Vector3.up * 0.6f, transform))
-                {
-                    points.Add(point);
-                }
-            }
-        }
+        /// <summary>Points a monster can grab; see <see cref="DMDollSilhouette"/>.</summary>
+        public void GetExposedPoints(List<Vector3> points, bool includeEyes = true) => silhouette.GetExposedPoints(points, includeEyes);
     }
 }

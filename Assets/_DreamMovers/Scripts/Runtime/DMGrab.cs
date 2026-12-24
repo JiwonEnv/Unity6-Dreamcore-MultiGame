@@ -12,22 +12,8 @@ namespace DreamMovers
     [RequireComponent(typeof(DMDoll))]
     public class DMGrab : NetworkBehaviour
     {
-        [Header("Grab (m)")]
-        [SerializeField] float grabRange = 4f;
-        [SerializeField] float minHoldDistance = 0.9f;
-        [SerializeField] float maxHoldDistance = 4f;
-        [Tooltip("Mouse wheel step for pulling the item closer or pushing it away.")]
-        [SerializeField] float holdDistanceStep = 0.25f;
-        [Tooltip("How far a client's grab point may be from the item's surface; the item may have moved a little.")]
-        [SerializeField] float grabPointTolerance = 0.3f;
-        [Tooltip("Strength: the heaviest item one player can hold up against gravity.")]
-        [SerializeField] float maxLiftKg = 20f;
-        [Tooltip("Spring frequency (rad/s): higher snaps to the aim point faster but jitters more over the network.")]
-        [SerializeField] float springFrequency = 9f;
-        [SerializeField, Min(0f)] float springDampingRatio = 0.9f;
-        [Tooltip("The thread snaps if the item ends up this far past the hold point (stuck behind a wall).")]
-        [SerializeField] float breakDistance = 2.5f;
-        [SerializeField] Color threadColor = new Color(1f, 0.35f, 0.55f);
+        [Tooltip("잡는 거리와 힘. 숫자는 이 에셋에서 바꾼다.")]
+        [SerializeField] DMGrabSettings settings;
 
         readonly NetworkVariable<NetworkObjectReference> held = new NetworkVariable<NetworkObjectReference>();
         /// <summary>Grab point in the item's local space, synced so every machine draws the thread to the same spot.</summary>
@@ -51,8 +37,8 @@ namespace DreamMovers
         bool trace;
         float lastTrace;
 
-        public float MaxLiftKg => maxLiftKg;
-        public float GrabRange => grabRange;
+        public float MaxLiftKg => settings.maxLiftKg;
+        public float GrabRange => settings.grabRange;
 
         /// <summary>What this doll holds, on every machine.</summary>
         public DMValuable HeldValuable
@@ -80,7 +66,7 @@ namespace DreamMovers
             thread.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // The shared shape material (URP Lit, always in the build) tinted like every placeholder part.
             thread.sharedMaterial = DMShapes.SharedMaterial;
-            DMShapes.Tint(thread, threadColor, 0.9f);
+            DMShapes.Tint(thread, settings.threadColor, 0.9f);
             thread.enabled = false;
             trace = DMArgs.Has("dmgrabtrace");
         }
@@ -111,7 +97,7 @@ namespace DreamMovers
         {
             hitPoint = default;
             Vector3 start = ViewLocation;
-            if (!DMPhysics.Linecast(start, start + AimDirection * grabRange, transform, out RaycastHit hit))
+            if (!DMPhysics.Linecast(start, start + AimDirection * settings.grabRange, transform, out RaycastHit hit))
             {
                 return null;
             }
@@ -142,7 +128,7 @@ namespace DreamMovers
             DMValuable target = TraceForValuable(out Vector3 point);
             if (target != null)
             {
-                holdDistance = Mathf.Clamp(Vector3.Distance(ViewLocation, point), minHoldDistance, maxHoldDistance);
+                holdDistance = Mathf.Clamp(Vector3.Distance(ViewLocation, point), settings.minHoldDistance, settings.maxHoldDistance);
                 GrabRpc(target.NetworkObject, point);
             }
         }
@@ -155,7 +141,7 @@ namespace DreamMovers
             {
                 return;
             }
-            holdDistance = Mathf.Clamp(holdDistance + Mathf.Sign(direction) * holdDistanceStep, minHoldDistance, maxHoldDistance);
+            holdDistance = Mathf.Clamp(holdDistance + Mathf.Sign(direction) * settings.holdDistanceStep, settings.minHoldDistance, settings.maxHoldDistance);
             SetHoldDistanceRpc(holdDistance);
         }
 
@@ -206,7 +192,7 @@ namespace DreamMovers
         void ReleaseRpc() => ServerDropHeld();
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void SetHoldDistanceRpc(float distance) => holdDistance = Mathf.Clamp(distance, minHoldDistance, maxHoldDistance);
+        void SetHoldDistanceRpc(float distance) => holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
 
         // ---- Server ----
 
@@ -228,7 +214,7 @@ namespace DreamMovers
             // The client traced against a slightly older world; allow some slack but no grabbing across the map.
             Vector3 view = ViewLocation;
             float distance = Vector3.Distance(view, worldGrabPoint);
-            if (distance > grabRange * 1.5f)
+            if (distance > settings.grabRange * 1.5f)
             {
                 Debug.Log($"[DreamMovers] {name}: grab rejected, point {distance:0.00} m away");
                 return false;
@@ -239,7 +225,7 @@ namespace DreamMovers
             {
                 toSurface = Mathf.Min(toSurface, Vector3.Distance(part.ClosestPoint(worldGrabPoint), worldGrabPoint));
             }
-            if (toSurface > grabPointTolerance)
+            if (toSurface > settings.grabPointTolerance)
             {
                 Debug.Log($"[DreamMovers] {name}: grab rejected, point {toSurface:0.00} m from {target.DisplayName}");
                 return false;
@@ -256,14 +242,14 @@ namespace DreamMovers
             serverHeld = target;
             held.Value = target.NetworkObject;
             localGrabOffset.Value = target.transform.InverseTransformPoint(worldGrabPoint);
-            holdDistance = Mathf.Clamp(distance, minHoldDistance, maxHoldDistance);
+            holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
             orienting = false;
             target.AddHolder();
             return true;
         }
 
         /// <summary>Server: tests set the hold distance directly.</summary>
-        public void ServerSetHoldDistance(float distance) => holdDistance = Mathf.Clamp(distance, minHoldDistance, maxHoldDistance);
+        public void ServerSetHoldDistance(float distance) => holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
 
         /// <summary>
         /// Server: turn the held item as its holder sees it. From the first turn on it keeps that side toward the holder
@@ -338,7 +324,7 @@ namespace DreamMovers
             Vector3 grabPoint = serverHeld.transform.TransformPoint(localGrabOffset.Value);
             Vector3 target = ViewLocation + AimDirection * holdDistance;
             Vector3 offset = target - grabPoint;
-            if (offset.magnitude > breakDistance)
+            if (offset.magnitude > settings.breakDistance)
             {
                 ServerDropHeld();
                 return;
@@ -349,12 +335,12 @@ namespace DreamMovers
             float mass = serverHeld.MassKg;
             int holders = Mathf.Max(1, serverHeld.NumHolders);
             Vector3 pointVelocity = body.GetPointVelocity(grabPoint);
-            Vector3 accel = offset * (springFrequency * springFrequency)
-                - pointVelocity * (2f * springDampingRatio * springFrequency)
+            Vector3 accel = offset * (settings.springFrequency * settings.springFrequency)
+                - pointVelocity * (2f * settings.springDampingRatio * settings.springFrequency)
                 - Physics.gravity / holders;
 
             // The cap is what makes heavy items a two-person job.
-            float strength = maxLiftKg * serverHeld.PullScale(maxLiftKg);
+            float strength = settings.maxLiftKg * serverHeld.PullScale(settings.maxLiftKg);
             Vector3 force = serverHeld.LimitPull(Vector3.ClampMagnitude(accel * mass, strength * Physics.gravity.magnitude));
             if (orienting)
             {
@@ -387,7 +373,7 @@ namespace DreamMovers
             Vector3 error = degrees < 0.01f ? Vector3.zero : axis * (degrees * Mathf.Deg2Rad);
             float w = preset.frequency;
             Vector3 accel = error * (w * w) - body.angularVelocity * (2f * preset.dampingRatio * w);
-            float strength = Mathf.Min(1f, maxLiftKg * serverHeld.PullScale(maxLiftKg) * holders / mass);
+            float strength = Mathf.Min(1f, settings.maxLiftKg * serverHeld.PullScale(settings.maxLiftKg) * holders / mass);
             body.AddTorque(Vector3.ClampMagnitude(accel, preset.maxAcceleration * strength), ForceMode.Acceleration);
         }
 
