@@ -1,44 +1,64 @@
-using System.Collections.Generic;
-using System.Linq;
+using System;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// Headless check of the project setup. Run with
-    /// Unity.exe -batchmode -projectPath . -executeMethod DreamMovers.Editor.ProjectCheck.Run -quit
-    /// Exits with code 1 and prints [ProjectCheck] FAIL lines when something is off.
+    /// Looks through the project for what breaks quietly: lost references, numbers that make no sense, scenes and prefabs
+    /// that are not set up. Changes nothing. Menu: Dream Movers/프로젝트 점검; each line in the Console leads to its asset.
+    /// Batch: Unity.exe -batchmode -projectPath . -executeMethod DreamMovers.Editor.ProjectCheck.Run -quit
+    /// (exits with code 1 and prints [ProjectCheck] FAIL lines when something is off). A new check is one more line in
+    /// <see cref="Checks"/>.
     /// </summary>
     public static class ProjectCheck
     {
-        public static void Run()
+        static readonly (string Name, Action<ProjectCheckReport> Check)[] Checks =
         {
-            var problems = new List<string>();
+            ("프로젝트 설정", SetupCheck.Run),
+            ("끊어진 연결", ReferenceCheck.Run),
+            ("데이터 숫자", DataCheck.Run),
+            ("프리팹과 씬", SceneCheck.Run),
+        };
 
-            if (GraphicsSettings.defaultRenderPipeline is not UniversalRenderPipelineAsset)
-                problems.Add("default render pipeline is not URP");
-
-            for (int i = 0; i < QualitySettings.names.Length; i++)
+        [MenuItem("Dream Movers/프로젝트 점검", priority = 0)]
+        public static void RunFromMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                var rp = QualitySettings.GetRenderPipelineAssetAt(i);
-                if (rp != null && rp is not UniversalRenderPipelineAsset)
-                    problems.Add($"quality level {QualitySettings.names[i]} uses a non-URP pipeline");
+                EditorUtility.DisplayDialog("프로젝트 점검", "플레이를 멈춘 뒤에 점검해 주세요.", "확인");
+                return;
             }
+            // The check opens the game's scenes beside the open one, so unsaved work is settled first.
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+            ProjectCheckReport report = CheckAll();
+            EditorUtility.DisplayDialog("프로젝트 점검", report.Summary, "확인");
+        }
 
-            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
-            if (scenes.Count == 0)
-                problems.Add("no scene in build settings");
-            foreach (var path in scenes)
-                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
-                    problems.Add($"build scene missing: {path}");
+        public static void Run() => EditorApplication.Exit(CheckAll().Problems == 0 ? 0 : 1);
 
-            foreach (var p in problems)
-                Debug.LogError($"[ProjectCheck] FAIL {p}");
-            Debug.Log(problems.Count == 0 ? "[ProjectCheck] PASS" : $"[ProjectCheck] {problems.Count} problem(s)");
-            EditorApplication.Exit(problems.Count == 0 ? 0 : 1);
+        static ProjectCheckReport CheckAll()
+        {
+            var report = new ProjectCheckReport();
+            try
+            {
+                for (int i = 0; i < Checks.Length; i++)
+                {
+                    EditorUtility.DisplayProgressBar("프로젝트 점검", Checks[i].Name, (float)i / Checks.Length);
+                    report.Begin(Checks[i].Name);
+                    Checks[i].Check(report);
+                }
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+            report.Finish();
+            return report;
         }
     }
 }
