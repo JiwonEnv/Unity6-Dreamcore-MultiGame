@@ -39,6 +39,7 @@
 
 | 에셋 | 바꿀 수 있는 것 |
 |---|---|
+| `DMRoundSettings_Default` | 꿈이 깨기까지의 시간(의뢰로 들어온 꿈은 의뢰 에셋의 시간), 납품할 때 줄어드는 시간, 시간이 붉어지는 때, 결과 화면 시간 |
 | `DMStirSettings_Default` | 뒤척이는 안정도(50%·25%), 시간, 기울기, 화면 흔들림, 화면에 뜨는 말 |
 | `DMEscapeSettings_MusicBox` | 탈출 지점의 말("오르골로 모이세요"), 모델, 색, 뚜껑 |
 | `DMAppraisal_RemainingValue` | 상인이 값을 매기는 규칙 (다른 규칙 에셋으로 교체) |

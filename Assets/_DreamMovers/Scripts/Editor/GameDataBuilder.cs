@@ -25,6 +25,7 @@ namespace DreamMovers.Editor
             Noise();
             Shards();
             Rotate();
+            Round();
             Stir();
             Escape();
             Appraisal();
@@ -46,6 +47,9 @@ namespace DreamMovers.Editor
         public static DMNoisePreset Noise() => Get<DMNoisePreset>(Presets + "/DMNoise_Antique.asset");
         public static DMShardPreset Shards() => Get<DMShardPreset>(Presets + "/DMShard_Antique.asset");
         public static DMRotatePreset Rotate() => Get<DMRotatePreset>(Presets + "/DMRotate_Default.asset");
+        public static DMRoundSettings Round() => Get<DMRoundSettings>(Rules + "/DMRoundSettings_Default.asset");
+        /// <summary>The cleaning test scenes: ten minutes.</summary>
+        public static DMRoundSettings CleaningTestRound() => Get<DMRoundSettings>(Folder + "/Cleaning/DMRoundSettings_CleaningTest.asset", r => r.roundSeconds = 600f);
         public static DMStirSettings Stir() => Get<DMStirSettings>(Rules + "/DMStirSettings_Default.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");

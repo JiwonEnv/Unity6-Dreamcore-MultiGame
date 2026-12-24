@@ -510,7 +510,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHudView
   priceTagLayout: {fileID: 9197481963319205126, guid: 153a6259a26eb214aad2ea7e6b62a02b, type: 3}
   tagDistance: 7
-  hurrySeconds: 60
+  settings: {fileID: 11400000, guid: 3542414a4bc1436a8e019a897bbd4e8e, type: 2}
 --- !u!114 &1366594132
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -922,7 +922,7 @@ MonoBehaviour:
   - {fileID: 1806331844}
   - {fileID: 1440693291}
   - {fileID: 541903988}
-  roundSeconds: 720
+  settings: {fileID: 11400000, guid: 3542414a4bc1436a8e019a897bbd4e8e, type: 2}
   valuableSet: {fileID: 11400000, guid: 50cabe5a390eb5241b299e09e920c9b1, type: 2}
   objectiveSet:
     carry:
@@ -932,8 +932,6 @@ MonoBehaviour:
     clean:
       active: 0
       targetRatio: 0.8
-  summarySeconds: 8
-  navReadyTimeoutSeconds: 30
 --- !u!4 &1914785841
 Transform:
   m_ObjectHideFlags: 0

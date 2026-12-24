@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b9a15e970fa4a01ad7b824302592d99, type: 3}
+  m_Name: DMRoundSettings_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRoundSettings
+  roundSeconds: 720
+  drainSecondsPer1000: 20
+  hurrySeconds: 60
+  summarySeconds: 8
+  navReadyTimeoutSeconds: 30

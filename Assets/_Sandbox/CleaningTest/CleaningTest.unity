@@ -1492,7 +1492,7 @@ MonoBehaviour:
   - {fileID: 564285430}
   - {fileID: 1733612308}
   - {fileID: 613378600}
-  roundSeconds: 600
+  settings: {fileID: 11400000, guid: 6de377d316a44ad8ab14aae088e21f2e, type: 2}
   objectiveSet:
     carry:
       active: 0
@@ -1501,8 +1501,6 @@ MonoBehaviour:
     clean:
       active: 1
       targetRatio: 0.8
-  summarySeconds: 8
-  navReadyTimeoutSeconds: 30
 --- !u!4 &1185734795
 Transform:
   m_ObjectHideFlags: 0

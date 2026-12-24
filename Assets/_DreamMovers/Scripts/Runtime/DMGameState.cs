@@ -15,8 +15,8 @@ namespace DreamMovers
     {
         public static DMGameState Instance { get; private set; }
 
-        [Tooltip("Seconds of stability lost per 1,000 value banked: taking memories out makes the dream fade faster.")]
-        [SerializeField, Min(0f)] float drainSecondsPer1000 = 20f;
+        [Tooltip("납품할 때 줄어드는 시간.")]
+        [SerializeField] DMRoundSettings settings;
 
         readonly NetworkVariable<int> collectedValue = new NetworkVariable<int>();
         /// <summary>Base value of everything that shattered, shown in the round summary.</summary>
@@ -335,7 +335,7 @@ namespace DreamMovers
             if (roundState.Value == DMRoundState.Playing)
             {
                 collectedValue.Value += value;
-                roundEndTime.Value -= value * drainSecondsPer1000 / 1000f;
+                roundEndTime.Value -= value * settings.drainSecondsPer1000 / 1000f;
             }
         }
 

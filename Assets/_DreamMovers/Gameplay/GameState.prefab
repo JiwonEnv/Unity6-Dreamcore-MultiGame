@@ -301,7 +301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMGameState
   ShowTopMostFoldoutHeaderGroup: 1
-  drainSecondsPer1000: 20
+  settings: {fileID: 11400000, guid: 3542414a4bc1436a8e019a897bbd4e8e, type: 2}
 --- !u!114 &2897107744120915285
 MonoBehaviour:
   m_ObjectHideFlags: 0

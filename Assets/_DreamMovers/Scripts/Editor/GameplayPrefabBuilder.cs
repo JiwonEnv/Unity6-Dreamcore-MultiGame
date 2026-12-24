@@ -47,7 +47,7 @@ namespace DreamMovers.Editor
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithPart<DMRoundSounds>(WithWorkshop(WithFriends(GetOrMake(GameStatePath, MakeGameState)))),
+                WithPart<DMRoundSounds>(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState))))),
                 WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())),
                 GetOrMake(ValuablePath, MakeAntique),
@@ -291,6 +291,14 @@ namespace DreamMovers.Editor
             root.AddComponent<NetworkObject>();
             root.AddComponent<DMHidingSpot>();
             return root;
+        }
+
+        /// <summary>One dream run's numbers, unless it has some already.</summary>
+        static GameObject WithRoundNumbers(GameObject prefab)
+        {
+            FillEmpty(prefab.GetComponent<DMGameState>(), "settings", GameDataBuilder.Round());
+            PrefabUtility.SavePrefabAsset(prefab);
+            return prefab;
         }
 
         /// <summary>The doll's and its thread's numbers, unless it has some already.</summary>

@@ -34,15 +34,15 @@ namespace DreamMovers
         [SerializeField] Transform[] playerStarts;
 
         [Header("Round")]
-        [SerializeField, Min(10f)] float roundSeconds = 720f;
+        [Tooltip("한 판의 시간과 결과 화면 시간.")]
+        [SerializeField] DMRoundSettings settings;
         [Tooltip("이 꿈에 놓이는 골동품 목록 (생성 맵).")]
         [SerializeField] DMValuableSet valuableSet;
         [Tooltip("This dream's tasks. The round is won when every active one is complete.")]
         [SerializeField] DMObjectiveSet objectiveSet = new DMObjectiveSet();
-        [SerializeField, Min(1f)] float summarySeconds = 8f;
-        [Tooltip("A generated map whose navmesh is not ready after this long aborts the round instead of starting it.")]
-        [SerializeField, Min(1f)] float navReadyTimeoutSeconds = 30f;
 
+        /// <summary>The settings' own, or -dmnavtimeout= (tests).</summary>
+        float navReadyTimeoutSeconds;
         int mapValue;
         bool mapReady;
         /// <summary>Generated maps only, from when the map is built.</summary>
@@ -70,6 +70,7 @@ namespace DreamMovers
         void Awake()
         {
             Instance = this;
+            navReadyTimeoutSeconds = settings.navReadyTimeoutSeconds;
             if (DMArgs.TryGet("dmnavtimeout=", out string timeout) && float.TryParse(timeout, out float seconds))
             {
                 navReadyTimeoutSeconds = seconds;
@@ -242,7 +243,7 @@ namespace DreamMovers
             {
                 Debug.LogWarning("[DreamMovers] round started with no active objectives");
             }
-            State.StartRound(quest != null ? quest.roundSeconds : roundSeconds);
+            State.StartRound(quest != null ? quest.roundSeconds : settings.roundSeconds);
             // Friends may walk in during the dream only if the host said so when making the room.
             DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
             MeasureObjectives();
@@ -272,7 +273,7 @@ namespace DreamMovers
 
         IEnumerator ReturnAfterSummary()
         {
-            yield return new WaitForSeconds(summarySeconds);
+            yield return new WaitForSeconds(settings.summarySeconds);
             // Refused while another scene change is under way (that one leaves this scene anyway): otherwise try again.
             while (Net != null && Net.IsServer && !DMRoomFlow.IsChangingScene && !DMRoomFlow.LeaveDream())
             {
