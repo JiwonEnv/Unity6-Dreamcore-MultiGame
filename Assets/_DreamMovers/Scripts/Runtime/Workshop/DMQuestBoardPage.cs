@@ -35,11 +35,11 @@ namespace DreamMovers
                 }
                 var notes = new List<string>();
                 AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
-                notes.AddRange(new[]
+                notes.Add($"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}");
+                if (DMGameState.Instance != null && DMGameState.Instance.LimitsTime)
                 {
-                    $"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}",
-                    $"꿈이 깨기까지 {quest.roundSeconds / 60f:0.#}분 (납품하면 줄어든다)"
-                });
+                    notes.Add($"꿈이 깨기까지 {quest.roundSeconds / 60f:0.#}분 (납품하면 줄어든다)");
+                }
                 if (workshop.Status.Bill == 0)
                 {
                     notes.Add(DMRunForecast.QuestNote(workshop, quest.reward));

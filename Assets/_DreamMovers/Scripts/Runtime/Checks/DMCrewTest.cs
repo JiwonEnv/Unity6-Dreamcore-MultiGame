@@ -361,7 +361,7 @@ namespace DreamMovers
                 delivered++;
                 yield return new WaitForSeconds(0.6f);
             }
-            Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, worth {State.CollectedValue}, {Tasks()}, {State.RemainingSeconds:0} s left");
+            Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, worth {State.CollectedValue}, {Tasks()}, {Time.timeSinceLevelLoad:0} s in the dream");
         }
 
         /// <summary>Two friends beside each other: two names. One behind the other: only the nearer one's. Needs a window.</summary>

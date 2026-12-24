@@ -359,13 +359,13 @@ namespace DreamMovers.Editor
                     new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65)),
                 Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 780f, 900, 12,
                     new Vector2Int(1, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(75, 95)),
-                Quest("ShallowSleep", "얕은 잠 저택", "꿈이 금방 깰 것 같다. 짧고 빠르게.", 3, 480f, 1500, 15,
+                Quest("ShallowSleep", "얕은 잠 저택", "얕은 잠 속의 저택. 가져올 것이 조금 더 많다.", 3, 480f, 1500, 15,
                     new Vector2Int(2, 2), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(40, 55), reputation),
                 Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 720f, 1800, 15,
                     new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(20f, 40f), new Vector2Int(40, 55), players),
                 Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 720f, 2500, 20,
                     new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), facility),
-                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 짧고, 많고, 위험하다.", 5, 600f, 4000, 30,
+                Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 할 일이 많고 위험하다.", 5, 600f, 4000, 30,
                     new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), facility2, reputation),
             };
             Set(board, ("quests", quests));

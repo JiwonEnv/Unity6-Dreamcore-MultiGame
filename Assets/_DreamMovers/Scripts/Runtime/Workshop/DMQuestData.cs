@@ -17,7 +17,7 @@ namespace DreamMovers
         [Range(1, 5)] public int difficulty = 1;
 
         [Header("꿈")]
-        [Tooltip("꿈이 깨기까지의 시간(초).")]
+        [Tooltip("꿈이 깨기까지의 시간(초). 한 판 설정(DMRoundSettings)에서 제한 시간을 켰을 때만 쓴다.")]
         [Min(10f)] public float roundSeconds = 720f;
         [Tooltip("나올 수 있는 할 일과 비중. 게시판에 걸릴 때 뽑힌다.")]
         public DMObjectiveSet objectives = new DMObjectiveSet();

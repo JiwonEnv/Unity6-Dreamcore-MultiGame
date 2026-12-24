@@ -38,7 +38,7 @@ namespace DreamMovers
         [SerializeField] Transform[] playerStarts;
 
         [Header("Round")]
-        [Tooltip("한 판의 시간과 결과 화면 시간.")]
+        [Tooltip("한 판의 제한 시간(쓴다면)과 결과 화면 시간.")]
         [SerializeField] DMRoundSettings settings;
         [Tooltip("이 꿈에 놓이는 골동품 목록 (생성 맵).")]
         [SerializeField] DMValuableSet valuableSet;
@@ -255,7 +255,8 @@ namespace DreamMovers
             {
                 Debug.LogWarning("[DreamMovers] round started with no tasks");
             }
-            State.StartRound(quest != null ? quest.roundSeconds : settings.roundSeconds);
+            float seconds = quest != null ? quest.roundSeconds : settings.roundSeconds;
+            State.StartRound(settings.limitTime ? seconds : 0f);
             // Friends may walk in during the dream only if the host said so when making the room.
             DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
             MeasureObjectives();
@@ -467,9 +468,9 @@ namespace DreamMovers
                 {
                     State.EndRound(DMRoundState.Success);
                 }
-                else if (State.RemainingSeconds <= 0f || AreAllPlayersDown())
+                else if ((State.HasTimeLimit && State.RemainingSeconds <= 0f) || AreAllPlayersDown())
                 {
-                    // The dream woke up (time and banking drained it) before everyone was out, or nobody is left to do them.
+                    // Nobody is left to do them, or (with a time limit) the dream woke up before everyone was out.
                     State.EndRound(DMRoundState.Failed);
                 }
                 else

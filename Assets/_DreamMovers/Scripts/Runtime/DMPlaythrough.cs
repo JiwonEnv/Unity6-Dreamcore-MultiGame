@@ -368,7 +368,6 @@ namespace DreamMovers
             }
             // Deliver until the list is done.
             Transform start = DMGameMode.Instance.Generator.transform;
-            int stirs = 0;
             for (int i = 0; i < 12 && !State.EscapeOpen; i++)
             {
                 DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && !v.IsExtracted);
@@ -392,11 +391,6 @@ namespace DreamMovers
                 yield return WaitFor(() => State.CollectedValue > collected, 2f);
                 Check(State.CollectedValue > collected, "deliver", $"collected {State.CollectedValue}");
                 yield return new WaitForSeconds(1f);
-                if (DMDreamStir.Instance.StirCount > stirs)
-                {
-                    stirs = DMDreamStir.Instance.StirCount;
-                    yield return Capture("dream_stirs");
-                }
             }
             Check(State.EscapeOpen, "escape_opens", $"collected {State.CollectedValue}");
             // Out of the box, so the count shows 0/1 first.
@@ -405,10 +399,11 @@ namespace DreamMovers
             yield return new WaitForSeconds(2f);
             yield return Capture("escape_open");
             Check(InState(DMRoundState.Playing), "round_waits_for_the_doll");
-            State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.24f);
+            Check(!State.HasTimeLimit && DMDreamStir.Instance.StirCount == 0, "no_time_limit");
+            DMDreamStir.Instance.ServerStir();
             yield return new WaitForSeconds(1.4f);
             Check(DMDreamStir.Instance.IsStirring, "dream_stirs");
-            yield return Capture("stir_at_25_percent");
+            yield return Capture("stir");
             yield return new WaitForSeconds(2.5f);
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -2f)), start.eulerAngles.y + 180f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 5f);
@@ -420,7 +415,7 @@ namespace DreamMovers
         IEnumerator LoseRound(string shotName)
         {
             Check(!State.EscapeOpen && State.CollectedValue == 0, "round_starts_fresh");
-            State.DebugDrainStability(State.RemainingSeconds - 2f);
+            State.DebugLimitTime(2f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 10f);
             Check(InState(DMRoundState.Failed), "time_out_fails", $"state {State.RoundState}");
             yield return new WaitForSecondsRealtime(0.5f);

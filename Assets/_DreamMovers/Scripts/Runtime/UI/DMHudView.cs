@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// The in-game HUD's UI Toolkit part: tasks, stability and the way out at the top, a tag on every antique nearby, a
+    /// The in-game HUD's UI Toolkit part: tasks, stability (with a time limit) and the way out at the top, a tag on every antique nearby, a
     /// card for the one in hand or aimed at, and the dream stir warning. Layouts are UI_Hud.uxml and UI_PriceTag.uxml,
     /// colors and fonts UI_Palette.uss (Art/UI/Hud); this only finds elements by name, so they can be redesigned in
     /// UI Builder. Texts are rewritten only when their numbers change.
@@ -159,6 +159,24 @@ namespace DreamMovers
                     tasks[i].Set(state.Objectives[i]);
                 }
             }
+            UpdateStability(state);
+            if (state.BrokenValue != shownBroken)
+            {
+                shownBroken = state.BrokenValue;
+                brokenText.text = $"깨뜨린 금액 {shownBroken:N0}";
+                Show(brokenText, shownBroken > 0);
+            }
+        }
+
+        /// <summary>How long the dream lasts, only when it has a time limit.</summary>
+        void UpdateStability(DMGameState state)
+        {
+            Show(stabilityText, state.HasTimeLimit);
+            Show(stabilityFill.parent, state.HasTimeLimit);
+            if (!state.HasTimeLimit)
+            {
+                return;
+            }
             int seconds = Mathf.CeilToInt(state.RemainingSeconds);
             int percent = Mathf.CeilToInt(state.Stability * 100f);
             // Once the round is over the clock reads 0: keep what was left when it ended.
@@ -170,12 +188,6 @@ namespace DreamMovers
                 stabilityText.text = $"꿈 안정도 {percent}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}";
                 stabilityFill.style.width = Length.Percent(percent);
                 roundPanel.EnableInClassList("round--hurry", seconds <= settings.hurrySeconds);
-            }
-            if (state.BrokenValue != shownBroken)
-            {
-                shownBroken = state.BrokenValue;
-                brokenText.text = $"깨뜨린 금액 {shownBroken:N0}";
-                Show(brokenText, shownBroken > 0);
             }
         }
 

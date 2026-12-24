@@ -7,6 +7,7 @@ namespace DreamMovers
     /// The dream stirs in its sleep (GDD 4.4): once each time stability falls below a threshold, the screen shakes and
     /// things roll. The room itself never turns (that would drag the navmesh, colliders and every synced position with
     /// it): the server tilts gravity a little for a few seconds, and each player's camera leans along.
+    /// Without a time limit stability never falls, so the dream does not stir by itself.
     /// Dolls keep their feet: they are moved by their owners and only use the downward part of gravity.
     /// On the game state's object, so it exists for the whole room.
     /// </summary>

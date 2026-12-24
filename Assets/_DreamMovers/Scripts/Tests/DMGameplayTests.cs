@@ -299,6 +299,8 @@ namespace DreamMovers.Tests
             Check(doll.Grab.HeldValuable == lightItem && overZone, "carry_light_to_zone", $"held {doll.Grab.HeldValuable == lightItem}, item {lightItem.transform.position}, zone {zone}");
             int value = lightItem.CurrentValue;
             int collectedBefore = State.CollectedValue;
+            Check(!State.HasTimeLimit && State.Stability == 1f && State.DrainSeconds(1000) == 0f, "no_time_limit");
+            State.DebugLimitTime(State.Settings.roundSeconds);
             float remainingBefore = State.RemainingSeconds;
             float timeBefore = Time.time;
             doll.ScriptedInput = new DMDollInput { GrabReleased = true };
@@ -343,7 +345,7 @@ namespace DreamMovers.Tests
 
             // ---- Collapse follows stability ----
             Check(State.Stability > 0.5f && DMHud.Instance.Collapse < 0.02f, "full_color_above_half_stability", $"stability {State.Stability:0.00}, collapse {DMHud.Instance.Collapse:0.00}");
-            State.DebugDrainStability(State.RemainingSeconds - State.RoundDuration * 0.25f);
+            State.DebugLimitTime(State.RoundDuration * 0.25f);
             yield return null;
             DMHud.Instance.SnapCollapse();
             float wantCollapse = Mathf.Lerp(0f, 0.75f, Mathf.InverseLerp(0.5f, 0f, State.Stability));
