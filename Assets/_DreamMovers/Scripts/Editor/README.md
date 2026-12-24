@@ -9,6 +9,7 @@ Unity 메뉴 **Dream Movers** 아래에 있는 도구예요. 게임 빌드에는
 | **프로젝트 점검** | 끊어진 연결, 이상한 숫자, 빠진 씬 설정을 찾아요. 아무것도 고치지 않아요 | `ProjectCheck`, `Check` 폴더 |
 | Create Missing Game Data | 없는 데이터 에셋만 만들어요 | `GameDataBuilder` |
 | Build Gameplay Prefabs | 없는 네트워크 프리팹과 부품만 만들어요 | `GameplayPrefabBuilder` |
+| Update Glyph List | 게임에 나오는 글자 목록을 다시 써요. 빌드할 때 저절로 돼요 | `GlyphListBuilder` |
 | Build Windows Player | `Builds/Windows/DreamMovers.exe`를 만들어요 | `PlayerBuilder` |
 | GameObject → Dream Movers → 선택한 오브젝트를 골동품으로 만들기 | 고른 모델에 골동품 부품을 붙여요 | `ValuableParts` |
 
