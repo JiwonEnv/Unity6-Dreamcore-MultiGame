@@ -25,7 +25,7 @@ namespace DreamMovers.Editor
         /// <summary>Slots that may not be empty. When one of these is renamed in the code, rename it here too (the check says so).</summary>
         static readonly Dictionary<Type, string[]> Filled = new Dictionary<Type, string[]>
         {
-            [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab", "cleaningTools" },
+            [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab", "cleaningTools", "weapons" },
             [typeof(DMGameState)] = new[] { "settings" },
             [typeof(DMHudView)] = new[] { "settings" },
             [typeof(DMWaitingRoom)] = new[] { "gameStatePrefab", "dollPrefab", "playerStarts" },
@@ -34,6 +34,8 @@ namespace DreamMovers.Editor
             [typeof(DMGrab)] = new[] { "settings" },
             [typeof(DMDollExposure)] = new[] { "settings" },
             [typeof(DMMonster)] = new[] { "profile" },
+            [typeof(DMMonsterHealth)] = new[] { "settings" },
+            [typeof(DMWeapon)] = new[] { "data" },
             [typeof(DMWorkshop)] = new[] { "rules" },
             [typeof(DMVoiceChat)] = new[] { "settings" },
             [typeof(DMConnectionWatch)] = new[] { "settings" },

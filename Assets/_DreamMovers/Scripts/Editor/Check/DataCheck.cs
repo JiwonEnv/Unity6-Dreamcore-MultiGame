@@ -29,6 +29,7 @@ namespace DreamMovers.Editor
             Monsters(report);
             Antiques(report);
             Quests(report);
+            Weapons(report);
             Equipment(report);
             Sounds(report);
         }
@@ -172,6 +173,11 @@ namespace DreamMovers.Editor
                 {
                     report.Fail($"{quest.name}: 뽑을 수 있는 할 일이 {kinds}가지뿐이에요 (적어도 {quest.objectives.FewestKinds}가지)", quest);
                 }
+                int monsters = (quest.butler ? 1 : 0) + (quest.bellHorse ? 1 : 0);
+                if (quest.objectives.Defeat.CanBeDrawn(quest.valuables) && quest.objectives.Defeat.Most > monsters)
+                {
+                    report.Fail($"{quest.name}: 퇴치할 몬스터(최대 {quest.objectives.Defeat.Most})가 나오는 몬스터({monsters})보다 많아요", quest);
+                }
             }
             foreach (DMQuestBoardSettings board in All<DMQuestBoardSettings>())
             {
@@ -179,6 +185,22 @@ namespace DreamMovers.Editor
                 if (!board.Quests.Any(quest => quest != null && quest.conditions.Count == 0))
                 {
                     report.Fail($"{board.name}: 조건 없는 의뢰가 하나는 있어야 막히지 않아요", board);
+                }
+            }
+        }
+
+        static void Weapons(ProjectCheckReport report)
+        {
+            foreach (DMWeaponData weapon in All<DMWeaponData>())
+            {
+                Named(report, weapon, weapon.displayName);
+                if (string.IsNullOrWhiteSpace(weapon.useLabel))
+                {
+                    report.Fail($"{weapon.name}: 쓰는 단추 옆에 나올 말(useLabel)이 비어 있어요", weapon);
+                }
+                if (weapon.uses > 0 && (string.IsNullOrWhiteSpace(weapon.usesName) || string.IsNullOrWhiteSpace(weapon.emptyText)))
+                {
+                    report.Fail($"{weapon.name}: 횟수가 있는 무기인데 세는 말(usesName)이나 다 썼을 때의 말(emptyText)이 비어 있어요", weapon);
                 }
             }
         }

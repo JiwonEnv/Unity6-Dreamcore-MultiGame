@@ -22,14 +22,14 @@ namespace DreamMovers
             { "Move", "이동" },
             { "Jump", "점프" },
             { "Sprint", "달리기" },
-            { "Grab", "잡기 (누르고 있기)" },
+            { "Grab", "잡기 (누르고 있기) · 무기 쓰기" },
             { "Rotate", "잡은 물건 돌리기 (누르고 마우스)" },
             { "Talk", "말하기 (누르고 있기)" },
             { "People", "참가자 목록 (Esc 화면)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
             { "UseFirst", "장비 1 쓰기" },
             { "UseSecond", "장비 2 쓰기" },
-            { "Interact", "서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
+            { "Interact", "서랍장 숨기 · 나오기 · 무기 내려놓기 / 대기실에서 꿈 시작 (방장)" },
         };
 
         static readonly Dictionary<string, string> PartLabels = new Dictionary<string, string>

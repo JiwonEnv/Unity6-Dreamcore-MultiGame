@@ -15,6 +15,8 @@ namespace DreamMovers
         /// <summary>By name: an antique on the map knows its name, not its data asset.</summary>
         readonly Dictionary<string, int> delivered = new Dictionary<string, int>();
 
+        int defeated;
+
         public IReadOnlyList<DMDreamTask> Lines { get; }
 
         /// <param name="players">How many the map is filled for: someone who joins later does not make the list longer.</param>
@@ -24,9 +26,14 @@ namespace DreamMovers
             this.players = players;
             Lines = lines;
             state.Banked += OnBanked;
+            DMMonsterHealth.Defeated += OnDefeated;
         }
 
-        public void Dispose() => state.Banked -= OnBanked;
+        public void Dispose()
+        {
+            state.Banked -= OnBanked;
+            DMMonsterHealth.Defeated -= OnDefeated;
+        }
 
         public bool Has(DMObjectiveKind kind)
         {
@@ -42,6 +49,26 @@ namespace DreamMovers
 
         void OnBanked(DMValuable item) => delivered[item.DisplayName] = Delivered(item.DisplayName) + 1;
 
+        void OnDefeated(DMMonster monster) => defeated++;
+
+        /// <summary>Gone ones count too; as many as anyone likes when some come back.</summary>
+        static int MonstersTotal()
+        {
+            int total = 0;
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                if (monster.Health != null)
+                {
+                    if (monster.Health.Settings.returnAfterSeconds > 0f)
+                    {
+                        return int.MaxValue;
+                    }
+                    total++;
+                }
+            }
+            return total;
+        }
+
         int Delivered(string name) => delivered.TryGetValue(name, out int count) ? count : 0;
 
         int Delivered(DMValuableData item) => Delivered(item.displayName);
@@ -51,7 +78,7 @@ namespace DreamMovers
         {
             DMStainField field = DMStainField.Instance;
             var context = new DMObjectiveContext(Mathf.Min(players, playersNow), liftKgEach * playersNow, Delivered,
-                field != null ? field.Count : 0, field != null ? field.CleanedCount : 0);
+                field != null ? field.Count : 0, field != null ? field.CleanedCount : 0, defeated, MonstersTotal());
             progress.Clear();
             foreach (DMDreamTask line in Lines)
             {

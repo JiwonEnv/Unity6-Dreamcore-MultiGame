@@ -35,7 +35,7 @@ namespace DreamMovers
             butler.AddPart("BellL", DMShape.Cone, new Vector3(18f, -40f, -8f), Vector3.one * 0.14f, Brass, 0.2f, 1f);
             butler.AddPart("BellR", DMShape.Cone, new Vector3(18f, 40f, -8f), Vector3.one * 0.14f, Brass, 0.2f, 1f);
             Head = new GameObject("Head").transform;
-            Head.SetParent(butler.transform, false);
+            Head.SetParent(butler.BodyRoot, false);
             Head.localPosition = new Vector3(0f, 1.55f, 0f);
             butler.AddPart("Dish", DMShape.Cylinder, new Vector3(0f, 0f, 64f), new Vector3(0.7f, 0.7f, 0.03f), Brass, 0.2f, 1f).transform.SetParent(Head, true);
             butler.AddPart("Cup", DMShape.Cylinder, new Vector3(0f, 0f, 78f), new Vector3(0.18f, 0.18f, 0.25f), Brass, 0.2f, 1f).transform.SetParent(Head, true);

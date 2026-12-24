@@ -23,6 +23,8 @@ namespace DreamMovers
             public NetworkObject StainField;
             /// <summary>Beside the starts when there is cleaning to do: mop, bucket.</summary>
             public NetworkObject[] CleaningTools;
+            /// <summary>Beside the starts when there are monsters to drive off.</summary>
+            public NetworkObject[] Weapons;
         }
 
         readonly PLGGenerator generator;
@@ -31,7 +33,7 @@ namespace DreamMovers
         readonly Prefabs prefabs;
 
         readonly DMDreamTasks tasks;
-        /// <summary>Every antique with the place it was put.</summary>
+        /// <summary>Every antique and weapon with the place it was put.</summary>
         readonly List<(DMValuable Item, Vector3 Home)> placed = new List<(DMValuable, Vector3)>();
 
         public DMLevelFiller(PLGGenerator generator, DMQuestData quest, DMDreamTasks tasks, Prefabs prefabs)
@@ -115,6 +117,24 @@ namespace DreamMovers
             {
                 PlaceCleaning(itemSlots, count);
             }
+            if (tasks.Has(DMObjectiveKind.Defeat))
+            {
+                PlaceWeapons();
+            }
+        }
+
+        /// <summary>One of each beside the starts, across from the cleaning tools, so the task can always be done; for a bigger crew the first kind once more.</summary>
+        void PlaceWeapons()
+        {
+            const int biggerCrew = 3;
+            int extra = prefabs.Weapons.Length > 0 && NetworkManager.Singleton.ConnectedClientsIds.Count >= biggerCrew ? 1 : 0;
+            for (int i = 0; i < prefabs.Weapons.Length + extra; i++)
+            {
+                Vector3 at = generator.transform.TransformPoint(new Vector3(-3.6f, 0.6f, -1.5f + i * 1.2f));
+                NetworkObject weapon = Object.Instantiate(prefabs.Weapons[i % prefabs.Weapons.Length], at, generator.transform.rotation);
+                weapon.Spawn(true);
+                placed.Add((weapon.GetComponent<DMValuable>(), at));
+            }
         }
 
         /// <summary>The tools beside the starts, and stains on the spots the antiques left free and beside the others.</summary>
@@ -161,7 +181,7 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>An antique that fell out of the map goes back to its spot: the tasks may ask for it.</summary>
+        /// <summary>What fell out of the map goes back to its spot: the tasks may need it.</summary>
         public void BringBackFallen()
         {
             const float lostBelow = 10f;

@@ -30,6 +30,7 @@ namespace DreamMovers
         public override string DisplayName => "종 달린 말";
         public override float Radius => 0.5f;
         public override float Height => 1.6f;
+        public override float HalfLength => 0.9f;
         public Vector3 Post => post;
 
         protected override void BuildBody()
@@ -77,7 +78,15 @@ namespace DreamMovers
             }
             // Sounds come from wherever things hit (next to a wall, under furniture): head for the nearest walkable spot,
             // or the move fails and the horse never comes.
-            noiseLocation = ReachablePoint(noise.Position);
+            Disturb(noise.Position);
+        }
+
+        /// <summary>A blow tells it where someone is as well as any loud sound.</summary>
+        protected override void OnHurt(Vector3 from) => Disturb(from);
+
+        void Disturb(Vector3 at)
+        {
+            noiseLocation = ReachablePoint(at);
             if (State == DMMonsterState.Charge && running)
             {
                 // Already running: just turn toward the newer sound.

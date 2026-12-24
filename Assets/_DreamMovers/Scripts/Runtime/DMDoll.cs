@@ -246,7 +246,14 @@ namespace DreamMovers
 
             if (input.GrabPressed && !IsHiding)
             {
-                grab.TryGrab();
+                if (grab.HeldTool != null)
+                {
+                    grab.UseTool();
+                }
+                else
+                {
+                    grab.TryGrab();
+                }
             }
             if (input.GrabReleased)
             {
@@ -264,7 +271,11 @@ namespace DreamMovers
             {
                 // In front of the waiting room's wardrobe the key changes clothes (this machine only); otherwise the
                 // server decides (wardrobes in the dream, the host's "into the dream" in the waiting room).
-                if (DMOutfitWardrobe.InReach(this) != null && DMMyLook.CanChange && DMOutGameUI.Instance != null)
+                if (grab.HeldTool != null)
+                {
+                    grab.PutDown();
+                }
+                else if (DMOutfitWardrobe.InReach(this) != null && DMMyLook.CanChange && DMOutGameUI.Instance != null)
                 {
                     DMOutGameUI.Instance.OpenOutfit();
                 }

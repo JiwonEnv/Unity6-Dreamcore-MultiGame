@@ -37,6 +37,8 @@ namespace DreamMovers
         HorseRear = 33,
         Spotted = 34,
         Reach = 35,
+        MonsterHurt = 36,
+        MonsterDefeated = 37,
 
         // The round
         DreamStirs = 40,
@@ -53,5 +55,10 @@ namespace DreamMovers
         MusicWaitingRoom = 61,
         MusicWorkshop = 62,
         MusicDream = 63,
+
+        // Weapons
+        WeaponSwing = 70,
+        WeaponShot = 71,
+        WeaponHit = 72,
     }
 }

@@ -20,3 +20,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b4c553fe197fe19439705a7ec9ff79ff, type: 2}
   - {fileID: 11400000, guid: a858bc141ffb3ad4c8f67d520e75b740, type: 2}
   - {fileID: 11400000, guid: cb1917a1cf0041c4f90a9b0a9d468721, type: 2}
+  - {fileID: 11400000, guid: 61a37d2cf9a60984f8f1ce28e3aa3032, type: 2}
+  - {fileID: 11400000, guid: 55612cd04fbba5546b36ddbf407d8d07, type: 2}
+  perPerson: 2

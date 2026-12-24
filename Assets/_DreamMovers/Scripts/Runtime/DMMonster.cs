@@ -42,6 +42,14 @@ namespace DreamMovers
         protected DMHearingSense hearing;
         /// <summary>What it remembers of every doll; null when its profile gives it no awareness.</summary>
         public DMPerception Perception { get; private set; }
+        /// <summary>Null when it cannot be hurt.</summary>
+        public DMMonsterHealth Health { get; private set; }
+        /// <summary>Holds every visible part.</summary>
+        public Transform BodyRoot { get; private set; }
+        /// <summary>Server: held still because it reels or is gone (<see cref="DMMonsterHealth.IsHelpless"/>).</summary>
+        bool heldStill;
+        Vector3 spawnedAt;
+        float spawnedYaw;
         float stateStartTime;
         Vector3 lastMoveGoal;
         bool lastMoveAccepted;
@@ -57,6 +65,8 @@ namespace DreamMovers
         /// <summary>Capsule radius and height (m); the collider and the agent use them.</summary>
         public abstract float Radius { get; }
         public abstract float Height { get; }
+        /// <summary>How far its body reaches ahead of and behind the capsule's middle (m), for one longer than it is wide; weapons aim at it.</summary>
+        public virtual float HalfLength => 0f;
         public Vector3 Velocity => agent != null && agent.enabled ? agent.velocity : Vector3.zero;
         /// <summary>Flat direction it looks; a monster that turns its head says so here.</summary>
         public virtual Vector3 LookDirection => transform.forward;
@@ -68,6 +78,7 @@ namespace DreamMovers
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            Health = GetComponent<DMMonsterHealth>();
             agent.radius = Radius;
             agent.height = Height;
             agent.angularSpeed = 300f;
@@ -86,8 +97,8 @@ namespace DreamMovers
             var body = gameObject.AddComponent<Rigidbody>();
             body.isKinematic = true;
 
-            var parts = new GameObject("Body").transform;
-            parts.SetParent(transform, false);
+            BodyRoot = new GameObject("Body").transform;
+            BodyRoot.SetParent(transform, false);
             BuildBody();
 
             Perception = profile.awareness != null ? new DMPerception(profile.awareness) : null;
@@ -101,13 +112,13 @@ namespace DreamMovers
                 hearing = gameObject.AddComponent<DMHearingSense>();
                 hearing.Settings = profile.hearing;
                 hearing.AreaMask = agent.areaMask;
-                hearing.Listens = () => IsSpawned && IsServer && !ThinkPaused && agent.isOnNavMesh && RoundIsOn;
+                hearing.Listens = () => IsSpawned && IsServer && !ThinkPaused && !IsHelpless && agent.isOnNavMesh && RoundIsOn;
                 hearing.Heard += OnHeard;
             }
         }
 
         /// <summary>Not in the seconds of the summary (success, failure): then nobody is chased or caught.</summary>
-        static bool RoundIsOn => DMGameState.Instance == null || DMGameState.Instance.RoundState == DMRoundState.Playing;
+        internal static bool RoundIsOn => DMGameState.Instance == null || DMGameState.Instance.RoundState == DMRoundState.Playing;
 
         /// <summary>Server: its ears caught something. Without hearing in the profile this never comes.</summary>
         protected virtual void OnHeard(DMHeardNoise noise) { }
@@ -124,7 +135,7 @@ namespace DreamMovers
             Vector3 size = new Vector3(ueScale.y, ueScale.z, ueScale.x);
             // UE pitch tips the top forward when negative; Unity's X rotation tips it forward when positive.
             Vector3 euler = new Vector3(-uePitchYawRoll.x, uePitchYawRoll.y, -uePitchYawRoll.z);
-            return DMShapes.AddPart(transform.Find("Body"), partName, shape, position, size, color, roughness, metallic, euler);
+            return DMShapes.AddPart(BodyRoot, partName, shape, position, size, color, roughness, metallic, euler);
         }
 
         public override void OnNetworkSpawn()
@@ -136,6 +147,8 @@ namespace DreamMovers
             {
                 agent.enabled = true;
                 PutOnNavMesh();
+                spawnedAt = transform.position;
+                spawnedYaw = transform.eulerAngles.y;
             }
             OnMonsterStateChanged();
         }
@@ -173,6 +186,14 @@ namespace DreamMovers
                 StopReaching();
                 return;
             }
+            if (IsHelpless != heldStill)
+            {
+                HoldStill(!heldStill);
+            }
+            if (heldStill)
+            {
+                return;
+            }
             ServerThink(Time.deltaTime);
             // A reach only lasts while the brain keeps checking it (a state that does not grab, like standing idle,
             // drops it): otherwise it could be left planted, or grab later with no fresh reach.
@@ -181,6 +202,44 @@ namespace DreamMovers
                 StopReaching();
             }
         }
+
+        /// <summary>Reeling, or driven off.</summary>
+        bool IsHelpless => Health != null && Health.IsHelpless;
+
+        void HoldStill(bool hold)
+        {
+            heldStill = hold;
+            // First: ending a reach lets it walk again.
+            StopReaching();
+            agent.isStopped = hold;
+            if (hold)
+            {
+                agent.velocity = Vector3.zero;
+            }
+        }
+
+        /// <summary>Server, from its health: a blow landed (and it is steady again). It goes for where the blow came from.</summary>
+        internal void ServerHurt(Vector3 from)
+        {
+            if (!ThinkPaused && RoundIsOn && agent.enabled && agent.isOnNavMesh)
+            {
+                OnHurt(from);
+            }
+        }
+
+        /// <summary>Server: a blow came from there.</summary>
+        protected virtual void OnHurt(Vector3 from) { }
+
+        /// <summary>Server, from its health: driven off. It stops on the spot; what it was doing is over.</summary>
+        internal void ServerGoAway()
+        {
+            StopReaching();
+            StopMoving();
+            SetState(DMMonsterState.Idle);
+        }
+
+        /// <summary>Server, from its health: back where it first stood.</summary>
+        internal void ServerComeBack() => ServerPlace(spawnedAt, spawnedYaw);
 
         /// <summary>
         /// Server: stand the agent on the navmesh at its spawn point, or the nearest walkable spot. A monster that ends up

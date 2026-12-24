@@ -37,6 +37,8 @@ namespace DreamMovers.Editor
             Wardrobe();
             Butler();
             BellHorse();
+            ButlerHealth();
+            BellHorseHealth();
             Exposure();
             Doll();
             Grab();
@@ -82,6 +84,74 @@ namespace DreamMovers.Editor
                 // The butler's bell is the call it waits for.
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Bell, throughWalls = true, alwaysLoud = true });
             }));
+
+        public static DMHealthSettings ButlerHealth() => Get<DMHealthSettings>(Monsters + "/DMHealth_Butler.asset");
+        public static DMHealthSettings BellHorseHealth() => Get<DMHealthSettings>(Monsters + "/DMHealth_BellHorse.asset", h =>
+        {
+            h.health = 8;
+            h.puffColor = new Color(0.45f, 0.68f, 0.6f);
+        });
+
+        // ---- Weapons (names, shapes and numbers are first values for testing) ----
+
+        const string Weapons = Folder + "/Weapons";
+
+        /// <summary>Held at its thick end, the point forward.</summary>
+        public static DMWeaponData KnittingNeedle() => Get<DMMeleeWeaponData>(Weapons + "/DMWeapon_KnittingNeedle.asset", w =>
+        {
+            var ivory = new Color(0.93f, 0.87f, 0.74f);
+            var red = new Color(0.75f, 0.2f, 0.24f);
+            w.displayName = "큰 뜨개바늘";
+            w.useLabel = "휘두르기";
+            w.damage = 2;
+            w.cooldown = 1.1f;
+            w.look.Add(Piece("Knob", DMShape.Sphere, new Vector3(0f, 0f, -0.14f), Vector3.one * 0.1f, red));
+            w.look.Add(Piece("Grip", DMShape.Cylinder, new Vector3(0f, 0f, 0f), new Vector3(0.05f, 0.2f, 0.05f), red, new Vector3(90f, 0f, 0f)));
+            w.look.Add(Piece("Shaft", DMShape.Cylinder, new Vector3(0f, 0f, 0.32f), new Vector3(0.036f, 0.72f, 0.036f), ivory, new Vector3(90f, 0f, 0f)));
+            w.look.Add(Piece("Point", DMShape.Cone, new Vector3(0f, 0f, 0.74f), new Vector3(0.036f, 0.12f, 0.036f), ivory, new Vector3(90f, 0f, 0f)));
+            w.size = new Vector3(0.1f, 0.1f, 1f);
+            w.center = new Vector3(0f, 0f, 0.31f);
+            w.massKg = 1.2f;
+            w.holdPosition = new Vector3(0.3f, -0.27f, 0.42f);
+            w.holdEuler = new Vector3(-35f, -14f, 0f);
+            w.strikePosition = new Vector3(-0.22f, 0.1f, 0.25f);
+            w.strikeEuler = new Vector3(58f, -12f, 0f);
+        });
+
+        /// <summary>A forked stick with a rubber band; its shots are buttons.</summary>
+        public static DMWeaponData Slingshot() => Get<DMRangedWeaponData>(Weapons + "/DMWeapon_ButtonSlingshot.asset", w =>
+        {
+            var wood = new Color(0.52f, 0.33f, 0.18f);
+            var band = new Color(0.86f, 0.72f, 0.45f);
+            w.displayName = "단추 새총";
+            w.useLabel = "쏘기";
+            w.damage = 1;
+            w.staggerSeconds = 0.6f;
+            w.cooldown = 0.8f;
+            w.uses = 12;
+            w.usesName = "단추";
+            w.emptyText = "단추가 다 떨어졌다";
+            w.noiseRadius = 5f;
+            w.hitNoiseRadius = 7f;
+            w.useSound = DMSoundCue.WeaponShot;
+            w.look.Add(Piece("Handle", DMShape.Cylinder, new Vector3(0f, -0.1f, 0f), new Vector3(0.045f, 0.22f, 0.045f), wood));
+            w.look.Add(Piece("Fork_R", DMShape.Cylinder, new Vector3(0.04f, 0.07f, 0f), new Vector3(0.035f, 0.17f, 0.035f), wood, new Vector3(0f, 0f, -28f)));
+            w.look.Add(Piece("Fork_L", DMShape.Cylinder, new Vector3(-0.04f, 0.07f, 0f), new Vector3(0.035f, 0.17f, 0.035f), wood, new Vector3(0f, 0f, 28f)));
+            w.look.Add(Piece("Band_R", DMShape.Cube, new Vector3(0.04f, 0.125f, -0.06f), new Vector3(0.012f, 0.018f, 0.15f), band, new Vector3(0f, 33f, 0f)));
+            w.look.Add(Piece("Band_L", DMShape.Cube, new Vector3(-0.04f, 0.125f, -0.06f), new Vector3(0.012f, 0.018f, 0.15f), band, new Vector3(0f, -33f, 0f)));
+            w.look.Add(Piece("Button", DMShape.Cylinder, new Vector3(0f, 0.125f, -0.12f), new Vector3(0.06f, 0.018f, 0.06f), w.shotColor, new Vector3(90f, 0f, 0f)));
+            w.size = new Vector3(0.2f, 0.36f, 0.16f);
+            w.center = new Vector3(0f, -0.03f, -0.05f);
+            w.massKg = 0.5f;
+            w.holdPosition = new Vector3(0.22f, -0.24f, 0.62f);
+            w.holdEuler = Vector3.zero;
+            w.strikePosition = new Vector3(0f, 0.03f, -0.1f);
+            w.strikeEuler = new Vector3(-16f, 0f, 0f);
+            w.strikeSeconds = 0.3f;
+        });
+
+        static DMWeaponPiece Piece(string name, DMShape shape, Vector3 position, Vector3 size, Color color, Vector3 euler = default) =>
+            new DMWeaponPiece { name = name, shape = shape, position = position, size = size, color = color, euler = euler };
 
         // ---- The wardrobe (simple shapes until the models are in) ----
 
@@ -244,6 +314,8 @@ namespace DreamMovers.Editor
                 DMSoundCue.ButlerBell => 45f,
                 DMSoundCue.HorseStep => 25f,
                 DMSoundCue.HorseRear => 30f,
+                DMSoundCue.WeaponSwing => 8f,
+                DMSoundCue.MonsterDefeated => 30f,
                 _ => 18f
             };
         }
@@ -319,6 +391,22 @@ namespace DreamMovers.Editor
             Effect("Strap", Get<DMStrapEffect>(WorkshopData + "/DMEffect_Strap.asset"), DMEquipmentUse.OncePerDream, "무거운 물건에 묶으면 필요한 사람이 한 명 줄어든다.");
             Effect("Decoy", Get<DMDecoyEffect>(WorkshopData + "/DMEffect_Decoy.asset", d => Set(d, ("decoyPrefab", Prefab(GameplayPrefabBuilder.DecoyPath)))),
                 DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
+            WeaponItem("KnittingNeedle", "큰 뜨개바늘", "꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.", 400, GameplayPrefabBuilder.KnittingNeedlePath);
+            WeaponItem("Slingshot", "단추 새총", "꺼내 들고 쏜다. 멀리서 맞히지만 단추가 열두 개뿐이다.", 700, GameplayPrefabBuilder.SlingshotPath);
+        }
+
+        /// <summary>A weapon on the shelf. It joins the catalog when it is first made; taken off by hand later, it stays off.</summary>
+        static void WeaponItem(string file, string name, string description, int price, string prefab)
+        {
+            if (AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset") != null)
+            {
+                return;
+            }
+            DMEquipmentData item = Item(file, name, description, price, 4);
+            Effect(file, Get<DMWeaponEffect>($"{WorkshopData}/DMEffect_{file}.asset", e => Set(e, ("weaponPrefab", Prefab(prefab)))), DMEquipmentUse.OncePerDream, description);
+            DMEquipmentCatalog catalog = Equipment();
+            catalog.items.Add(item);
+            EditorUtility.SetDirty(catalog);
         }
 
         static NetworkObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<NetworkObject>();
@@ -356,23 +444,23 @@ namespace DreamMovers.Editor
             var quests = new List<Object>
             {
                 Quest("QuietManor", "조용한 저택", "오래 잠든 저택. 서두르지 않아도 된다.", 1, 780f, 500, 10,
-                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65)),
+                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(50, 65), Mix(2, 2, 2, 2, 0)),
                 Quest("StainedManor", "얼룩진 저택", "나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.", 2, 780f, 900, 12,
-                    new Vector2Int(1, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(75, 95)),
-                Quest("ShallowSleep", "얕은 잠 저택", "얕은 잠 속의 저택. 가져올 것이 조금 더 많다.", 3, 480f, 1500, 15,
-                    new Vector2Int(2, 2), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(40, 55), reputation),
+                    new Vector2Int(1, 2), new Vector2Int(1, 1), 0.34f, new Vector2(0f, 20f), new Vector2Int(75, 95), Mix(2, 3, 2, 3, 1, always: "clean")),
+                Quest("ShallowSleep", "얕은 잠 저택", "얕은 잠 속의 저택. 몬스터를 물리쳐야 돌아올 수 있다.", 3, 480f, 1500, 15,
+                    new Vector2Int(2, 2), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(40, 55), Mix(2, 3, 1, 1, 3, always: "defeat"), reputation),
                 Quest("HeavyManor", "큰 물건 저택", "혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.", 3, 720f, 1800, 15,
-                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(20f, 40f), new Vector2Int(40, 55), players),
+                    new Vector2Int(2, 2), new Vector2Int(1, 1), 0.34f, new Vector2(20f, 40f), new Vector2Int(40, 55), Mix(2, 3, 3, 1, 1, always: "carry"), players),
                 Quest("DeepManor", "깊은 저택", "더 깊은 곳의 저택. 가져와야 할 것이 많다.", 4, 720f, 2500, 20,
-                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), facility),
+                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.34f, new Vector2(0f, 20f), new Vector2Int(60, 75), Mix(2, 4, 2, 1, 2, 1, 2), facility),
                 Quest("DeepestManor", "가장 깊은 저택", "가장 깊은 잠. 할 일이 많고 위험하다.", 5, 600f, 4000, 30,
-                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), facility2, reputation),
+                    new Vector2Int(3, 3), new Vector2Int(1, 2), 0.5f, new Vector2(0f, 20f), new Vector2Int(70, 85), Mix(3, 4, 2, 2, 2, 2, 2), facility2, reputation),
             };
             Set(board, ("quests", quests));
         });
 
         static DMQuestData Quest(string file, string name, string description, int difficulty, float seconds, int reward, int reputation,
-            Vector2Int carryKinds, Vector2Int carryPieces, float perExtraPlayer, Vector2 carryKg, Vector2Int cleanPercent, params DMQuestCondition[] conditions) =>
+            Vector2Int carryKinds, Vector2Int carryPieces, float perExtraPlayer, Vector2 carryKg, Vector2Int cleanPercent, TaskMix mix, params DMQuestCondition[] conditions) =>
             Get<DMQuestData>($"{WorkshopData}/DMQuest_{file}.asset", quest =>
         {
             quest.displayName = name;
@@ -384,8 +472,30 @@ namespace DreamMovers.Editor
             quest.valuables = ChapterOne();
             quest.conditions.AddRange(conditions);
             Set(quest, ("objectives.carry.kinds", carryKinds), ("objectives.carry.pieces", carryPieces), ("objectives.carry.piecesPerExtraPlayer", perExtraPlayer),
-                ("objectives.carry.massKg", carryKg), ("objectives.clean.weight", 1), ("objectives.clean.percent", cleanPercent));
+                ("objectives.carry.massKg", carryKg), ("objectives.clean.percent", cleanPercent), ("objectives.kindCount", mix.Kinds),
+                ("objectives.carry.weight", mix.Carry), ("objectives.clean.weight", mix.Clean), ("objectives.defeat.weight", mix.Defeat),
+                ("objectives.defeat.monsters", mix.Monsters));
+            if (mix.Always != null)
+            {
+                Set(quest, ($"objectives.{mix.Always}.always", true));
+            }
         });
+
+        /// <summary>How a quest leans: how many kinds of task, the weight of each, and the one that is always there.</summary>
+        struct TaskMix
+        {
+            public Vector2Int Kinds;
+            public int Carry;
+            public int Clean;
+            public int Defeat;
+            public Vector2Int Monsters;
+            public string Always;
+        }
+
+        static TaskMix Mix(int fewest, int most, int carry, int clean, int defeat, int monsters = 1, int mostMonsters = 1, string always = null) => new TaskMix
+        {
+            Kinds = new Vector2Int(fewest, most), Carry = carry, Clean = clean, Defeat = defeat, Monsters = new Vector2Int(monsters, mostMonsters), Always = always
+        };
 
         static void Set(ScriptableObject target, params (string Field, object Value)[] values)
         {

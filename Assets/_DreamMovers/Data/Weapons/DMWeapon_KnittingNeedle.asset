@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2688f2e897e738445a4df4bd10552641, type: 3}
+  m_Name: DMWeapon_KnittingNeedle
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMeleeWeaponData
+  displayName: "\uD070 \uB728\uAC1C\uBC14\uB298"
+  useLabel: "\uD718\uB450\uB974\uAE30"
+  damage: 2
+  staggerSeconds: 1
+  cooldown: 1.1
+  uses: 0
+  usesName: 
+  emptyText: 
+  noiseRadius: 4
+  hitNoiseRadius: 9
+  useSound: 70
+  hitSound: 72
+  look:
+  - name: Knob
+    shape: 2
+    position: {x: 0, y: 0, z: -0.14}
+    size: {x: 0.1, y: 0.1, z: 0.1}
+    euler: {x: 0, y: 0, z: 0}
+    color: {r: 0.75, g: 0.2, b: 0.24, a: 1}
+  - name: Grip
+    shape: 1
+    position: {x: 0, y: 0, z: 0}
+    size: {x: 0.05, y: 0.2, z: 0.05}
+    euler: {x: 90, y: 0, z: 0}
+    color: {r: 0.75, g: 0.2, b: 0.24, a: 1}
+  - name: Shaft
+    shape: 1
+    position: {x: 0, y: 0, z: 0.32}
+    size: {x: 0.036, y: 0.72, z: 0.036}
+    euler: {x: 90, y: 0, z: 0}
+    color: {r: 0.93, g: 0.87, b: 0.74, a: 1}
+  - name: Point
+    shape: 3
+    position: {x: 0, y: 0, z: 0.74}
+    size: {x: 0.036, y: 0.12, z: 0.036}
+    euler: {x: 90, y: 0, z: 0}
+    color: {r: 0.93, g: 0.87, b: 0.74, a: 1}
+  size: {x: 0.1, y: 0.1, z: 1}
+  center: {x: 0, y: 0, z: 0.31}
+  massKg: 1.2
+  holdPosition: {x: 0.3, y: -0.27, z: 0.42}
+  holdEuler: {x: -35, y: -14, z: 0}
+  strikePosition: {x: -0.22, y: 0.1, z: 0.25}
+  strikeEuler: {x: 58, y: -12, z: 0}
+  strikeSeconds: 0.35
+  reach: 2.1
+  halfAngle: 40

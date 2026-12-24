@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a066427724154314c90e33b5253a064b, type: 3}
+  m_Name: DMHealth_BellHorse
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHealthSettings
+  health: 8
+  staggerRestSeconds: 4
+  returnAfterSeconds: 0
+  vanishSeconds: 1.1
+  puffColor: {r: 0.45, g: 0.68, b: 0.6, a: 1}

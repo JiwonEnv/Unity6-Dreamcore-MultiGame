@@ -20,7 +20,7 @@ MonoBehaviour:
   objectives:
     kindCount: {x: 2, y: 4}
     carry:
-      weight: 1
+      weight: 2
       always: 0
       kinds: {x: 3, y: 3}
       pieces: {x: 1, y: 2}
@@ -34,8 +34,9 @@ MonoBehaviour:
       weight: 0
       always: 0
     defeat:
-      weight: 0
+      weight: 2
       always: 0
+      monsters: {x: 1, y: 2}
   valuables: {fileID: 11400000, guid: 50cabe5a390eb5241b299e09e920c9b1, type: 2}
   butler: 1
   bellHorse: 1

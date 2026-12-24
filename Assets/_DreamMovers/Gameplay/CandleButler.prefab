@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 8668322305455082949}
   - component: {fileID: 2606570653324859715}
   - component: {fileID: 3970773305390802999}
+  - component: {fileID: 8589016828800629422}
+  - component: {fileID: 5898064565717589594}
   m_Layer: 0
   m_Name: CandleButler
   m_TagString: Untagged
@@ -162,3 +164,31 @@ MonoBehaviour:
   - state: 2
     cue: 34
   reach: 35
+  hurt: 36
+  defeated: 37
+--- !u!114 &8589016828800629422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553d238053317ad4f8eae993005bfcc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 399a331e189658c488338224414bedc2, type: 2}
+--- !u!114 &5898064565717589594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd8fb30d08ae89a468ca19b1cfb3c4df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterHurtLook
