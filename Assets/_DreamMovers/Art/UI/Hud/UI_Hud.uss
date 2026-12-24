@@ -152,6 +152,12 @@
     align-items: center;
 }
 
+/* 들고 있을 때는 오른쪽으로 비켜서, 나르는 물건과 앞길을 가리지 않는다. */
+.card-anchor--held {
+    left: 63%;
+    align-items: flex-start;
+}
+
 .card-row {
     flex-direction: row;
     align-items: center;
@@ -192,6 +198,47 @@
     font-size: var(--dm-size-small);
     color: var(--dm-ink-soft);
     -unity-text-align: middle-center;
+}
+
+.card-keys--now {
+    font-size: var(--dm-size-body);
+    color: var(--dm-good);
+    -unity-font-style: bold;
+}
+
+/* ---- 방금 일어난 일 (납품, 깨짐, 잡힌 친구) ---- */
+
+.news {
+    margin-top: 10px;
+    align-items: center;
+}
+
+.news-line {
+    font-size: var(--dm-size-body);
+    color: var(--dm-label);
+    -unity-font-style: bold;
+    background-color: var(--dm-shade);
+    border-radius: 8px;
+    padding: 3px 16px;
+    margin-bottom: 4px;
+}
+
+.news-line--bad {
+    background-color: var(--dm-warn);
+}
+
+/* 금이 간 자리에서 떠오르는 숫자 */
+.note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    font-size: var(--dm-size-body);
+    color: var(--dm-label);
+    -unity-font-style: bold;
+    background-color: var(--dm-warn);
+    border-radius: 6px;
+    padding: 1px 10px;
 }
 
 /* ---- 꿈 뒤척임 ---- */

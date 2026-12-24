@@ -48,6 +48,7 @@
 | 로딩 화면의 말과 도움말 | `Menu/DMLoadingView` |
 | 설정 화면 / 저장되는 설정 | `DMSettingsScreen` / `DMSettings` |
 | 조준점, 안내 말, 몬스터 신호 | `DMHud` |
+| 방금 일어난 일 알리기 (납품, 금, 깨짐, 잡힌 친구) / 소식 줄 / 떠오르는 숫자 | `UI/DMHudMoments` / `UI/DMHudNews` / `UI/DMFloatingNotes` |
 
 ## 지키는 것
 

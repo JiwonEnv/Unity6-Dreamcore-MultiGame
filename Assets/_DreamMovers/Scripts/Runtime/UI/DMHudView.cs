@@ -35,6 +35,7 @@ namespace DreamMovers
         Label escapeText;
         VisualElement tagLayer;
         VisualElement card;
+        VisualElement cardAnchor;
         Label cardName;
         Label cardValue;
         Label cardCracks;
@@ -48,8 +49,12 @@ namespace DreamMovers
         int shownBroken = -1;
         int shownEscape = -1;
         int shownCard;
-        string rotateKey;
-        float rotateKeyAt = -10f;
+        /// <summary>Item grabs seen since the game was started; the grab key is only told to someone new.</summary>
+        static int grabs;
+        const int GrabsToLearn = 3;
+        bool wasHeld;
+        float keysAt = -10f;
+        DMHudMoments moments;
         bool wasEscapeOpen;
 
         /// <summary>The toolkit HUD is in this scene and drawing, so the IMGUI one leaves those parts to it.</summary>
@@ -84,6 +89,7 @@ namespace DreamMovers
             escapeText = root.Q<Label>("escape-text");
             tagLayer = root.Q("tags");
             card = root.Q("card");
+            cardAnchor = card.parent;
             cardName = root.Q<Label>("card-name");
             cardValue = root.Q<Label>("card-value");
             cardCracks = root.Q<Label>("card-cracks");
@@ -91,6 +97,7 @@ namespace DreamMovers
             cardKeys = root.Q<Label>("card-keys");
             stir = root.Q("stir");
             stirText = root.Q<Label>("stir-text");
+            moments = new DMHudMoments(root.Q("news"), root.Q("notes"));
         }
 
         static void Show(VisualElement element, bool visible)
@@ -112,6 +119,10 @@ namespace DreamMovers
             bool menu = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current != DMOutGameScreen.None;
             bool visible = inDream && !menu && !DMOutGameUI.CoversScreen;
             Show(root, visible);
+            if (playing)
+            {
+                moments.Watch(state);
+            }
             if (!visible)
             {
                 wasEscapeOpen &= playing;
@@ -121,6 +132,7 @@ namespace DreamMovers
             UpdateEscape(state);
             UpdateTags();
             UpdateCard();
+            moments.Draw(DMViewCamera.Instance != null ? DMViewCamera.Instance.Camera : null);
             DMDreamStir dream = DMDreamStir.Instance;
             bool stirring = playing && dream != null && dream.IsStirring;
             Show(stir, stirring);
@@ -194,12 +206,14 @@ namespace DreamMovers
             {
                 Vector3 eye = view.transform.position;
                 Vector3 ahead = view.transform.forward;
+                // The card tells everything about the one in hand.
+                DMValuable inHand = DMDoll.Local != null ? DMDoll.Local.Grab.HeldValuable : null;
                 for (int i = 0; i < DMValuable.All.Count; i++)
                 {
                     DMValuable item = DMValuable.All[i];
                     Vector3 at = item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.2f);
                     Vector3 to = at - eye;
-                    if (to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f)
+                    if (item == inHand || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f)
                     {
                         continue;
                     }
@@ -223,6 +237,12 @@ namespace DreamMovers
             DMDoll doll = DMDoll.Local;
             DMValuable item = doll != null ? doll.Grab.HeldValuable : null;
             bool held = item != null;
+            if (held && !wasHeld)
+            {
+                grabs++;
+            }
+            wasHeld = held;
+            cardAnchor.EnableInClassList("card-anchor--held", held);
             if (!held && doll != null)
             {
                 item = doll.Grab.TraceForValuable();
@@ -234,8 +254,9 @@ namespace DreamMovers
                 return;
             }
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped));
-            if (now == shownCard && (!held || Time.unscaledTime - rotateKeyAt < 1f))
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, held && IsOverMusicBox(item)));
+            // The keys can be changed in the settings: looked up once a second, not every frame.
+            if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
                 return;
             }
@@ -258,15 +279,34 @@ namespace DreamMovers
             {
                 cardHeavy.text = $"무거움: {needed}명 필요 (지금 {item.NumHolders}명)";
             }
-            bool turns = held && doll.Grab.CanRotateHeld;
-            Show(cardKeys, turns);
-            if (turns)
+            keysAt = Time.unscaledTime;
+            bool letGo = held && IsOverMusicBox(item);
+            string keys = letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
+                : grabs < GrabsToLearn ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기" : null;
+            Show(cardKeys, keys != null);
+            cardKeys.text = keys ?? "";
+            cardKeys.EnableInClassList("card-keys--now", letGo);
+        }
+
+        /// <summary>Held where it would count: only letting go is missing.</summary>
+        static bool IsOverMusicBox(DMValuable item) =>
+            item.CanExtract && DMExtractionZone.Instance != null && DMExtractionZone.Instance.Contains(item.transform.position);
+
+        static string LetGoText(DMValuable item, bool ball)
+        {
+            string who = item.NumHolders > 1 ? "모두 손을 놓으면" : "손을 놓으면";
+            return ball ? $"{who} 다시 일어난다" : $"{who} 납품된다";
+        }
+
+        static string HeldText(DMDoll doll, DMValuable item, bool ball)
+        {
+            string text = "휠: 당기기 · 밀기";
+            if (doll.Grab.CanRotateHeld)
             {
-                // Rebindable: looked up once a second, not every frame.
-                rotateKeyAt = Time.unscaledTime;
-                rotateKey = UnityEngine.InputSystem.InputActionRebindingExtensions.GetBindingDisplayString(DMControls.Rotate);
-                cardKeys.text = $"{rotateKey} 누르고 마우스: 돌리기";
+                text += $"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 마우스: 돌리기";
             }
+            // Until the first delivery: where it goes.
+            return !ball && item.CanExtract && !DMHudMoments.SawDelivery ? $"현관 홀의 오르골 위에 놓으면 납품\n{text}" : text;
         }
     }
 }

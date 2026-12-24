@@ -321,6 +321,59 @@ namespace DreamMovers.Tests
             Assert.AreEqual(DMRoundState.Failed, State.RoundState, "nobody was out in time");
         }
 
+        /// <summary>A new player reads on the screen what to do and what just happened: grab, let go, delivered, cracked, broken, caught.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TheHudTellsWhatHappened()
+        {
+            yield return StartDream();
+            VisualElement hud = Object.FindAnyObjectByType<DMHudView>().Root;
+            var keys = hud.Q<Label>("card-keys");
+            DMExtractionZone zone = DMExtractionZone.Instance;
+            Vector3 stand = zone.transform.position + zone.transform.forward * 3f;
+            stand.y = InHall(0f, 0.05f, 0f).y;
+            Vector3 to = zone.transform.position - stand;
+            Doll.OwnerTeleport(stand, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            DMValuable item = Antique(v => v.MassKg < 1f);
+            Place(item, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1f);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Doll.Grab.ServerGrab(item, item.transform.position), "grabbed");
+            Doll.Grab.ServerSetHoldDistance(0.9f);
+            yield return Until(() => keys.text.Contains("휠") && !keys.ClassListContains("card-keys--now"), 3f, "in hand: how to move it");
+            Assert.IsTrue(hud.Q("card").parent.ClassListContains("card-anchor--held"), "the card is out of the way of what is carried");
+            Doll.Grab.ServerSetHoldDistance(2.4f);
+            yield return Until(() => keys.text == "손을 놓으면 납품된다", 5f, "over the music box: let go");
+            Assert.AreEqual(0, State.CollectedValue, "not before it is let go");
+            int value = item.CurrentValue;
+            Doll.Grab.ServerDropHeld();
+            yield return Until(() => State.CollectedValue == value, 5f, "delivered");
+            yield return Until(() => News(hud).Any(line => line.StartsWith($"납품 +{value:N0}")), 1f, "the delivery is told");
+            StringAssert.Contains($"{Mathf.RoundToInt(State.DrainSeconds(value))}초", News(hud).Last(), "with the time it cost");
+
+            DMValuable fragile = Antique(v => v.MassKg < 1f && !v.IsExtracted);
+            Place(fragile, stand + Vector3.up * 0.5f - to.normalized);
+            yield return null;
+            yield return null;
+            int whole = fragile.CurrentValue;
+            var breakable = fragile.GetComponent<DMBreakable>();
+            breakable.ServerCrack(breakable.CrackSpeed);
+            yield return null;
+            yield return null;
+            Assert.AreEqual($"금이 갔다  −{whole - fragile.CurrentValue:N0}", hud.Q("notes").Q<Label>(className: "note").text);
+            while (fragile != null && fragile.IsSpawned)
+            {
+                breakable.ServerCrack(breakable.CrackSpeed);
+            }
+            yield return null;
+            yield return null;
+            Assert.AreEqual($"골동품이 깨졌다  −{whole:N0}", News(hud).Last());
+            Assert.LessOrEqual(News(hud).Count, 3);
+            yield return new WaitForSeconds(5.2f);
+            Assert.AreEqual(0, News(hud).Count, "old news goes away");
+        }
+
+        static List<string> News(VisualElement hud) => hud.Q("news").Query<Label>().ToList().Select(line => line.text).ToList();
+
         /// <summary>The delivery that finishes the task also uses up the last of the stability: with everyone at the way out, that is a win.</summary>
         [UnityTest, Timeout(120000)]
         public IEnumerator LastDeliveryAsTimeRunsOutWins()
