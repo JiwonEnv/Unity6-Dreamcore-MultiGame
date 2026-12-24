@@ -27,7 +27,7 @@ namespace DreamMovers
             }
             // Where the ball lies, or where the helper stands when that is under a table or against a wall.
             Vector3 feet = nearest.transform.position + Vector3.down * (nearest.Size.y * 0.5f - 0.05f);
-            if (!DMDoll.FitsAt(feet))
+            if (!DMDollMover.FitsAt(feet))
             {
                 feet = by.transform.position;
             }

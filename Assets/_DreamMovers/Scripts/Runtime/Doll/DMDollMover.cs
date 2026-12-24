@@ -1,0 +1,108 @@
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>Walks, jumps and falls the doll's capsule on its owner's machine, and says whether it stands on something.</summary>
+    public class DMDollMover
+    {
+        /// <summary>A gap shorter than this between floor contacts (stairs, slopes) is not a jump or a fall.</summary>
+        const float AirborneAfterSeconds = 0.15f;
+
+        readonly CharacterController controller;
+        readonly DMDollSettings settings;
+        Vector3 velocity;
+        /// <summary>When it last stood on something (brief step-down gaps are not a fall).</summary>
+        float lastOnGroundTime;
+
+        public DMDollMover(CharacterController controller, DMDollSettings settings)
+        {
+            this.controller = controller;
+            this.settings = settings;
+            controller.radius = DMDoll.Radius;
+            controller.stepOffset = 0.3f;
+            controller.skinWidth = 0.02f;
+            // A slow crouch at a high frame rate moves less than the default 1 mm per frame, which the controller drops.
+            controller.minMoveDistance = 0f;
+            Fit(false);
+        }
+
+        /// <summary>The capsule standing or crouched.</summary>
+        public void Fit(bool crouched)
+        {
+            float height = crouched ? DMDoll.CrouchedHeight : DMDoll.StandingHeight;
+            controller.height = height;
+            controller.center = new Vector3(0f, height * 0.5f, 0f);
+        }
+
+        public void Stop() => velocity = Vector3.zero;
+
+        /// <summary>One frame of moving. True while it stands on something.</summary>
+        public bool Move(DMDollInput input, bool crouched)
+        {
+            float speed = crouched ? settings.crouchSpeed : input.Sprint ? settings.sprintSpeed : settings.walkSpeed;
+            Vector3 wish = controller.transform.TransformDirection(new Vector3(input.Move.x, 0f, input.Move.y));
+            wish = Vector3.ClampMagnitude(wish, 1f) * speed;
+            bool onGround = controller.isGrounded;
+            if (onGround)
+            {
+                velocity.x = wish.x;
+                velocity.z = wish.z;
+                velocity.y = -1f;
+                if (input.Jump && !crouched)
+                {
+                    velocity.y = settings.jumpSpeed;
+                }
+            }
+            else
+            {
+                // A little steering in the air.
+                Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
+                flat = Vector3.MoveTowards(flat, wish, speed * settings.airControl * 4f * Time.deltaTime);
+                velocity.x = flat.x;
+                velocity.z = flat.z;
+                velocity.y += Physics.gravity.y * Time.deltaTime;
+            }
+            controller.Move(velocity * Time.deltaTime);
+            if (controller.isGrounded)
+            {
+                lastOnGroundTime = Time.time;
+            }
+            // isGrounded flickers on step-downs and slopes; a landing noise needs a real moment in the air.
+            return controller.isGrounded || Time.time - lastOnGroundTime < AirborneAfterSeconds;
+        }
+
+        /// <summary>Room to stand up where it is.</summary>
+        public bool HasHeadroom()
+        {
+            Transform doll = controller.transform;
+            foreach (Collider hit in StandingRoom(doll.position))
+            {
+                if (!hit.transform.IsChildOf(doll) && hit.attachedRigidbody == null)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>A standing doll has room here (feet position); things that can be pushed away do not count.</summary>
+        public static bool FitsAt(Vector3 feet)
+        {
+            foreach (Collider hit in StandingRoom(feet))
+            {
+                if (hit.attachedRigidbody == null)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        static Collider[] StandingRoom(Vector3 feet)
+        {
+            Vector3 bottom = feet + Vector3.up * (DMDoll.Radius + 0.05f);
+            Vector3 top = feet + Vector3.up * (DMDoll.StandingHeight - DMDoll.Radius);
+            return Physics.OverlapCapsule(bottom, top, DMDoll.Radius * 0.95f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+    }
+}

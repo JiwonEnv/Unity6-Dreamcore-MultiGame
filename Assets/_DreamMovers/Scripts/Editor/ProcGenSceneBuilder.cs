@@ -123,6 +123,7 @@ namespace DreamMovers.Editor
             Prefab("butlerPrefab", GameplayPrefabBuilder.ButlerPath);
             Prefab("bellHorsePrefab", GameplayPrefabBuilder.BellHorsePath);
             modeSettings.FindProperty("generator").objectReferenceValue = generator;
+            modeSettings.FindProperty("settings").objectReferenceValue = GameDataBuilder.Round();
             modeSettings.FindProperty("valuableSet").objectReferenceValue = GameDataBuilder.ChapterOne();
             SerializedProperty startList = modeSettings.FindProperty("playerStarts");
             startList.arraySize = startPoints.Length;

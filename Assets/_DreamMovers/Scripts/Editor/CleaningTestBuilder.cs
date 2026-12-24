@@ -322,7 +322,7 @@ namespace DreamMovers.Editor
             var so = new SerializedObject(mode);
             so.FindProperty("gameStatePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NetworkObject>(GameplayPrefabBuilder.GameStatePath);
             so.FindProperty("dollPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NetworkObject>(GameplayPrefabBuilder.DollPath);
-            so.FindProperty("roundSeconds").floatValue = 600f;
+            so.FindProperty("settings").objectReferenceValue = GameDataBuilder.CleaningTestRound();
             var objectives = so.FindProperty("objectiveSet");
             objectives.FindPropertyRelative("carry").FindPropertyRelative("active").boolValue = false;
             var clean = objectives.FindPropertyRelative("clean");

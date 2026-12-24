@@ -20,8 +20,8 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset priceTagLayout;
         [Tooltip("이 거리(m)보다 가까운 골동품에만 가격표가 보인다.")]
         [SerializeField] float tagDistance = 7f;
-        [Tooltip("남은 시간이 이보다 적으면(초) 붉게 바뀐다.")]
-        [SerializeField] int hurrySeconds = 60;
+        [Tooltip("시간 표시가 붉게 바뀌는 때.")]
+        [SerializeField] DMRoundSettings settings;
 
         readonly List<DMTaskRow> tasks = new List<DMTaskRow>();
         readonly List<DMPriceTagView> tags = new List<DMPriceTagView>();
@@ -157,7 +157,7 @@ namespace DreamMovers
                 shownPercent = percent;
                 stabilityText.text = $"꿈 안정도 {percent}%  ·  깨기까지 {seconds / 60}:{seconds % 60:00}";
                 stabilityFill.style.width = Length.Percent(percent);
-                roundPanel.EnableInClassList("round--hurry", seconds <= hurrySeconds);
+                roundPanel.EnableInClassList("round--hurry", seconds <= settings.hurrySeconds);
             }
             if (state.BrokenValue != shownBroken)
             {

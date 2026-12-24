@@ -8,7 +8,7 @@
 | 폴더 | 하는 일 | 처음 열 파일 |
 |---|---|---|
 | (바로 아래) | 인형, 거미줄, 몬스터, 판의 진행, 방, 메뉴 | 아래 표 |
-| `Doll` | 인형의 조작, 몬스터 눈에 보이는 몸 부위, 움직임 숫자 | `DMDollSettings` |
+| `Doll` | 인형의 조작, 걷기와 뛰기, 발소리, 모양과 옷, 몬스터 눈에 보이는 몸 부위, 숫자 | `DMDollSettings` |
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
 | `Rules` | 꿈의 뒤척임, 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMDreamStir` |
@@ -29,7 +29,8 @@
 
 | 고치고 싶은 것 | 파일 |
 |---|---|
-| 인형의 움직임, 숨기, 잡히기 | `DMDoll` |
+| 인형의 숨기, 잡히기, 순간 이동 | `DMDoll` |
+| 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
 | 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
