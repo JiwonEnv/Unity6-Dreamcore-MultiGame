@@ -15,7 +15,8 @@
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
 | `Shop` | 골동품상 화면과 값 매기기 | `DMMerchantView` |
-| `Session` | 방에 누구를 받을지, 거절할 때 하는 말, 방에 있는 사람 명단 | `DMJoinRules` |
+| `Session` | 방에 누구를 받을지, 접속이 안 될 때 하는 말, 방에 있는 사람 명단 | `DMJoinRules` |
+| `Menu` | 메뉴의 조각: 팝업, 로딩 화면, 일시정지 화면, 방 만들기 칸, 마우스 | `DMRoomQuestions` |
 | `Friends` | 핑, 참가자 목록, 나갔거나 내보낸 사람 기억 | `DMConnectionWatch` |
 | `Steam` | Steam 연결, 로비, 초대 | `DMSteam` |
 | `Voice` | 음성 채팅 | `DMVoiceChat` |
@@ -39,7 +40,10 @@
 | 모두에게 맞추는 판의 상태 (안정도, 점수) | `DMGameState` |
 | 대기실 → 공방 → 꿈으로 옮겨 가기 | `DMRoomFlow` |
 | 방 만들기, 참가, 나가기 | `DMSession` |
-| 메뉴와 팝업 / 설정 화면 / 저장되는 설정 | `DMOutGameUI` / `DMSettingsScreen` / `DMSettings` |
+| 어느 메뉴 화면이 뜨는지, Esc | `DMOutGameUI` |
+| 팝업이 묻는 말 / 접속이 안 될 때 하는 말 | `Menu/DMRoomQuestions` / `Session/DMConnectionMessages` |
+| 로딩 화면의 말과 도움말 | `Menu/DMLoadingView` |
+| 설정 화면 / 저장되는 설정 | `DMSettingsScreen` / `DMSettings` |
 | 조준점, 안내 말, 몬스터 신호 | `DMHud` |
 
 ## 지키는 것

@@ -168,10 +168,10 @@ namespace DreamMovers.Tests
         [Test]
         public void DroppedPlayersReadKoreanReasons()
         {
-            Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMJoinRules.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");
-            Assert.AreEqual("방장이 방을 닫았습니다", DMJoinRules.ReasonForPlayer("Disconnected due to host shutting down.", true, "1.2.3.4"));
-            StringAssert.Contains("접속하지 못했습니다", DMJoinRules.ReasonForPlayer("[Disconnect Event][Client-0][MaxConnectionAttempts] Connection closed", false, "1.2.3.4"));
-            Assert.AreEqual("방장과 연결이 끊겼습니다", DMJoinRules.ReasonForPlayer(null, true, "1.2.3.4"));
+            Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMConnectionMessages.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");
+            Assert.AreEqual("방장이 방을 닫았습니다", DMConnectionMessages.ReasonForPlayer("Disconnected due to host shutting down.", true, "1.2.3.4"));
+            StringAssert.Contains("접속하지 못했습니다", DMConnectionMessages.ReasonForPlayer("[Disconnect Event][Client-0][MaxConnectionAttempts] Connection closed", false, "1.2.3.4"));
+            Assert.AreEqual("방장과 연결이 끊겼습니다", DMConnectionMessages.ReasonForPlayer(null, true, "1.2.3.4"));
         }
 
         [Test]

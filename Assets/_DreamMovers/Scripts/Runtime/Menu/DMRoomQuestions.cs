@@ -5,7 +5,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// What the pop-ups say and what a yes does, all in one place. Why a room was refused or closed is said by
-    /// <see cref="DMSession"/> and <see cref="DMJoinRules"/> and comes in here through <see cref="DMSession.MenuMessage"/>.
+    /// <see cref="DMConnectionMessages"/> and comes in here through <see cref="DMSession.MenuMessage"/>.
     /// </summary>
     public static class DMRoomQuestions
     {

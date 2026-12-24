@@ -356,7 +356,7 @@ namespace DreamMovers
 
             if (DMSession.IsListening && DMLevelSync.Failed)
             {
-                DMSession.Leave("이 PC에서 꿈(맵)을 만들지 못했습니다. 다시 참가해 주세요");
+                DMSession.Leave(DMConnectionMessages.MapFailed);
             }
             loading.Tick();
             UpdateOutfit(inRoom);
