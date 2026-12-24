@@ -83,9 +83,9 @@
 .total-label { font-size: var(--dm-size-body); color: var(--dm-ink); margin-right: 10px; }
 .total { font-size: var(--dm-size-heading); color: var(--dm-plum); -unity-font-style: bold; margin-right: 22px; min-width: var(--dm-size-col); -unity-text-align: middle-right; }
 .shop-button { min-height: 54px; font-size: var(--dm-size-body); padding: 0 22px; border-radius: 8px; border-width: 2px; border-color: var(--dm-stitch); background-color: var(--dm-label-dim); color: var(--dm-ink); -unity-font-style: bold; }
-.shop-button:hover { background-color: var(--dm-paper); }
+.shop-button:hover:enabled { background-color: var(--dm-paper); }
 .shop-button--main { background-color: var(--dm-plum); border-color: var(--dm-plum); color: var(--dm-label); min-width: 150px; }
-.shop-button--main:hover { background-color: var(--dm-plum-light); }
+.shop-button--main:hover:enabled { background-color: var(--dm-plum-light); }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 

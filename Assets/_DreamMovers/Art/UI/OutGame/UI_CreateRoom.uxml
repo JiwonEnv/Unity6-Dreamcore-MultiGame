@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="create-room-screen" class="dm-safe-inside screen screen--solid">
-        <ui:VisualElement class="panel">
+    <ui:VisualElement name="create-room-screen" class="dm-safe-inside screen screen--dim">
+        <ui:VisualElement class="panel" style="width: 860px;">
             <ui:Label text="친구와 하기" class="heading" />
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
             <ui:DropdownField name="max-players" label="최대 인원" class="field" />
@@ -11,7 +11,7 @@
             </ui:ScrollView>
             <ui:VisualElement class="row">
                 <ui:Button name="back" text="뒤로" class="button--small" />
-                <ui:Button name="create" text="만들기" class="button--small" />
+                <ui:Button name="create" text="만들기" class="button--small dm-primary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

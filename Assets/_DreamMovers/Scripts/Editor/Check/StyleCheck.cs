@@ -17,6 +17,8 @@ namespace DreamMovers.Editor
         const string UiFolder = ProjectFolders.Root + "/Art/UI";
 
         static readonly Regex FixedText = new Regex(@"font-size:\s*[\d.]+", RegexOptions.Compiled);
+        /// <summary>A color outside a variable ("--name: rgb(…)"); fully clear is no color.</summary>
+        static readonly Regex FixedColor = new Regex(@"^(?!\s*--).*rgba?\((?!0, 0, 0, 0\))|^(?!\s*--).*:\s*#[0-9a-fA-F]{3}", RegexOptions.Compiled);
         static readonly Regex Used = new Regex(@"var\((--dm-size-[\w-]+)\)", RegexOptions.Compiled);
         static readonly Regex TextVariable = new Regex(@"font-size:\s*var\((--dm-size-[\w-]+)\)", RegexOptions.Compiled);
 
@@ -33,12 +35,29 @@ namespace DreamMovers.Editor
             {
                 string[] lines = File.ReadAllLines(path);
                 var asset = AssetDatabase.LoadAssetAtPath<Object>(path);
+                if (path.EndsWith(".uxml"))
+                {
+                    // Unity only logs it while importing, and the screen is simply empty in the game.
+                    try
+                    {
+                        System.Xml.Linq.XDocument.Load(path);
+                    }
+                    catch (System.Xml.XmlException e)
+                    {
+                        report.Fail($"{Path.GetFileName(path)}를 읽을 수 없어서 화면이 비어요: {e.Message}", asset);
+                    }
+                }
                 for (int i = 0; i < lines.Length; i++)
                 {
                     string at = $"{Path.GetFileName(path)} {i + 1}번째 줄";
                     if (FixedText.IsMatch(lines[i]))
                     {
                         report.Fail($"{at}: 글자 크기를 숫자로 적었어요. var(--dm-size-…)를 써야 설정의 글자 크기를 따라가요", asset);
+                    }
+                    // A line of its own may set a variable for one place (".dm-contrast .dm-stitch { --dm-stitch-color: … }").
+                    if (FixedColor.IsMatch(lines[i]) && !lines[i].Contains("{ --"))
+                    {
+                        report.Fail($"{at}: 색을 숫자로 적었어요. UI_Palette.uss의 이름을 써야 한 곳에서 바꾸고 고대비도 따라가요", asset);
                     }
                     foreach (Match match in Used.Matches(lines[i]))
                     {

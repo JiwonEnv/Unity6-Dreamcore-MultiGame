@@ -56,10 +56,10 @@
     color: var(--dm-label);
     -unity-font-style: bold;
 }
-.station-button:hover { background-color: var(--dm-plum-light); }
+.station-button:hover:enabled { background-color: var(--dm-plum-light); }
 .station-button:disabled { opacity: 0.45; }
 .station-button--quiet { align-self: flex-end; min-width: 180px; flex-shrink: 0; background-color: var(--dm-label-dim); border-color: var(--dm-stitch); color: var(--dm-ink); }
-.station-button--quiet:hover { background-color: var(--dm-paper); }
+.station-button--quiet:hover:enabled { background-color: var(--dm-paper); }
 
 .workshop-corner { position: absolute; left: 32px; top: 28px; min-width: 300px; }
 .workshop-money { font-size: var(--dm-size-heading); color: var(--dm-ink); -unity-font-style: bold; }

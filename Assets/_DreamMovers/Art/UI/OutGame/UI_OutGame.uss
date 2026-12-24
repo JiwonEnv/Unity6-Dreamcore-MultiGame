@@ -1,4 +1,4 @@
-/* Out-game screens: placeholder look. Layout lives here and in the UI_*.uxml files, colors and sizes in ../Theme, so they can be
+/* Out-game screens. How they are arranged and why: Docs/UI_Layout.md. Layout lives here and in the UI_*.uxml files, colors and sizes in ../Theme, so they can be
    redesigned in UI Builder without touching code. Code only looks elements up by name. */
 
 .screen {
@@ -29,7 +29,36 @@
 }
 
 /* 설정처럼 줄이 많은 창 */
-.panel--wide { width: 960px; }
+.panel--wide { width: 1560px; max-width: 94%; height: 880px; }
+
+/* 메인 메뉴 · 타이틀 · 일시정지: 왼쪽에 글자 목록, 나머지는 비워서 인형이나 게임이 보인다. */
+.menu-screen { align-items: flex-start; padding-left: 8%; }
+.menu-side { max-width: 640px; max-height: 96%; }
+.title.menu-title { -unity-text-align: middle-left; margin-bottom: 40px; }
+.menu-item {
+    align-self: flex-start;
+    font-size: var(--dm-size-menu);
+    color: var(--dm-label);
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    -unity-text-align: middle-left;
+    margin: 2px 0;
+    padding: 6px 28px 6px 0;
+    border-radius: 10px;
+    transition-property: padding-left;
+    transition-duration: 0.08s;
+}
+.menu-item:hover:enabled, .menu-item:focus:enabled { background-color: var(--dm-label); border-color: var(--dm-stitch); color: var(--dm-plum); padding-left: 24px; }
+.menu-item:active:enabled { background-color: var(--dm-plum-soft); }
+.menu-item--small { font-size: var(--dm-size-menu-small); margin: 1px 0; padding-top: 4px; padding-bottom: 4px; }
+.menu-gap { height: 18px; flex-shrink: 0; }
+.menu-note { font-size: var(--dm-size-body); color: var(--dm-label); white-space: normal; margin-bottom: 14px; }
+
+/* 오른쪽 위: 내 이름 */
+.menu-profile { position: absolute; right: 40px; top: 32px; }
+.menu-profile .dm-stitch { flex-direction: row; align-items: center; }
+.menu-profile Label { font-size: var(--dm-size-body); color: var(--dm-ink); -unity-font-style: bold; margin-right: 10px; }
+.menu-name { width: var(--dm-size-wide); font-size: var(--dm-size-body); margin: 0; }
 
 .title {
     font-size: var(--dm-size-logo);
@@ -70,15 +99,15 @@
 
 .button {
     font-size: var(--dm-size-lead);
-    min-height: 48px;
+    min-height: 54px;
     min-width: 260px;
     margin: 6px 0;
 }
 
 .button--small {
-    font-size: var(--dm-size-small);
-    min-height: 36px;
-    min-width: 120px;
+    font-size: var(--dm-size-body);
+    min-height: 46px;
+    min-width: 140px;
     margin: 2px 4px;
 }
 
@@ -91,45 +120,87 @@
     margin-top: 16px;
 }
 
+/* 설정 한 줄: 왼쪽에 이름, 오른쪽에 같은 너비의 칸. */
 .field {
     font-size: var(--dm-size-body);
-    margin: 6px 0;
+    flex-direction: row;
+    align-items: center;
+    min-height: 58px;
+    margin: 3px 0;
+    padding: 4px 16px;
+    border-radius: 8px;
+    background-color: var(--dm-paper);
 }
 
+.field:hover { background-color: var(--dm-label-dim); }
+
 .field > Label {
-    min-width: var(--dm-size-field);
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    padding: 0;
     white-space: normal;
     color: var(--dm-ink);
+}
+
+.field > .unity-base-field__input {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: var(--dm-size-control);
+    justify-content: flex-end;
 }
 
 /* The number beside a slider: wide enough for "100". */
 .field .unity-base-slider__text-field {
     width: var(--dm-size-number);
+    margin-left: 14px;
 }
+
+/* 한 쪽 안의 묶음 이름 */
+.group { font-size: var(--dm-size-body); color: var(--dm-plum); -unity-font-style: bold; margin: 14px 0 4px 4px; }
+.group--first { margin-top: 0; }
+
+/* 위쪽: 제목과 탭이 한 줄 */
+.settings-head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; flex-shrink: 0; margin-bottom: 16px; }
+.settings-head > .heading { margin: 0; }
 
 .tabs {
     flex-direction: row;
     flex-wrap: wrap;
     flex-shrink: 0;
-    margin-bottom: 12px;
+    align-items: center;
 }
 
-.tab--selected {
+.tab { font-size: var(--dm-size-body); min-height: 46px; margin: 0 2px; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); color: var(--dm-ink-soft); }
+
+.tab--selected, .tab--selected:hover:enabled, .tab--selected:focus:enabled {
     background-color: var(--dm-plum);
+    border-color: var(--dm-plum);
     color: var(--dm-label);
 }
 
-.tab-page {
-    height: 480px;
-    flex-shrink: 1;
-}
+/* 가운데: 왼쪽은 고르는 줄, 오른쪽은 지금 가리키는 줄의 설명 */
+.settings-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.settings-pages { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.tab-page { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.settings-about { width: 420px; flex-shrink: 0; margin-left: 24px; padding: 20px 24px; border-radius: 8px; border-width: 2px; border-color: var(--dm-label-dim); }
+.settings-about-title { font-size: var(--dm-size-title); color: var(--dm-plum); -unity-font-style: bold; white-space: normal; margin-bottom: 8px; }
+.settings-foot { flex-direction: row; justify-content: space-between; flex-shrink: 0; margin-top: 16px; }
 
+/* 키 바꾸기: 두 줄로 나란히 */
+.key-list .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .key-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    width: 49%;
     margin: 2px 0;
+    padding: 2px 6px 2px 16px;
+    border-radius: 8px;
+    background-color: var(--dm-paper);
 }
+.key-row:hover { background-color: var(--dm-label-dim); }
 
 .key-row > Label {
     font-size: var(--dm-size-small);
@@ -141,7 +212,7 @@
     right: 16px;
     bottom: 12px;
     font-size: var(--dm-size-small);
-    color: var(--dm-ink-soft);
+    color: var(--dm-label);
 }
 
 /* Wardrobe: the panel sits on the right; the dressing room's figure stands left of centre. */
@@ -162,7 +233,7 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgb(0, 0, 0);
+    background-color: var(--dm-black);
     opacity: 0;
 }
 
@@ -176,7 +247,7 @@
 
 /* The row A and D change. */
 .outfit-row--picked {
-    background-color: rgba(122, 60, 92, 0.16);
+    background-color: var(--dm-picked);
 }
 
 .outfit-field {
@@ -205,11 +276,12 @@
     -unity-text-align: middle-center;
 }
 
-/* 일시정지: 왼쪽 메뉴, 오른쪽 방에 있는 사람 */
-.pause-panel { flex-direction: row; max-width: 1200px; min-width: 0; }
-.pause-panel .unity-scroll-view__content-container { flex-direction: row; }
-.pause-menu { width: 380px; flex-shrink: 0; }
-.pause-people { width: 700px; margin-left: 36px; flex-shrink: 1; }
+/* 일시정지: 왼쪽 글자 목록, 오른쪽 방에 있는 사람 */
+.pause-scroll { width: 100%; }
+.pause-scroll .unity-scroll-view__content-container { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 6%; }
+.pause-menu { width: 480px; flex-shrink: 0; }
+.pause-people { width: 800px; max-width: 800px; min-width: 0; flex-shrink: 1; }
+.pause-keys { font-size: var(--dm-size-body); color: var(--dm-label); white-space: normal; margin: 4px 0 12px 0; }
 
 /* 로딩 화면의 말은 게임 이름보다 작게 */
 .loading-text { font-size: var(--dm-size-huge); }
@@ -223,18 +295,34 @@
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 
 .dm-compact .panel { padding: 14px 22px; max-width: 96%; max-height: 96%; }
-.dm-compact .panel--wide { width: 96%; }
+.dm-compact .panel--wide { width: 96%; height: 96%; }
 .dm-compact .title { font-size: var(--dm-size-huge); margin-bottom: 8px; }
 .dm-compact .heading { font-size: var(--dm-size-title); margin-bottom: 8px; }
+.dm-compact .menu-screen { padding-left: 5%; }
+.dm-compact .menu-item { font-size: var(--dm-size-heading); margin: 0; padding-top: 2px; padding-bottom: 2px; }
+.dm-compact .menu-item--small { font-size: var(--dm-size-lead); }
+.dm-compact .menu-gap { height: 8px; }
+.dm-compact .menu-note { font-size: var(--dm-size-small); margin-bottom: 6px; }
+.dm-compact .menu-profile { right: 16px; top: 12px; }
 .dm-compact .button { font-size: var(--dm-size-body); min-height: 38px; margin: 3px 0; }
-.dm-compact .field { margin: 3px 0; }
+.dm-compact .button--small { font-size: var(--dm-size-small); min-height: 34px; min-width: 100px; }
+.dm-compact .field { min-height: 42px; margin: 2px 0; padding: 2px 12px; }
+.dm-compact .field > .unity-base-field__input { flex-basis: 46%; }
+.dm-compact .group { margin: 6px 0 2px 4px; }
 .dm-compact .row { margin-top: 8px; }
-.dm-compact .tabs { margin-bottom: 6px; }
+.dm-compact .settings-head { margin-bottom: 8px; }
+.dm-compact .settings-head > .heading { margin: 0; }
+.dm-compact .tab { font-size: var(--dm-size-small); min-height: 34px; padding: 2px 10px; min-width: 0; }
+.dm-compact .settings-foot { margin-top: 8px; }
+/* 설명은 줄 아래로 내려온다. */
+.dm-compact .settings-body { flex-direction: column; }
+.dm-compact .settings-about { width: 100%; margin: 6px 0 0 0; padding: 6px 12px; }
+.dm-compact .settings-about-title { display: none; }
+.dm-compact .settings-about .hint { margin: 0; }
 .dm-compact .outfit-screen { padding-right: 16px; }
 .dm-compact .outfit-panel { min-width: 0; }
 .dm-compact .outfit-row { margin: 1px 0; }
 .dm-compact .outfit-field { margin: 4px 10px; }
 /* 메뉴와 방에 있는 사람이 위아래로 놓이고, 넘치면 휠로 내린다. */
-.dm-compact .pause-panel .unity-scroll-view__content-container { flex-direction: column; }
-.dm-compact .pause-menu { width: auto; min-width: 460px; }
-.dm-compact .pause-people { width: 840px; margin-left: 0; margin-top: 12px; }
+.dm-compact .pause-scroll .unity-scroll-view__content-container { flex-direction: column; align-items: flex-start; padding-right: 5%; }
+.dm-compact .pause-people { width: 100%; margin-top: 12px; }

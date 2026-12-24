@@ -23,6 +23,8 @@ namespace DreamMovers
         static readonly string[] LanguageLabels = { "한국어", "English" };
 
         readonly VisualElement root;
+        readonly DMOptionNote note;
+        string shownTab;
         readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         InputActionRebindingExtensions.RebindingOperation rebinding;
         int rebindEndedFrame = -10;
@@ -131,6 +133,7 @@ namespace DreamMovers
             {
                 defaults.clicked += ResetAll;
             }
+            note = new DMOptionNote(root);
             ShowTab(TabNames[0]);
         }
 
@@ -152,8 +155,21 @@ namespace DreamMovers
             Settings.Apply();
         }
 
+        /// <summary>Which page is up (tests).</summary>
+        public string ShownTab => shownTab;
+
+        /// <summary>The next (+1) or previous (-1) page, for Q and E. Not while a number is being typed.</summary>
+        public void StepTab(int step)
+        {
+            if (rebinding == null && !(root.focusController?.focusedElement is VisualElement focused && (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null)))
+            {
+                ShowTab(TabNames[DMMyLook.Wrap(Array.IndexOf(TabNames, shownTab) + step, TabNames.Length)]);
+            }
+        }
+
         public void ShowTab(string name)
         {
+            shownTab = name;
             foreach (string tab in TabNames)
             {
                 VisualElement page = root.Q<VisualElement>($"page-{tab}");
@@ -164,6 +180,7 @@ namespace DreamMovers
                 root.Q<Button>($"tab-{tab}")?.EnableInClassList("tab--selected", tab == name);
             }
             DMScreenKit.SetVisible(safeFrame, name == "accessibility");
+            note.ShowFirst(root.Q($"page-{name}"));
         }
 
         /// <summary>Fill every field from the saved settings.</summary>

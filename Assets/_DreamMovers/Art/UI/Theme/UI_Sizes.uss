@@ -16,6 +16,11 @@
     --dm-size-col: 110px;             /* 표의 한 칸 */
     --dm-size-wide: 220px;            /* 표의 넓은 칸 */
     --dm-size-arrow: 48px;            /* 화살표 단추 */
+    --dm-size-menu: 46px;            /* 왼쪽 목록의 큰 줄 */
+    --dm-size-menu-small: 28px;      /* 왼쪽 목록의 작은 줄 */
+    --dm-size-switch: 60px;          /* 켜고 끄는 스위치 너비 */
+    --dm-size-round-switch: 13px;    /* 스위치 끝의 둥근 정도: 높이의 절반 */
+    --dm-size-control: 420px;        /* 설정 한 줄의 오른쪽 칸 */
     --dm-size-check: 26px;            /* 켜고 끄는 네모 */
     --dm-size-round: 460px;           /* 할 일 목록의 너비 */
     --dm-size-round-compact: 330px;   /* 좁을 때 할 일 목록의 너비 */

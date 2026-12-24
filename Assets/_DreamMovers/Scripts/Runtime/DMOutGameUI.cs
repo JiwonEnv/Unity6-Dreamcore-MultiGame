@@ -401,6 +401,14 @@ namespace DreamMovers
                     return;
                 }
             }
+            if (current == DMOutGameScreen.Settings && !PopupOpen && keyboard != null)
+            {
+                int step = (keyboard.eKey.wasPressedThisFrame ? 1 : 0) - (keyboard.qKey.wasPressedThisFrame ? 1 : 0);
+                if (step != 0)
+                {
+                    settingsView?.StepTab(step);
+                }
+            }
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || (settingsView != null && settingsView.EatsEscape))
             {
                 return;

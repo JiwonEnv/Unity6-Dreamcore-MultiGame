@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="credits-screen" class="dm-safe-inside screen screen--solid">
+    <ui:VisualElement name="credits-screen" class="dm-safe-inside screen screen--dim">
         <ui:VisualElement class="panel">
             <ui:Label text="크레딧" class="heading" />
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">

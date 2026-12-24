@@ -88,7 +88,7 @@
 
 ## 새 화면 (UI)
 
-크기와 여백 설정을 저절로 따라가게 하려면 이 규칙만 지켜요.
+배치와 모양 기준은 [UI_Layout.md](UI_Layout.md)에 있어요. 크기와 여백 설정을 저절로 따라가게 하려면 이 규칙만 지켜요.
 
 1. 글자 크기는 숫자로 적지 않고 `var(--dm-size-body)`처럼 써요. 글자와 함께 커져야 하는 너비 · 높이도 같아요. 표는 `Art/UI/Theme/UI_Sizes.uss`에 있어요. 표를 바꾸면 메뉴 **Dream Movers → 글자 크기 단계 다시 만들기**를 눌러요.
 2. 글자가 들어가는 상자는 `height` 대신 `min-height`, 긴 글은 `white-space: normal`로 둬요.

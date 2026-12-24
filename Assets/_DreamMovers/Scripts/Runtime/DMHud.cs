@@ -126,7 +126,7 @@ namespace DreamMovers
             DrawRoundInfo();
             if (Time.time < messageUntil)
             {
-                pen.Text(message, new Vector2(Screen.width * 0.5f, DMHudPen.Above(0.74f, 200f)), DMHudPen.Warning, 16);
+                pen.Text(message, new Vector2(Screen.width * 0.5f, DMHudPen.Above(0.74f, 200f)), DMHudPen.Paper, 18);
             }
         }
 
@@ -281,7 +281,7 @@ namespace DreamMovers
             Vector2 position = new Vector2(Screen.width * 0.5f, DMHudPen.Above(0.62f, 230f));
             if (doll.IsHiding)
             {
-                pen.Text($"서랍장 안에 숨어 있다  ·  {DMHudPen.InteractKey}: 나오기", position, DMHudPen.Paper, 18);
+                pen.Prompt(DMHudPen.InteractKey, "서랍장에서 나오기", position, DMHudPen.Paper, 20);
                 return;
             }
             DMHidingSpot spot = DMHidingSpot.FindReachable(doll);
@@ -291,7 +291,14 @@ namespace DreamMovers
             }
             if (doll.Grab.HeldValuable != null && (doll.Grab.HeldTool == null || doll.Pocket == null))
             {
-                pen.Text(doll.Grab.HeldTool != null ? $"{DMHudPen.InteractKey}: 손에 든 것 내려놓기 (그래야 숨을 수 있다)" : "물건을 놓아야 숨을 수 있다", position, DMHudPen.Warning, 16);
+                if (doll.Grab.HeldTool != null)
+                {
+                    pen.Prompt(DMHudPen.InteractKey, "손에 든 것 내려놓기 (그래야 숨을 수 있다)", position, DMHudPen.Warning, 18);
+                }
+                else
+                {
+                    pen.Text("물건을 놓아야 숨을 수 있다", position, DMHudPen.Warning, 18);
+                }
             }
             else if (!spot.HasRoom)
             {
@@ -299,7 +306,7 @@ namespace DreamMovers
             }
             else
             {
-                pen.Text($"{DMHudPen.InteractKey}: 서랍장에 숨기 ({spot.NumOccupants}/{spot.Capacity})", position, DMHudPen.Paper, 18);
+                pen.Prompt(DMHudPen.InteractKey, $"서랍장에 숨기 ({spot.NumOccupants}/{spot.Capacity})", position, DMHudPen.Paper, 20);
             }
         }
     }

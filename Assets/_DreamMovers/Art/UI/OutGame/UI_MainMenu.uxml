@@ -1,19 +1,25 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="main-menu" class="dm-safe-inside screen screen--solid">
-        <ui:Label text="꿈 수거반" class="title" />
-        <ui:VisualElement class="panel">
+    <ui:VisualElement name="main-menu" class="dm-safe-inside screen menu-screen">
+        <ui:VisualElement class="menu-side">
+            <ui:Label text="꿈 수거반" class="title menu-title" />
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
-            <ui:TextField name="nickname" label="닉네임" max-length="12" class="field" />
-            <ui:Button name="solo" text="혼자 하기" class="button" />
-            <ui:Button name="create-room" text="친구와 하기" class="button" />
-            <ui:Button name="join-room" text="친구 방 참가" class="button" />
-            <ui:Button name="settings" text="설정" class="button" />
-            <ui:Button name="credits" text="크레딧" class="button" />
-            <ui:Button name="quit" text="종료" class="button" />
+                <ui:Button name="solo" text="혼자 하기" class="menu-item" />
+                <ui:Button name="create-room" text="친구와 하기" class="menu-item" />
+                <ui:Button name="join-room" text="친구 방 참가" class="menu-item" />
+                <ui:VisualElement class="menu-gap" />
+                <ui:Button name="settings" text="설정" class="menu-item menu-item--small" />
+                <ui:Button name="credits" text="크레딧" class="menu-item menu-item--small" />
+                <ui:Button name="quit" text="종료" class="menu-item menu-item--small" />
             </ui:ScrollView>
         </ui:VisualElement>
         <ui:VisualElement class="dm-safe" picking-mode="Ignore">
+            <ui:VisualElement class="dm-label menu-profile">
+                <dm:DMStitchBorder class="dm-stitch">
+                    <ui:Label text="내 이름" />
+                    <ui:TextField name="nickname" max-length="12" class="menu-name" />
+                </dm:DMStitchBorder>
+            </ui:VisualElement>
             <ui:Label name="version" text="v0" class="version" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>

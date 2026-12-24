@@ -3,13 +3,19 @@ using UnityEngine.InputSystem;
 
 namespace DreamMovers
 {
-    /// <summary>Writes the IMGUI HUD's words: one style with a shadow, its colors, and the name of the interact key.</summary>
+    /// <summary>
+    /// Writes the IMGUI HUD's words, each on a dark plate so they can be read over any room, and prompts with their key as
+    /// a badge in front (as the pocket boxes have it).
+    /// </summary>
     public class DMHudPen
     {
         public static readonly Color Paper = new Color(1f, 0.97f, 0.9f);
-        public static readonly Color Warning = new Color(1f, 0.45f, 0.35f);
+        public static readonly Color Warning = new Color(1f, 0.66f, 0.55f);
         public static readonly Color Good = new Color(0.55f, 1f, 0.6f);
         static readonly Color Ink = new Color(0.12f, 0.1f, 0.1f);
+        /// <summary>UI_Palette.uss: --dm-shade, and --dm-label for a key.</summary>
+        static readonly Color Shade = new Color(0.16f, 0.11f, 0.13f, 0.62f);
+        static readonly Color KeyPlate = new Color(1f, 0.97f, 0.9f);
 
         static string interactKey;
         static float interactKeyAt = -1f;
@@ -54,7 +60,7 @@ namespace DreamMovers
         public static float Above(float part, float bottom) => Mathf.Min(Screen.height * part, FromBottom(bottom));
 
         /// <param name="size">In pixels at 1080p; written larger or smaller with the screen and the player's sizes.</param>
-        /// <param name="boxed">With high contrast, on a dark box. Not for the crosshair: it would cover what is aimed at.</param>
+        /// <param name="boxed">On a dark plate. Not for the crosshair: it would cover what is aimed at.</param>
         public void Text(string text, Vector2 center, Color color, int size, bool boxed = true)
         {
             style.fontSize = Mathf.RoundToInt(Px(Mathf.Max(size, DMScreenSettings.Current.smallestText)));
@@ -67,11 +73,43 @@ namespace DreamMovers
                 extent = new Vector2(widest, style.CalcHeight(content, widest));
             }
             var rect = new Rect(center.x - extent.x * 0.5f, center.y - extent.y * 0.5f, extent.x, extent.y);
-            if (boxed && DMSettings.Current.highContrast)
+            if (boxed)
             {
-                float edge = Px(6f);
-                GUI.DrawTexture(new Rect(rect.x - edge, rect.y, rect.width + edge * 2f, rect.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.8f * color.a), 0f, 0f);
+                Plate(Grown(rect, 12f, 2f), BehindWords(color.a));
             }
+            Write(rect, content, color);
+        }
+
+        /// <summary>What a key does here: the key as a badge, the words after it, both on one plate.</summary>
+        public void Prompt(string key, string text, Vector2 center, Color color, int size)
+        {
+            style.fontSize = Mathf.RoundToInt(Px(Mathf.Max(size, DMScreenSettings.Current.smallestText)));
+            style.wordWrap = false;
+            var keyContent = new GUIContent(key);
+            var content = new GUIContent(text);
+            Vector2 keySize = style.CalcSize(keyContent);
+            Vector2 textSize = style.CalcSize(content);
+            keySize.x = Mathf.Max(keySize.x + Px(16f), keySize.y);
+            float gap = Px(12f);
+            float width = keySize.x + gap + textSize.x;
+            var all = new Rect(center.x - width * 0.5f, center.y - textSize.y * 0.5f, width, textSize.y);
+            Plate(Grown(all, 12f, 6f), BehindWords(color.a));
+            var badge = new Rect(all.x, all.y, keySize.x, all.height);
+            Plate(badge, KeyPlate);
+            style.normal.textColor = Ink;
+            GUI.Label(badge, keyContent, style);
+            Write(new Rect(badge.xMax + gap, all.y, textSize.x, all.height), content, color);
+        }
+
+        static Color BehindWords(float alpha) => DMSettings.Current.highContrast ? new Color(0f, 0f, 0f, 0.88f * alpha) : new Color(Shade.r, Shade.g, Shade.b, Shade.a * alpha);
+
+        static Rect Grown(Rect rect, float x, float y) => new Rect(rect.x - Px(x), rect.y - Px(y), rect.width + Px(x) * 2f, rect.height + Px(y) * 2f);
+
+        static void Plate(Rect rect, Color color) =>
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, Px(7f));
+
+        void Write(Rect rect, GUIContent content, Color color)
+        {
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, color.a);
             float shadow = Px(1.5f);
             GUI.Label(new Rect(rect.x + shadow, rect.y + shadow, rect.width, rect.height), content, style);

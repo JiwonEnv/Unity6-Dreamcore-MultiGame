@@ -31,8 +31,8 @@
     transition-property: width, height;
     transition-duration: 0.08s;
 }
-.slot--empty { background-color: var(--dm-shade); border-color: rgba(255, 247, 230, 0.45); }
-.slot--chosen { width: var(--dm-size-slot-chosen); height: var(--dm-size-slot-chosen); border-width: 5px; border-color: rgb(255, 255, 255); }
+.slot--empty { background-color: var(--dm-shade); border-color: var(--dm-empty); }
+.slot--chosen { width: var(--dm-size-slot-chosen); height: var(--dm-size-slot-chosen); border-width: 5px; border-color: var(--dm-chosen); }
 .slot--on { border-color: var(--dm-good); border-width: 5px; }
 
 .slot-icon { width: var(--dm-size-slot-icon); height: var(--dm-size-slot-icon); -unity-background-image-tint-color: var(--dm-plum); }

@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace DreamMovers.Tests
 {
@@ -277,6 +278,16 @@ namespace DreamMovers.Tests
                 ui.Show(DMOutGameScreen.Settings);
                 ui.SettingsView.Open();
                 ui.SettingsView.ShowTab("controls");
+                ui.SettingsView.StepTab(1);
+                Assert.AreEqual("voice", ui.SettingsView.ShownTab, "E: the next page");
+                ui.SettingsView.StepTab(-1);
+                ui.SettingsView.StepTab(-1);
+                ui.SettingsView.StepTab(-1);
+                ui.SettingsView.StepTab(-1);
+                Assert.AreEqual("language", ui.SettingsView.ShownTab, "Q: back past the first page to the last");
+                VisualElement screen = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen");
+                screen.Query(className: "field").ForEach(row => Assert.IsFalse(string.IsNullOrEmpty(row.tooltip), $"'{row.name}' says what it is for"));
+                Assert.AreEqual(screen.Q("language").tooltip, screen.Q<Label>("about-text").text, "about the first row of the page");
                 ui.CloseSettings();
                 Assert.AreEqual(DMOutGameScreen.Menu, ui.Current);
                 Assert.IsTrue(File.Exists(settingsPath), "closing settings saves");

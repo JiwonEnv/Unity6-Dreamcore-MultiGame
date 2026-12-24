@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="join-room-screen" class="dm-safe-inside screen screen--solid">
+    <ui:VisualElement name="join-room-screen" class="dm-safe-inside screen screen--dim">
         <ui:VisualElement class="panel">
             <ui:Label text="친구 방 참가" class="heading" />
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
@@ -8,7 +8,7 @@
             </ui:ScrollView>
             <ui:VisualElement class="row">
                 <ui:Button name="back" text="뒤로" class="button--small" />
-                <ui:Button name="open-friends" text="Steam 친구 목록" class="button--small" />
+                <ui:Button name="open-friends" text="Steam 친구 목록" class="button--small dm-primary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

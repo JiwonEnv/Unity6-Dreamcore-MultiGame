@@ -21,9 +21,87 @@
 /* 길어지면 휠로 내리는 내용. 창이 화면보다 커지지 않게 이 부분이 줄어든다. */
 .dm-scroll { flex-shrink: 1; }
 
-.unity-toggle__checkmark { width: var(--dm-size-check); height: var(--dm-size-check); }
 
 /* 펼친 목록은 화면 바깥(패널 맨 위)에 열려서 여기에 적는다. */
 .unity-base-dropdown__item { min-height: var(--dm-size-row); }
 .unity-base-dropdown__label { font-size: var(--dm-size-body); }
 .unity-base-dropdown__container-inner { max-height: 480px; }
+.unity-base-dropdown__container-outer { background-color: var(--dm-label); border-color: var(--dm-stitch); border-width: 2px; border-radius: 8px; }
+.unity-base-dropdown__label { color: var(--dm-ink); }
+.unity-base-dropdown__item:hover { background-color: var(--dm-label-dim); }
+
+/* ---- 단추 · 스위치 · 막대: 회색 기본 모양 대신 모든 화면이 같은 모양을 쓴다 ---- */
+
+.unity-button {
+    background-color: var(--dm-label);
+    color: var(--dm-ink);
+    border-color: var(--dm-stitch);
+    border-width: 2px;
+    border-radius: 8px;
+    padding: 4px 18px;
+    -unity-font-style: bold;
+}
+.unity-button:hover:enabled, .unity-button:focus:enabled { background-color: var(--dm-label-dim); border-color: var(--dm-plum); }
+.unity-button:active:enabled { background-color: var(--dm-plum-soft); }
+.unity-button:disabled { opacity: 0.45; }
+
+/* 그 화면에서 가장 중요한 단추 하나에만. */
+.dm-primary { background-color: var(--dm-plum); border-color: var(--dm-plum); color: var(--dm-label); }
+.dm-primary:hover:enabled, .dm-primary:focus:enabled { background-color: var(--dm-plum-light); border-color: var(--dm-plum-light); color: var(--dm-label); }
+
+.unity-base-text-field__input, .unity-base-popup-field__input {
+    background-color: var(--dm-label);
+    border-color: var(--dm-stitch);
+    border-width: 2px;
+    border-radius: 6px;
+    color: var(--dm-ink);
+    padding: 2px 10px;
+}
+.unity-base-text-field__input:focus, .unity-base-popup-field__input:hover { border-color: var(--dm-plum); }
+.field.unity-base-popup-field.unity-base-field > .unity-base-popup-field__input.unity-base-field__input:active, .unity-base-popup-field__input:active, .unity-base-popup-field:focus > .unity-base-popup-field__input, .unity-base-popup-field__input:hover:active, .unity-base-popup-field__input:disabled { background-color: var(--dm-label-dim); border-color: var(--dm-plum); }
+.unity-base-popup-field__text { color: var(--dm-ink); }
+.unity-base-popup-field__arrow { -unity-background-image-tint-color: var(--dm-plum); }
+
+/* 스위치: 켜면 자두색, 동그라미가 오른쪽으로. */
+.unity-toggle__checkmark {
+    width: var(--dm-size-switch);
+    height: var(--dm-size-check);
+    border-radius: var(--dm-size-round-switch);
+    border-width: 2px;
+    border-color: var(--dm-stitch);
+    background-color: var(--dm-label-dim);
+    background-image: url("UI_Knob.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position-x: left;
+    -unity-background-image-tint-color: var(--dm-ink-soft);
+}
+.unity-toggle:checked > .unity-toggle__input > .unity-toggle__checkmark, .unity-toggle:hover:checked > .unity-toggle__input > .unity-toggle__checkmark {
+    background-color: var(--dm-plum);
+    border-color: var(--dm-plum);
+    background-image: url("UI_Knob.png");
+    background-position-x: right;
+    -unity-background-image-tint-color: var(--dm-label);
+}
+
+/* 소리 크기 같은 막대 */
+.unity-base-slider--horizontal .unity-base-slider__tracker { height: 8px; margin-top: -4px; border-radius: 4px; border-width: 0; background-color: var(--dm-stitch); }
+.unity-base-slider--horizontal .unity-base-slider__fill { height: 8px; margin-top: 0; top: 0; border-radius: 4px; background-color: var(--dm-plum); }
+.unity-base-slider--horizontal .unity-base-slider__dragger { width: 22px; height: 22px; margin-top: -11px; border-radius: 11px; border-width: 3px; border-color: var(--dm-label); background-color: var(--dm-plum); }
+.unity-base-slider--horizontal .unity-base-slider__dragger-border { width: 0; height: 0; border-width: 0; }
+
+/* 넘칠 때만 나오는 얇은 스크롤 막대 */
+.unity-scroller--vertical { width: 12px; border-width: 0; margin-left: 8px; background-color: rgba(0, 0, 0, 0); }
+.unity-scroller--vertical > .unity-scroller__low-button, .unity-scroller--vertical > .unity-scroller__high-button { display: none; }
+.unity-scroller--vertical > .unity-scroller__slider { margin: 0; }
+.unity-scroller--vertical .unity-base-slider__tracker { width: 12px; border-width: 0; border-radius: 6px; background-color: var(--dm-label-dim); }
+.unity-scroller--vertical .unity-base-slider__dragger { width: 12px; left: 0; border-width: 0; border-radius: 6px; background-color: var(--dm-stitch); }
+.unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--dm-plum); }
+.unity-scroller--vertical .unity-base-slider__dragger-border { width: 0; height: 0; border-width: 0; }
+
+/* 키 하나: 글자 앞에 붙는 작은 네모 */
+.dm-key { font-size: var(--dm-size-small); -unity-font-style: bold; -unity-text-align: middle-center; color: var(--dm-label); background-color: var(--dm-ink); border-radius: 6px; min-width: 30px; margin: 0 8px 0 0; padding: 1px 8px; }
+
+/* 고르는 목록이 열렸을 때 */
+.unity-base-dropdown__container-inner { background-color: var(--dm-label); border-width: 0; }
+.unity-base-dropdown__container-inner .unity-scroll-view, .unity-base-dropdown__container-inner .unity-scroll-view__content-viewport { background-color: var(--dm-label); }

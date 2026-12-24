@@ -1,26 +1,24 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Template name="Participant" src="UI_Participant.uxml" />
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="pause-screen" class="dm-safe-inside screen screen--dim">
-        <ui:VisualElement class="panel pause-panel">
-            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
+    <ui:VisualElement name="pause-screen" class="dm-safe-inside screen screen--dim menu-screen">
+        <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll pause-scroll">
             <ui:VisualElement class="pause-menu">
-                <ui:Label text="일시정지" class="heading" />
-                <ui:Label name="pause-note" text="함께 하는 게임이라 시간은 멈추지 않습니다." class="hint" />
-                <ui:Button name="resume" text="계속하기" class="button" />
-                <ui:Button name="settings" text="설정" class="button" />
-                <ui:Button name="show-keys" text="조작 키 보기" class="button" />
-                <ui:Label name="keys" class="body" />
-                <ui:Button name="leave" text="방 나가기" class="button" />
+                <ui:Label text="일시정지" class="title menu-title" />
+                <ui:Label name="pause-note" text="함께 하는 게임이라 시간은 멈추지 않습니다." class="menu-note" />
+                <ui:Button name="resume" text="계속하기" class="menu-item" />
+                <ui:Button name="settings" text="설정" class="menu-item" />
+                <ui:Button name="show-keys" text="조작 키 보기" class="menu-item" />
+                <ui:Label name="keys" class="pause-keys" />
+                <ui:Button name="leave" text="방 나가기" class="menu-item" />
             </ui:VisualElement>
-            <ui:VisualElement name="people" class="pause-people">
+            <ui:VisualElement name="people" class="panel pause-people">
                 <ui:Label name="people-title" text="방에 있는 사람 2/4" class="heading" />
                 <ui:Instance template="Participant" name="participant-0" />
                 <ui:Instance template="Participant" name="participant-1" />
                 <ui:Instance template="Participant" name="participant-2" />
                 <ui:Instance template="Participant" name="participant-3" />
             </ui:VisualElement>
-            </ui:ScrollView>
-        </ui:VisualElement>
+        </ui:ScrollView>
     </ui:VisualElement>
 </ui:UXML>

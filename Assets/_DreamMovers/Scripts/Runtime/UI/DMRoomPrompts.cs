@@ -26,7 +26,8 @@ namespace DreamMovers
             }
             NetworkManager manager = NetworkManager.Singleton;
             DMWaitingRoom room = DMWaitingRoom.Instance;
-            string key = DMHudPen.InteractKey;
+            // Null: only words, nothing to press.
+            string key = null;
             string prompt;
             DMWorkshop workshop = DMWorkshop.Instance;
             if (workshop != null && workshop.Status.Started && workshop.Status.RoundsPlayed > 0)
@@ -37,7 +38,8 @@ namespace DreamMovers
             {
                 if (room != null && room.CanStart)
                 {
-                    prompt = $"{key}: 공방으로 가기";
+                    key = DMHudPen.InteractKey;
+                    prompt = "공방으로 가기";
                 }
                 else
                 {
@@ -56,9 +58,18 @@ namespace DreamMovers
             if (DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMMyLook.CanChange)
             {
                 // At the wardrobe the key changes clothes instead.
-                prompt = $"{key}: 옷 갈아입기";
+                key = DMHudPen.InteractKey;
+                prompt = "옷 갈아입기";
             }
-            pen.Text(prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 170f)), DMHudPen.Good, 20);
+            var at = new Vector2(centerX, DMHudPen.Above(0.8f, 170f));
+            if (key != null)
+            {
+                pen.Prompt(key, prompt, at, DMHudPen.Paper, 22);
+            }
+            else
+            {
+                pen.Text(prompt, at, DMHudPen.Paper, 20);
+            }
         }
 
         /// <summary>In the workshop: what the key does here. Its numbers are on their own panel (<see cref="DMWorkshopHud"/>).</summary>
@@ -75,12 +86,12 @@ namespace DreamMovers
                 return;
             }
             DMInteractable usable = DMInteractable.InReach(DMDoll.Local);
-            string prompt = DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMMyLook.CanChange ? $"{DMHudPen.InteractKey}: 옷 갈아입기"
-                : usable != null ? $"{DMHudPen.InteractKey}: {usable.Prompt}"
+            string prompt = DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMMyLook.CanChange ? "옷 갈아입기"
+                : usable != null ? usable.Prompt
                 : null;
             if (prompt != null)
             {
-                pen.Text(prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 170f)), DMHudPen.Good, 20);
+                pen.Prompt(DMHudPen.InteractKey, prompt, new Vector2(centerX, DMHudPen.Above(0.8f, 170f)), DMHudPen.Paper, 22);
             }
         }
     }
