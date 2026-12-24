@@ -68,8 +68,14 @@ namespace DreamMovers
             }
             else
             {
-                text.AppendLine(shown.LootCount > 0 ? $"가져오던 회수품 {shown.LootCount}개를 잃었다 · 가치 {shown.LootValue:N0}" : "가져온 회수품이 없다");
-                text.AppendLine($"인형 수선비 -{rules.Money(shown.RepairFee)}");
+                text.AppendLine(shown.LootCount == 0 ? "납품한 회수품이 없다"
+                    : rules.keepsDeliveredOnFailure ? $"납품해 둔 회수품 {shown.LootCount}개는 공방에 남았다 · 가치 {shown.LootValue:N0}"
+                    : $"가져오던 회수품 {shown.LootCount}개를 잃었다 · 가치 {shown.LootValue:N0}");
+                text.AppendLine("의뢰 보수는 받지 못했다");
+                if (shown.RepairFee > 0)
+                {
+                    text.AppendLine($"인형 수선비 -{rules.Money(shown.RepairFee)}");
+                }
             }
             if (broken > 0)
             {

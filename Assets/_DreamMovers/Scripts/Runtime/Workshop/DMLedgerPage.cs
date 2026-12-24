@@ -16,7 +16,7 @@ namespace DreamMovers
             this.askStartOver = askStartOver;
         }
 
-        public string Title => "장부와 납부함";
+        public string Title => workshop.Rules.paymentsOn ? "장부와 납부함" : "장부";
         public string Body => $"지금까지 {workshop.Status.RoundsPlayed}판 · 평판 {workshop.Reputation} · 가진 돈 {workshop.Rules.Money(workshop.Money)}";
 
         public void GetCards(List<DMStationCard> cards)
@@ -34,6 +34,15 @@ namespace DreamMovers
                     Enabled = enough
                 });
             }
+            else if (status.RoundsToPayment == 0)
+            {
+                cards.Add(new DMStationCard
+                {
+                    Title = "갚을 돈 없음",
+                    Detail = "번 돈은 모두 공방의 것이다. 시설을 고치고 장비를 사는 데 쓴다.",
+                    Notes = new[] { DMRunForecast.FailureNote(workshop.Rules), "실패해도 공방은 그대로 남는다" }
+                });
+            }
             else
             {
                 cards.Add(new DMStationCard
@@ -43,7 +52,7 @@ namespace DreamMovers
                     // Unsold antiques do not count on that day: said while there may still be time to sell.
                     Notes = new[]
                     {
-                        $"꿈에 실패할 때마다 수선비 {workshop.Rules.Money(workshop.Rules.repairFee)}",
+                        DMRunForecast.FailureNote(workshop.Rules),
                         "팔지 않은 회수품은 돈으로 치지 않는다"
                     }
                 });

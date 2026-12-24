@@ -13,15 +13,25 @@ MonoBehaviour:
   m_Name: DMWorkshopRules_Default
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMWorkshopRules
   currencyName: "\uC7AC\uD654"
-  startMoney: 1000
+  startMoney: 0
+  startEquipment:
+  - item: {fileID: 11400000, guid: 42093f7c0ea3e10478a759f79f233add, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 3e9bbc718ed60004cabd712f28f0768a, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 9c6e67a34c52f0843950a6bf26870dc2, type: 2}
+    count: 1
   merchantEveryRounds: 2
   merchantArrivesAt: 0
   merchantLeavesAt: 180
   appraisal: {fileID: 11400000, guid: 11641444662ebba43b0b0f87c45e664a, type: 2}
+  paymentsOn: 0
   paymentEveryRounds: 3
   firstPayment: 3000
   paymentIncrease: 1500
-  repairFee: 800
+  repairFee: 0
+  keepsDeliveredOnFailure: 1
+  losesEquipmentOnFailure: 0
   facilities:
   - {fileID: 11400000, guid: 05f270f971d09a84f8eb992a4f349bca, type: 2}
   - {fileID: 11400000, guid: 95654f559bd8b2047bc6799e5db3bb21, type: 2}

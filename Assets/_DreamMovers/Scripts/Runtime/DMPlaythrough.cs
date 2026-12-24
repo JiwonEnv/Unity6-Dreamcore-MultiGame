@@ -11,7 +11,7 @@ namespace DreamMovers
     /// through the waiting room and the workshop into dreams and back, and quits (exit code 1 when something did not
     /// happen). First round: break one antique, turn one, deliver until the task is done, feel the dream stir, leave
     /// through the escape point. Second round: let the dream wake up, then sell to the merchant and repair. Third round:
-    /// fail without money, so the workshop closes. A screenshot of every step goes to FOLDER.
+    /// fail once more without a coin, and still go on. A screenshot of every step goes to FOLDER.
     /// The doll jumps instead of walking; everything after that (grab, letting go, counting) is the real game.
     /// </summary>
     public class DMPlaythrough : MonoBehaviour
@@ -94,20 +94,20 @@ namespace DreamMovers
                 yield return Capture("stained_manor");
                 yield return UseEquipment();
                 yield return LoseRound("result_failure");
-                Check(Stock(Gear<DMCartEffect>()) == 0 && Stock(Gear<DMLampEffect>()) == 1, "failure_loses_the_cart_not_the_lamp");
+                Check(Stock(Gear<DMCartEffect>()) == 1 && Stock(Gear<DMLampEffect>()) == 1, "failure_leaves_the_equipment");
                 yield return BackToWorkshop("after_failure");
             }
             if (failures == 0)
             {
                 yield return SellAndRepair();
                 DMWorkshop.Instance.DebugBook.Save.money = 0;
+                TakeOldThings();
                 yield return EnterDream("DMQuest_QuietManor");
-                yield return LoseRound("result_workshop_closed");
-                yield return WaitFor(() => DMRoomFlow.InWaitingRoom && !DMRoomFlow.InWorkshop && DMDoll.Local != null, 40f);
-                Check(DMRoomFlow.InWaitingRoom && !DMRoomFlow.InWorkshop, "closed_workshop_leads_to_waiting_room");
-                Check(!DMWorkshop.Instance.Status.Started, "next_run_starts_over");
-                yield return new WaitForSecondsRealtime(1f);
-                yield return Capture("waiting_room_after_closing");
+                yield return UseOldMop();
+                yield return LoseRound("result_without_a_coin");
+                Check(Stock(Old("OldSlingshot")) == 0 && DMWorkshop.Instance.PiecesOf(Goods[Old("OldMop")]).Single() == 2, "old_things_wear_out");
+                yield return BackToWorkshop("without_a_coin");
+                Check(DMWorkshop.Instance.Status.Started && DMWorkshop.Instance.Money == 0, "the_run_goes_on");
             }
             Debug.Log($"[DMPlay] {(failures == 0 ? "ALL PASS" : failures + " FAILED")}");
             Application.Quit(failures == 0 ? 0 : 1);
@@ -183,6 +183,37 @@ namespace DreamMovers
 
         static int Gear<T>() where T : DMEquipmentEffect => Goods.FindIndex(g => g.effect is T);
 
+        static int Shelf(int item) => ((DMEquipmentPage)DMStationScreens.Instance.Panel.Page).CardOf(item);
+
+        static int Old(string key) => Goods.FindIndex(g => g.name == "DMEquipment_" + key);
+
+        static void TakeOldThings()
+        {
+            ulong me = DMDoll.Local.OwnerClientId;
+            for (int slot = 0; slot < DMLoadout.Slots; slot++)
+            {
+                int item = DMLoadouts.Instance.Of(me)[slot];
+                if (item >= 0)
+                {
+                    DMLoadouts.Instance.ServerToggle(me, item);
+                }
+            }
+            DMLoadouts.Instance.ServerToggle(me, Old("OldMop"));
+            DMLoadouts.Instance.ServerToggle(me, Old("OldSlingshot"));
+        }
+
+        IEnumerator UseOldMop()
+        {
+            Transform start = DMGameMode.Instance.Generator.transform;
+            DMDoll.Local.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), start.eulerAngles.y);
+            DMDoll.Local.OwnerSetPitch(20f);
+            yield return new WaitForSeconds(0.3f);
+            int before = DMValuable.All.Count(v => v is DMMop);
+            yield return UseSlot(1);
+            Check(DMValuable.All.Count(v => v is DMMop) == before + 1, "own_mop_stands_there");
+            yield return Capture("own_mop");
+        }
+
         static int Stock(int item) => DMWorkshop.Instance.CountOf(Goods[item]);
 
         static void AddToStock(int item)
@@ -198,8 +229,8 @@ namespace DreamMovers
             AddToStock(Gear<DMCartEffect>());
             yield return StandAt(FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.InstanceID).First(s => s.Kind == DMStationKind.Equipment));
             yield return Press();
-            DMStationScreens.Instance.Panel.Page.PressSecond(Gear<DMLampEffect>());
-            DMStationScreens.Instance.Panel.Page.PressSecond(Gear<DMCartEffect>());
+            DMStationScreens.Instance.Panel.Page.PressSecond(Shelf(Gear<DMLampEffect>()));
+            DMStationScreens.Instance.Panel.Page.PressSecond(Shelf(Gear<DMCartEffect>()));
             yield return new WaitForSecondsRealtime(0.3f);
             Check(DMDoll.Local.Equipment.Find<DMLampEffect>() != null && DMDoll.Local.Equipment.Find<DMCartEffect>() != null, "take_equipment_along");
             yield return Capture("equipment_taken");

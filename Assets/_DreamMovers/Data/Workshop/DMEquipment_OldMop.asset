@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d512495d45c42624caa98368f7f84d2d, type: 3}
+  m_Name: DMEquipment_OldMop
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMEquipmentData
+  displayName: "\uB0A1\uC740 \uB300\uAC78\uB808"
+  description: "\uAFC8\uC5D0\uC11C \uB0B4 \uC55E\uC5D0 \uC138\uC6CC \uB193\uACE0,
+    \uC7A1\uC544\uC11C \uC5BC\uB8E9\uC744 \uB2E6\uB294\uB2E4."
+  forSale: 0
+  price: 0
+  most: 4
+  conditions: []
+  effect: {fileID: 11400000, guid: ee73357e54876fe4ea3c6f3abe20b7f7, type: 2}
+  afterUse: 1
+  dreams: 3
+  keptOnFailure: 0
+  useSound: 26

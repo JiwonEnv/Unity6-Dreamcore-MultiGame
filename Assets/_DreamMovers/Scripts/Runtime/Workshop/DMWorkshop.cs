@@ -38,8 +38,10 @@ namespace DreamMovers
         public event Action Changed;
         public event Action StockChanged;
         public event Action MoneyChanged;
-        /// <summary>Server: a dream is behind them; true when it was lost. Whoever listens adds the equipment that is gone.</summary>
-        public event Action<bool, List<DMEquipmentData>> Settling;
+        /// <summary>Server: a dream is behind them, what they took along is settled.</summary>
+        public event Action<DMDreamSettling> Settling;
+        /// <summary>Server: a fresh run; nothing of the old one is left.</summary>
+        public event Action StartedOver;
 
         public DMWorkshopRules Rules => rules;
         public DMWorkshopStatus Status => status.Value;
@@ -74,6 +76,9 @@ namespace DreamMovers
             int index = rules.equipment != null ? rules.equipment.items.IndexOf(item) : -1;
             return index >= 0 && index < equipment.Count ? equipment[index] : 0;
         }
+
+        /// <summary>Server: the dreams each piece of something that wears out still lasts, the most worn first.</summary>
+        public List<int> PiecesOf(DMEquipmentData item) => book.PiecesOf(item);
 
         public DMQuestData QuestOf(DMQuestOffer offer) => rules.questBoard != null ? rules.questBoard.Find(offer.Key.ToString()) : null;
 
@@ -171,9 +176,10 @@ namespace DreamMovers
             if (!book.Save.started)
             {
                 book.StartOver();
+                StartedOver?.Invoke();
             }
             // A dream that was called off never got to its settlement; after one that did, nothing is left to settle.
-            SettleEquipment(false);
+            SettleEquipment(new DMDreamSettling());
             Publish(true);
             // Quests that no longer exist (an asset was removed) do not hang on the board as blanks.
             book.Save.offers.RemoveAll(offer => rules.questBoard == null || rules.questBoard.Find(offer.quest) == null);
@@ -211,7 +217,7 @@ namespace DreamMovers
             {
                 return;
             }
-            SettleEquipment(!success);
+            SettleEquipment(new DMDreamSettling { Finished = true, Lost = !success });
             DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest);
             loot.Clear();
             ActiveQuest = null;
@@ -230,11 +236,14 @@ namespace DreamMovers
             Commit();
         }
 
-        void SettleEquipment(bool lost)
+        void SettleEquipment(DMDreamSettling dream)
         {
-            var gone = new List<DMEquipmentData>();
-            Settling?.Invoke(lost, gone);
-            gone.ForEach(book.Lose);
+            Settling?.Invoke(dream);
+            foreach ((DMEquipmentData item, int left) in dream.Worn)
+            {
+                book.Wear(item, left);
+            }
+            dream.Gone.ForEach(book.Lose);
         }
 
         void RollOffers()
@@ -395,6 +404,7 @@ namespace DreamMovers
                 return false;
             }
             book.StartOver();
+            StartedOver?.Invoke();
             lastRound.Value = default;
             Publish(true);
             RollOffers();

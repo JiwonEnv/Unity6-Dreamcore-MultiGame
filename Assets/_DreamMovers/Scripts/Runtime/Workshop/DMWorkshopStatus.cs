@@ -19,6 +19,7 @@ namespace DreamMovers
         /// <summary>He comes on this visit to the workshop, but is not here yet.</summary>
         public bool MerchantOnHisWay;
         public int NextPayment;
+        /// <summary>0: there is nothing to pay, ever.</summary>
         public int RoundsToPayment;
         public int RoundsToMerchant;
 

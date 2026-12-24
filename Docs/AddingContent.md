@@ -31,8 +31,9 @@
 **있는 효과를 쓰는 장비 (코드 없음)**
 
 1. 효과 에셋을 골라요 (`DMEffect_…`). 숫자를 다르게 하려면 복제해요.
-2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지를 적어요. 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
-3. `DMEquipmentCatalog_Default`의 목록에 넣어요. 선반에 이 순서로 나와요.
+2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지, 꿈 몇 번이면 닳는지(`dreams`, 0이면 닳지 않음)를 적어요. 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
+3. `DMEquipmentCatalog_Default`의 목록에 넣어요. 선반에 이 순서로 나와요. 팔지 않는 것(`forSale` 끔)은 가지고 있을 때만 맨 앞에 나와요.
+4. 처음부터 주고 싶으면 `DMWorkshopRules_Default`의 `startEquipment`에 개수와 함께 넣어요.
 
 **새 효과 (코드 한 파일)**
 

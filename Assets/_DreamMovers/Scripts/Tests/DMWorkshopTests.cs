@@ -22,6 +22,8 @@ namespace DreamMovers.Tests
         DMWorkshopRules rules;
         DMFacilityData bench;
         DMQuestData quest;
+        /// <summary>The game's own rules, while a test has put a fee into them.</summary>
+        DMWorkshopRules paid;
 
         [SetUp]
         public void SetUp()
@@ -59,6 +61,11 @@ namespace DreamMovers.Tests
                 Scene played = SceneManager.GetActiveScene();
                 SceneManager.SetActiveScene(SceneManager.CreateScene($"After {played.name}"));
                 yield return SceneManager.UnloadSceneAsync(played);
+            }
+            if (paid != null)
+            {
+                paid.repairFee = 0;
+                paid = null;
             }
             Object.Destroy(rules);
             Object.Destroy(bench);
@@ -153,6 +160,54 @@ namespace DreamMovers.Tests
             DMRoundSettlement second = saved.FinishRound(false, Loot(), quest);
             Assert.IsTrue(saved.MerchantHere);
             Assert.AreEqual(DMGameOverReason.RepairFee, second.GameOver, "unsold stock does not count");
+        }
+
+        /// <summary>The rules as they are now: nothing to pay back, a failure costs only what was not delivered, and it never ends.</summary>
+        [Test]
+        public void WithoutPaymentsAndFeeNothingEndsTheRun()
+        {
+            rules.startMoney = 0;
+            rules.paymentsOn = false;
+            rules.repairFee = 0;
+            rules.keepsDeliveredOnFailure = true;
+            DMWorkshopBook book = NewBook();
+            for (int i = 0; i < 7; i++)
+            {
+                DMRoundSettlement lost = book.FinishRound(false, Loot(900), quest);
+                Assert.AreEqual(DMGameOverReason.None, lost.GameOver);
+                Assert.IsFalse(lost.PaymentDay);
+                Assert.AreEqual(0, lost.Reward);
+                Assert.AreEqual(0, book.Save.money);
+                Assert.IsFalse(new DMRunForecast(rules, book.Status(true), 500, 0).FailureEndsTheRun);
+            }
+            Assert.AreEqual(7, book.Save.items.Count, "what was delivered stays");
+            Assert.AreEqual(0, book.Status(true).RoundsToPayment);
+            // A save from before, with a bill lying open.
+            Assert.IsTrue(new DMWorkshopBook(rules, new DMWorkshopSave { started = true, money = 500, bill = 3000, paymentDay = true }).CanSpend(500));
+        }
+
+        [Test]
+        public void OldThingsWearOutPieceByPiece()
+        {
+            var old = ScriptableObject.CreateInstance<DMEquipmentData>();
+            old.name = "Old";
+            old.dreams = 2;
+            rules.startEquipment.Add(new DMStartEquipment { item = old, count = 2 });
+            DMWorkshopBook book = NewBook();
+            CollectionAssert.AreEqual(new[] { 2, 2 }, book.PiecesOf(old));
+            book.Wear(old, 2);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, book.PiecesOf(old));
+            var loaded = new DMWorkshopBook(rules, JsonUtility.FromJson<DMWorkshopSave>(JsonUtility.ToJson(book.Save)));
+            CollectionAssert.AreEqual(new[] { 1, 2 }, loaded.PiecesOf(old), "kept in the save file");
+            loaded.Wear(old, 1);
+            Assert.AreEqual(1, loaded.CountOf(old), "its last dream");
+            CollectionAssert.AreEqual(new[] { 2 }, loaded.PiecesOf(old));
+            loaded.Wear(old, 1);
+            Assert.AreEqual(1, loaded.CountOf(old), "no such piece");
+            loaded.Lose(old);
+            Assert.AreEqual(0, loaded.CountOf(old));
+            loaded.StartOver();
+            Assert.AreEqual(2, loaded.CountOf(old), "a fresh set with a fresh run");
         }
 
         [Test]
@@ -392,6 +447,7 @@ namespace DreamMovers.Tests
             workshop.DebugBook.Save.merchantDay = true;
             workshop.DebugBook.Save.workshopSeconds = workshop.Rules.merchantArrivesAt;
             workshop.DebugBook.Save.bill = 3000;
+            workshop.DebugBook.Save.money = 1000;
             workshop.DebugCommit();
             yield return null;
             Assert.AreEqual(2, Object.FindFirstObjectByType<DMStorageDisplay>().ShownCount, "both lie in the store room");
@@ -459,31 +515,33 @@ namespace DreamMovers.Tests
             int moneyBefore = workshop.Money;
             List<DMEquipmentData> goods = workshop.Rules.equipment.items;
             yield return Use(DMStationKind.Equipment);
-            Assert.AreEqual(goods.Count(g => g.forSale), screens.Panel.Cards.Count);
+            int oldNeedle = goods.FindIndex(g => g.name == "DMEquipment_OldNeedle");
+            Assert.AreEqual(2, workshop.CountOf(goods[oldNeedle]), "old things to begin with");
+            int Shelf(int item) => ((DMEquipmentPage)screens.Panel.Page).CardOf(item);
+            Assert.AreEqual(0, Shelf(oldNeedle), "what they have to begin with is the first thing on it");
+            Assert.IsNull(screens.Panel.Cards[Shelf(oldNeedle)].Button, "not for sale");
+            Assert.AreEqual(goods.Count, screens.Panel.Cards.Count, "everything for sale, and what they have");
             Assert.IsTrue(screens.Panel.Cards.Any(c => !c.Enabled && c.Notes.Any(n => n.StartsWith("!작업장"))), "something needs a better workbench");
-            screens.Panel.Page.Press(0);
+            screens.Panel.Page.Press(Shelf(0));
             yield return null;
             Assert.AreEqual(1, workshop.CountOf(goods[0]));
             Assert.AreEqual(moneyBefore - goods[0].price, workshop.Money);
 
-            // Taken along: the first thing (wrapping, used up or lost) and one that is kept even after a failure.
-            int socks = goods.FindIndex(g => g.keptOnFailure);
-            workshop.DebugBook.Save.equipment.Add(new DMSavedEquipment { key = goods[socks].name, count = 1 });
-            workshop.DebugCommit();
-            yield return null;
+            // Taken along: the first thing (wrapping) and an old needle that lasts two dreams.
             DMLoadouts loadouts = DMLoadouts.Instance;
-            screens.Panel.Page.PressSecond(0);
+            screens.Panel.Page.PressSecond(Shelf(0));
             yield return null;
             Assert.IsTrue(loadouts.Carries(0, 0));
-            Assert.AreEqual("내려놓기", screens.Panel.Cards[0].Second);
-            screens.Panel.Page.PressSecond(0);
+            Assert.AreEqual("내려놓기", screens.Panel.Cards[Shelf(0)].Second);
+            screens.Panel.Page.PressSecond(Shelf(0));
             yield return null;
             Assert.IsFalse(loadouts.Carries(0, 0), "put back");
-            screens.Panel.Page.PressSecond(0);
-            screens.Panel.Page.PressSecond(socks);
-            screens.Panel.Page.PressSecond(goods.FindIndex(g => workshop.CountOf(g) == 0));
+            screens.Panel.Page.PressSecond(Shelf(0));
+            screens.Panel.Page.PressSecond(Shelf(oldNeedle));
+            screens.Panel.Page.PressSecond(Shelf(goods.FindIndex(g => workshop.CountOf(g) == 0)));
             yield return null;
-            Assert.IsTrue(loadouts.Carries(0, 0) && loadouts.Carries(0, socks) && !loadouts.HasFreeSlot(0));
+            Assert.IsTrue(loadouts.Carries(0, 0) && loadouts.Carries(0, oldNeedle) && !loadouts.HasFreeSlot(0));
+            Assert.AreEqual(2, loadouts.Of(0).DreamsLeft(1));
             Assert.AreEqual(1, loadouts.TakenOf(0));
             screens.Close();
 
@@ -527,7 +585,7 @@ namespace DreamMovers.Tests
                 monster.ThinkPaused = true;
             }
 
-            // One antique handed over, then the dream wakes: it is lost and the dolls are sewn up.
+            // One antique handed over, then the dream wakes: it stays, and the old needle has one dream less.
             DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && !(v is DMMop)).OrderBy(v => v.MassKg).First();
             item.Body.position = DMExtractionZone.Instance.transform.position;
             item.transform.position = item.Body.position;
@@ -538,18 +596,19 @@ namespace DreamMovers.Tests
             yield return Until(() => workshop.LastRound.IsSet, 5f, "the round is settled");
             Assert.IsFalse(workshop.LastRound.Success);
             Assert.AreEqual(1, workshop.LastRound.LootCount);
-            Assert.AreEqual(1, workshop.Items.Count, "nothing new in the store");
-            Assert.AreEqual(0, workshop.CountOf(goods[0]), "what they took is lost");
-            Assert.AreEqual(1, workshop.CountOf(goods[socks]), "but not what is marked to be kept");
-            Assert.IsTrue(!loadouts.Carries(0, 0) && loadouts.Carries(0, socks));
+            Assert.AreEqual(2, workshop.Items.Count, "what was delivered is in the store");
+            Assert.AreEqual(1, workshop.CountOf(goods[0]), "what they took comes back");
+            CollectionAssert.AreEqual(new[] { 1, 2 }, workshop.PiecesOf(goods[oldNeedle]));
+            Assert.AreEqual(1, loadouts.Of(0).DreamsLeft(1));
             yield return null;
             yield return null;
             Assert.IsTrue(DMResultView.IsShowing);
-            int fee = workshop.Rules.repairFee;
-            Assert.AreEqual(before - fee, workshop.Money);
+            Assert.AreEqual(before, workshop.Money, "nothing to pay");
             yield return Until(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 40f, "back in the workshop");
 
-            // Not a coin left and another failure: the run is over, everyone back to the waiting room.
+            // With a repair fee in the rules, not a coin left and another failure: the run is over, everyone back to the waiting room.
+            paid = workshop.Rules;
+            paid.repairFee = 800;
             workshop.DebugBook.Save.money = 0;
             workshop.DebugBook.Save.bill = 0;
             workshop.DebugBook.Save.items.Clear();
@@ -561,6 +620,7 @@ namespace DreamMovers.Tests
             DMGameState.Instance.DebugLimitTime(0f);
             yield return Until(() => workshop.LastRound.IsSet, 5f, "settled again");
             Assert.AreEqual(DMGameOverReason.RepairFee, workshop.LastRound.GameOver);
+            Assert.IsFalse(loadouts.Carries(0, oldNeedle), "worn out");
             yield return Until(() => SceneManager.GetActiveScene().name == DMRoomFlow.WaitingRoomScene && DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 40f, "back in the waiting room");
             Assert.IsFalse(workshop.IsOpen);
             Assert.IsFalse(DMWorkshopSaveFile.Load().started, "a new run begins next time");

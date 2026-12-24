@@ -7,8 +7,9 @@ namespace DreamMovers
 {
     /// <summary>
     /// Who takes which equipment along, on the room's state object beside <see cref="DMWorkshop"/>. Taken things still belong
-    /// to the workshop until the dream is settled: then what was used up is gone, and after a failure everything else, too,
-    /// but what is marked to be kept. Without this part the shelf only sells.
+    /// to the workshop until the dream is settled: then what was used up is gone, and what wears out has one dream less to
+    /// go. When the rules say so, a failure costs the rest, too, but what is marked to be kept. Without this part the shelf
+    /// only sells.
     /// </summary>
     [RequireComponent(typeof(DMWorkshop), typeof(DMGameState))]
     public class DMLoadouts : NetworkBehaviour
@@ -20,6 +21,8 @@ namespace DreamMovers
         readonly List<DMEquipmentData> spent = new List<DMEquipmentData>();
         /// <summary>Server: what those who left in the middle of this dream had with them. Lost with the dream like everyone's.</summary>
         readonly List<DMEquipmentData> leftInDream = new List<DMEquipmentData>();
+        /// <summary>Server: and the pieces of theirs that wear out.</summary>
+        readonly List<(DMEquipmentData Item, int Left)> wornInDream = new List<(DMEquipmentData, int)>();
         DMWorkshop workshop;
         DMGameState state;
 
@@ -42,6 +45,7 @@ namespace DreamMovers
             if (IsServer)
             {
                 workshop.Settling += OnSettling;
+                workshop.StartedOver += loadouts.Clear;
                 workshop.Changed += Trim;
                 state.Players.OnListChanged += OnPlayersChanged;
             }
@@ -51,6 +55,7 @@ namespace DreamMovers
         {
             loadouts.OnListChanged -= OnListChanged;
             workshop.Settling -= OnSettling;
+            workshop.StartedOver -= loadouts.Clear;
             workshop.Changed -= Trim;
             state.Players.OnListChanged -= OnPlayersChanged;
             if (Instance == this)
@@ -119,7 +124,9 @@ namespace DreamMovers
             }
             else if (CanTake(client, item))
             {
-                loadout[FreeSlot(loadout)] = item;
+                int free = FreeSlot(loadout);
+                loadout[free] = item;
+                loadout.SetDreamsLeft(free, NextPiece(item));
             }
             else
             {
@@ -145,16 +152,37 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>A dream is behind them (won, lost, or it never got going): settle what they took along.</summary>
-        void OnSettling(bool lost, List<DMEquipmentData> gone)
+        /// <summary>The most worn piece nobody carries yet; 0 for what does not wear.</summary>
+        int NextPiece(int item)
         {
-            gone.AddRange(spent);
+            List<int> pieces = workshop.PiecesOf(Catalog.items[item]);
+            for (int i = 0; i < loadouts.Count; i++)
+            {
+                int slot = loadouts[i].SlotOf(item);
+                if (slot >= 0)
+                {
+                    pieces.Remove(loadouts[i].DreamsLeft(slot));
+                }
+            }
+            return pieces.Count > 0 ? pieces[0] : 0;
+        }
+
+        /// <summary>A dream is behind them (won, lost, or it never got going): settle what they took along.</summary>
+        void OnSettling(DMDreamSettling dream)
+        {
+            bool lost = dream.Lost && workshop.Rules.losesEquipmentOnFailure;
+            dream.Gone.AddRange(spent);
             spent.Clear();
             if (lost)
             {
-                gone.AddRange(leftInDream);
+                dream.Gone.AddRange(leftInDream);
+            }
+            if (dream.Finished)
+            {
+                dream.Worn.AddRange(wornInDream);
             }
             leftInDream.Clear();
+            wornInDream.Clear();
             for (int i = 0; i < loadouts.Count; i++)
             {
                 DMLoadout loadout = loadouts[i];
@@ -163,7 +191,20 @@ namespace DreamMovers
                     DMEquipmentData item = ItemOf(loadout.Client, slot);
                     if (lost && IsLostOnFailure(item, loadout.IsUsed(slot)))
                     {
-                        gone.Add(item);
+                        dream.Gone.Add(item);
+                    }
+                    else if (dream.Finished && item != null && item.Wears)
+                    {
+                        int left = loadout.DreamsLeft(slot);
+                        dream.Worn.Add((item, left));
+                        if (left <= 1)
+                        {
+                            loadout[slot] = -1;
+                        }
+                        else
+                        {
+                            loadout.SetDreamsLeft(slot, left - 1);
+                        }
                     }
                     loadout.SetUsed(slot, false);
                 }
@@ -212,6 +253,10 @@ namespace DreamMovers
                         if (state.RoundState == DMRoundState.Playing && IsLostOnFailure(item, loadouts[i].IsUsed(slot)))
                         {
                             leftInDream.Add(item);
+                        }
+                        if (state.RoundState == DMRoundState.Playing && item != null && item.Wears)
+                        {
+                            wornInDream.Add((item, loadouts[i].DreamsLeft(slot)));
                         }
                     }
                     loadouts.RemoveAt(i);

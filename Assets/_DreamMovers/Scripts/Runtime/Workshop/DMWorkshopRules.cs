@@ -11,6 +11,8 @@ namespace DreamMovers
         [Tooltip("재화의 이름. 화면의 모든 곳이 이 글자를 쓴다.")]
         public string currencyName = "재화";
         [Min(0)] public int startMoney = 1000;
+        [Tooltip("처음 시작할 때 장비 선반에 놓여 있는 것. 낡은 도구는 장비 에셋의 '몇 번의 꿈에 가져갈 수 있는지'로 정한다.")]
+        public List<DMStartEquipment> startEquipment = new List<DMStartEquipment>();
 
         [Header("창문 거래인")]
         [Tooltip("몇 판마다 오는지.")]
@@ -23,6 +25,8 @@ namespace DreamMovers
         public DMAppraisalRule appraisal;
 
         [Header("납부일")]
+        [Tooltip("끄면 갚을 돈이 없다. 납부일도, 그 때문에 공방이 문을 닫는 일도 없다.")]
+        public bool paymentsOn = true;
         [Tooltip("몇 판마다 내는지.")]
         [Min(1)] public int paymentEveryRounds = 3;
         [Min(0)] public int firstPayment = 3000;
@@ -30,8 +34,12 @@ namespace DreamMovers
         [Min(0)] public int paymentIncrease = 1500;
 
         [Header("실패")]
-        [Tooltip("판에 실패하면 내는 수선비.")]
+        [Tooltip("판에 실패하면 내는 수선비. 낼 돈이 없으면 공방이 문을 닫는다. 0이면 수선비도, 문 닫는 일도 없다.")]
         [Min(0)] public int repairFee = 800;
+        [Tooltip("켜면 실패해도 오르골에 이미 납품한 골동품은 공방에 남는다.")]
+        public bool keepsDeliveredOnFailure;
+        [Tooltip("켜면 실패했을 때 챙겨 간 장비를 잃는다 (장비마다 '실패해도 잃지 않는다'가 켜진 것은 빼고).")]
+        public bool losesEquipmentOnFailure = true;
 
         [Header("시설, 의뢰, 장비")]
         public List<DMFacilityData> facilities = new List<DMFacilityData>();
