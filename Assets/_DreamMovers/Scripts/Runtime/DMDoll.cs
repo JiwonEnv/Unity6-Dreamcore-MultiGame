@@ -3,7 +3,6 @@ using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 namespace DreamMovers
 {
@@ -42,30 +41,14 @@ namespace DreamMovers
         CharacterController controller;
         NetworkTransform networkTransform;
         DMGrab grab;
-        Transform body;
-        MeshRenderer bodyRenderer;
-        MeshRenderer headRenderer;
-        /// <summary>The ears, collar and hat this doll wears.</summary>
-        readonly List<Renderer> lookParts = new List<Renderer>();
-        /// <summary>What was last put on, none yet at first.</summary>
-        DMLook? dressedAs;
-        Vector3 velocity;
         bool downed;
 
         /// <summary>Owner: the keys and the mouse.</summary>
         DMDollControls controls;
         DMDollSilhouette silhouette;
-
-        // Server bookkeeping.
-        Vector3 lastServerPosition;
-        float serverSpeed;
-        float footstepTimer;
-        /// <summary>Owner: when the controller last stood on something (brief step-down gaps are not a fall).</summary>
-        float lastOnGroundTime;
-        /// <summary>A gap shorter than this between floor contacts (stairs, slopes) is not a jump or a fall.</summary>
-        const float AirborneAfterSeconds = 0.15f;
-        /// <summary>The server sees a jump this big in one frame only from a teleport (wardrobe exit, respawn), not from running.</summary>
-        const float TeleportJumpMeters = 1.5f;
+        DMDollMover mover;
+        DMDollBody body;
+        DMDollFootsteps footsteps;
 
         /// <summary>Tests drive the doll through this instead of the devices when it is set (owner only).</summary>
         public DMDollInput? ScriptedInput { get; set; }
@@ -105,13 +88,15 @@ namespace DreamMovers
         }
         public float Pitch => pitch.Value;
         public float Yaw => transform.eulerAngles.y;
+        /// <summary>What the owner picked, from the room's player list; the first of everything until it is there.</summary>
+        DMLook Look => DMGameState.Instance != null && DMGameState.Instance.TryGetPlayer(OwnerClientId, out DMPlayerEntry entry) ? entry.Look : default;
         public bool IsCrouched => crouched.Value;
         public bool IsDowned => downed;
         public bool IsHiding => HidingSpot != null;
         public bool IsGrounded => grounded.Value;
         public float Height => crouched.Value ? CrouchedHeight : StandingHeight;
         /// <summary>Horizontal speed the server measured from the synced position (m/s).</summary>
-        public float ServerSpeed => serverSpeed;
+        public float ServerSpeed => footsteps.Speed;
 
         public DMHidingSpot HidingSpot => hidingSpot.Value.TryGet(out NetworkObject spot) ? spot.GetComponent<DMHidingSpot>() : null;
 
@@ -143,18 +128,9 @@ namespace DreamMovers
             grab = GetComponent<DMGrab>();
             Equipment = GetComponent<DMDollEquipment>();
             exposures = GetComponents<IDMExposure>();
-            controller.radius = Radius;
-            controller.stepOffset = 0.3f;
-            controller.skinWidth = 0.02f;
-            // A slow crouch at a high frame rate moves less than the default 1 mm per frame, which the controller drops.
-            controller.minMoveDistance = 0f;
-            FitController(false);
-
-            body = new GameObject("Body").transform;
-            body.SetParent(transform, false);
-            bodyRenderer = DMShapes.AddPart(body, "Torso", DMShape.Cylinder, Vector3.zero, Vector3.one, Color.white);
-            headRenderer = DMShapes.AddPart(body, "Head", DMShape.Sphere, Vector3.zero, Vector3.one, Color.white);
-            FitBody(false);
+            mover = new DMDollMover(controller, settings);
+            body = new DMDollBody(transform);
+            footsteps = new DMDollFootsteps(this, settings);
         }
 
         public override void OnNetworkSpawn()
@@ -163,17 +139,15 @@ namespace DreamMovers
             crouched.OnValueChanged += OnCrouchedChanged;
             hidingSpot.OnValueChanged += OnHidingChanged;
             grounded.OnValueChanged += OnGroundedChanged;
-            dressedAs = null;
-            UpdateLook();
+            body.Undress();
+            body.Wear(Look, IsOwner);
             if (IsOwner)
             {
                 Local = this;
-                // Only other players see the body; its shadow stays.
-                bodyRenderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                headRenderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                body.OnlyShadow();
                 controls.Open();
             }
-            lastServerPosition = transform.position;
+            footsteps.StartAt(transform.position);
             ApplyHiding();
         }
 
@@ -194,30 +168,12 @@ namespace DreamMovers
             }
         }
 
-        void FitController(bool isCrouched)
-        {
-            float height = isCrouched ? CrouchedHeight : StandingHeight;
-            controller.height = height;
-            controller.center = new Vector3(0f, height * 0.5f, 0f);
-        }
-
-        /// <summary>Fits the placeholder body to the standing or crouched capsule (UE offsets, from the feet).</summary>
-        void FitBody(bool isCrouched)
-        {
-            Transform torso = bodyRenderer.transform;
-            Transform head = headRenderer.transform;
-            torso.localPosition = new Vector3(0f, isCrouched ? 0.2f : 0.4f, 0f);
-            torso.localScale = DMShapes.ScaleFor(DMShape.Cylinder, new Vector3(0.5f, isCrouched ? 0.4f : 0.8f, 0.5f));
-            head.localPosition = new Vector3(0f, isCrouched ? 0.45f : 1f, 0f);
-            head.localScale = Vector3.one * (isCrouched ? 0.4f : 0.45f);
-        }
-
         void OnCrouchedChanged(bool previous, bool current)
         {
-            FitBody(current);
+            body.Fit(current);
             if (!IsOwner)
             {
-                FitController(current);
+                mover.Fit(current);
             }
         }
 
@@ -236,35 +192,11 @@ namespace DreamMovers
         {
             bool hiding = IsHiding;
             controller.enabled = !hiding;
-            body.gameObject.SetActive(!hiding);
-            velocity = Vector3.zero;
+            body.Show(!hiding);
+            mover.Stop();
         }
 
         // ---- Owner ----
-
-        /// <summary>Wear what the owner picked (from the room's player list; the first of everything until it is there).</summary>
-        void UpdateLook()
-        {
-            DMLook look = default;
-            if (DMGameState.Instance != null && DMGameState.Instance.TryGetPlayer(OwnerClientId, out DMPlayerEntry entry))
-            {
-                look = entry.Look;
-            }
-            if (dressedAs.HasValue && dressedAs.Value.Equals(look))
-            {
-                return;
-            }
-            dressedAs = look;
-            DMWardrobeData.Current.Dress(look, bodyRenderer, headRenderer, lookParts);
-            if (IsOwner)
-            {
-                // Only other players see the body; its shadow stays. (The dressing room shows a figure of its own.)
-                foreach (Renderer part in lookParts)
-                {
-                    part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                }
-            }
-        }
 
         void Update()
         {
@@ -272,14 +204,14 @@ namespace DreamMovers
             {
                 return;
             }
-            UpdateLook();
+            body.Wear(Look, IsOwner);
             if (IsOwner)
             {
                 OwnerUpdate();
             }
             if (IsServer)
             {
-                ServerUpdate();
+                footsteps.Update(Time.deltaTime);
             }
         }
 
@@ -354,78 +286,21 @@ namespace DreamMovers
 
             // Crouch: hold to stay low; stays crouched on its own while something low is overhead.
             bool wantCrouch = input.Crouch;
-            if (crouched.Value && !wantCrouch && !HasHeadroom())
+            if (crouched.Value && !wantCrouch && !mover.HasHeadroom())
             {
                 wantCrouch = true;
             }
             if (wantCrouch != crouched.Value)
             {
                 crouched.Value = wantCrouch;
-                FitController(wantCrouch);
+                mover.Fit(wantCrouch);
             }
 
-            float speed = crouched.Value ? settings.crouchSpeed : input.Sprint ? settings.sprintSpeed : settings.walkSpeed;
-            Vector3 wish = transform.TransformDirection(new Vector3(input.Move.x, 0f, input.Move.y));
-            wish = Vector3.ClampMagnitude(wish, 1f) * speed;
-            bool onGround = controller.isGrounded;
-            if (onGround)
-            {
-                velocity.x = wish.x;
-                velocity.z = wish.z;
-                velocity.y = -1f;
-                if (input.Jump && !crouched.Value)
-                {
-                    velocity.y = settings.jumpSpeed;
-                }
-            }
-            else
-            {
-                // A little steering in the air.
-                Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
-                flat = Vector3.MoveTowards(flat, wish, speed * settings.airControl * 4f * Time.deltaTime);
-                velocity.x = flat.x;
-                velocity.z = flat.z;
-                velocity.y += Physics.gravity.y * Time.deltaTime;
-            }
-            controller.Move(velocity * Time.deltaTime);
-            if (controller.isGrounded)
-            {
-                lastOnGroundTime = Time.time;
-            }
-            // isGrounded flickers on step-downs and slopes; a landing noise needs a real moment in the air.
-            bool settledOnGround = controller.isGrounded || Time.time - lastOnGroundTime < AirborneAfterSeconds;
+            bool settledOnGround = mover.Move(input, crouched.Value);
             if (grounded.Value != settledOnGround)
             {
                 grounded.Value = settledOnGround;
             }
-        }
-
-        bool HasHeadroom()
-        {
-            Vector3 bottom = transform.position + Vector3.up * (Radius + 0.05f);
-            Vector3 top = transform.position + Vector3.up * (StandingHeight - Radius);
-            foreach (Collider hit in Physics.OverlapCapsule(bottom, top, Radius * 0.95f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (!hit.transform.IsChildOf(transform) && hit.attachedRigidbody == null)
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        /// <summary>A standing doll has room here (feet position); things that can be pushed away do not count.</summary>
-        public static bool FitsAt(Vector3 feet)
-        {
-            foreach (Collider hit in Physics.OverlapCapsule(feet + Vector3.up * (Radius + 0.05f), feet + Vector3.up * (StandingHeight - Radius), Radius * 0.95f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (hit.attachedRigidbody == null)
-                {
-                    return false;
-                }
-            }
-            return true;
         }
 
         /// <summary>Owner: move without interpolation (wardrobes, tests).</summary>
@@ -437,7 +312,7 @@ namespace DreamMovers
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             Physics.SyncTransforms();
             controller.enabled = wasEnabled && !IsHiding;
-            velocity = Vector3.zero;
+            mover.Stop();
         }
 
         /// <summary>Owner: set the view pitch directly (tests).</summary>
@@ -447,7 +322,7 @@ namespace DreamMovers
         public void OwnerSetCrouched(bool value)
         {
             crouched.Value = value;
-            FitController(value);
+            mover.Fit(value);
         }
 
         /// <summary>Server: move a doll whose owner may be remote (the owner moves it, the result syncs back).</summary>
@@ -464,13 +339,13 @@ namespace DreamMovers
             if (stand && crouched.Value)
             {
                 crouched.Value = false;
-                FitController(false);
+                mover.Fit(false);
             }
             if (intoHiding)
             {
                 controller.enabled = false;
-                body.gameObject.SetActive(false);
-                velocity = Vector3.zero;
+                body.Show(false);
+                mover.Stop();
             }
             OwnerTeleport(position, yaw);
         }
@@ -485,33 +360,6 @@ namespace DreamMovers
         }
 
         // ---- Server ----
-
-        void ServerUpdate()
-        {
-            Vector3 position = transform.position;
-            Vector3 delta = position - lastServerPosition;
-            lastServerPosition = position;
-            delta.y = 0f;
-            if (delta.magnitude > TeleportJumpMeters)
-            {
-                // Teleported (out of a wardrobe, revived): not footsteps.
-                serverSpeed = 0f;
-                return;
-            }
-            float measured = Time.deltaTime > 0f ? delta.magnitude / Time.deltaTime : 0f;
-            // Smoothed: owner updates arrive in steps, not every frame.
-            serverSpeed = Mathf.Lerp(serverSpeed, measured, 1f - Mathf.Exp(-Time.deltaTime * 8f));
-            bool onFeet = !crouched.Value && grounded.Value && !IsHiding;
-            bool sprinting = onFeet && serverSpeed > settings.walkSpeed + 0.3f;
-            // Faster than a crouch: a crouched doll (1.5 m/s) never gets here, a walking one (3.3 m/s) does.
-            bool walking = onFeet && serverSpeed > settings.crouchSpeed + 0.5f;
-            footstepTimer -= Time.deltaTime;
-            if ((sprinting || walking) && footstepTimer <= 0f)
-            {
-                footstepTimer = sprinting ? settings.sprintStepSeconds : settings.walkStepSeconds;
-                DMNoise.Report(position, (sprinting ? settings.sprintNoiseRadius : settings.walkNoiseRadius) * FootstepScale, gameObject, DMNoiseKind.Footstep);
-            }
-        }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void InteractRpc()
