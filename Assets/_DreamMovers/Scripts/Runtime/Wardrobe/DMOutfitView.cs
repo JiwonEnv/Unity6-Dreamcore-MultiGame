@@ -7,7 +7,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// The wardrobe screen (UI_Outfit.uxml): animal clothes, color and hat, each on a row of its own, and the name over the
-    /// doll's head. Tried on in the dressing room (<see cref="DMDressingRoom"/>), which it fades in to.
+    /// doll's head. Its second page is the collection of cosmetics (<see cref="DMCollectionPage"/>). Tried on in the dressing room (<see cref="DMDressingRoom"/>), which it fades in to.
     /// </summary>
     public class DMOutfitView
     {
@@ -25,6 +25,12 @@ namespace DreamMovers
         readonly Row[] rows;
         readonly TextField nameField;
         readonly VisualElement fade;
+        readonly VisualElement panel;
+        readonly VisualElement clothes;
+        readonly VisualElement cosmetics;
+        readonly Button clothesTab;
+        readonly Button cosmeticsTab;
+        readonly DMCollectionPage collection;
         float fadeLeft;
         int picked;
         DMLook? shown;
@@ -48,6 +54,14 @@ namespace DreamMovers
             }
             fade = screen.Q("outfit-fade");
             HookButton(screen, "outfit-done", close);
+            panel = screen.Q("outfit-panel");
+            clothes = screen.Q("outfit-clothes");
+            cosmetics = screen.Q("outfit-cosmetics");
+            clothesTab = HookButton(screen, "outfit-clothes-tab", () => ShowCosmetics(false));
+            cosmeticsTab = HookButton(screen, "outfit-cosmetics-tab", () => ShowCosmetics(true));
+            HookButton(screen, "outfit-bare", DMCollection.TakeAllOff);
+            collection = screen.Q<DMCollectionPage>();
+            collection.Filled += ShowCount;
         }
 
         Row Hook(VisualElement screen, string name, Action<int> step, Func<DMLook, string> text)
@@ -58,17 +72,18 @@ namespace DreamMovers
             return row;
         }
 
-        static void HookButton(VisualElement screen, string name, Action action)
+        static Button HookButton(VisualElement screen, string name, Action action)
         {
             Button button = screen.Q<Button>(name);
             if (button == null)
             {
                 Debug.LogWarning($"[DreamMovers] outfit screen: button '{name}' is missing");
-                return;
+                return null;
             }
             // No focus, so Enter and the keys below always mean the same thing.
             button.focusable = false;
             button.clicked += action;
+            return button;
         }
 
         void Turn(Row row, int step)
@@ -80,11 +95,42 @@ namespace DreamMovers
         /// <summary>The name field has the keyboard.</summary>
         public bool IsTyping => typing;
 
+        /// <summary>The page with the cosmetics is up, not the clothes.</summary>
+        public bool ShowsCosmetics => collection.IsShowing;
+
+        public DMCollectionPage Collection => collection;
+
+        public void ShowCosmetics(bool on)
+        {
+            TakeName();
+            clothes.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            cosmetics.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            panel.EnableInClassList("outfit-panel--cosmetics", on);
+            clothesTab.EnableInClassList("tab--selected", !on);
+            cosmeticsTab.EnableInClassList("tab--selected", on);
+            if (on)
+            {
+                collection.Show();
+            }
+            else
+            {
+                collection.Hide();
+            }
+            ShowCount();
+        }
+
+        void ShowCount()
+        {
+            int fresh = DMCollection.FreshCount;
+            cosmeticsTab.text = fresh > 0 ? $"장식품 {DMCollectionPage.CountText} · 새것 {fresh}" : $"장식품 {DMCollectionPage.CountText}";
+        }
+
         /// <summary>The screen just opened: start from black, as stepping into the dressing room.</summary>
         public void Open()
         {
             typing = false;
             shown = null;
+            ShowCosmetics(false);
             nameField?.SetValueWithoutNotify(DMSettings.Current.EnsureNickname());
             fadeLeft = FadeSeconds;
             if (fade != null)
@@ -94,7 +140,11 @@ namespace DreamMovers
         }
 
         /// <summary>The screen closes: a name still being typed counts.</summary>
-        public void Close() => TakeName();
+        public void Close()
+        {
+            TakeName();
+            collection.Hide();
+        }
 
         void TakeName()
         {
@@ -117,6 +167,7 @@ namespace DreamMovers
                 fade.style.opacity = fadeLeft / FadeSeconds;
             }
             bool close = acceptKeys && Keyboard.current != null && ReadKeys(Keyboard.current);
+            collection.Tick();
             DMLook look = DMMyLook.Worn;
             if (!shown.HasValue || !shown.Value.Equals(look))
             {
@@ -149,7 +200,20 @@ namespace DreamMovers
                 }
                 return false;
             }
-            if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+            if (keyboard.tabKey.wasPressedThisFrame)
+            {
+                ShowCosmetics(!ShowsCosmetics);
+            }
+            else if (ShowsCosmetics)
+            {
+                bool left = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame;
+                bool right = keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
+                if (left != right)
+                {
+                    collection.StepTab(left ? -1 : 1);
+                }
+            }
+            else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
             {
                 rows[picked].Step(-1);
             }

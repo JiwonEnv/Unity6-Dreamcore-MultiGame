@@ -1,9 +1,16 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_OutGame.uss" />
+    <Style src="../Workshop/UI_Collection.uss" />
     <ui:VisualElement name="outfit-screen" class="dm-safe-inside screen outfit-screen" picking-mode="Ignore">
-        <ui:VisualElement class="panel outfit-panel">
-            <ui:Label text="옷장" class="heading" />
-            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
+        <ui:VisualElement name="outfit-panel" class="panel outfit-panel">
+            <ui:VisualElement class="settings-head">
+                <ui:Label text="옷장" class="heading" />
+                <ui:VisualElement class="tabs">
+                    <ui:Button name="outfit-clothes-tab" text="옷" class="tab" />
+                    <ui:Button name="outfit-cosmetics-tab" text="장식품" class="tab" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:ScrollView name="outfit-clothes" horizontal-scroller-visibility="Hidden" class="dm-scroll">
             <ui:VisualElement name="costume-row" class="outfit-row">
                 <ui:Label text="동물 옷" class="outfit-label" />
                 <ui:Button name="costume-prev" text="&lt;" class="button--small outfit-arrow" />
@@ -23,9 +30,16 @@
                 <ui:Button name="hat-next" text="&gt;" class="button--small outfit-arrow" />
             </ui:VisualElement>
             <ui:TextField name="doll-name" label="이름" max-length="12" class="field outfit-field" />
-            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Enter · Esc: 닫기" class="hint" />
+            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Tab: 장식품   Enter · Esc: 닫기" class="hint" />
             <ui:Label text="친구와 똑같이 입어도 됩니다. 이름은 머리 위에 보입니다." class="hint" />
             </ui:ScrollView>
+            <ui:VisualElement name="outfit-cosmetics" class="outfit-cosmetics">
+                <dm:DMCollectionPage name="outfit-collection" tile-layout="/Assets/_DreamMovers/Art/UI/Workshop/UI_CollectionTile.uxml" challenge-layout="/Assets/_DreamMovers/Art/UI/Workshop/UI_CollectionChallenge.uxml" />
+                <ui:VisualElement class="outfit-cosmetics-foot">
+                    <ui:Label text="A · D: 자리 바꾸기   누르면 입고, 다시 누르면 벗어요" class="hint" />
+                    <ui:Button name="outfit-bare" text="장식품 모두 벗기" class="button--small" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Button name="outfit-done" text="다 입었어요" class="button dm-primary" />
         </ui:VisualElement>
         <ui:VisualElement name="outfit-fade" class="outfit-fade" picking-mode="Ignore" />

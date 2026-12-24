@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using Unity.Netcode;
@@ -56,6 +57,7 @@ namespace DreamMovers.Tests
             {
                 File.Delete(settingsPath);
             }
+            File.Delete(DMCollection.FilePath);
             DMSettings.PathOverride = null;
             DMSettings.Reload();
             DMSession.MenuMessage = null;
@@ -346,7 +348,26 @@ namespace DreamMovers.Tests
                 yield return null;
                 yield return null;
                 Assert.IsTrue(DMMyLook.TryGetLocal(out worn) && worn.Look.Equals(wanted), "the server takes only what is there");
+                // The second page: what they have can be put on here, what they do not have cannot.
+                DMOutfitView outfit = DMOutGameUI.Instance.OutfitView;
+                List<DMCosmetic> cosmetics = DMCosmeticDatabase.Current.cosmetics;
+                DMCollection.Add(cosmetics[0], DMCosmeticWay.Dream);
+                outfit.ShowCosmetics(true);
+                Assert.IsTrue(outfit.ShowsCosmetics);
+                List<Button> tiles = outfit.Collection.Query<Button>("tile").ToList();
+                Assert.AreEqual(cosmetics.Count, tiles.Count, "everything is on the page, owned or not");
+                Assert.IsTrue(tiles[0].enabledSelf && !tiles[1].enabledSelf, "only what they have can be pressed");
+                Assert.AreEqual("???", tiles[1].Q<Label>("tile-name").text);
+                outfit.Collection.Press(cosmetics[1]);
+                outfit.Collection.Press(cosmetics[0]);
+                int slot = DMCosmeticDatabase.Current.slots.IndexOf(cosmetics[0].slot);
+                wanted.extras = wanted.extras.With(slot, 1);
+                yield return WaitFor(() => DMMyLook.TryGetLocal(out DMPlayerEntry now) && now.Look.Equals(wanted), 5f);
+                Assert.IsTrue(DMMyLook.TryGetLocal(out worn) && worn.Look.Equals(wanted), "worn for the whole room");
+                outfit.Collection.StepTab(-1);
+                Assert.AreEqual(0, outfit.Collection.Query<Button>("tile").ToList().Count, "around to the challenges");
                 DMOutGameUI.Instance.CloseOutfit();
+                Assert.AreEqual(0, DMCollection.FreshCount, "seen now");
                 yield return null;
                 Assert.AreEqual(DMOutGameScreen.None, DMOutGameUI.Instance.Current, "done closes the outfit screen");
                 yield return null; // the dressing room follows the screen at the end of a frame

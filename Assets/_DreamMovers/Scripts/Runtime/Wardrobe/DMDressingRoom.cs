@@ -29,6 +29,7 @@ namespace DreamMovers
         /// <summary>The pieces on the rack: the picked color in the middle, its neighbors beside it.</summary>
         readonly Renderer[] rackClothes = new Renderer[3];
         float yaw;
+        bool spinning;
 
         /// <summary>The dressing room's camera is showing (the outfit screen is up).</summary>
         public bool Showing => roomCamera != null && roomCamera.enabled;
@@ -119,8 +120,19 @@ namespace DreamMovers
                     }
                 }
             }
-            yaw += turnSpeed * Time.unscaledDeltaTime;
-            figure.Turn(yaw);
+            bool spin = DMOutGameUI.Instance.OutfitView.ShowsCosmetics;
+            // Another page starts with the face towards the camera.
+            yaw = spin == spinning ? yaw + turnSpeed * Time.unscaledDeltaTime : 0f;
+            spinning = spin;
+            if (spin)
+            {
+                // All the way around: some hang on the back.
+                figure.Spin(yaw);
+            }
+            else
+            {
+                figure.Turn(yaw);
+            }
         }
     }
 }

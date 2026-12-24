@@ -44,9 +44,7 @@ namespace DreamMovers.Editor
         public static void AddCollectionTo(GameObject mirror)
         {
             Fill(mirror.AddComponent<UIDocument>(), "UI_Collection.uxml", -3f);
-            var screen = mirror.AddComponent<DMCollectionMirror>();
-            Set(screen, "tileLayout", Layout("UI_CollectionTile.uxml"));
-            Set(screen, "challengeLayout", Layout("UI_CollectionChallenge.uxml"));
+            mirror.AddComponent<DMCollectionMirror>();
         }
 
         /// <summary>Over the result, under the menus.</summary>

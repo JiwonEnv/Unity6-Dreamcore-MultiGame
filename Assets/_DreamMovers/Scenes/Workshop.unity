@@ -23399,8 +23399,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45b3aacaf7cace241a0958279d1c1aa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMCollectionMirror
-  tileLayout: {fileID: 9197481963319205126, guid: 3db09f33904722542b9341bc1a6b2dba, type: 3}
-  challengeLayout: {fileID: 9197481963319205126, guid: c0369031f31d21c4b86110c2e7fe5135, type: 3}
 --- !u!114 &1088131268
 MonoBehaviour:
   m_ObjectHideFlags: 0

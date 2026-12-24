@@ -128,6 +128,14 @@ namespace DreamMovers
             return true;
         }
 
+        /// <summary>The clothes, color and hat stay on.</summary>
+        public static void TakeAllOff()
+        {
+            DMLook look = DMMyLook.Worn;
+            look.extras = default;
+            DMMyLook.Wear(look);
+        }
+
         /// <summary>The same without what this player does not have (the file is gone, or the game lost it).</summary>
         public static DMWornCosmetics OnlyOwned(DMWornCosmetics worn)
         {

@@ -392,7 +392,7 @@ namespace DreamMovers.Tests
             }
             Check(SceneManager.GetActiveScene().name == DMSession.GameScene && State != null && State.RoundState == DMRoundState.Playing && DMDoll.Local != null,
                 "next_dream_from_workshop", $"scene {SceneManager.GetActiveScene().name}, state {(State != null ? State.RoundState.ToString() : "none")}");
-            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall) && v.CanExtract) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
+            Check(State != null && State.CollectedValue == 0 && Mode != null && DMValuable.All.Count(v => !(v is DMCottonBall) && (v.CanExtract || v.IsScared)) == Mode.ExpectedAntiques, "next_dream_has_fresh_content",
                 $"collected {(State != null ? State.CollectedValue : -1)}, antiques {DMValuable.All.Count}");
 
             Check(errors.Count == 0, "no_errors_logged", string.Join(" | ", errors.Take(5)));
