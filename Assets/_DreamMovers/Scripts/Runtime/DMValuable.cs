@@ -41,6 +41,8 @@ namespace DreamMovers
         readonly NetworkVariable<byte> strapHelp = new NetworkVariable<byte>();
         /// <summary>Unset for items placed by hand, which carry their look in the fields above.</summary>
         readonly NetworkVariable<DMValuableSpec> spec = new NetworkVariable<DMValuableSpec>();
+        /// <summary>Set before Spawn, sent with it: a network value cannot be written earlier.</summary>
+        DMValuableSpec startSpec;
 
         Rigidbody body;
         DMBreakable breakable;
@@ -123,7 +125,7 @@ namespace DreamMovers
         /// </summary>
         public void InitFromData(DMValuableData data)
         {
-            spec.Value = data.ToSpec();
+            startSpec = data.ToSpec();
             if (breakable != null)
             {
                 breakable.Configure(data.breakPreset, data.crackSpeed);
@@ -136,14 +138,18 @@ namespace DreamMovers
             {
                 shards.Configure(data.shardPreset, data.tint, data.size);
             }
-            ApplySpec();
+            ApplySpec(startSpec);
         }
 
         public override void OnNetworkSpawn()
         {
             All.Add(this);
+            if (IsServer && startSpec.IsSet)
+            {
+                spec.Value = startSpec;
+            }
             spec.OnValueChanged += OnSpecChanged;
-            ApplySpec();
+            ApplySpec(spec.Value);
             if (IsServer)
             {
                 currentValue.Value = InitialValue;
@@ -156,11 +162,10 @@ namespace DreamMovers
             spec.OnValueChanged -= OnSpecChanged;
         }
 
-        void OnSpecChanged(DMValuableSpec previous, DMValuableSpec current) => ApplySpec();
+        void OnSpecChanged(DMValuableSpec previous, DMValuableSpec current) => ApplySpec(current);
 
-        void ApplySpec()
+        void ApplySpec(in DMValuableSpec s)
         {
-            DMValuableSpec s = spec.Value;
             if (s.IsSet)
             {
                 displayName = s.Name.ToString();

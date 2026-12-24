@@ -210,6 +210,7 @@ namespace DreamMovers
             // Whoever was brought back still stands where they leave: with everyone there it would be over at once.
             StepAway();
             yield return new WaitForSeconds(1f);
+            yield return LookAtNames();
             yield return Deliver();
             if (failures == 0)
             {
@@ -282,6 +283,35 @@ namespace DreamMovers
                 yield return new WaitForSeconds(0.6f);
             }
             Check(IsPlaying && State.EscapeOpen, "way_out_opens", $"{delivered} antiques, {State.CollectedValue} of {Target}, {State.RemainingSeconds:0} s left");
+        }
+
+        /// <summary>Two friends beside each other: two names. One behind the other: only the nearer one's. Needs a window.</summary>
+        IEnumerator LookAtNames()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                yield break;
+            }
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            var names = FindAnyObjectByType<DMNameTags>();
+            List<DMDoll> friends = DMDoll.All.Where(d => !d.IsOwner).ToList();
+            DMDoll.Local.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 0f)), hall.eulerAngles.y);
+            for (int i = 0; i < friends.Count; i++)
+            {
+                friends[i].ServerTeleport(hall.TransformPoint(new Vector3(-0.7f + 1.4f * i, 0.05f, 2.8f)), hall.eulerAngles.y + 180f);
+            }
+            yield return new WaitForSeconds(1f);
+            Check(names.ShownCount == friends.Count, "names_side_by_side", $"{names.ShownCount} of {friends.Count}");
+            yield return Shoot("05_names_side_by_side");
+            for (int i = 0; i < friends.Count; i++)
+            {
+                friends[i].ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 2.8f + 0.8f * i)), hall.eulerAngles.y + 180f);
+            }
+            yield return new WaitForSeconds(1f);
+            yield return Shoot("06_names_in_a_row");
+            Check(names.ShownCount == 1, "nearer_name_only", $"{names.ShownCount}");
+            StepAway();
+            yield return new WaitForSeconds(1f);
         }
 
         /// <summary>Everyone out of the way out, into the hall.</summary>

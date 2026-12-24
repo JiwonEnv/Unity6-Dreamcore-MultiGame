@@ -51,8 +51,6 @@ namespace DreamMovers
         {
             size = outerSize;
             capacity = Mathf.Clamp(dolls, 1, 2);
-            syncedSize.Value = size;
-            syncedCapacity.Value = capacity;
             ApplyShape();
         }
 
