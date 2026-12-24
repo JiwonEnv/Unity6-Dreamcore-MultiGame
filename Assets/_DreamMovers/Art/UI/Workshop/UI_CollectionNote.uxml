@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Collection.uss" />
+    <ui:VisualElement picking-mode="Ignore" class="dm-safe">
+        <ui:VisualElement name="gained" picking-mode="Ignore" class="dm-label gained">
+            <dm:DMStitchBorder picking-mode="Ignore" class="dm-stitch gained-inner">
+                <ui:VisualElement name="gained-photo" picking-mode="Ignore" class="gained-photo" />
+                <ui:VisualElement picking-mode="Ignore" class="gained-text">
+                    <ui:Label name="gained-way" picking-mode="Ignore" text="새 장식품" class="gained-way" />
+                    <ui:Label name="gained-name" picking-mode="Ignore" text="이름" class="gained-name" />
+                </ui:VisualElement>
+            </dm:DMStitchBorder>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

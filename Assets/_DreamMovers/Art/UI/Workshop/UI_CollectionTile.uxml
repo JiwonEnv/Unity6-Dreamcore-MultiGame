@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Collection.uss" />
+    <ui:Button name="tile" class="tile">
+        <ui:VisualElement name="tile-photo" picking-mode="Ignore" class="tile-photo" />
+        <ui:Label name="tile-name" picking-mode="Ignore" text="이름" class="tile-name" />
+        <ui:Label name="tile-state" picking-mode="Ignore" text="입기" class="tile-state" />
+        <ui:Label name="tile-new" picking-mode="Ignore" text="새것" class="tile-new" />
+    </ui:Button>
+</ui:UXML>

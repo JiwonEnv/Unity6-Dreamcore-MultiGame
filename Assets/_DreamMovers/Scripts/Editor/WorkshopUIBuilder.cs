@@ -27,6 +27,7 @@ namespace DreamMovers.Editor
         {
             var view = Document(parent, "MerchantUI", "UI_Merchant.uxml", -3f).AddComponent<DMMerchantView>();
             Set(view, "itemLayout", Layout("UI_MerchantItem.uxml"));
+            view.gameObject.AddComponent<DMMerchantGoodsView>();
             return view;
         }
 
@@ -38,6 +39,19 @@ namespace DreamMovers.Editor
             Fill(board.AddComponent<UIDocument>(), "UI_People.uxml", -3f);
             board.AddComponent<DMPeopleBoard>();
         }
+
+        /// <summary>The collection on the mirror; the object carries its layouts with it.</summary>
+        public static void AddCollectionTo(GameObject mirror)
+        {
+            Fill(mirror.AddComponent<UIDocument>(), "UI_Collection.uxml", -3f);
+            var screen = mirror.AddComponent<DMCollectionMirror>();
+            Set(screen, "tileLayout", Layout("UI_CollectionTile.uxml"));
+            Set(screen, "challengeLayout", Layout("UI_CollectionChallenge.uxml"));
+        }
+
+        /// <summary>Over the result, under the menus.</summary>
+        public static void AddCollectionNoteTo(Transform parent) =>
+            Document(parent, "CollectionNoteUI", "UI_CollectionNote.uxml", -2f).AddComponent<DMCollectionNote>();
 
         static GameObject Document(Transform parent, string name, string file, float order)
         {

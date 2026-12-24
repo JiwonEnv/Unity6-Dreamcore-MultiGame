@@ -53,7 +53,7 @@ namespace DreamMovers
         {
             DMWardrobeData all = DMWardrobeData.Current;
             DMLook worn = Worn;
-            Wear(new DMLook(Wrap(worn.costume + costume, all.costumes.Count), Wrap(worn.color + color, all.colors.Count), Wrap(worn.hat + hat, all.hats.Count)));
+            Wear(new DMLook(Wrap(worn.costume + costume, all.costumes.Count), Wrap(worn.color + color, all.colors.Count), Wrap(worn.hat + hat, all.hats.Count), worn.extras));
         }
 
         public static void Wear(DMLook look)

@@ -288,6 +288,7 @@ namespace DreamMovers
                 SetLook(DMWardrobeData.Current.Random());
                 Save();
             }
+            look.extras = DMCollection.OnlyOwned(look.extras);
             return look;
         }
 

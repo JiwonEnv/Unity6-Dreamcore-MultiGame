@@ -32,6 +32,7 @@ namespace DreamMovers.Editor
             HandTools(report);
             Weapons(report);
             Equipment(report);
+            Cosmetics(report);
             Sounds(report);
         }
 
@@ -259,6 +260,42 @@ namespace DreamMovers.Editor
             foreach (DMEquipmentCatalog catalog in All<DMEquipmentCatalog>())
             {
                 NoGaps(report, catalog, "장비", catalog.items);
+            }
+        }
+
+        static void Cosmetics(ProjectCheckReport report)
+        {
+            DMCosmeticDatabase database = DMCosmeticDatabase.Current;
+            NoGaps(report, database, "장식품 자리", database.slots);
+            NoGaps(report, database, "장식품", database.cosmetics);
+            if (database.slots.Count > DMWornCosmetics.MostSlots)
+            {
+                report.Fail($"{database.name}: 자리는 {DMWornCosmetics.MostSlots}개까지예요 (지금 {database.slots.Count}개)", database);
+            }
+            if (database.cosmetics.Count > DMCosmeticDatabase.Most || database.cosmetics.Distinct().Count() < database.cosmetics.Count)
+            {
+                report.Fail($"{database.name}: 장식품이 {DMCosmeticDatabase.Most}개를 넘거나 같은 것이 두 번 있어요", database);
+            }
+            foreach (DMCosmetic cosmetic in All<DMCosmetic>())
+            {
+                Named(report, cosmetic, cosmetic.displayName);
+                NoGaps(report, cosmetic, "나오는 의뢰", cosmetic.dream.quests);
+                if (!database.cosmetics.Contains(cosmetic))
+                {
+                    report.Fail($"{cosmetic.name}: 장식품 목록(Resources/{DMCosmeticDatabase.ResourceName})에 없어서 게임에 나오지 않아요", cosmetic);
+                }
+                if (cosmetic.slot == null || !database.slots.Contains(cosmetic.slot))
+                {
+                    report.Fail($"{cosmetic.name}: 붙는 자리(slot)가 비었거나 목록에 없어요", cosmetic);
+                }
+                if (cosmetic.shapes.Count == 0)
+                {
+                    report.Fail($"{cosmetic.name}: 모양(shapes)이 비어 있어요", cosmetic);
+                }
+                if (!cosmetic.CanBeHad)
+                {
+                    report.Fail($"{cosmetic.name}: 얻는 방법이 하나도 없어요 (꿈, 골동품상, 도전 가운데 하나는 켜 주세요)", cosmetic);
+                }
             }
         }
 

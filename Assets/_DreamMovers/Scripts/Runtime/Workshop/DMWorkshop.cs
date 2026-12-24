@@ -334,6 +334,17 @@ namespace DreamMovers
 
         bool Trading => IsOpen && DMRoomFlow.InWorkshop;
 
+        /// <summary>Server: pays for something the workshop itself does not keep. False when there is not enough.</summary>
+        public bool ServerSpend(int amount)
+        {
+            if (!IsServer || !Trading || !book.Spend(amount))
+            {
+                return false;
+            }
+            Commit();
+            return true;
+        }
+
         [Rpc(SendTo.Server)]
         void SellRpc(int[] ids)
         {

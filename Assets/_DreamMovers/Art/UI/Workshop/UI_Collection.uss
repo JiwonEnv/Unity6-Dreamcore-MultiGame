@@ -1,0 +1,64 @@
+/* 장식품 도감: 거울 화면, 새로 얻었을 때의 알림. 색은 Theme/UI_Palette.uss, 크기는 Theme/UI_Sizes.uss에서 바꾼다. */
+
+.collection-panel { width: 1700px; max-width: 96%; height: 90%; }
+.collection-inner { flex-grow: 1; }
+
+.collection-tabs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 8px 0 14px 0; }
+.collection-tab { font-size: var(--dm-size-lead); min-height: 58px; min-width: 120px; margin: 0 6px 0 0; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); color: var(--dm-text-soft); }
+.collection-tab--on, .collection-tab--on:hover:enabled, .collection-tab--on:focus:enabled { background-color: var(--dm-accent); border-color: var(--dm-accent); color: var(--dm-on-accent); }
+
+.collection-body { flex-grow: 1; flex-shrink: 1; flex-direction: row; min-height: 0; }
+.collection-mirror { width: 420px; flex-shrink: 0; margin-right: 22px; padding: 12px; border-radius: 14px; background-color: var(--dm-solid); }
+.collection-doll { flex-grow: 1; flex-shrink: 1; min-height: 0; background-size: contain; }
+.collection-bare { flex-shrink: 0; margin-top: 8px; font-size: var(--dm-size-body); }
+.collection-list { flex-grow: 1; flex-shrink: 1; }
+.collection-list > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; }
+.collection-close { margin-top: 12px; }
+
+/* ---- 한 칸: 가진 것은 그림과 이름, 없는 것은 검은 그림자와 어디서 얻는지 ---- */
+
+.tile-holder { width: var(--dm-size-tile); margin: 0 12px 12px 0; }
+.tile { flex-grow: 1; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 250px; margin: 0; padding: 10px 12px 12px 12px; }
+.tile:disabled { background-color: var(--dm-solid); }
+.tile--worn, .tile--worn:hover:enabled { border-color: var(--dm-accent); background-color: var(--dm-row-on); }
+.tile-photo { width: 128px; height: 128px; flex-shrink: 0; background-size: contain; }
+.tile-photo--missing { -unity-background-image-tint-color: var(--dm-black); background-color: var(--dm-row-on); border-radius: 12px; }
+.tile-name { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin: 4px 0 0 0; padding: 0; }
+.tile-state { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; -unity-text-align: upper-center; margin: 2px 0 0 0; padding: 0; }
+.tile--worn .tile-state { color: var(--dm-accent); }
+.tile-new { position: absolute; left: 8px; top: 8px; font-size: var(--dm-size-small); color: var(--dm-on-accent); background-color: var(--dm-accent); border-radius: 7px; padding: 2px 10px; margin: 0; }
+
+/* ---- 도전 한 줄 ---- */
+
+.challenge-holder { width: 100%; padding-right: 12px; }
+.challenge { flex-direction: row; align-items: center; margin-bottom: 10px; padding: 8px 20px; border-radius: 12px; background-color: var(--dm-row); }
+.challenge-photo { width: 90px; height: 90px; flex-shrink: 0; margin-right: 18px; background-size: contain; }
+.challenge-text { flex-grow: 1; flex-shrink: 1; }
+.challenge-goal { font-size: var(--dm-size-lead); color: var(--dm-text); white-space: normal; margin: 0; padding: 0; }
+.challenge-bar { height: 12px; margin-top: 8px; border-radius: 6px; background-color: var(--dm-solid); }
+.challenge-fill { height: 12px; width: 0; border-radius: 6px; background-color: var(--dm-accent); }
+.challenge-count { flex-shrink: 0; min-width: var(--dm-size-col); font-size: var(--dm-size-title); color: var(--dm-accent); -unity-text-align: middle-right; margin: 0 0 0 16px; padding: 0; }
+.challenge--done .challenge-fill { background-color: var(--dm-good); }
+.challenge--done .challenge-count { color: var(--dm-good); }
+
+/* ---- 새로 얻었을 때: 왼쪽 아래에 잠깐 ---- */
+
+.gained { position: absolute; left: 48px; bottom: 150px; max-width: 46%; }
+.gained-inner { flex-direction: row; align-items: center; padding: 10px 26px 10px 14px; }
+.gained-photo { width: 112px; height: 112px; flex-shrink: 0; margin-right: 16px; background-size: contain; }
+.gained-text { flex-shrink: 1; }
+.gained-way { font-size: var(--dm-size-small); color: var(--dm-accent); white-space: normal; margin: 0; padding: 0; }
+.gained-name { font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; margin: 0; padding: 0; }
+
+/* ---- 화면이 좁을 때 ---- */
+
+.dm-compact .collection-tabs { margin: 2px 0 6px 0; }
+.dm-compact .collection-tab { font-size: var(--dm-size-small); min-height: 42px; min-width: 0; padding: 2px 12px; }
+.dm-compact .collection-mirror { width: 220px; margin-right: 12px; padding: 6px; }
+.dm-compact .collection-bare { font-size: var(--dm-size-small); min-height: 40px; padding: 0 6px; }
+.dm-compact .collection-close { margin-top: 6px; }
+.dm-compact .tile-holder { width: 31%; margin-right: 2%; }
+.dm-compact .tile { min-height: 0; }
+.dm-compact .tile-photo { width: 84px; height: 84px; }
+.dm-compact .gained { left: 20px; bottom: 62px; }
+.dm-compact .gained-photo { width: 72px; height: 72px; }

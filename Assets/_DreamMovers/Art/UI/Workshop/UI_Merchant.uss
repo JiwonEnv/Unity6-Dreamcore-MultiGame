@@ -58,6 +58,16 @@
 .coin { width: 26px; height: 26px; border-radius: 13px; background-color: var(--shop-coin); border-width: 3px; border-color: var(--shop-coin-edge); margin-right: 8px; }
 .money { font-size: var(--dm-size-title); color: var(--dm-text); }
 
+/* 골동품상이 파는 장식품: 없는 날에는 통째로 숨는다 (DMMerchantGoodsView) */
+.goods { flex-shrink: 0; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; background-color: var(--dm-solid); }
+.goods-title { font-size: var(--dm-size-small); color: var(--dm-accent); white-space: normal; margin: 0 0 6px 0; padding: 0; }
+.goods-list { flex-direction: row; flex-wrap: wrap; }
+.goods-item { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0; margin: 0 4px; padding: 4px 14px; }
+.goods-photo { width: 72px; height: 72px; flex-shrink: 0; margin-right: 12px; background-size: contain; }
+.goods-name { flex-grow: 1; flex-shrink: 1; font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; -unity-text-align: middle-left; }
+.goods-price { font-size: var(--dm-size-body); color: var(--dm-accent); }
+.goods-item:disabled .goods-price { color: var(--dm-warn); }
+
 .items { flex-grow: 1; flex-shrink: 1; }
 .item {
     flex-direction: row;
@@ -96,6 +106,9 @@
 .dm-compact .counter-inner { padding: 10px 16px; }
 .dm-compact .head-title { font-size: var(--dm-size-title); }
 .dm-compact .head { margin-bottom: 4px; }
+.dm-compact .goods { padding: 4px 8px; margin-bottom: 4px; }
+.dm-compact .goods-title { display: none; }
+.dm-compact .goods-photo { width: 40px; height: 40px; }
 .dm-compact .item { min-height: 44px; margin: 2px; }
 .dm-compact .foot { margin-top: 6px; }
 .dm-compact .total { font-size: var(--dm-size-title); min-width: 0; margin-right: 12px; }

@@ -67,7 +67,7 @@ namespace DreamMovers
         public string CostumeName(DMLook look) => look.costume < costumes.Count ? costumes[look.costume].displayName : "?";
 
         /// <summary>
-        /// Puts the look on a doll body: the picked color on the torso, then the shapes of the clothes and the hat. The
+        /// Puts the look on a doll body: the picked color on the torso, then the shapes of the clothes, the hat and the cosmetics. The
         /// previous parts in <paramref name="parts"/> are removed first. They hang under the head and torso, so they
         /// follow crouching.
         /// </summary>
@@ -88,13 +88,23 @@ namespace DreamMovers
             ColorSet set = colors[look.color];
             DMShapes.Tint(torso, set.clothes);
             DMShapes.Tint(head, dollCloth);
-            Add(costumes[look.costume], set, torso, head, parts);
-            Add(hats[look.hat], set, torso, head, parts);
+            Add(costumes[look.costume].shapes, set, torso, head, parts);
+            Add(hats[look.hat].shapes, set, torso, head, parts);
+            DMCosmeticDatabase cosmetics = DMCosmeticDatabase.Current;
+            for (int slot = 0; slot < cosmetics.slots.Count; slot++)
+            {
+                DMCosmetic worn = cosmetics.Worn(look.extras, slot);
+                if (worn != null)
+                {
+                    Add(worn.shapes, set, torso, head, parts);
+                }
+            }
         }
 
-        static void Add(Piece piece, ColorSet set, Renderer torso, Renderer head, List<Renderer> parts)
+        /// <summary>These shapes on a doll's head and torso.</summary>
+        public static void Add(List<DMLookPiece> shapes, ColorSet set, Renderer torso, Renderer head, List<Renderer> parts)
         {
-            foreach (DMLookPiece shape in piece.shapes)
+            foreach (DMLookPiece shape in shapes)
             {
                 Color color = shape.paint == DMLookPiece.Paint.Clothes ? set.clothes : shape.paint == DMLookPiece.Paint.Trim ? set.trim : shape.ownColor;
                 parts.Add(DMShapes.AddPart(shape.onBody ? torso.transform : head.transform, shape.name, shape.shape, shape.position, shape.size, color, euler: shape.euler));

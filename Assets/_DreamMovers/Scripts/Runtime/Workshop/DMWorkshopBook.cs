@@ -169,6 +169,16 @@ namespace DreamMovers
         /// <summary>Spends on anything but the bill. Not while one is open: that money would be missing for it.</summary>
         public bool CanSpend(int amount) => Save.bill == 0 && Save.money >= amount;
 
+        public bool Spend(int amount)
+        {
+            if (!CanSpend(amount))
+            {
+                return false;
+            }
+            Save.money -= amount;
+            return true;
+        }
+
         public bool Repair(DMFacilityData facility)
         {
             if (facility == null || !rules.facilities.Contains(facility))

@@ -43,6 +43,7 @@ namespace DreamMovers.Editor
             Doll();
             Grab();
             Pocket();
+            CosmeticDataBuilder.Database();
             AssetDatabase.SaveAssets();
         }
 
@@ -628,7 +629,7 @@ namespace DreamMovers.Editor
             return material;
         }
 
-        static T Get<T>(string path, System.Action<T> fill = null) where T : ScriptableObject
+        internal static T Get<T>(string path, System.Action<T> fill = null) where T : ScriptableObject
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset != null)

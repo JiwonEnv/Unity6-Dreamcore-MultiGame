@@ -30,6 +30,8 @@ namespace DreamMovers
                 // Never the player's own settings or save.
                 DMSettings.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, $"settings_crew_{System.Guid.NewGuid():N}.json");
                 DMSettings.Reload();
+                // Nothing lies in a dream or the carriage by chance.
+                DMCosmeticExchange.Luck = 0f;
                 Application.runInBackground = true;
                 var test = new GameObject("DM Crew Test").AddComponent<DMCrewTest>();
                 test.crew = size;

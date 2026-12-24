@@ -35,6 +35,7 @@ namespace DreamMovers.Editor
         public const string KnittingNeedlePath = Folder + "/KnittingNeedle.prefab";
         public const string SlingshotPath = Folder + "/Slingshot.prefab";
         public const string LullabyBoxPath = Folder + "/LullabyBox.prefab";
+        public const string CosmeticPickupPath = Folder + "/CosmeticPickup.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
         [MenuItem("Dream Movers/Build Gameplay Prefabs")]
@@ -51,10 +52,11 @@ namespace DreamMovers.Editor
             GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeTool<DMMeleeWeapon>("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
             GameObject slingshot = GetOrMake(SlingshotPath, () => MakeTool<DMRangedWeapon>("Slingshot", GameDataBuilder.Slingshot()));
             GameObject lullaby = GetOrMake(LullabyBoxPath, () => MakeTool<DMPurifier>("LullabyBox", GameDataBuilder.LullabyBox()));
+            GameObject cosmetic = GetOrMake(CosmeticPickupPath, MakeCosmeticPickup);
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithPart<DMRoundSounds>(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState))))),
+                WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic)),
                 WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())),
                 WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
@@ -70,6 +72,7 @@ namespace DreamMovers.Editor
                 needle,
                 slingshot,
                 lullaby,
+                cosmetic,
             };
 
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
@@ -201,6 +204,21 @@ namespace DreamMovers.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
+        /// <summary>What players collect: handing out, counting toward challenges, and the note when something new comes in.</summary>
+        static GameObject WithCollection(GameObject prefab, GameObject pickup)
+        {
+            WithPart<DMDreamTally>(WithPart<DMCosmeticExchange>(prefab, exchange => Reference(exchange, "pickupPrefab", pickup.GetComponent<DMCosmeticPickup>())));
+            string path = AssetDatabase.GetAssetPath(prefab);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
+            {
+                if (scope.prefabContentsRoot.GetComponentInChildren<DMCollectionNote>(true) == null)
+                {
+                    WorkshopUIBuilder.AddCollectionNoteTo(scope.prefabContentsRoot.transform);
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
         /// <summary>Adds a part to a prefab made before the part existed. One that is there already stays as it is.</summary>
         static GameObject WithPart<T>(GameObject prefab, System.Action<T> fill = null) where T : Component
         {
@@ -276,6 +294,14 @@ namespace DreamMovers.Editor
             var root = new GameObject(name);
             ValuableParts.AddCarryBase(root);
             Reference(root.AddComponent<T>(), "data", data);
+            return root;
+        }
+
+        static GameObject MakeCosmeticPickup()
+        {
+            var root = new GameObject("CosmeticPickup");
+            ValuableParts.AddCarryBase(root);
+            root.AddComponent<DMCosmeticPickup>();
             return root;
         }
 

@@ -26,6 +26,7 @@
 | `Steam` | Steam 연결, 로비, 초대 | `DMSteam` |
 | `Voice` | 음성 채팅 | `DMVoiceChat` |
 | `Sound` | 소리 내기, 음악, 발소리 | `DMSounds` |
+| `Collection` | 장식품 도감: 목록, 얻는 방법, 사람마다의 저장, 거울 화면 | `DMCollection` |
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
 | `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
 | `Pocket` | 인형의 주머니: 도구와 작은 골동품을 넣고 꺼내기 | `DMPocket` |

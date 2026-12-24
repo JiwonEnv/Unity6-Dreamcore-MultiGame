@@ -31,4 +31,5 @@
     --dm-size-slot-chosen-compact:  82px;     /* 좁을 때 고른 칸 */
     --dm-size-slot-icon-compact:    46px;     /* 좁을 때 칸 안의 그림 */
     --dm-size-card:                 400px;    /* 여러 장일 때 카드의 너비 */
+    --dm-size-tile:                 276px;    /* 도감 한 칸의 너비 */
 }
