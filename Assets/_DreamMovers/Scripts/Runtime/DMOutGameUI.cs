@@ -80,6 +80,7 @@ namespace DreamMovers
         {
             DMSteamLobby.JoinRequestedWhileInRoom -= AskLeaveForFriend;
             settingsView?.Dispose();
+            focus.StopListening();
             if (Instance == this)
             {
                 Instance = null;
@@ -145,6 +146,7 @@ namespace DreamMovers
                 focus.Add(screen);
             }
             focus.Add(popup.Root);
+            focus.Listen(root);
 
             // Now that every screen is in.
             DMScreenScale.Attach(document);
@@ -387,6 +389,9 @@ namespace DreamMovers
 
         void HandleKeys()
         {
+            // The wardrobe has keys of its own.
+            VisualElement top = PopupOpen ? popup.Root : current != DMOutGameScreen.Outfit && screens.TryGetValue(current, out VisualElement shown) ? shown : null;
+            focus.SetTop(top, PopupOpen ? popup.FirstChoice : null);
             if (current == DMOutGameScreen.Title && !PopupOpen)
             {
                 if (DMMenuKeys.Any)
@@ -412,12 +417,6 @@ namespace DreamMovers
             if (current == DMOutGameScreen.Settings && !PopupOpen && DMMenuKeys.TabStep != 0)
             {
                 settingsView?.StepTab(DMMenuKeys.TabStep);
-            }
-            // The wardrobe has keys of its own.
-            if (PopupOpen || current != DMOutGameScreen.Outfit)
-            {
-                VisualElement top = PopupOpen ? popup.Root : screens.TryGetValue(current, out VisualElement shown) ? shown : null;
-                focus.Tick(top, PopupOpen ? popup.FirstChoice : null);
             }
             bool nothingOpen = current == DMOutGameScreen.None && !PopupOpen && !DMStationScreens.IsAnyOpen;
             if (!(nothingOpen ? DMMenuKeys.Pause : DMMenuKeys.Back) || (settingsView != null && settingsView.EatsEscape))

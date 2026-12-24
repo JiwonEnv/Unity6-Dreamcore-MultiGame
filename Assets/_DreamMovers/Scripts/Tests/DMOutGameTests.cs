@@ -279,16 +279,25 @@ namespace DreamMovers.Tests
                 DMOutGameUI ui = DMOutGameUI.Instance;
                 VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
                 VisualElement Focused() => root.focusController.focusedElement as VisualElement;
+                // UI Toolkit makes this of the pad's cross, but not in the editor without a window: DMPadCheck presses the real one in the built game.
+                void Down()
+                {
+                    using NavigationMoveEvent move = NavigationMoveEvent.GetPooled(NavigationMoveEvent.Direction.Down);
+                    move.target = Focused() ?? root.panel.visualTree;
+                    root.panel.visualTree.SendEvent(move);
+                }
                 ui.Show(DMOutGameScreen.Menu);
                 yield return null;
                 Assert.IsNull(Focused(), "with the mouse nothing is chosen");
-                yield return Press(GamepadButton.DpadDown);
+                Down();
                 Assert.IsNotNull(Focused(), "the first press chooses a button");
-                // UI Toolkit moves on from here, but not in the editor without a window: DMPadCheck looks at that in the built game.
+                Assert.AreEqual("solo", Focused().name, "the first one, not the name field");
+                Down();
+                Assert.AreEqual("create-room", Focused().name, "the next press moves on");
 
                 ui.ShowPopup("제목", "글", "예", null, "아니요");
                 yield return null;
-                yield return Press(GamepadButton.DpadDown);
+                Down();
                 Assert.AreEqual("popup-cancel", Focused()?.name, "a question starts on the answer that changes nothing");
                 yield return Press(GamepadButton.East);
                 Assert.IsFalse(ui.PopupOpen, "B goes back");

@@ -30,21 +30,5 @@ namespace DreamMovers
                 return (next ? 1 : 0) - (before ? 1 : 0);
             }
         }
-
-        /// <summary>An arrow key, the pad's cross or its left stick: someone chooses without the mouse.</summary>
-        public static bool Moved
-        {
-            get
-            {
-                Keyboard keyboard = Keyboard.current;
-                Gamepad pad = Gamepad.current;
-                return (keyboard != null && (keyboard.upArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame
-                        || keyboard.leftArrowKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame))
-                    || (pad != null && (pad.dpad.up.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame
-                        || pad.dpad.left.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame
-                        || pad.leftStick.up.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame
-                        || pad.leftStick.left.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame));
-            }
-        }
     }
 }
