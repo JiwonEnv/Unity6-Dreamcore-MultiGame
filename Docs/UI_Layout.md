@@ -43,5 +43,6 @@
 3. 설정 한 줄은 `field`를 붙이고, 설명은 `tooltip`에 적는다. 오른쪽 설명 칸에 저절로 나온다.
 4. 키를 알려 줄 때는 `dm-key`, 코드에서는 `DMHudPen.Prompt`.
 5. Esc는 언제나 뒤로 간다.
+6. 메뉴 화면은 화살표 키와 게임패드로도 고를 수 있어야 한다: 십자 · 왼쪽 막대로 옮기고, A로 누르고, B로 뒤로, LB · RB로 탭을 넘긴다. 단추를 `focusable=false`로 만들지 않으면 저절로 된다. 키의 뜻은 `DMMenuKeys`, 고르기의 시작은 `DMMenuFocus` 한 곳에 있다. 인형 조작 · 옷장 · 공방 화면은 아직 게임패드로 안 된다.
 
 크기와 여백을 따라가게 하는 법은 [AddingContent.md](AddingContent.md)의 "새 화면 (UI)"에 있다.

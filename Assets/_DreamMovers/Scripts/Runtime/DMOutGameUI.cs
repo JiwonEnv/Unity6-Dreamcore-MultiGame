@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace DreamMovers
@@ -33,6 +32,7 @@ namespace DreamMovers
 
         readonly Dictionary<DMOutGameScreen, VisualElement> screens = new Dictionary<DMOutGameScreen, VisualElement>();
         readonly DMPopup popup = new DMPopup();
+        readonly DMMenuFocus focus = new DMMenuFocus();
         readonly DMLoadingView loading = new DMLoadingView();
         DMRoomForms forms;
         DMPauseView pause;
@@ -140,6 +140,11 @@ namespace DreamMovers
             VisualElement outfit = Add(root, DMOutGameScreen.Outfit, outfitScreen);
             loading.Bind(DMScreenKit.Holder(root, loadingScreen, "loading"));
             popup.Bind(DMScreenKit.Holder(root, popupScreen, "popup"));
+            foreach (VisualElement screen in screens.Values)
+            {
+                focus.Add(screen);
+            }
+            focus.Add(popup.Root);
 
             // Now that every screen is in.
             DMScreenScale.Attach(document);
@@ -382,12 +387,9 @@ namespace DreamMovers
 
         void HandleKeys()
         {
-            Keyboard keyboard = Keyboard.current;
             if (current == DMOutGameScreen.Title && !PopupOpen)
             {
-                bool any = (keyboard != null && keyboard.anyKey.wasPressedThisFrame)
-                    || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
-                if (any)
+                if (DMMenuKeys.Any)
                 {
                     Show(DMOutGameScreen.Menu);
                 }
@@ -407,15 +409,18 @@ namespace DreamMovers
                     return;
                 }
             }
-            if (current == DMOutGameScreen.Settings && !PopupOpen && keyboard != null)
+            if (current == DMOutGameScreen.Settings && !PopupOpen && DMMenuKeys.TabStep != 0)
             {
-                int step = (keyboard.eKey.wasPressedThisFrame ? 1 : 0) - (keyboard.qKey.wasPressedThisFrame ? 1 : 0);
-                if (step != 0)
-                {
-                    settingsView?.StepTab(step);
-                }
+                settingsView?.StepTab(DMMenuKeys.TabStep);
             }
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || (settingsView != null && settingsView.EatsEscape))
+            // The wardrobe has keys of its own.
+            if (PopupOpen || current != DMOutGameScreen.Outfit)
+            {
+                VisualElement top = PopupOpen ? popup.Root : screens.TryGetValue(current, out VisualElement shown) ? shown : null;
+                focus.Tick(top, PopupOpen ? popup.FirstChoice : null);
+            }
+            bool nothingOpen = current == DMOutGameScreen.None && !PopupOpen && !DMStationScreens.IsAnyOpen;
+            if (!(nothingOpen ? DMMenuKeys.Pause : DMMenuKeys.Back) || (settingsView != null && settingsView.EatsEscape))
             {
                 return;
             }
