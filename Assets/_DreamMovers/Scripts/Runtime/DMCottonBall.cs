@@ -17,6 +17,10 @@ namespace DreamMovers
         /// <summary>The way the doll was facing when it was caught; the waiting camera starts looking that way.</summary>
         readonly NetworkVariable<float> facingYaw = new NetworkVariable<float>();
 
+        /// <summary>Set before Spawn, sent with it: a network value cannot be written earlier.</summary>
+        ulong startClient = ulong.MaxValue;
+        float startYaw;
+
         public ulong DownedClient => downedClient.Value;
         public float FacingYaw => facingYaw.Value;
 
@@ -58,12 +62,17 @@ namespace DreamMovers
         /// <summary>Server, before Spawn.</summary>
         public void SetDownedPlayer(ulong clientId, float yaw)
         {
-            downedClient.Value = clientId;
-            facingYaw.Value = yaw;
+            startClient = clientId;
+            startYaw = yaw;
         }
 
         public override void OnNetworkSpawn()
         {
+            if (IsServer)
+            {
+                downedClient.Value = startClient;
+                facingYaw.Value = startYaw;
+            }
             base.OnNetworkSpawn();
             Balls.Add(this);
         }
