@@ -5,114 +5,170 @@ namespace DreamMovers
 {
     /// <summary>
     /// Eyes for anything: put it on an object and give it settings. It only answers "how well do I see this doll from here,
-    /// looking that way"; remembering and deciding is done elsewhere (<see cref="DMPerception"/>, the brain). Walls,
+    /// looking that way"; remembering and deciding is done elsewhere (<see cref="DMPerception"/>, the brain). Eight parts of
+    /// the body are looked for, each on its own ray, so a doll half behind a pillar is half as easy to make out. Walls,
     /// furniture and carried antiques block it; a doll in a wardrobe, in a safe zone or down is never seen. Monsters get
     /// theirs from their profile.
     /// </summary>
     [DisallowMultipleComponent]
     public class DMSightSense : MonoBehaviour
     {
-        [SerializeField] DMSightSettings settings;
+        /// <summary>One look at one doll.</summary>
+        public struct Glimpse
+        {
+            /// <summary>How fast it is noticed, 0 when it is not; 1 is an ordinary look at 3 m or so.</summary>
+            public float Rate;
+            /// <summary>Any part in view, even too little to notice (enough to keep after someone already chased).</summary>
+            public bool AnyPart;
+            /// <summary>0..1, how much of the body is in view.</summary>
+            public float Visible;
+            /// <summary>Along the floor (m).</summary>
+            public float Distance;
+        }
 
-        readonly List<Vector3> points = new List<Vector3>();
+        [SerializeField] DMSightSettings settings;
+        [Tooltip("눈 자리. 머리 뼈나 소켓을 넣으면 눈이 머리를 따라간다. 비우면 설정의 눈높이를 쓴다.")]
+        [SerializeField] Transform eye;
+
+        /// <summary>Rays cast since the game started (profiling and tests).</summary>
+        public static long RaysCast { get; private set; }
 
         public DMSightSettings Settings { get => settings; set => settings = value; }
+        public Transform Eye { get => eye; set => eye = value; }
 
-        public Vector3 EyePosition(Vector3 look) => transform.position + Vector3.up * settings.eyeHeight + look * settings.eyeForward;
+        public Vector3 EyePosition(Vector3 look) => eye != null ? eye.position
+            : transform.position + Vector3.up * settings.eyeHeight + look * settings.eyeForward;
 
-        /// <summary>How fast it notices the doll: the rate of the strongest layer an exposed point of it is in, 0 unseen. look: flat.</summary>
-        public float RateOf(DMDoll doll, Vector3 look, out float distance) => RateOf(doll, look, out distance, out _, false);
+        /// <summary>How fast it notices the doll, 0 unseen. look: flat.</summary>
+        public float RateOf(DMDoll doll, Vector3 look, out float distance)
+        {
+            Glimpse glimpse = LookAt(doll, look);
+            distance = glimpse.Distance;
+            return glimpse.Rate;
+        }
+
+        public Glimpse LookAt(DMDoll doll, Vector3 look) => LookAt(doll, look, false, out _);
 
         /// <summary>explain: build the reason text (traces and tests only; it allocates).</summary>
-        public float RateOf(DMDoll doll, Vector3 look, out float distance, out string why, bool explain)
+        public Glimpse LookAt(DMDoll doll, Vector3 look, bool explain, out string why)
         {
-            distance = 0f;
+            var glimpse = new Glimpse();
             why = null;
             if (doll == null || doll.IsDowned || doll.IsHiding || DMSafeZone.Contains(doll.Center))
             {
                 why = explain ? "no doll, down, in a wardrobe or in a safe zone" : null;
-                return 0f;
+                return glimpse;
             }
-            Vector3 eye = EyePosition(look);
-            float reach = settings.Reach;
-            // Cheap first: a doll well beyond its sight needs no body points or rays.
-            if ((doll.Center - eye).sqrMagnitude > (reach + 1f) * (reach + 1f))
+            Vector3 flat = doll.transform.position - transform.position;
+            flat.y = 0f;
+            glimpse.Distance = flat.magnitude;
+            // Cheap first: a doll well beyond its sight needs no body parts or rays.
+            if (glimpse.Distance > settings.range + 0.5f)
             {
-                why = explain ? $"out of range {(doll.Center - eye).magnitude:0.0}" : null;
-                return 0f;
+                why = explain ? $"out of range {glimpse.Distance:0.0}" : null;
+                return glimpse;
             }
-            // The eyes, and any part of the body that is not under something (a doll half under a desk shows the other half).
-            doll.GetExposedPoints(points);
-            string last = string.Empty;
-            DMSightSettings.Layer how = null;
-            float best = 0f;
-            foreach (Vector3 point in points)
+            Vector3 from = EyePosition(look);
+            float bestEdge = 0f;
+            string blocker = null;
+            int inView = 0;
+            foreach (DMBodyPoint part in doll.BodyParts())
             {
-                float rate = RateAt(point, eye, look, doll.IsCrouched, out DMSightSettings.Layer layer);
-                if (rate <= best)
+                if (!part.InOpen || !IsInShape(part.Position, from, look, out float edge))
                 {
-                    if (explain && rate == 0f)
-                    {
-                        last = $"outside its view ({point - eye} from its eyes)";
-                    }
                     continue;
                 }
-                if (DMPhysics.Linecast(eye, point, transform, out RaycastHit hit) && !hit.collider.transform.IsChildOf(doll.transform))
+                inView++;
+                RaysCast++;
+                bool blocked = DMPhysics.Linecast(from, part.Position, transform, doll.transform, out RaycastHit hit);
+                if (DMPerception.ShowSenses)
                 {
-                    if (explain)
-                    {
-                        last = $"blocked by {hit.collider.name} at {hit.point}";
-                    }
+                    Debug.DrawLine(from, blocked ? hit.point : part.Position, blocked ? Color.gray : Color.green, 0.1f);
+                }
+                if (blocked)
+                {
+                    blocker = explain ? hit.collider.name : null;
                     continue;
                 }
-                best = rate;
-                distance = Vector3.Distance(eye, point);
-                how = layer;
-                if (best >= 1f)
-                {
-                    break;
-                }
+                glimpse.Visible += part.Weight;
+                bestEdge = Mathf.Max(bestEdge, settings.edgeRate.Evaluate(edge));
+            }
+            // The parts add up to 1 only nearly.
+            glimpse.Visible = Mathf.Clamp01(glimpse.Visible);
+            glimpse.AnyPart = glimpse.Visible > 0f;
+            if (glimpse.AnyPart && (!settings.partialBody || glimpse.Visible >= settings.minVisible))
+            {
+                glimpse.Rate = settings.distanceRate.Evaluate(glimpse.Distance) * bestEdge
+                    * (settings.partialBody ? settings.visibleRate.Evaluate(glimpse.Visible) : 1f);
             }
             if (explain)
             {
-                why = best > 0f
-                    ? $"visible ({how.name}, rate {best:0.00}): eyes {eye}, {distance:0.0} m ({points.Count} points exposed)"
-                    : points.Count == 0 ? "fully under cover (no exposed point)" : $"{last} ({points.Count} points exposed)";
+                why = glimpse.AnyPart
+                    ? $"visible {glimpse.Visible:P0}, rate {glimpse.Rate:0.00} at {glimpse.Distance:0.0} m"
+                    : blocker != null ? $"blocked by {blocker} ({inView} parts in view)" : "outside its view or under cover";
             }
-            return best;
+            return glimpse;
         }
 
-        /// <summary>The strongest layer this point is in; whether something stands in between is not looked at.</summary>
-        float RateAt(Vector3 point, Vector3 eye, Vector3 look, bool crouched, out DMSightSettings.Layer strongest)
+        /// <summary>edge: 0 straight ahead, 1 at the very edge of the shape at that distance.</summary>
+        bool IsInShape(Vector3 point, Vector3 from, Vector3 look, out float edge)
         {
-            strongest = null;
-            float best = 0f;
-            Vector3 fromEye = point - eye;
-            float distance = fromEye.magnitude;
-            Vector3 flat = new Vector3(fromEye.x, 0f, fromEye.z);
-            float pitch = Mathf.Atan2(fromEye.y, flat.magnitude) * Mathf.Rad2Deg;
-            bool inPitch = pitch >= -settings.lookDown && pitch <= settings.lookUp;
+            edge = 0f;
             Vector3 fromFeet = point - transform.position;
             fromFeet.y = 0f;
-            foreach (DMSightSettings.Layer layer in settings.layers)
+            float distance = fromFeet.magnitude;
+            if (distance > settings.range)
             {
-                float rate = crouched ? layer.crouchedRate : layer.rate;
-                bool inside = layer.fromFeet
-                    ? fromFeet.magnitude <= layer.range && IsWithin(fromFeet, look, layer.halfAngle)
-                    : inPitch && distance <= layer.range && IsWithin(flat, look, layer.halfAngle);
-                if (inside && rate > best)
+                return false;
+            }
+            if (distance > settings.closeRange)
+            {
+                Vector3 fromEye = point - from;
+                float pitch = Mathf.Atan2(fromEye.y, new Vector2(fromEye.x, fromEye.z).magnitude) * Mathf.Rad2Deg;
+                if (pitch < -settings.lookDown || pitch > settings.lookUp)
                 {
-                    best = rate;
-                    strongest = layer;
+                    return false;
                 }
             }
-            return best;
+            if (distance < 0.05f)
+            {
+                return true;
+            }
+            float wide = settings.halfAngle.Evaluate(distance);
+            float aside = Vector3.Angle(fromFeet, look);
+            edge = wide > 0f ? aside / wide : 1f;
+            return aside <= wide;
         }
 
-        /// <summary>Right above or below counts as straight ahead.</summary>
-        static bool IsWithin(Vector3 flat, Vector3 look, float halfAngle) => flat.sqrMagnitude < 0.0001f || Vector3.Angle(flat, look) <= halfAngle;
+        /// <summary>Outline of the shape on the floor, from where it looks.</summary>
+        void Outline(Vector3 look, System.Action<Vector3, Vector3> line)
+        {
+            Vector3 center = transform.position + Vector3.up * 0.05f;
+            const int Steps = 24;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 previous = center;
+                for (int i = 1; i <= Steps; i++)
+                {
+                    float distance = settings.range * i / Steps;
+                    Vector3 edge = center + Quaternion.Euler(0f, side * settings.halfAngle.Evaluate(distance), 0f) * look * distance;
+                    line(previous, edge);
+                    previous = edge;
+                }
+                line(previous, center + look * settings.range);
+            }
+        }
 
-        /// <summary>Selected in the editor: every layer as a fan on the floor, from where it looks.</summary>
+        /// <summary>-dmshowsenses: the shape, and the meter as a bar over its head, for this long.</summary>
+        public void Draw(Vector3 look, float meter, float seconds)
+        {
+            Color color = Color.Lerp(Color.yellow, Color.red, meter);
+            Outline(look, (a, b) => Debug.DrawLine(a, b, color, seconds));
+            Vector3 foot = EyePosition(look) + Vector3.up * 0.6f;
+            Debug.DrawLine(foot, foot + Vector3.up, Color.gray, seconds);
+            Debug.DrawLine(foot, foot + Vector3.up * meter, color, seconds);
+        }
+
         void OnDrawGizmosSelected()
         {
             if (settings == null)
@@ -120,21 +176,8 @@ namespace DreamMovers
                 return;
             }
             var monster = GetComponent<DMMonster>();
-            Vector3 look = monster != null ? monster.LookDirection : transform.forward;
-            Vector3 center = transform.position + Vector3.up * 0.05f;
-            foreach (DMSightSettings.Layer layer in settings.layers)
-            {
-                Gizmos.color = Color.Lerp(new Color(0.3f, 0.6f, 1f), new Color(1f, 0.85f, 0.2f), layer.rate);
-                Vector3 previous = center;
-                const int Steps = 24;
-                for (int i = 0; i <= Steps; i++)
-                {
-                    Vector3 edge = center + Quaternion.Euler(0f, Mathf.Lerp(-layer.halfAngle, layer.halfAngle, i / (float)Steps), 0f) * look * layer.range;
-                    Gizmos.DrawLine(previous, edge);
-                    previous = edge;
-                }
-                Gizmos.DrawLine(previous, center);
-            }
+            Gizmos.color = new Color(1f, 0.85f, 0.2f);
+            Outline(monster != null ? monster.LookDirection : transform.forward, Gizmos.DrawLine);
         }
     }
 }

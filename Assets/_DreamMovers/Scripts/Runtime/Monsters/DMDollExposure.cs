@@ -2,22 +2,56 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>Part of the doll: crouching, keeping still and carrying something big, as reasons to be noticed more or less. Server only.</summary>
+    /// <summary>
+    /// Part of the doll: how it moves and crouches, what it carries and the light it stands in, as reasons to be noticed
+    /// more or less. Server only.
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(DMDoll))]
     public class DMDollExposure : MonoBehaviour, IDMExposure
     {
+        /// <summary>The light is measured this often (s), once for all the monsters looking.</summary>
+        const float LightSeconds = 0.1f;
+
         [SerializeField] DMExposureSettings settings;
 
         DMDoll doll;
+        float brightness;
+        float measuredAt = float.NegativeInfinity;
+        Vector3 measuredFrom;
 
         void Awake() => doll = GetComponent<DMDoll>();
 
+        public DMExposureSettings Settings => settings;
+
         bool IsCarryingHeavy => doll.Grab.HeldValuable != null && doll.Grab.HeldValuable.MassKg >= settings.heavyKg;
 
-        public float SpotScale => (doll.IsCrouched ? settings.crouchedSpot : 1f)
-            * (doll.ServerSpeed < settings.stillSpeed ? settings.stillSpot : 1f)
-            * (IsCarryingHeavy ? settings.heavySpot : 1f);
+        /// <summary>
+        /// 0..1. Half from the body, half from the floor at its feet, which is what a player can judge (Thief leans to the
+        /// floor for the same reason).
+        /// </summary>
+        public float Brightness
+        {
+            get
+            {
+                Vector3 position = transform.position;
+                if (Time.time - measuredAt >= LightSeconds || Time.time < measuredAt || (position - measuredFrom).sqrMagnitude > 1f)
+                {
+                    brightness = (DMBrightness.At(doll.Center, transform) + DMBrightness.At(position + Vector3.up * 0.1f, transform)) * 0.5f;
+                    measuredAt = Time.time;
+                    measuredFrom = position;
+                }
+                return brightness;
+            }
+        }
+
+        /// <summary>Measure the light again at the next question (tests).</summary>
+        public void ForgetLight() => measuredAt = float.NegativeInfinity;
+
+        public float SpotScale => (settings.useMotion ? settings.speedSpot.Evaluate(doll.ServerSpeed) : 1f)
+            * (settings.usePosture && doll.IsCrouched ? settings.crouchedSpot : 1f)
+            * (settings.usePosture && IsCarryingHeavy ? settings.heavySpot : 1f)
+            * (settings.useLight ? settings.lightSpot.Evaluate(Brightness) : 1f);
 
         public float FootstepScale => IsCarryingHeavy ? settings.heavyFootsteps : 1f;
     }

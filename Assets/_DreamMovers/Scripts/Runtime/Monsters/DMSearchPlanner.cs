@@ -5,12 +5,14 @@ using UnityEngine.AI;
 namespace DreamMovers
 {
     /// <summary>
-    /// Picks the spots to look at after losing someone: where they were last seen, then ahead of it the way they were going,
-    /// then to one side. Only spots that can be walked to without a long way round, and no repeats. Knows no monster, so any
+    /// Picks the spots to look at after losing someone: where they were last seen, then ahead of it the way they were going
+    /// and to the sides (<see cref="DMSearchSettings.nextSpots"/>). Only spots that can be walked to without a long way round, and no repeats. Knows no monster, so any
     /// brain can use it.
     /// </summary>
     public class DMSearchPlanner
     {
+        static readonly float[] AroundTurns = { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f };
+
         readonly List<Vector3> spots = new List<Vector3>();
         NavMeshPath path;
 
@@ -31,8 +33,19 @@ namespace DreamMovers
             }
             Vector3 ahead = heading.normalized;
             Vector3 aside = Vector3.Cross(Vector3.up, ahead) * (Random.value < 0.5f ? -1f : 1f);
-            Add(settings, lastKnown + ahead * settings.ahead, areaMask);
-            Add(settings, lastKnown + aside * settings.aside, areaMask);
+            foreach (Vector2 next in settings.nextSpots)
+            {
+                Add(settings, lastKnown + aside * next.x + ahead * next.y, areaMask);
+            }
+            // Walls took some of them: the rest from all around, the way it was heading first.
+            foreach (float turn in AroundTurns)
+            {
+                if (spots.Count >= settings.minSpots)
+                {
+                    break;
+                }
+                Add(settings, lastKnown + Quaternion.Euler(0f, turn, 0f) * ahead * settings.aroundRadius, areaMask);
+            }
         }
 
         void Add(DMSearchSettings settings, Vector3 wanted, int areaMask)

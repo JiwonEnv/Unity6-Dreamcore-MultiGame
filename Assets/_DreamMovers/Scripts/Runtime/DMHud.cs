@@ -399,14 +399,19 @@ namespace DreamMovers
                 grabbing |= NetworkManager.Singleton != null && monster.IsReachingFor(NetworkManager.Singleton.LocalClientId);
                 if (monster is DMButler butler)
                 {
-                    // "?" grows while it is noticing someone, "!" once it has.
+                    // A faint "?" while it is noticing someone, a clear one once it comes to check, "?!" when it is nearly
+                    // sure (or searching), "!" once it has.
                     bool chasing = state == DMMonsterState.Chase;
+                    bool wary = state == DMMonsterState.Wary || state == DMMonsterState.Search;
+                    bool uneasy = wary || state == DMMonsterState.Suspicious;
                     float suspicion = butler.Suspicion;
-                    if ((!chasing && suspicion < 0.05f) || !Project(view, monster.transform.position + Vector3.up * (monster.Height + 0.5f), out Vector2 at))
+                    if ((!chasing && !uneasy && suspicion < 0.05f) || !Project(view, monster.transform.position + Vector3.up * (monster.Height + 0.5f), out Vector2 at))
                     {
                         continue;
                     }
-                    Text(chasing ? "!" : "?", at, chasing ? Warning : Color.Lerp(Paper, Warning, suspicion), chasing ? 44 : Mathf.RoundToInt(22f + 18f * suspicion));
+                    Color mark = chasing ? Warning : Color.Lerp(Paper, Warning, wary ? Mathf.Max(0.7f, suspicion) : suspicion);
+                    mark.a *= uneasy || chasing ? 1f : Mathf.Lerp(0.35f, 0.8f, suspicion / 0.25f);
+                    Text(chasing ? "!" : wary ? "?!" : "?", at, mark, chasing ? 44 : Mathf.RoundToInt((uneasy ? 30f : 20f) + 12f * suspicion));
                 }
                 // Its bells ring while it moves (charging, searching, walking back), not while it stands listening.
                 else if (monster is DMBellHorse && state != DMMonsterState.Idle && state != DMMonsterState.Alert)

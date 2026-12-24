@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellHorseProfile
   catchRadius: 0.4
   catchWindup: 0.3
+  sight: {fileID: 0}
   hearing: {fileID: 11400000, guid: a3ec8f041f5840c42838558b2e93e84c, type: 2}
   awareness: {fileID: 0}
   search: {fileID: 0}

@@ -113,34 +113,87 @@ namespace DreamMovers.Tests
             var awareness = AssetDatabase.LoadAssetAtPath<DMAwarenessSettings>("Assets/_DreamMovers/Data/Monsters/DMAwareness_Butler.asset");
             var mind = new DMPerception(awareness);
             Vector3 look = Vector3.ProjectOnPlane(InHall(0f, 0f, 2f) - InHall(0f, 0f, 1f), Vector3.up).normalized;
-            Assert.AreEqual(1f, sight.RateOf(first, look, out _), "in the light");
-            Assert.AreEqual(1f, sight.RateOf(second, look, out _), "both of them");
+            float straight = sight.RateOf(first, look, out _);
+            Assert.Greater(straight, 0f, "in view");
+            Assert.AreEqual(straight, sight.RateOf(second, look, out _), 0.05f, "both of them");
             Assert.AreEqual(0f, sight.RateOf(first, -look, out _), "behind it");
             second.OwnerTeleport(InHall(0.8f, 0.05f, -1.5f), 0f);
             yield return new WaitForSeconds(0.2f);
-            Assert.IsNull(mind.Look(sight, look, 1f, 0.2f));
+            Assert.IsNull(mind.Look(sight, look, 1f, 0.3f));
             float firstAlone = mind.SuspicionOf(first);
-            Assert.Greater(firstAlone, 0.4f);
+            Assert.Greater(firstAlone, 0.02f);
             Assert.AreEqual(0f, mind.SuspicionOf(second));
-            // Now the other one steps in: it starts from nothing, while the first fades.
+            Assert.IsTrue(mind.Sees(first) && !mind.Sees(second));
+            // Now the other one steps in: it starts from nothing, while the first is remembered for a moment, then fades.
             first.OwnerTeleport(InHall(-0.8f, 0.05f, -1.5f), 0f);
             second.OwnerTeleport(InHall(0.8f, 0.05f, 4f), 0f);
             yield return new WaitForSeconds(0.2f);
-            Assert.IsNull(mind.Look(sight, look, 1f, 0.2f), "half noticing one does not spot the other");
-            Assert.Less(mind.SuspicionOf(first), firstAlone);
-            Assert.AreEqual(mind.SuspicionOf(second), mind.Suspicion, "the strongest one shows");
-            Assert.AreSame(second, mind.Look(sight, look, 1f, 0.4f), "seen long enough");
+            Assert.IsNull(mind.Look(sight, look, 1f, 0.3f), "half noticing one does not spot the other");
+            Assert.AreEqual(firstAlone, mind.SuspicionOf(first), 0.001f, "not forgotten at once");
+            yield return new WaitForSeconds(awareness.forgetDelay);
+            Assert.IsNull(mind.Look(sight, look, 1f, 0.1f));
+            Assert.Less(mind.SuspicionOf(first), firstAlone, "then fading");
+            Assert.AreSame(second, mind.Look(sight, look, 1f, 30f), "seen long enough");
+            Assert.AreEqual(1f, mind.Suspicion, "never past full");
             Assert.AreEqual(2, mind.Count);
-            // Looking only now and then: the wait before the first look is not time spent seeing.
-            DMAwarenessSettings lazy = Object.Instantiate(awareness);
-            lazy.lookInterval = 0.5f;
-            for (int i = 0; i < 20; i++)
+
+            // The frame rate changes nothing: the same second in 10 looks or in 200 frames.
+            float Filled(float step)
             {
-                var slow = new DMPerception(lazy);
-                slow.Look(sight, look, 1f, 0.05f);
-                Assert.LessOrEqual(slow.SuspicionOf(second) * lazy.spotSeconds, 0.05f * 2f + 0.001f);
+                var fresh = new DMPerception(awareness);
+                for (float t = 0f; t < 1f - step * 0.5f; t += step)
+                {
+                    fresh.Look(sight, look, 1f, step);
+                }
+                return fresh.SuspicionOf(second);
             }
-            Object.Destroy(lazy);
+            float smooth = Filled(0.005f);
+            float rough = Filled(0.1f);
+            Assert.AreEqual(smooth, rough, smooth * 0.12f + 0.005f, "same meter at 200 and at 10 frames a second (one look apart at most)");
+
+            // A place that bothered it is watched more closely, for a while.
+            Vector3 there = second.transform.position;
+            Assert.AreEqual(0f, mind.SuspectBonus(there));
+            Assert.AreEqual(1, mind.Suspect(there));
+            Assert.AreEqual(2, mind.Suspect(there + Vector3.right));
+            Assert.Greater(mind.SuspectBonus(there), awareness.suspectBonus);
+            Assert.AreEqual(0f, mind.SuspectBonus(there + Vector3.right * 20f), "only there");
+
+            // The butler with two dolls: it turns to whoever shows, not to the empty spot where the other one was.
+            DMGameMode.Instance.IgnoreAllDown = true;
+            DMButler butler = Object.FindAnyObjectByType<DMButler>();
+            float yaw = Quaternion.LookRotation(look).eulerAngles.y;
+            IEnumerator Until(System.Func<bool> done, float seconds, string what)
+            {
+                float end = Time.time + seconds;
+                while (!done())
+                {
+                    Assert.Less(Time.time, end, $"timed out: {what} (state {butler.State}, on {butler.Attention})");
+                    yield return null;
+                }
+            }
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, -1.5f), 0f);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, 4f), 0f);
+            yield return new WaitForSeconds(0.2f);
+            butler.ServerPlace(InHall(0f, 0f, 1f), yaw);
+            butler.Perception.Reset();
+            butler.ServerResumePatrol();
+            butler.ServerPlace(InHall(0f, 0f, 1f), yaw);
+            butler.ThinkPaused = false;
+            yield return Until(() => butler.State == DMMonsterState.Suspicious, 5f, "it gets suspicious");
+            Assert.AreSame(second, butler.Attention);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, -1.5f), 0f);
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, 4f), 0f);
+            yield return Until(() => butler.Attention == first, 0.6f, "it turns to the one that shows");
+            yield return Until(() => butler.State == DMMonsterState.Chase, 8f, "it spots the first");
+            Assert.AreSame(first, butler.Attention);
+            // Chasing one that is gone, with the other right in front of it.
+            butler.ServerPlace(InHall(0f, 0f, 1f), yaw);
+            first.OwnerTeleport(InHall(-0.8f, 0.05f, -1.5f), 0f);
+            second.OwnerTeleport(InHall(0.8f, 0.05f, 4.5f), 0f);
+            yield return Until(() => butler.State == DMMonsterState.Chase && butler.Attention == second, 2.9f, "it takes the one in plain view");
+            butler.ThinkPaused = true;
+
             second.NetworkObject.Despawn(true);
             yield return null;
             mind.Look(sight, look, 1f, 0.01f);

@@ -2,17 +2,29 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>How what a doll is doing changes how easily it is noticed (<see cref="DMDollExposure"/>). All 1: no difference yet.</summary>
+    /// <summary>
+    /// How what a doll is doing, and the light it stands in, changes how easily it is noticed (<see cref="DMDollExposure"/>).
+    /// Every part can be turned off on its own.
+    /// </summary>
     [CreateAssetMenu(menuName = "Dream Movers/Monsters/Doll Exposure (들키기 쉬움)", fileName = "DMExposure_New")]
     public class DMExposureSettings : ScriptableObject
     {
-        [Header("눈에 띄는 정도 (1 = 그대로, 2 = 두 배 빨리 들킴)")]
-        [Tooltip("웅크렸을 때.")]
-        [Min(0f)] public float crouchedSpot = 1f;
-        [Tooltip("가만히 있을 때.")]
-        [Min(0f)] public float stillSpot = 1f;
+        [Header("움직임 (1 = 그대로, 2 = 두 배 빨리 들킴)")]
+        public bool useMotion = true;
+        [Tooltip("가로: 빠르기(m/s). 가만히 0, 웅크려 이동 1.5, 걷기 3.3, 달리기 5.2.")]
+        public AnimationCurve speedSpot = DMSightSettings.Line(0f, 0.45f, 0.3f, 0.5f, 1.5f, 0.75f, 3.3f, 1f, 5.2f, 1.7f);
+
+        [Header("자세와 짐")]
+        public bool usePosture = true;
+        [Tooltip("웅크렸을 때. 움직임에 더해 곱한다.")]
+        [Min(0f)] public float crouchedSpot = 0.65f;
         [Tooltip("큰 물건을 들었을 때.")]
-        [Min(0f)] public float heavySpot = 1f;
+        [Min(0f)] public float heavySpot = 1.25f;
+
+        [Header("빛")]
+        public bool useLight = true;
+        [Tooltip("가로: 인형이 선 자리의 밝기(0 = 캄캄함, 1 = 햇빛).")]
+        public AnimationCurve lightSpot = DMSightSettings.Line(0f, 0.3f, 0.2f, 0.45f, 0.5f, 0.85f, 0.8f, 1f);
 
         [Header("발소리가 들리는 거리")]
         [Tooltip("큰 물건을 들었을 때.")]
@@ -21,7 +33,5 @@ namespace DreamMovers
         [Header("기준")]
         [Tooltip("이 무게(kg) 이상이면 큰 물건이다.")]
         [Min(0f)] public float heavyKg = 20f;
-        [Tooltip("이보다(m/s) 느리면 가만히 있는 것이다.")]
-        [Min(0f)] public float stillSpeed = 0.2f;
     }
 }
