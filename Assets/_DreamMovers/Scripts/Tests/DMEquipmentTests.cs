@@ -37,6 +37,8 @@ namespace DreamMovers.Tests
             settingsPath = System.IO.Path.Combine(Application.temporaryCachePath, $"dm_settings_equipment_{System.Guid.NewGuid():N}.json");
             DMSettings.PathOverride = settingsPath;
             DMSettings.Reload();
+            // Nothing lies in a dream or the carriage by chance.
+            DMCosmeticExchange.Luck = 0f;
             DMNoise.Heard += OnNoise;
         }
 

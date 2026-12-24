@@ -75,6 +75,8 @@ namespace DreamMovers
             // counts as already repaired and bought), and the player's real settings and save are never touched.
             DMSettings.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, $"settings_nettest_{System.Guid.NewGuid():N}.json");
             DMSettings.Reload();
+            // Nothing lies in a dream or the carriage by chance.
+            DMCosmeticExchange.Luck = 0f;
             // Both in the same clothes, so the checks below see real changes, not last run's values.
             DMSettings.Current.SetLook(FirstLook);
             DMSettings.Current.voiceMode = DMVoiceMode.AlwaysOn;
@@ -133,7 +135,7 @@ namespace DreamMovers
 
         const int WorkshopMoney = 5000;
         static readonly DMLook FirstLook = new DMLook(1, 1, 0);
-        static readonly DMLook ClientLook = new DMLook(2, 3, 1);
+        static readonly DMLook ClientLook = new DMLook(2, 3, 1, default(DMWornCosmetics).With(0, 1));
         const string ClientName = "새 이름";
 
         static bool Wears(ulong clientId, DMLook look, string name = null) => DMGameState.Instance != null
@@ -180,6 +182,10 @@ namespace DreamMovers
             yield return WaitFor(() => workshop.CountOf(bought) == 1, 10f);
             Check(workshop.CountOf(bought) == 1 && workshop.Money == WorkshopMoney - workshop.Rules.facilities[0].levels[0].cost - bought.price,
                 "client_buys_equipment", $"money {workshop.Money}");
+            // Found by one, everyone's: each keeps it in a collection of their own.
+            DMCosmeticExchange.Instance.ServerGive(DMCosmeticDatabase.Current.Find(2), DMCosmeticWay.Dream);
+            yield return WaitFor(() => DMCollection.Has(DMCosmeticDatabase.Current.Find(2)), 5f);
+            Check(DMCollection.Count == 1, "host_collects_what_was_found", $"{DMCollection.Count}");
             // A lamp for the client to take along.
             DMEquipmentData lamp = Lamp(workshop);
             if (workshop.CountOf(lamp) == 0)
@@ -316,6 +322,8 @@ namespace DreamMovers
             DMGameState.Instance.TryGetPlayer(NetworkManager.ServerClientId, out DMPlayerEntry host);
             Check(me.Look.Equals(FirstLook) && host.Look.Equals(FirstLook), "both_came_in_the_same_clothes", $"me {me.Look}, host {host.Look}, listed at once {listedAtOnce}");
             yield return WaitFor(() => DMMyLook.CanChange, 10f);
+            // With the first cosmetic on: worn in the next room too, because it is theirs.
+            DMCollection.Add(DMCosmeticDatabase.Current.Find(1), DMCosmeticWay.Dream);
             DMMyLook.Wear(ClientLook);
             DMMyLook.Rename(ClientName);
             yield return WaitFor(() => Wears(net.LocalClientId, ClientLook, ClientName), 10f);
@@ -336,6 +344,8 @@ namespace DreamMovers
             workshop.BuyRpc((byte)goods.IndexOf(wanted));
             yield return WaitFor(() => workshop.CountOf(wanted) == 1, 10f);
             Check(workshop.CountOf(wanted) == 1 && workshop.CountOf(locked) == 0, "client_sees_purchase");
+            yield return WaitFor(() => DMCollection.Has(DMCosmeticDatabase.Current.Find(2)), 40f);
+            Check(DMCollection.Count == 2, "client_collects_what_was_found", $"{DMCollection.Count}");
             int lamp = goods.IndexOf(Lamp(workshop));
             yield return WaitFor(() => workshop.CountOf(goods[lamp]) == 1, 10f);
             DMLoadouts.Instance.ToggleRpc((byte)lamp);

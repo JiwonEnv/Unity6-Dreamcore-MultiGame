@@ -29,6 +29,8 @@ namespace DreamMovers
                 Directory.CreateDirectory(path);
                 DMSettings.PathOverride = Path.Combine(path, "settings_uishots.json");
                 DMSettings.Reload();
+                // Nothing lies in a dream or the carriage by chance.
+                DMCosmeticExchange.Luck = 0f;
                 var shots = new GameObject("DM UI Shots").AddComponent<DMUIShots>();
                 shots.folder = path;
                 DontDestroyOnLoad(shots.gameObject);
@@ -54,6 +56,8 @@ namespace DreamMovers
             yield return Shot(ui, DMOutGameScreen.Credits, "06_credits");
             ui.Show(DMOutGameScreen.Menu);
             ui.ShowPopup("종료", "게임을 끌까요?", "끄기", null, "취소", null);
+            // Once it has faded in.
+            yield return new WaitForSecondsRealtime(0.2f);
             yield return Capture("07_popup");
             ui.ClosePopup(false);
 
@@ -138,7 +142,11 @@ namespace DreamMovers
             {
                 yield return Page(new DMFacilityPage(workshop, facility.Facility), "10f_facility");
             }
+            yield return Collection();
+            // The dealer's carriage with all it can hold.
+            DMCosmeticExchange.Luck = 100f;
             DMWorkshopSave save = workshop.DebugBook.Save;
+            save.money = 1000;
             save.merchantDay = true;
             for (int i = 0; i < 9; i++)
             {
@@ -149,9 +157,38 @@ namespace DreamMovers
             screens.Merchant.Open(workshop, workshop);
             yield return Capture("10g_merchant");
             screens.Merchant.Close();
+            DMCosmeticExchange.Luck = 0f;
             save.items.Clear();
             save.merchantDay = false;
             workshop.DebugCommit();
+        }
+
+        /// <summary>The mirror with some things owned and worn, the challenges, and the note for a new one.</summary>
+        IEnumerator Collection()
+        {
+            var mirror = FindAnyObjectByType<DMCollectionMirror>();
+            var note = FindAnyObjectByType<DMCollectionNote>();
+            DMCosmeticDatabase all = DMCosmeticDatabase.Current;
+            DMCollection.Add(all.cosmetics[0], DMCosmeticWay.Dream);
+            yield return new WaitUntil(() => note.IsShowing);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return Capture("10k_new_cosmetic");
+            // The others quietly, without a note for each.
+            for (int i = 2; i < all.cosmetics.Count; i += 2)
+            {
+                DMCollection.Save.owned.Add(all.cosmetics[i].name);
+            }
+            yield return new WaitUntil(() => !note.IsShowing);
+            DMStationScreens.Instance.Open(mirror);
+            foreach (DMCosmetic cosmetic in all.cosmetics.Where(DMCollection.Has))
+            {
+                mirror.Press(cosmetic);
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10l_collection");
+            mirror.ShowTab(all.slots.Count);
+            yield return Capture("10m_challenges");
+            DMStationScreens.Instance.Close();
         }
 
         IEnumerator Page(IDMStationPage page, string name)
@@ -171,6 +208,8 @@ namespace DreamMovers
             workshop.DebugBook.Save.offers[0].seed = DMTaskSeed.With(workshop.Rules.questBoard.Quests.First(q => q.name == Quest), DMObjectiveKind.Defeat, DMObjectiveKind.Purify, DMObjectiveKind.Carry);
             workshop.DebugCommit();
             yield return null;
+            // One wrapped cosmetic lies there.
+            DMCosmeticExchange.Luck = 1000f;
             workshop.Depart(0);
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null);
             foreach (DMMonster monster in DMMonster.All)
@@ -180,6 +219,13 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10h_dream");
             DMDoll doll = DMDoll.Local;
+            DMCosmeticPickup bundle = DMValuable.All.OfType<DMCosmeticPickup>().First();
+            Vector3 home = bundle.transform.position;
+            bundle.Body.isKinematic = true;
+            bundle.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.1f, doll.ViewRotation * Quaternion.Euler(-20f, 30f, 0f));
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10n_bundle");
+            bundle.ServerPlace(home, Quaternion.identity);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -189,6 +235,8 @@ namespace DreamMovers
             scared.Body.position = place;
             scared.transform.position = place;
             Physics.SyncTransforms();
+            // With news of a cosmetic beside it.
+            DMCollection.Add(DMCosmeticDatabase.Current.cosmetics[3], DMCosmeticWay.Dream);
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("10i_tool_and_card");
         }

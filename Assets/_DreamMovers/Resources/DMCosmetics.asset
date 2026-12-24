@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1138987b1d7a41418fca64ff5c97819, type: 3}
+  m_Name: DMCosmetics
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMCosmeticDatabase
+  slots:
+  - {fileID: 11400000, guid: d88eddfd67e3f5f4582b8181a3fda2e5, type: 2}
+  - {fileID: 11400000, guid: e6407fc1b713aee44a5f53208ea0098e, type: 2}
+  - {fileID: 11400000, guid: 06bbffe3a0ec9b245a7503fe3153f2dc, type: 2}
+  - {fileID: 11400000, guid: d2d8ccdf06dd25949a39e0943975668c, type: 2}
+  cosmetics:
+  - {fileID: 11400000, guid: d6134b201bc3cd942a58fb5cfd3c2581, type: 2}
+  - {fileID: 11400000, guid: e7aa93b300451354a8d2eaff5f19d498, type: 2}
+  - {fileID: 11400000, guid: 0a3af689224ef1741a2a92e2d9ef3c57, type: 2}
+  - {fileID: 11400000, guid: 5600a9d9f83068448bd5eec8330774f9, type: 2}
+  - {fileID: 11400000, guid: c6080a7640ec07f439bea95174eb925d, type: 2}
+  - {fileID: 11400000, guid: 17e02131553437644ba6e0b23ff0e2ed, type: 2}
+  - {fileID: 11400000, guid: 9b70269895b7d3d41a0967dba755f826, type: 2}
+  - {fileID: 11400000, guid: 17417b7c2bc82b34facf1d9c39001a1d, type: 2}
+  - {fileID: 11400000, guid: 327f9c133727d884fab427f458f54612, type: 2}
+  - {fileID: 11400000, guid: 1fa9ea3709a2e404689bb0bd33a147d4, type: 2}
+  - {fileID: 11400000, guid: 06643c044a2b2a64f95972862b427031, type: 2}
+  - {fileID: 11400000, guid: dea1e1e3d2ca5124cbbe50613ab0edcd, type: 2}
+  mostInDream: 1
+  mostAtTrader: 2

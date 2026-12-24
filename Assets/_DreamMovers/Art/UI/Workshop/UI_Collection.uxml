@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Workshop.uss" />
+    <Style src="UI_Collection.uss" />
+    <ui:VisualElement name="collection" class="station-shade dm-safe-inside">
+        <ui:VisualElement class="dm-label collection-panel">
+            <dm:DMStitchBorder class="dm-stitch station-inner collection-inner">
+                <ui:VisualElement class="station-head">
+                    <ui:Label text="장식품 도감" class="station-title" />
+                    <ui:Label name="collection-count" text="0 / 0" class="station-money" />
+                </ui:VisualElement>
+                <ui:VisualElement name="collection-tabs" class="collection-tabs" />
+                <ui:VisualElement class="collection-body">
+                    <ui:VisualElement class="collection-mirror">
+                        <ui:VisualElement name="collection-doll" picking-mode="Ignore" class="collection-doll" />
+                        <ui:Button name="collection-bare" text="모두 벗기" class="station-button collection-bare" />
+                    </ui:VisualElement>
+                    <ui:ScrollView horizontal-scroller-visibility="Hidden" name="collection-list" class="collection-list" />
+                </ui:VisualElement>
+                <ui:Button name="collection-close" text="닫기 (Esc)" class="station-button station-button--quiet collection-close" />
+            </dm:DMStitchBorder>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

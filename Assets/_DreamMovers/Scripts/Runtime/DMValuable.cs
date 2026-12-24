@@ -290,12 +290,22 @@ namespace DreamMovers
             {
                 return;
             }
-            shapeTransform.GetComponent<Renderer>().enabled = true;
+            foreach (Renderer look in hidden)
+            {
+                // What hangs on the shape (a ribbon) comes along; other parts of the item stay away.
+                if (look != null && look.transform.IsChildOf(shapeTransform))
+                {
+                    look.enabled = true;
+                }
+            }
             shapeTransform.SetPositionAndRotation(at, rotation);
         }
 
         /// <summary>Still in the pocket, but no longer in the hand.</summary>
         public void PutOutOfSight() => ApplyPocketed();
+
+        /// <summary>Where the parts of its look hang; null with a model of its own.</summary>
+        protected Transform ShapeRoot => shapeTransform;
 
         /// <summary>The child that holds the mesh and the collider, rebuilt when the shape changes.</summary>
         void BuildShape()

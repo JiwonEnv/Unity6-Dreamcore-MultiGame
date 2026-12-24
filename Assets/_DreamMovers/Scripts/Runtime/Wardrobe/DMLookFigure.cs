@@ -36,6 +36,23 @@ namespace DreamMovers
             return true;
         }
 
+        /// <summary>Only this, hanging in the air where the doll would wear it, for its picture. What there is to see of it.</summary>
+        public Bounds ShowOnly(DMCosmetic cosmetic, DMWardrobeData.ColorSet colors)
+        {
+            torso.enabled = false;
+            head.enabled = false;
+            DMWardrobeData.Add(cosmetic.shapes, colors, torso, head, parts);
+            Bounds bounds = parts.Count > 0 ? parts[0].bounds : new Bounds(root.position, Vector3.one);
+            foreach (Renderer part in parts)
+            {
+                bounds.Encapsulate(part.bounds);
+            }
+            return bounds;
+        }
+
+        /// <summary>All the way around, to see the back too; 0 is towards the camera.</summary>
+        public void Spin(float yaw) => root.localRotation = Quaternion.Euler(0f, 180f + yaw, 0f);
+
         /// <summary>Facing against the spot's forward (the camera is there), swaying to either side.</summary>
         public void Turn(float yaw)
         {

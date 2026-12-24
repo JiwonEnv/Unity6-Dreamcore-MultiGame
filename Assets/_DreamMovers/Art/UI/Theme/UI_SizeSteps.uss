@@ -29,6 +29,7 @@
     --dm-size-slot-chosen-compact: 90px;
     --dm-size-slot-icon-compact: 51px;
     --dm-size-card: 440px;
+    --dm-size-tile: 304px;
 }
 
 .dm-text-120 {
@@ -60,6 +61,7 @@
     --dm-size-slot-chosen-compact: 98px;
     --dm-size-slot-icon-compact: 55px;
     --dm-size-card: 480px;
+    --dm-size-tile: 331px;
 }
 
 .dm-text-130 {
@@ -91,6 +93,7 @@
     --dm-size-slot-chosen-compact: 107px;
     --dm-size-slot-icon-compact: 60px;
     --dm-size-card: 520px;
+    --dm-size-tile: 359px;
 }
 
 .dm-text-140 {
@@ -122,6 +125,7 @@
     --dm-size-slot-chosen-compact: 115px;
     --dm-size-slot-icon-compact: 64px;
     --dm-size-card: 560px;
+    --dm-size-tile: 386px;
 }
 
 .dm-text-150 {
@@ -153,6 +157,7 @@
     --dm-size-slot-chosen-compact: 123px;
     --dm-size-slot-icon-compact: 69px;
     --dm-size-card: 600px;
+    --dm-size-tile: 414px;
 }
 
 .dm-text-160 {
@@ -184,6 +189,7 @@
     --dm-size-slot-chosen-compact: 131px;
     --dm-size-slot-icon-compact: 74px;
     --dm-size-card: 640px;
+    --dm-size-tile: 442px;
 }
 
 .dm-text-170 {
@@ -215,6 +221,7 @@
     --dm-size-slot-chosen-compact: 139px;
     --dm-size-slot-icon-compact: 78px;
     --dm-size-card: 680px;
+    --dm-size-tile: 469px;
 }
 
 .dm-text-180 {
@@ -246,6 +253,7 @@
     --dm-size-slot-chosen-compact: 148px;
     --dm-size-slot-icon-compact: 83px;
     --dm-size-card: 720px;
+    --dm-size-tile: 497px;
 }
 
 .dm-text-190 {
@@ -277,6 +285,7 @@
     --dm-size-slot-chosen-compact: 156px;
     --dm-size-slot-icon-compact: 87px;
     --dm-size-card: 760px;
+    --dm-size-tile: 524px;
 }
 
 .dm-text-200 {
@@ -308,4 +317,5 @@
     --dm-size-slot-chosen-compact: 164px;
     --dm-size-slot-icon-compact: 92px;
     --dm-size-card: 800px;
+    --dm-size-tile: 552px;
 }

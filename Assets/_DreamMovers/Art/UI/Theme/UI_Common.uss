@@ -4,7 +4,8 @@
 .unity-button, .title, .heading, .menu-item, .tab, .dm-key, .settings-about-title, .outfit-value,
 .task-count, .escape-text, .card-value, .tag-text, .note, .slot-key, .slot-count,
 .station-title, .station-money, .station-card-title, .workshop-money, .result-title, .result-value,
-.head-title, .time-left, .money, .item-price, .total { -unity-font-definition: var(--dm-font-title); }
+.head-title, .time-left, .money, .item-price, .total,
+.collection-tab, .challenge-count, .gained-name, .goods-title { -unity-font-definition: var(--dm-font-title); }
 
 /* 창 한 장: 어두운 판 + 안쪽 박음질. 바깥에 dm-label, 안쪽에 dm-stitch. */
 .dm-label { background-color: var(--dm-panel); border-radius: 14px; padding: 7px; }

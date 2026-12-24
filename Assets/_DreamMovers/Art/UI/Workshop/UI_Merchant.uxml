@@ -31,6 +31,10 @@
                         <ui:Label name="money" text="0" class="money" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement name="goods" class="goods">
+                    <ui:Label text="마차에 실어 온 장식품  ·  사면 모두의 도감에 오른다" class="goods-title" />
+                    <ui:VisualElement name="goods-list" class="goods-list" />
+                </ui:VisualElement>
                 <ui:ScrollView horizontal-scroller-visibility="Hidden" name="items" class="items" />
                 <ui:VisualElement class="foot">
                     <ui:Button name="select-all" text="모두 고르기" class="shop-button" />

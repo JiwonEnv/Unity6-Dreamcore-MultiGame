@@ -40,6 +40,8 @@ namespace DreamMovers.Editor
             [typeof(DMFear)] = new[] { "settings" },
             [typeof(DMWorkshop)] = new[] { "rules" },
             [typeof(DMVoiceChat)] = new[] { "settings" },
+            [typeof(DMCosmeticExchange)] = new[] { "pickupPrefab" },
+            [typeof(DMCollectionMirror)] = new[] { "tileLayout", "challengeLayout" },
             [typeof(DMConnectionWatch)] = new[] { "settings" },
         };
 

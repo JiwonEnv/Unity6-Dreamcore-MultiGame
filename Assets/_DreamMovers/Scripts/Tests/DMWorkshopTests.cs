@@ -31,6 +31,8 @@ namespace DreamMovers.Tests
             settingsPath = Path.Combine(Application.temporaryCachePath, $"dm_settings_workshop_{System.Guid.NewGuid():N}.json");
             DMSettings.PathOverride = settingsPath;
             DMSettings.Reload();
+            // Nothing lies in a dream or the carriage by chance.
+            DMCosmeticExchange.Luck = 0f;
             rules = ScriptableObject.CreateInstance<DMWorkshopRules>();
             rules.startMoney = 1000;
             rules.repairFee = 800;

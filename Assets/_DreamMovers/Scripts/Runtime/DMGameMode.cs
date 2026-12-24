@@ -203,6 +203,7 @@ namespace DreamMovers
                 StainField = stainFieldPrefab, CleaningTools = cleaningTools, Weapons = weapons, Purifiers = purifiers
             });
             filler.PlaceThings(quest != null ? quest.valuables : valuableSet);
+            PlaceCosmetics();
             dolls.SpawnMissing();
             mapValue = DMValuable.All.Sum(v => v.CurrentValue);
             MeasureObjectives();
@@ -211,6 +212,19 @@ namespace DreamMovers
                 StopCoroutine(prepare);
             }
             prepare = StartCoroutine(WaitForNavigation());
+        }
+
+        /// <summary>Wrapped cosmetics on what floor is left. Only in the dreams of a run: a dream opened directly is for trying things out.</summary>
+        void PlaceCosmetics()
+        {
+            if (quest == null || DMCosmeticExchange.Instance == null)
+            {
+                return;
+            }
+            foreach (DMCosmetic cosmetic in DMCosmeticExchange.Instance.ServerPickForDream(quest))
+            {
+                filler.PlaceCosmetic(DMCosmeticExchange.Instance.PickupPrefab, cosmetic);
+            }
         }
 
         IEnumerator WaitForNavigation()

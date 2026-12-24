@@ -201,6 +201,37 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>A wrapped cosmetic on a spot nobody would see from the start; not one that is taken.</summary>
+        public void PlaceCosmetic(DMCosmeticPickup prefab, DMCosmetic cosmetic)
+        {
+            const float half = 0.15f;
+            const int farEnough = 6;
+            var free = new List<Vector3>();
+            foreach (PLGSpawnSlot slot in itemSlots)
+            {
+                Vector3 spot = slot.Pose.position;
+                if (Physics.CheckSphere(spot + Vector3.up * (half + 0.03f), half, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !FindFloorBeside(ref spot))
+                {
+                    continue;
+                }
+                free.Add(spot);
+            }
+            if (free.Count == 0)
+            {
+                Debug.LogWarning($"[DreamMovers] no floor left for {cosmetic.displayName}");
+                return;
+            }
+            // One of the farthest: there is a reason to look around.
+            Vector3 start = generator.transform.position;
+            free.Sort((a, b) => (b - start).sqrMagnitude.CompareTo((a - start).sqrMagnitude));
+            Vector3 at = free[Random.Range(0, Mathf.Min(farEnough, free.Count))] + Vector3.up * half;
+            DMCosmeticPickup pickup = Object.Instantiate(prefab, at, Quaternion.Euler(0f, Random.value * 360f, 0f));
+            pickup.Wrap(cosmetic);
+            pickup.NetworkObject.Spawn(true);
+            Physics.SyncTransforms();
+            Debug.Log($"[DreamMovers] {cosmetic.displayName} lies wrapped up at {at}");
+        }
+
         /// <summary>One of each in a row beside the starts, across from the cleaning tools, so the task can always be done; for a bigger crew the first kind once more.</summary>
         void PlaceBesideStarts(NetworkObject[] tools, float x)
         {

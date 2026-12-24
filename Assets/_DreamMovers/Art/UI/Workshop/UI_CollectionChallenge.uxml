@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Collection.uss" />
+    <ui:VisualElement class="challenge">
+        <ui:VisualElement name="challenge-photo" class="challenge-photo" />
+        <ui:VisualElement class="challenge-text">
+            <ui:Label name="challenge-goal" text="꿈 3번 성공하기" class="challenge-goal" />
+            <ui:VisualElement class="challenge-bar">
+                <ui:VisualElement name="challenge-fill" class="challenge-fill" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="challenge-count" text="0 / 3" class="challenge-count" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -57,6 +57,7 @@ namespace DreamMovers.Editor
             GrayboxKit.Label(signs, "장비 선반", new Vector3(-6.4f, Floor + 2.2f, 7.9f), 0.3f);
 
             PeopleBoard(shelf.GetComponent<Renderer>().sharedMaterial);
+            Mirror(shelf.GetComponent<Renderer>().sharedMaterial);
 
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");
@@ -93,6 +94,28 @@ namespace DreamMovers.Editor
             // The board faces the hall, so its children are placed in the world.
             board.GetComponentInChildren<TextMesh>().transform.SetPositionAndRotation(new Vector3(0.3f, Floor + 2.1f, 0.7f), Quaternion.identity);
             WorkshopUIBuilder.AddPeopleTo(board);
+        }
+
+        /// <summary>The collection of cosmetics, a standing mirror beside the front door. This one object is all of it: delete it to do without.</summary>
+        static void Mirror(Material wood)
+        {
+            GameObject mirror = Spot("CollectionMirror (장식품 도감, 지우면 빠짐)", new Vector3(-1.7f, Floor, -4.75f), new Vector3(-1.7f, Floor, -3.6f));
+            GameObject Part(string name, Vector3 at, Vector3 size)
+            {
+                GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                part.name = name;
+                part.transform.SetParent(mirror.transform, false);
+                part.transform.SetPositionAndRotation(at, Quaternion.identity);
+                part.transform.localScale = size;
+                part.GetComponent<Renderer>().sharedMaterial = wood;
+                return part;
+            }
+            Part("Frame", new Vector3(-1.7f, Floor + 1.05f, -4.8f), new Vector3(1.1f, 2.1f, 0.1f));
+            GameObject glass = Part("Glass", new Vector3(-1.7f, Floor + 1.05f, -4.74f), new Vector3(0.9f, 1.9f, 0.02f));
+            glass.GetComponent<Renderer>().sharedMaterial = GrayboxKit.MaterialFor("Glass", new Color(0.62f, 0.76f, 0.88f));
+            GrayboxKit.Label(mirror, "장식품 도감", Vector3.zero, 0.3f);
+            mirror.GetComponentInChildren<TextMesh>().transform.SetPositionAndRotation(new Vector3(-1.7f, Floor + 2.35f, -4.68f), Quaternion.Euler(0f, 180f, 0f));
+            WorkshopUIBuilder.AddCollectionTo(mirror);
         }
 
         static void Station(GameObject parent, string name, DMStationKind kind, Vector3 position, Vector3 front, DMFacilityData facility = null)

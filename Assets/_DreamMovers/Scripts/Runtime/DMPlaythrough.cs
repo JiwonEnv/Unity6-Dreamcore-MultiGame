@@ -33,6 +33,8 @@ namespace DreamMovers
             // Keep the clothes it picks out of the player's own settings.
             DMSettings.PathOverride = Path.Combine(path, "settings_playthrough.json");
             DMSettings.Reload();
+            // Nothing lies in a dream or the carriage by chance.
+            DMCosmeticExchange.Luck = 0f;
             var player = new GameObject("DM Playthrough").AddComponent<DMPlaythrough>();
             player.folder = path;
             DontDestroyOnLoad(player.gameObject);
@@ -151,15 +153,24 @@ namespace DreamMovers
                 yield return Capture("screen_" + name);
                 DMStationScreens.Instance.Close();
             }
+            var mirror = FindAnyObjectByType<DMCollectionMirror>();
+            yield return StandAt(mirror.Interactable);
+            yield return Capture("at_mirror");
+            yield return Press();
+            Check(mirror.IsOpen, "opens_mirror");
+            yield return Capture("screen_mirror");
+            DMStationScreens.Instance.Close();
         }
 
-        IEnumerator StandAt(DMWorkshopStation station)
+        IEnumerator StandAt(DMWorkshopStation station) => StandAt(station.Interactable);
+
+        IEnumerator StandAt(DMInteractable spot)
         {
-            Vector3 to = station.transform.position - station.Interactable.Front;
-            DMDoll.Local.OwnerTeleport(station.Interactable.Front + Vector3.up * 0.05f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            Vector3 to = spot.transform.position - spot.Front;
+            DMDoll.Local.OwnerTeleport(spot.Front + Vector3.up * 0.05f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             DMDoll.Local.OwnerSetPitch(0f);
             yield return new WaitForSecondsRealtime(0.4f);
-            Check(DMInteractable.InReach(DMDoll.Local) == station.Interactable, "reach_" + station.name);
+            Check(DMInteractable.InReach(DMDoll.Local) == spot, "reach_" + spot.name);
         }
 
         static IEnumerator Press()

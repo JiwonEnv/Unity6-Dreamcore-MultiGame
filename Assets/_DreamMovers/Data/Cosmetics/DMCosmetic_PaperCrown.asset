@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60201fda207b6664ca95a783ed420d02, type: 3}
+  m_Name: DMCosmetic_PaperCrown
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMCosmetic
+  displayName: "\uC885\uC774 \uC655\uAD00"
+  slot: {fileID: 11400000, guid: d88eddfd67e3f5f4582b8181a3fda2e5, type: 2}
+  shapes:
+  - name: Band
+    shape: 1
+    onBody: 0
+    position: {x: 0, y: 0.5, z: 0}
+    size: {x: 0.5, y: 0.16, z: 0.5}
+    euler: {x: 0, y: 0, z: 0}
+    paint: 2
+    ownColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - name: PointFront
+    shape: 3
+    onBody: 0
+    position: {x: 0, y: 0.66, z: 0.2}
+    size: {x: 0.16, y: 0.2, z: 0.12}
+    euler: {x: 0, y: 0, z: 0}
+    paint: 2
+    ownColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - name: PointBack
+    shape: 3
+    onBody: 0
+    position: {x: 0, y: 0.66, z: -0.2}
+    size: {x: 0.16, y: 0.2, z: 0.12}
+    euler: {x: 0, y: 0, z: 0}
+    paint: 2
+    ownColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - name: PointLeft
+    shape: 3
+    onBody: 0
+    position: {x: -0.2, y: 0.66, z: 0}
+    size: {x: 0.12, y: 0.2, z: 0.16}
+    euler: {x: 0, y: 0, z: 0}
+    paint: 2
+    ownColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - name: PointRight
+    shape: 3
+    onBody: 0
+    position: {x: 0.2, y: 0.66, z: 0}
+    size: {x: 0.12, y: 0.2, z: 0.16}
+    euler: {x: 0, y: 0, z: 0}
+    paint: 2
+    ownColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  - name: Jewel
+    shape: 2
+    onBody: 0
+    position: {x: 0, y: 0.5, z: 0.25}
+    size: {x: 0.1, y: 0.1, z: 0.1}
+    euler: {x: 0, y: 0, z: 0}
+    paint: 2
+    ownColor: {r: 0.86, g: 0.24, b: 0.26, a: 1}
+  dream:
+    on: 0
+    quests: []
+    chance: 0.15
+  trader:
+    on: 0
+    price: 800
+    chance: 0.6
+  challenge: {fileID: 11400000, guid: c88bd05c9d008584ea62687812353600, type: 2}
