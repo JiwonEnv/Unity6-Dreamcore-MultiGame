@@ -178,6 +178,22 @@ namespace DreamMovers.Tests
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator DeliveriesAndCaughtDollsAreSeen()
+        {
+            yield return StartDream();
+            Assert.AreEqual(0, DMRoundEffects.Shards.AliveCount);
+            Antique(v => v.CanExtract).Extract();
+            yield return null;
+            yield return null;
+            int delivered = DMRoundEffects.Shards.AliveCount;
+            Assert.Greater(delivered, 0, "a delivery is seen");
+            Doll.Down();
+            yield return null;
+            yield return null;
+            Assert.Greater(DMRoundEffects.Shards.AliveCount, delivered, "so is a doll that bursts");
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator BreakingCostsValueAndLeavesShards()
         {
             yield return StartDream();

@@ -27,6 +27,7 @@ namespace DreamMovers.Editor
             Rotate();
             Round();
             Escape();
+            Moments();
             Appraisal();
             Voice();
             Connection();
@@ -59,6 +60,12 @@ namespace DreamMovers.Editor
         /// <summary>The cleaning test scenes: ten minutes.</summary>
         public static DMRoundSettings CleaningTestRound() => Get<DMRoundSettings>(Folder + "/Cleaning/DMRoundSettings_CleaningTest.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
+        public static DMMomentLooks Moments() => Get<DMMomentLooks>(Rules + "/DMMomentLooks_Default.asset", m =>
+        {
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Delivered, color = Hex(0xFFC93C), count = 22, pieceSize = 0.06f, speed = 2.6f, lifetime = 1.3f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Caught, color = Hex(0xFFF6E8), count = 30, pieceSize = 0.12f, speed = 3f, lifetime = 2f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Revived, color = Hex(0xFF9EBB), count = 18, pieceSize = 0.06f, speed = 2f, lifetime = 1.2f });
+        });
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
         public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");

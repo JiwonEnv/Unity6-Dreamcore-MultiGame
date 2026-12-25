@@ -13,6 +13,8 @@ namespace DreamMovers
 
         [Tooltip("파편 재질 (URP Particles/Simple Lit). 파편마다 색이 다르다.")]
         [SerializeField] Material shardMaterial;
+        [Tooltip("납품, 잡힘, 되살아남에 날리는 조각.")]
+        [SerializeField] DMMomentLooks moments;
 
         DMShardPlayer shards;
 
@@ -40,6 +42,15 @@ namespace DreamMovers
             if (instance != null && instance.IsServer)
             {
                 instance.ShatterRpc(burst);
+            }
+        }
+
+        /// <summary>Server: this moment's pieces on every machine, from inside a box (m) here.</summary>
+        public static void Moment(DMMoment moment, Vector3 at, Vector3 box)
+        {
+            if (instance != null && instance.moments != null && instance.moments.TryBurst(moment, at, box, out DMShardBurstData burst))
+            {
+                Shatter(burst);
             }
         }
 

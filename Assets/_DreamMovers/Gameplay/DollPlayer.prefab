@@ -180,6 +180,9 @@ MonoBehaviour:
   stride: 1.1
   quietSpeed: 1.8
   runSpeed: 4
+  heavyFrom: 0.5
+  creaksFrom: 0.45
+  creakSeconds: {x: 0.9, y: 0.3}
 --- !u!114 &3221670060121346222
 MonoBehaviour:
   m_ObjectHideFlags: 0

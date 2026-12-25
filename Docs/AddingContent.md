@@ -158,6 +158,8 @@
 
 - 부딪힘: 소리의 크기와 무거운 소리가 나는 무게는 `Data/Parts/DMNoise_Antique`, 금이 갈 때 떨어지는 조각은 `Data/Parts/DMShard_Antique`의 "금이 갈 때". 플레이어가 듣는 소리만 바뀌고, 몬스터가 듣는 거리(`radius`)는 규칙이라 따로 있어요.
 
+- 납품 · 잡힘 · 되살아남에 날리는 조각: `Data/Rules/DMMomentLooks_Default`. 새 순간은 `DMMoment`에 한 줄, 에셋에 한 칸, 그 일이 일어나는 곳에서 `DMRoundEffects.Moment` 한 줄이에요.
+
 확인: `DMGrabFeelTests`, `DMRulesTests`.
 
 ## 그래픽 품질
