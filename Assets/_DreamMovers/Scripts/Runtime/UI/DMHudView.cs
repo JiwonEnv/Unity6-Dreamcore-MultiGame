@@ -176,7 +176,13 @@ namespace DreamMovers
                     // A weapon in a friend's hand needs no name either.
                     bool inAnyHand = item == inHand || (item is IDMHandTool && item.NumHolders > 0);
                     if (inAnyHand || item.IsPocketed || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
-                        || IsBehindFriend(eye, at))
+                        || IsBehindFriend(eye, at) || IsMyself(item))
+                    {
+                        continue;
+                    }
+                    Vector2 onPanel = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, view);
+                    // Under the boxes or the task list only a part of it would show.
+                    if (taskList.worldBound.Contains(onPanel) || (DMHotbar.Instance != null && DMHotbar.Instance.Covers(onPanel)))
                     {
                         continue;
                     }
@@ -186,7 +192,7 @@ namespace DreamMovers
                     }
                     DMPriceTagView tag = tags[used++];
                     tag.Set(item, DMGameState.Instance.Wants(item));
-                    tag.MoveTo(RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, view));
+                    tag.MoveTo(onPanel);
                 }
             }
             for (int i = used; i < tags.Count; i++)
@@ -194,6 +200,9 @@ namespace DreamMovers
                 tags[i].Hide();
             }
         }
+
+        /// <summary>The cotton ball this player has become: the line about being caught is written there.</summary>
+        static bool IsMyself(DMValuable item) => item is DMCottonBall ball && ball.IsSpawned && ball.DownedClient == ball.NetworkManager.LocalClientId;
 
         /// <summary>Written over a friend's body, a price would read as theirs.</summary>
         static bool IsBehindFriend(Vector3 eye, Vector3 point)

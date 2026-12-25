@@ -62,9 +62,9 @@ namespace DreamMovers.Editor
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
         public static DMMomentLooks Moments() => Get<DMMomentLooks>(Rules + "/DMMomentLooks_Default.asset", m =>
         {
-            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Delivered, color = Hex(0xFFC93C), count = 22, pieceSize = 0.06f, speed = 2.6f, lifetime = 1.3f });
-            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Caught, color = Hex(0xFFF6E8), count = 30, pieceSize = 0.12f, speed = 3f, lifetime = 2f });
-            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Revived, color = Hex(0xFF9EBB), count = 18, pieceSize = 0.06f, speed = 2f, lifetime = 1.2f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Delivered, shape = DMPieceShape.Spark, color = Hex(0xFFC93C), count = 26, pieceSize = 0.06f, speed = 2.6f, lifetime = 1.3f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Caught, shape = DMPieceShape.Puff, color = Hex(0xFFF6E8), count = 34, pieceSize = 0.13f, speed = 3f, lifetime = 2f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Revived, shape = DMPieceShape.Puff, color = Hex(0xFF9EBB), count = 18, pieceSize = 0.06f, speed = 2f, lifetime = 1.2f });
         });
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
@@ -685,13 +685,16 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>Shards differ in color, so their material must read the particle's color.</summary>
-        public static Material ShardMaterial()
+        public static Material ShardMaterial() => PieceMaterial("M_Shard", "Universal Render Pipeline/Particles/Simple Lit");
+        public static Material SparkMaterial() => PieceMaterial("M_Spark", "Universal Render Pipeline/Particles/Unlit");
+
+        static Material PieceMaterial(string name, string shader)
         {
-            const string path = ProjectFolders.Root + "/Art/VFX/M_Shard.mat";
+            string path = $"{ProjectFolders.Root}/Art/VFX/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
-                material = new Material(Shader.Find("Universal Render Pipeline/Particles/Simple Lit")) { name = "M_Shard" };
+                material = new Material(Shader.Find(shader)) { name = name };
                 AssetDatabase.CreateAsset(material, path);
             }
             return material;

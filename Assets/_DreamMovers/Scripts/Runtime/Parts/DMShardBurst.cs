@@ -60,8 +60,8 @@ namespace DreamMovers
 
         void Chip(float loss, Vector3 at)
         {
-            // The chips start this close around the hit (m).
-            const float spread = 0.06f;
+            // Off the floor, or half of them would start under it.
+            const float lift = 0.06f;
             DMShardPreset p = Preset;
             if (p.chips <= 0)
             {
@@ -70,9 +70,10 @@ namespace DreamMovers
             Vector3 box = Box();
             DMRoundEffects.Shatter(new DMShardBurstData
             {
-                Position = at,
+                Position = at + Vector3.up * lift,
                 Rotation = transform.rotation,
-                Size = Vector3.one * spread,
+                // All around the hit part: from the point itself the item would hide them.
+                Size = Vector3.one * Mathf.Min(box.x, box.y, box.z),
                 Tint = color,
                 Count = (byte)p.chips,
                 PieceSize = Mathf.Max(box.x, box.y, box.z) * p.pieceShare * p.chipShare,

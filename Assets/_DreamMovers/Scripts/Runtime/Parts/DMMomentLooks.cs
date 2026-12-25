@@ -12,6 +12,8 @@ namespace DreamMovers
         public class Look
         {
             public DMMoment moment;
+            [Tooltip("Shard: 깨진 조각. Puff: 천천히 가라앉는 솜. Spark: 스스로 빛나는 조각.")]
+            public DMPieceShape shape;
             public Color color = Color.white;
             [Tooltip("조각 수. 0이면 없음.")]
             [Range(0, 60)] public int count = 16;
@@ -36,6 +38,7 @@ namespace DreamMovers
             }
             burst = new DMShardBurstData
             {
+                Shape = look.shape,
                 Position = at,
                 Rotation = Quaternion.identity,
                 Size = box,

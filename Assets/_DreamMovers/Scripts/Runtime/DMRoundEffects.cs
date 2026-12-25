@@ -13,6 +13,8 @@ namespace DreamMovers
 
         [Tooltip("파편 재질 (URP Particles/Simple Lit). 파편마다 색이 다르다.")]
         [SerializeField] Material shardMaterial;
+        [Tooltip("스스로 빛나는 조각의 재질 (URP Particles/Unlit).")]
+        [SerializeField] Material sparkMaterial;
         [Tooltip("납품, 잡힘, 되살아남에 날리는 조각.")]
         [SerializeField] DMMomentLooks moments;
 
@@ -25,7 +27,7 @@ namespace DreamMovers
         {
             instance = this;
             // Built with the room, so the first antique that breaks does not hitch.
-            shards = DMShardPlayer.Create(transform, shardMaterial);
+            shards = DMShardPlayer.Create(transform, shardMaterial, sparkMaterial);
         }
 
         public override void OnNetworkDespawn()
