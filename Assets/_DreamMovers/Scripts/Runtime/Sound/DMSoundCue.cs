@@ -62,6 +62,8 @@ namespace DreamMovers
         MusicWaitingRoom = 61,
         MusicWorkshop = 62,
         MusicDream = 63,
+        /// <summary>Over the dream's music, while a monster is after someone near.</summary>
+        MusicChase = 64,
 
         // Weapons
         WeaponSwing = 70,
@@ -72,5 +74,13 @@ namespace DreamMovers
         Lullaby = 80,
         Purified = 81,
         FearBurst = 82,
+
+        // What monsters let on
+        /// <summary>It half noticed something.</summary>
+        MonsterDoubt = 90,
+        /// <summary>It stops looking.</summary>
+        MonsterGiveUp = 91,
+        HorseListen = 92,
+        HorseWinded = 93,
     }
 }

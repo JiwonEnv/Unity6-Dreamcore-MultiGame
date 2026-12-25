@@ -13,13 +13,13 @@ GameObject:
   - component: {fileID: 8967516618864647132}
   - component: {fileID: 5645001081569550627}
   - component: {fileID: 6599928332428615500}
-  - component: {fileID: 5724536623117064550}
   - component: {fileID: 4760200200119227794}
   - component: {fileID: 3674423231106478490}
   - component: {fileID: 1589551599418950521}
   - component: {fileID: 6932463764340566727}
   - component: {fileID: 2421072169359899083}
   - component: {fileID: 7455318972211684621}
+  - component: {fileID: 9100510864171055437}
   m_Layer: 0
   m_Name: BellHorse
   m_TagString: Untagged
@@ -149,22 +149,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellHorse
   ShowTopMostFoldoutHeaderGroup: 1
   profile: {fileID: 11400000, guid: 984b0c7a6587830408b8c0ad182929d9, type: 2}
---- !u!114 &5724536623117064550
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7620015681804571636}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56826591aca363459fd2985bf95ed35, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
-  step: 32
-  states: []
-  hurt: 36
-  defeated: 37
 --- !u!114 &4760200200119227794
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,3 +228,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 188115f48818caf49a33ec5a6c4e9f4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterGait
+--- !u!114 &9100510864171055437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56826591aca363459fd2985bf95ed35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
+  step: 32
+  states:
+  - state: 6
+    from: 
+    cue: 92
+  hurt: 36
+  defeated: 37

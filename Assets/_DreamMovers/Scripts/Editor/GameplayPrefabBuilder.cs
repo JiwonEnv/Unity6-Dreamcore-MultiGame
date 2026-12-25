@@ -63,9 +63,10 @@ namespace DreamMovers.Editor
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
                 WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler())), GameDataBuilder.ButlerHealth()),
-                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, DMMonsterState.Chase, DMSoundCue.Spotted)), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()),
+                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, (DMMonsterState.Chase, DMSoundCue.Spotted, null), (DMMonsterState.Suspicious, DMSoundCue.MonsterDoubt, null),
+                        (DMMonsterState.Patrol, DMSoundCue.MonsterGiveUp, new[] { DMMonsterState.Suspicious, DMMonsterState.Wary, DMMonsterState.Search }))), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()),
                 WithAbility<DMChargeAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse())), GameDataBuilder.BellHorseHealth()),
-                    s => FillMonsterSounds(s, DMSoundCue.HorseStep)), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
+                    s => FillMonsterSounds(s, DMSoundCue.HorseStep, (DMMonsterState.Alert, DMSoundCue.HorseListen, null))), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
                 bucket,
                 cart,
                 decoy,
@@ -242,16 +243,23 @@ namespace DreamMovers.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, DMMonsterState state = DMMonsterState.Idle, DMSoundCue stateCue = DMSoundCue.None)
+        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, params (DMMonsterState state, DMSoundCue cue, DMMonsterState[] from)[] whenIn)
         {
             var serialized = new SerializedObject(sounds);
             serialized.FindProperty("step").intValue = (int)step;
             SerializedProperty states = serialized.FindProperty("states");
-            states.arraySize = stateCue == DMSoundCue.None ? 0 : 1;
-            if (states.arraySize > 0)
+            states.arraySize = whenIn.Length;
+            for (int i = 0; i < whenIn.Length; i++)
             {
-                states.GetArrayElementAtIndex(0).FindPropertyRelative("state").intValue = (int)state;
-                states.GetArrayElementAtIndex(0).FindPropertyRelative("cue").intValue = (int)stateCue;
+                SerializedProperty one = states.GetArrayElementAtIndex(i);
+                one.FindPropertyRelative("state").intValue = (int)whenIn[i].state;
+                one.FindPropertyRelative("cue").intValue = (int)whenIn[i].cue;
+                SerializedProperty from = one.FindPropertyRelative("from");
+                from.arraySize = whenIn[i].from?.Length ?? 0;
+                for (int k = 0; k < from.arraySize; k++)
+                {
+                    from.GetArrayElementAtIndex(k).intValue = (int)whenIn[i].from[k];
+                }
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }

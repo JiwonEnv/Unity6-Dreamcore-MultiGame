@@ -13,13 +13,13 @@ GameObject:
   - component: {fileID: 6478237653469335620}
   - component: {fileID: 8668322305455082949}
   - component: {fileID: 2606570653324859715}
-  - component: {fileID: 3970773305390802999}
   - component: {fileID: 8589016828800629422}
   - component: {fileID: 5898064565717589594}
   - component: {fileID: 1534928155086775484}
   - component: {fileID: 3101469329304272238}
   - component: {fileID: 6651221773235697884}
   - component: {fileID: 2163514397387930572}
+  - component: {fileID: 4523069663238972617}
   m_Layer: 0
   m_Name: CandleButler
   m_TagString: Untagged
@@ -150,24 +150,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   profile: {fileID: 11400000, guid: d5733297951f35d4ba10dc31b8430a7c, type: 2}
   patrolPoints: []
---- !u!114 &3970773305390802999
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1739563505209664886}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56826591aca363459fd2985bf95ed35, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
-  step: 30
-  states:
-  - state: 2
-    cue: 34
-  hurt: 36
-  defeated: 37
 --- !u!114 &8589016828800629422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,3 +229,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 188115f48818caf49a33ec5a6c4e9f4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterGait
+--- !u!114 &4523069663238972617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56826591aca363459fd2985bf95ed35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
+  step: 30
+  states:
+  - state: 2
+    from: 
+    cue: 34
+  - state: 7
+    from: 
+    cue: 90
+  - state: 1
+    from: 070804
+    cue: 91
+  hurt: 36
+  defeated: 37

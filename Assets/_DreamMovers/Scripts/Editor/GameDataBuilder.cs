@@ -177,6 +177,7 @@ namespace DreamMovers.Editor
             a.windupSeconds = 0.6f;
             a.recoverySeconds = 0.8f;
             a.windupCue = DMSoundCue.HorseRear;
+            a.recoveryCue = DMSoundCue.HorseWinded;
             a.windupPose = new DMAbilityPose { lean = -28f, lift = 0.3f, shake = 3f, shakesPerSecond = 7f };
             a.activePose = new DMAbilityPose { lean = 5f, lift = 0.05f, shake = 5f, shakesPerSecond = 3f };
             a.recoveryPose = new DMAbilityPose { lean = 9f, lift = -0.03f, shake = 2f, shakesPerSecond = 2f };
@@ -446,7 +447,7 @@ namespace DreamMovers.Editor
                     sound.clips.Add(clip);
                 }
             }
-            sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicDream;
+            sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicChase;
             sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Hover || cue == DMSoundCue.Banked || cue >= DMSoundCue.EscapeOpens && cue <= DMSoundCue.Repair;
             if (sound.flat)
             {

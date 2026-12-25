@@ -17,6 +17,8 @@ namespace DreamMovers
         {
             [Tooltip("이 상태가 될 때")]
             public DMMonsterState state;
+            [Tooltip("이 상태들에서 넘어올 때만. 비우면 언제나.")]
+            public List<DMMonsterState> from;
             public DMSoundCue cue;
         }
 
@@ -52,10 +54,11 @@ namespace DreamMovers
             DMMonsterState state = monster.State;
             if (state != lastState)
             {
+                DMMonsterState before = lastState;
                 lastState = state;
                 foreach (StateSound sound in states)
                 {
-                    if (sound.state == state)
+                    if (sound.state == state && (sound.from == null || sound.from.Count == 0 || sound.from.Contains(before)))
                     {
                         DMSounds.Play(sound.cue, at + Vector3.up);
                     }
