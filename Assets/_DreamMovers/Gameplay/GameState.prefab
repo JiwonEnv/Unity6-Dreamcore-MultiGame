@@ -264,6 +264,7 @@ Transform:
   - {fileID: 1827511655198305403}
   - {fileID: 9214974378815344549}
   - {fileID: 6574051539746537949}
+  - {fileID: 2753847877240032430}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3670707628085723451
@@ -561,3 +562,89 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02e9ed1c165229849ba7e046e9be49fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMToolHud
+--- !u!1 &6059755293086337303
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2753847877240032430}
+  - component: {fileID: 6397834734546795060}
+  - component: {fileID: 2877184958152279638}
+  - component: {fileID: 2520269292667983200}
+  m_Layer: 0
+  m_Name: PromptUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2753847877240032430
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6059755293086337303}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6833525501857741777}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6397834734546795060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6059755293086337303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 436a3b9555d8a9e4b84ff8d4d103b01d, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 04a4b03586110fc4095a5db766f352e2, type: 3}
+  m_SortingOrder: -7
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &2877184958152279638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6059755293086337303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932b470df3683384ebf74851eafc27d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPrompts
+  jingleDistance: 25
+--- !u!114 &2520269292667983200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6059755293086337303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ab354137003b044949e4da701c495d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMAimHighlight
+  outline: {fileID: 2100000, guid: c86da105623265f46b368d2b8c3a9d07, type: 2}
+  width: 4
+  plain: {r: 1, g: 0.97, b: 0.9, a: 1}
+  wanted: {r: 1, g: 0.78, b: 0.24, a: 1}

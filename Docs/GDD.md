@@ -409,7 +409,7 @@
 | 재질 테마 | 방 틀(형태)과 재질 테마 데이터 에셋(벽지·바닥·몰딩 Material Instance와 값)을 분리하고, 적용기가 생성된 방에 넣는다 |
 | 확장 | 꿈마다 Game Features 플러그인으로 분리 |
 
-모든 시스템은 C#(`Assets/_DreamMovers/Scripts`), 아웃게임 화면은 UI Toolkit(UXML·USS), 게임 중 HUD는 IMGUI.
+모든 시스템은 C#(`Assets/_DreamMovers/Scripts`), 화면은 모두 UI Toolkit(UXML·USS).
 
 ## 9. 개발 단계
 

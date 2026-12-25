@@ -309,6 +309,41 @@ namespace DreamMovers.Tests
             yield return Until(() => hud.Q("news").childCount == 0, 1f, "and does not pile up unseen");
         }
 
+        /// <summary>The line around what the key is for, the crosshair and the key's words belong together.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WhatCanBeUsedIsShown()
+        {
+            yield return StartDream();
+            var prompts = DMPrompts.Instance;
+            var line = Object.FindAnyObjectByType<DMAimHighlight>();
+            VisualElement crosshair = prompts.Root.Q("crosshair");
+            DMValuable item = Antique(v => v.MassKg < 1f);
+            item.Body.isKinematic = true;
+            Place(item, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.2f);
+            yield return Until(() => line.Target == item && crosshair.ClassListContains("crosshair--aim"), 2f, "aimed at");
+            item.Body.isKinematic = false;
+            Assert.IsTrue(Doll.Grab.ServerGrab(item, item.transform.position), "grabbed");
+            yield return Until(() => line.Target == null && !crosshair.ClassListContains("crosshair--aim"), 2f, "on the thread it needs none");
+            Doll.Grab.ServerDropHeld();
+
+            DMHidingSpot spot = DMHidingSpot.All[0];
+            Doll.OwnerTeleport(spot.transform.TransformPoint(new Vector3(0f, 0.05f, spot.Size.z * 0.5f + 0.5f)), spot.transform.eulerAngles.y + 180f);
+            yield return Until(() => (prompts.WordsAt("action") ?? "").StartsWith("서랍장에 숨기"), 2f, "what the key does here");
+            Assert.AreEqual(spot, line.Target);
+            Doll.ServerInteract();
+            yield return Until(() => prompts.WordsAt("action") == "서랍장에서 나오기", 2f, "inside: how to get out");
+            Assert.IsNull(line.Target);
+            DMOutGameUI.Instance.Show(DMOutGameScreen.Pause);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(DisplayStyle.None, prompts.Root.style.display.value, "nothing over a menu");
+            Assert.IsNull(prompts.WordsAt("action"));
+            DMOutGameUI.Instance.Show(DMOutGameScreen.None);
+            Doll.ServerInteract();
+            Doll.OwnerTeleport(InHall(0f, 0.05f, 0f), 0f);
+            yield return Until(() => prompts.WordsAt("action") == null && prompts.Line("action").style.display.value == DisplayStyle.None, 2f, "and it is gone again");
+        }
+
         static List<string> News(VisualElement hud) => hud.Q("news").Query<Label>().ToList().Where(DMMotion.IsShown).Select(line => line.text).ToList();
 
         /// <summary>What the dream asks for cannot be lost: it does not crack, and falling out of the map brings it back. Everything else breaks as ever.</summary>

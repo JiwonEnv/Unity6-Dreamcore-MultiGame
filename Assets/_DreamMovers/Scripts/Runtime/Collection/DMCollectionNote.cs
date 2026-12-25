@@ -12,6 +12,7 @@ namespace DreamMovers
         [SerializeField, Min(1f)] float seconds = 4f;
 
         readonly Queue<(DMCosmetic Cosmetic, DMCosmeticWay Way)> waiting = new Queue<(DMCosmetic, DMCosmeticWay)>();
+        VisualElement root;
         VisualElement note;
         VisualElement photo;
         Label way;
@@ -22,7 +23,7 @@ namespace DreamMovers
 
         void OnEnable()
         {
-            VisualElement root = DMScreenScale.Attach(GetComponent<UIDocument>());
+            root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             note = root.Q("gained");
             photo = root.Q("gained-photo");
@@ -41,6 +42,8 @@ namespace DreamMovers
 
         void Update()
         {
+            // Not under the pause menu's words.
+            root.style.display = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current != DMOutGameScreen.None ? DisplayStyle.None : DisplayStyle.Flex;
             if (Time.unscaledTime < until)
             {
                 return;

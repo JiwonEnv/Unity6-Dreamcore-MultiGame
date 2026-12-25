@@ -196,6 +196,10 @@ namespace DreamMovers.Editor
                 {
                     HudUIBuilder.AddToolTo(root.transform);
                 }
+                if (root.GetComponentInChildren<DMPrompts>(true) == null)
+                {
+                    HudUIBuilder.AddPromptsTo(root.transform);
+                }
                 if (root.GetComponentInChildren<DMResultView>(true) == null)
                 {
                     WorkshopUIBuilder.AddResultTo(root.transform);

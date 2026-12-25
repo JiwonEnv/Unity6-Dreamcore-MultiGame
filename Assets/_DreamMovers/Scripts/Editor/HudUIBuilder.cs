@@ -60,6 +60,33 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMToolHud>();
         }
 
+        /// <summary>What is said for a moment: keys to press, monsters' signals, messages; and the line around what is aimed at.</summary>
+        public static void AddPromptsTo(Transform parent)
+        {
+            var ui = new GameObject("PromptUI");
+            ui.transform.SetParent(parent, false);
+            var document = ui.AddComponent<UIDocument>();
+            document.panelSettings = OutGameUIBuilder.PanelSettings();
+            document.visualTreeAsset = Layout("UI_Prompt.uxml");
+            document.sortingOrder = -7f;
+            ui.AddComponent<DMPrompts>();
+            var serialized = new SerializedObject(ui.AddComponent<DMAimHighlight>());
+            serialized.FindProperty("outline").objectReferenceValue = Outline();
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static Material Outline()
+        {
+            const string path = ProjectFolders.Root + "/Art/MaterialLibrary/M_Outline.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("DreamMovers/Outline"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            return material;
+        }
+
         static VisualTreeAsset Layout(string file)
         {
             var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{Folder}/{file}");

@@ -1,0 +1,56 @@
+/* 게임 중에 잠깐 나오는 말: 누를 키, 몬스터 신호, 알림. 색은 UI_Palette.uss, 움직임은 UI_Motion.uss. */
+
+.prompt-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.prompt-aim { align-items: center; justify-content: center; }
+
+/* ---- 조준점: 잡을 수 있는 것을 보면 커지고 노래진다 ---- */
+.crosshair {
+    width: 12px; height: 12px;
+    border-radius: 6px; border-width: 2px;
+    border-color: var(--dm-on-accent);
+    background-color: var(--dm-text);
+    transition-property: scale, background-color, opacity;
+    transition-duration: var(--dm-time-state);
+}
+.crosshair--aim { scale: 1.6 1.6; background-color: var(--dm-accent); }
+.crosshair--held { opacity: 0.45; }
+
+/* ---- 자리: 줄이 쌓여도 겹치지 않는다 ---- */
+.prompt-stack { position: absolute; left: 0; right: 0; align-items: center; }
+.prompt-top { top: 34px; }
+.prompt-message { top: 23%; }
+.prompt-middle { top: 31%; }
+/* 가장 아래 줄이 누를 키다. 주머니 칸이 보이면 DMPrompts가 그 바로 위에 세운다. 이 값은 칸이 없을 때 쓴다. */
+.prompt-bottom { bottom: 285px; }
+.prompt-foot { bottom: 24px; }
+
+/* ---- 한 줄 ---- */
+.prompt-line { flex-direction: row; align-items: center; max-width: 94%; margin: 4px 0; padding: 4px 16px; border-radius: 10px; background-color: var(--dm-shade); }
+.prompt-text { font-size: var(--dm-size-body); color: var(--dm-text); margin: 0; padding: 0; white-space: normal; flex-shrink: 1; -unity-text-align: middle-center; }
+.prompt-line--large .prompt-text { font-size: var(--dm-size-lead); }
+.prompt-line--soft .prompt-text { font-size: var(--dm-size-small); }
+.prompt-line--title .prompt-text { font-size: var(--dm-size-title); -unity-font-definition: var(--dm-font-title); }
+.prompt-line--headline .prompt-text { font-size: var(--dm-size-heading); -unity-font-definition: var(--dm-font-title); }
+.prompt-line--warn .prompt-text { color: var(--dm-warn); }
+.prompt-line--good .prompt-text { color: var(--dm-good); }
+
+/* 키: 누르고 있는 동안 들어간다. */
+.prompt-line .dm-key { transition-property: scale, background-color; transition-duration: var(--dm-time-press); }
+.prompt-line .dm-key--down { scale: 0.86 0.86; background-color: var(--dm-accent); }
+
+/* 나타날 때 아래에서 살짝 올라온다. */
+.prompt-line.moves--from { translate: 0 14px; }
+
+/* ---- 몬스터 머리 위 ---- */
+.mark { position: absolute; left: -300px; top: -100px; width: 600px; height: 200px; align-items: center; justify-content: center; }
+.mark-sign { flex-shrink: 0; font-size: var(--dm-size-heading); color: var(--dm-text); background-color: var(--dm-shade); -unity-font-definition: var(--dm-font-title); border-radius: 12px; padding: 0 16px; margin: 0; transition-property: color; transition-duration: var(--dm-time-state); }
+.mark-health { flex-shrink: 0; font-size: var(--dm-size-lead); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 10px; padding: 2px 12px; margin: 0; }
+.mark--uneasy .mark-sign { color: var(--dm-accent); }
+.mark--alarm .mark-sign { color: var(--dm-on-accent); background-color: var(--dm-warn); }
+.mark--good .mark-health { color: var(--dm-good); }
+
+/* ---- 화면이 좁을 때 ---- */
+.dm-compact .prompt-top { top: 14px; }
+.dm-compact .prompt-bottom { bottom: 240px; }
+.dm-compact .prompt-middle { top: 46%; }
+.dm-compact .prompt-line { margin: 2px 0; padding: 2px 12px; }

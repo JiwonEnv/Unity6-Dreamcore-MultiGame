@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Prompt.uss" />
+    <!-- 게임 중에 잠깐 나오는 말. 자리마다 한 줄이 정해져 있고, 말할 것이 있을 때만 나타난다 (DMPrompts). -->
+    <ui:VisualElement name="marks" class="prompt-layer" />
+    <ui:VisualElement class="prompt-layer prompt-aim">
+        <ui:VisualElement name="crosshair" class="crosshair" />
+    </ui:VisualElement>
+    <ui:VisualElement class="dm-safe">
+        <ui:VisualElement class="prompt-stack prompt-top">
+            <dm:DMPromptLine name="room-title" class="prompt-line--title" />
+            <dm:DMPromptLine name="room-people" class="prompt-line--soft" />
+            <dm:DMPromptLine name="room-save" class="prompt-line--soft" />
+        </ui:VisualElement>
+        <ui:VisualElement class="prompt-stack prompt-message">
+            <dm:DMPromptLine name="message" />
+        </ui:VisualElement>
+        <ui:VisualElement class="prompt-stack prompt-middle">
+            <dm:DMPromptLine name="headline" class="prompt-line--headline" />
+            <dm:DMPromptLine name="headline-more" />
+        </ui:VisualElement>
+        <ui:VisualElement name="over-bar" class="prompt-stack prompt-bottom">
+            <dm:DMPromptLine name="danger" class="prompt-line--large" />
+            <dm:DMPromptLine name="nearby" />
+            <dm:DMPromptLine name="action" class="prompt-line--large" />
+        </ui:VisualElement>
+        <ui:VisualElement class="prompt-stack prompt-foot">
+            <dm:DMPromptLine name="tip" class="prompt-line--soft" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
