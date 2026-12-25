@@ -68,7 +68,7 @@ namespace DreamMovers
             stock.StockChanged += Rebuild;
             till.MoneyChanged += ShowMoney;
             selected.Clear();
-            root.style.display = DisplayStyle.Flex;
+            DMMotion.Show(root, true);
             speech.text = stock.Items.Count > 0 ? greeting : nothingLeft;
             Rebuild();
             ShowMoney();
@@ -81,7 +81,7 @@ namespace DreamMovers
                 return;
             }
             Unhook();
-            root.style.display = DisplayStyle.None;
+            DMMotion.Show(root, false);
             Closed?.Invoke();
         }
 

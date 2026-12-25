@@ -306,9 +306,10 @@ namespace DreamMovers.Tests
             Assert.LessOrEqual(News(hud).Count, 3);
             yield return new WaitForSeconds(5.2f);
             Assert.AreEqual(0, News(hud).Count, "old news goes away");
+            yield return Until(() => hud.Q("news").childCount == 0, 1f, "and does not pile up unseen");
         }
 
-        static List<string> News(VisualElement hud) => hud.Q("news").Query<Label>().ToList().Select(line => line.text).ToList();
+        static List<string> News(VisualElement hud) => hud.Q("news").Query<Label>().ToList().Where(DMMotion.IsShown).Select(line => line.text).ToList();
 
         /// <summary>What the dream asks for cannot be lost: it does not crack, and falling out of the map brings it back. Everything else breaks as ever.</summary>
         [UnityTest, Timeout(120000)]

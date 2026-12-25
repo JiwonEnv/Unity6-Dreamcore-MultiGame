@@ -49,7 +49,7 @@ namespace DreamMovers.Tests
 
             view.Close();
             Assert.IsFalse(view.IsOpen);
-            Assert.AreEqual(DisplayStyle.None, root.style.display.value);
+            Assert.IsFalse(DMMotion.IsShown(root));
         }
     }
 }

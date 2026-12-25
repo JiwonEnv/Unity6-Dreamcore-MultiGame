@@ -9,7 +9,7 @@ namespace DreamMovers
     /// Puts the size options (<see cref="DMSettings"/>) on every screen: how large the UI is drawn, how large its texts
     /// are, the margin at the edges and high contrast. A screen joins with one line, <see cref="Attach"/>; the rest is in
     /// the styles (Art/UI/Theme): sizes are --dm-size-… variables, what sits at the edge is inside a "dm-safe" element,
-    /// and "dm-compact" is on the panel while there is little room.
+    /// "dm-compact" is on the panel while there is little room, and "dm-still" while the player wants nothing to move.
     /// The panel is never smaller than 1920 x 1080 divided by the UI size, on any screen shape.
     /// </summary>
     public static class DMScreenScale
@@ -107,6 +107,7 @@ namespace DreamMovers
                 top.style.unityFontDefinition = FontDefinition.FromFont(DMFontSet.Current.body);
                 top.EnableInClassList("dm-compact", IsCompact);
                 top.EnableInClassList("dm-contrast", DMSettings.Current.highContrast);
+                top.EnableInClassList("dm-still", DMSettings.Current.reduceMotion);
                 int percent = Mathf.RoundToInt(Text * 100f);
                 for (int step = 110; step <= 200; step += 10)
                 {

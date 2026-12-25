@@ -64,14 +64,14 @@ namespace DreamMovers
         public override void Open()
         {
             open = true;
-            root.style.display = DisplayStyle.Flex;
+            DMMotion.Show(root, true);
             list.Refresh();
         }
 
         public override void Close()
         {
             open = false;
-            root.style.display = DisplayStyle.None;
+            DMMotion.Show(root, false);
             list.SaveChanges();
         }
 

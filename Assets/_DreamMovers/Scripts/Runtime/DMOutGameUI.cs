@@ -214,10 +214,21 @@ namespace DreamMovers
             current = screen;
             foreach (KeyValuePair<DMOutGameScreen, VisualElement> entry in screens)
             {
-                DMScreenKit.SetVisible(entry.Value, entry.Key == screen);
-                if (opened && entry.Key == screen)
+                if (entry.Key == screen)
                 {
-                    DMScreenKit.FadeIn(entry.Value);
+                    if (opened)
+                    {
+                        DMMotion.Enter(entry.Value);
+                    }
+                }
+                else if (screen == DMOutGameScreen.None)
+                {
+                    DMMotion.Show(entry.Value, false);
+                }
+                else
+                {
+                    // Another one comes in its place: two moving over each other are hard to read.
+                    DMMotion.Hide(entry.Value);
                 }
             }
             switch (screen)

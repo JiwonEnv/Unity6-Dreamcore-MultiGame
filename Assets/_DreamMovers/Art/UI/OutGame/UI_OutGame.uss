@@ -38,8 +38,8 @@
     margin: 0;
     padding: 4px 30px 4px 0;
     border-radius: 12px;
-    transition-property: padding-left;
-    transition-duration: 0.08s;
+    transition-property: background-color, border-color, color, padding-left;
+    transition-duration: var(--dm-time-state);
 }
 .menu-item:hover:enabled, .menu-item:focus:enabled { background-color: var(--dm-accent); border-color: var(--dm-accent); color: var(--dm-on-accent); padding-left: 24px; }
 .menu-item:active:enabled { background-color: var(--dm-accent-light); }
@@ -346,3 +346,6 @@
 /* 메뉴와 방에 있는 사람이 위아래로 놓이고, 넘치면 휠로 내린다. */
 .dm-compact .pause-scroll .unity-scroll-view__content-container { flex-direction: column; align-items: flex-start; padding-right: 5%; }
 .dm-compact .pause-people { width: 100%; margin-top: 12px; }
+
+/* 로딩이 끝나면 장면이 천천히 드러난다. */
+#loading-holder.moves--to { transition-duration: var(--dm-time-reveal); }

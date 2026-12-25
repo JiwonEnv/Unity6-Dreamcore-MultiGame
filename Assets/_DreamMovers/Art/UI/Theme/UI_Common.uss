@@ -30,11 +30,11 @@
     border-width: 3px;
     border-radius: 12px;
     padding: 4px 24px;
-    transition-property: scale;
-    transition-duration: 0.1s;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--dm-time-state);
 }
 .unity-button:hover:enabled, .unity-button:focus:enabled { background-color: var(--dm-row-on); border-color: var(--dm-accent); }
-.unity-button:active:enabled { scale: 0.96 0.96; }
+.unity-button:active:enabled { scale: 0.95 0.95; transition-duration: var(--dm-time-press); }
 
 /* 그 화면에서 가장 중요한 단추 하나에만. */
 .dm-primary { background-color: var(--dm-accent); border-color: var(--dm-accent); color: var(--dm-on-accent); }
@@ -102,6 +102,3 @@
 .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--dm-accent); }
 .unity-scroller--vertical .unity-base-slider__dragger-border { width: 0; height: 0; border-width: 0; }
 
-/* 화면이 열릴 때 0.12초 동안 나타난다. */
-.fades { opacity: 1; transition-property: opacity; transition-duration: 0.12s; }
-.fades.fades--from { opacity: 0; transition-duration: 0s; }

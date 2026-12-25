@@ -63,6 +63,8 @@ namespace DreamMovers
         /// <summary>What the keys do, beside the thing in the hand or aimed at.</summary>
         public bool showKeyHints = true;
         public bool highContrast;
+        /// <summary>Screens and numbers change at once instead of moving.</summary>
+        public bool reduceMotion;
 
         // Language and profile.
         public string language = "ko";

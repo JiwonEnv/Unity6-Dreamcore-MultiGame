@@ -95,9 +95,15 @@ namespace DreamMovers
                 tip = (tip + 1) % Tips.Length;
             }
             Visible = show && root != null;
-            DMScreenKit.SetVisible(root, Visible);
-            if (Visible)
+            if (!Visible)
             {
+                DMMotion.Show(root, false);
+            }
+            else
+            {
+                // At once: what goes on behind it is not to be seen.
+                DMMotion.Hide(root);
+                DMScreenKit.SetVisible(root, true);
                 title.text = text;
                 small.text = detail ?? string.Empty;
                 DMScreenKit.SetVisible(cancel, canCancel);

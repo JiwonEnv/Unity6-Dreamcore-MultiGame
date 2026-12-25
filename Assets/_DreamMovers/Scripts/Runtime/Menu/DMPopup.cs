@@ -61,8 +61,7 @@ namespace DreamMovers
             onOk = whenOk;
             onCancel = whenCancel;
             IsOpen = true;
-            DMScreenKit.SetVisible(root, true);
-            DMScreenKit.FadeIn(root);
+            DMMotion.Enter(root);
         }
 
         public void Close(bool agreed)
@@ -72,7 +71,7 @@ namespace DreamMovers
                 return;
             }
             IsOpen = false;
-            DMScreenKit.SetVisible(root, false);
+            DMMotion.Show(root, false);
             DMScreenKit.DropFocus(root);
             Action action = agreed ? onOk : onCancel;
             onOk = null;

@@ -158,7 +158,7 @@ namespace DreamMovers
         {
             DMEscapePoint point = DMEscapePoint.Instance;
             bool open = state.RoundState == DMRoundState.Playing && state.EscapeOpen && point != null && point.Settings != null;
-            Show(escapePanel, open);
+            DMMotion.Show(escapePanel, open);
             if (open && !wasEscapeOpen)
             {
                 DMHud.ShowMessage(point.Settings.openedText);
