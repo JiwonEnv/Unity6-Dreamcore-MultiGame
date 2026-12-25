@@ -32,5 +32,7 @@ namespace DreamMovers
         [Header("말하는 중 표시")]
         [Tooltip("이보다 크면 말하는 중으로 본다.")]
         [Range(0.001f, 0.2f)] public float speakingLevel = 0.01f;
+        [Tooltip("이 크기의 목소리에서 인형 고개가 가장 크게 움직인다. 작게 하면 조용히 말해도 크게 움직인다.")]
+        [Range(0.01f, 0.5f)] public float loudLevel = 0.12f;
     }
 }

@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>
+    /// What friends see of a doll: the head looks where its player looks and tips back as they speak, the body rocks from
+    /// foot to foot as it walks. Every machine works it out from what it has already (the synced view, the position, the
+    /// voice it plays), so it sends nothing. A stand-in until the real model brings its own walk.
+    /// </summary>
+    public class DMDollMotion
+    {
+        /// <summary>Slower than this it is being nudged, not walking (m/s).</summary>
+        const float Walking = 0.3f;
+        const float EasePerSecond = 14f;
+        /// <summary>A voice opens at once and dies away slower, or the head only trembles.</summary>
+        const float VoiceFallPerSecond = 6f;
+
+        readonly Transform doll;
+        readonly DMDollBody body;
+        readonly DMDollSettings settings;
+        readonly DMStride steps;
+        bool leftFoot;
+        float swing;
+        float look;
+        float voice;
+
+        /// <summary>Degrees the head is tipped, down is positive (tests).</summary>
+        public float HeadPitch { get; private set; }
+        /// <summary>Degrees the body leans to a side (tests).</summary>
+        public float Rock { get; private set; }
+
+        public DMDollMotion(Transform doll, DMDollBody body, DMDollSettings settings)
+        {
+            this.doll = doll;
+            this.body = body;
+            this.settings = settings;
+            steps = new DMStride(settings.rockStride);
+        }
+
+        /// <param name="viewPitch">Where its player looks, down is positive.</param>
+        /// <param name="loudness">How loud its player speaks, 0..1.</param>
+        public void Move(float viewPitch, float loudness, float deltaTime)
+        {
+            if (steps.Step(doll.position, deltaTime))
+            {
+                leftFoot = !leftFoot;
+            }
+            float ease = 1f - Mathf.Exp(-EasePerSecond * deltaTime);
+            swing = Mathf.Lerp(swing, steps.Speed > Walking ? Mathf.Clamp01(steps.Speed / settings.walkSpeed) : 0f, ease);
+            look = Mathf.Lerp(look, Mathf.Clamp(viewPitch, -settings.headUp, settings.headDown), ease);
+            voice = Mathf.Max(loudness, Mathf.Lerp(voice, loudness, 1f - Mathf.Exp(-VoiceFallPerSecond * deltaTime)));
+
+            float step = Mathf.Sin(steps.Phase * Mathf.PI) * swing;
+            HeadPitch = look - voice * settings.talkTip;
+            Rock = (leftFoot ? step : -step) * settings.rock;
+            body.Pose(HeadPitch, Rock, step * settings.hop);
+        }
+    }
+}

@@ -62,7 +62,7 @@ namespace DreamMovers
             DMDoll doll = target;
             if (CanCatch(doll))
             {
-                doll.Down();
+                doll.Down(new DMCaughtCause(Monster, doll));
                 Monster.OnCaught();
             }
         }

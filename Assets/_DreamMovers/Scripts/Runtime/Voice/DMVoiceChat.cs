@@ -155,6 +155,9 @@ namespace DreamMovers
             return mouths.TryGetValue(clientId, out DMVoiceMouth mouth) && mouth.IsSpeaking;
         }
 
+        /// <summary>How loud another player speaks right now, 0..1. The own voice is not measured: nobody sees their own head.</summary>
+        public float LoudnessOf(ulong clientId) => mouths.TryGetValue(clientId, out DMVoiceMouth mouth) ? mouth.Loudness : 0f;
+
         /// <summary>The name a player's own volume is saved under: their Steam account, or the nickname without Steam.</summary>
         public static string PersonOf(ulong clientId)
         {

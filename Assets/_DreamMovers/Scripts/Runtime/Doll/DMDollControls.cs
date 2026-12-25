@@ -45,7 +45,7 @@ namespace DreamMovers
             return new DMDollInput
             {
                 Move = DMControls.Move.ReadValue<Vector2>(),
-                Look = LookDelta(),
+                Look = DMLookInput.Read(settings.lookSensitivity),
                 Jump = DMControls.Jump.WasPressedThisFrame(),
                 Sprint = DMControls.Sprint.IsPressed(),
                 Crouch = DMControls.Crouch.IsPressed(),
@@ -70,18 +70,6 @@ namespace DreamMovers
                 }
             }
             return 0;
-        }
-
-        /// <summary>Mouse look scaled by the player's sensitivity, Y flipped if they asked.</summary>
-        Vector2 LookDelta()
-        {
-            DMSettings player = DMSettings.Current;
-            Vector2 look = DMControls.Look.ReadValue<Vector2>() * (settings.lookSensitivity * player.mouseSensitivity);
-            if (player.invertY)
-            {
-                look.y = -look.y;
-            }
-            return look;
         }
     }
 }

@@ -25,6 +25,8 @@ namespace DreamMovers
         readonly NetworkVariable<Vector3> noiseAt = new NetworkVariable<Vector3>();
         /// <summary>A loud sound it could not run to yet (it is winded).</summary>
         Vector3? calledTo;
+        /// <summary>The sound it is minding, for telling whoever it catches.</summary>
+        DMNoiseKind noiseKind;
         /// <summary>Null for one that cannot charge: it only turns its head.</summary>
         DMChargeAbility charge;
 
@@ -74,6 +76,7 @@ namespace DreamMovers
                 if (State == DMMonsterState.Idle || State == DMMonsterState.Return || State == DMMonsterState.Alert)
                 {
                     noiseAt.Value = noise.Position;
+                    noiseKind = noise.Kind;
                     StopMoving();
                     SetState(DMMonsterState.Alert);
                 }
@@ -81,11 +84,20 @@ namespace DreamMovers
             }
             // Sounds come from wherever things hit (next to a wall, under furniture): head for the nearest walkable spot,
             // or the move fails and the horse never comes.
+            noiseKind = noise.Kind;
             Disturb(noise.Position);
         }
 
         /// <summary>A blow tells it where someone is as well as any loud sound.</summary>
-        protected override void OnHurt(Vector3 from) => Disturb(from);
+        protected override void OnHurt(Vector3 from)
+        {
+            noiseKind = DMNoiseKind.Other;
+            Disturb(from);
+        }
+
+        /// <summary>On its way home it minds no sound any more: whoever is in the way was just too close.</summary>
+        protected internal override DMCaughtWhy WhyCaught(DMDoll doll) =>
+            State == DMMonsterState.Return ? DMCaughtWhy.TooClose : DMCaughtWords.Heard(noiseKind);
 
         /// <summary>Runs there, or turns the run it is on; winded, as soon as it has its breath back.</summary>
         void Disturb(Vector3 at)

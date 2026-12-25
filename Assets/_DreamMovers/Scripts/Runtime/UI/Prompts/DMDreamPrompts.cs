@@ -3,7 +3,12 @@ namespace DreamMovers
     /// <summary>What <see cref="DMPrompts"/> says in a dream: how the round stands when no other screen does, being caught, hiding.</summary>
     public class DMDreamPrompts
     {
+        /// <summary>Who and why stays this long; after that a caught player looks around with the middle of the screen free.</summary>
+        const float CaughtSeconds = 12f;
+
         readonly DMPrompts prompts;
+        DMCottonBall ownBall;
+        float caughtAt;
 
         public DMDreamPrompts(DMPrompts prompts) => this.prompts = prompts;
 
@@ -51,8 +56,22 @@ namespace DreamMovers
             {
                 return;
             }
-            prompts.Line("headline").Say("솜이 터져버렸다!", DMPromptTone.Warn);
-            prompts.Line("headline-more").Say("동료가 솜뭉치를 탈출 지점에 놓아주면 다시 일어납니다");
+            DMCottonBall ball = DMViewCamera.Instance.FollowedBall;
+            if (ownBall != ball)
+            {
+                ownBall = ball;
+                caughtAt = UnityEngine.Time.unscaledTime;
+            }
+            if (UnityEngine.Time.unscaledTime - caughtAt < CaughtSeconds)
+            {
+                prompts.Line("headline").Say("솜이 터져버렸다!", DMPromptTone.Warn);
+                if (ball.Cause.IsKnown)
+                {
+                    prompts.Line("headline-why").Say(DMCaughtWords.Line(ball.Cause));
+                    prompts.Line("headline-tip").Say(DMCaughtWords.Tip(ball.Cause.Why));
+                }
+            }
+            prompts.Line("headline-more").Say("친구가 솜뭉치를 오르골에 놓으면 다시 일어난다");
         }
 
         void SayHiding(DMDoll doll)

@@ -133,7 +133,9 @@ namespace DreamMovers
                 // The caught player reads it large in the middle of the screen.
                 if (!IsMe(id))
                 {
-                    news.Add($"{entry.Name}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다", true);
+                    news.Add(ball.Cause.IsKnown
+                        ? $"{entry.Name}의 솜이 터졌다!  {DMCaughtWords.Line(ball.Cause)}"
+                        : $"{entry.Name}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다", true);
                 }
             }
             up.Clear();

@@ -252,6 +252,94 @@ namespace DreamMovers.Tests
             Doll.Down();
             yield return Until(() => music.Tension <= 0f, 1.2f, "caught");
         }
+
+        /// <summary>Someone who is caught reads who it was and what gave them away, and looks around while they wait.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheCaughtPlayerLearnsWhy()
+        {
+            yield return StartDream();
+            DMGameMode.Instance.IgnoreAllDown = true;
+            foreach (DMCaughtWhy why in System.Enum.GetValues(typeof(DMCaughtWhy)))
+            {
+                if (why != DMCaughtWhy.Unknown)
+                {
+                    Assert.IsNotEmpty(DMCaughtWords.What(why), why.ToString());
+                    Assert.IsNotEmpty(DMCaughtWords.Tip(why), why.ToString());
+                }
+            }
+
+            // It runs toward the butler, beside the music box: caught on top of it, it would be up again at once.
+            Butler.ServerPlace(Plan(-300f, 300f), Yaw(0f));
+            Doll.OwnerTeleport(Plan(300f, 300f) + Vector3.up * 0.05f, Yaw(180f));
+            Doll.ScriptedInput = new DMDollInput { Move = Vector2.up, Sprint = true };
+            yield return new WaitForSeconds(0.25f);
+            Butler.ThinkPaused = false;
+            yield return Until(() => DMCottonBall.Balls.Count > 0, 12f, "caught");
+            DMCottonBall ball = DMCottonBall.Balls[0];
+            Assert.AreEqual(DMCaughtWhy.SeenRunning, ball.Cause.Why);
+            Assert.AreEqual(Butler.DisplayName, ball.Cause.Monster.ToString());
+            Butler.ThinkPaused = true;
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(DMCaughtWords.Line(ball.Cause), DMPrompts.Instance.WordsAt("headline-why"));
+            Assert.AreEqual(DMCaughtWords.Tip(ball.Cause.Why), DMPrompts.Instance.WordsAt("headline-tip"));
+
+            // The view starts the way the doll was facing; the mouse turns it, and it stops short of upside down.
+            DMViewCamera view = DMViewCamera.Instance;
+            Assert.AreEqual(0f, Mathf.DeltaAngle(ball.FacingYaw, view.transform.eulerAngles.y), 1f);
+            view.ScriptedLook = new Vector2(5f, 0f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(ball.FacingYaw, view.transform.eulerAngles.y)), 4f);
+            view.ScriptedLook = new Vector2(0f, -30f);
+            yield return new WaitForSeconds(0.3f);
+            view.ScriptedLook = null;
+            Assert.AreEqual(80f, view.transform.eulerAngles.x, 1f);
+
+            // Back up, and then the horse, for a sound.
+            Assert.IsTrue(ball.ServerReviveAt(Plan(300f, 300f) + Vector3.up * 0.05f));
+            yield return Until(() => Doll != null && DMCottonBall.Balls.Count == 0, 3f, "up again");
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsNull(DMPrompts.Instance.WordsAt("headline-why"));
+            Butler.ServerPlace(Plan(-300f, -300f), Yaw(180f));
+            Horse.ServerPlace(Plan(-200f, 300f), Yaw(0f));
+            Horse.ThinkPaused = false;
+            DMNoise.Report(Doll.transform.position, 20f, null, DMNoiseKind.Break);
+            yield return Until(() => DMCottonBall.Balls.Count > 0, 6f, "caught by the horse");
+            Assert.AreEqual(DMCaughtWhy.HeardBreak, DMCottonBall.Balls[0].Cause.Why);
+        }
+
+        /// <summary>What friends see: the head follows the view and the voice, and the body rocks only while walking.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheDollMovesForItsFriends()
+        {
+            yield return StartDream();
+            DMDollMotion motion = Doll.Motion;
+            Doll.OwnerTeleport(Plan(300f, 0f) + Vector3.up * 0.05f, Yaw(180f));
+            Doll.OwnerSetPitch(20f);
+            yield return new WaitForSeconds(0.6f);
+            Assert.AreEqual(20f, motion.HeadPitch, 1f, "looks where its player looks");
+            Assert.AreEqual(0f, motion.Rock, 0.3f, "standing still");
+            Doll.OwnerSetPitch(-80f);
+            yield return new WaitForSeconds(0.6f);
+            Assert.AreEqual(-Doll.Settings.headUp, motion.HeadPitch, 1f, "but not further than a neck goes");
+            Doll.OwnerSetPitch(0f);
+            yield return new WaitForSeconds(0.6f);
+
+            Doll.ScriptedInput = new DMDollInput { Move = Vector2.up };
+            float left = 0f;
+            float right = 0f;
+            for (float until = Time.time + 1f; Time.time < until;)
+            {
+                left = Mathf.Max(left, motion.Rock);
+                right = Mathf.Min(right, motion.Rock);
+                yield return null;
+            }
+            Doll.ScriptedInput = new DMDollInput();
+            Assert.Greater(left, 3f);
+            Assert.Less(right, -3f);
+
+            motion.Move(0f, 1f, 0.02f);
+            Assert.Less(motion.HeadPitch, -Doll.Settings.talkTip * 0.8f, "a loud word tips the head at once");
+        }
     }
 }
 #endif

@@ -118,11 +118,21 @@ namespace DreamMovers
                 () => $"{DMDoll.All.Count} dolls, {(State != null ? State.Players.Count : 0)} players");
             int me = (int)Net.LocalClientId;
             DMMyLook.Wear(new DMLook(me % DMWardrobeData.Current.costumes.Count, (me + 1) % DMWardrobeData.Current.colors.Count, me % DMWardrobeData.Current.hats.Count));
+            if (!host)
+            {
+                // Something for the host to look at: up and down with the view, a few steps to and fro.
+                DMDoll.Local.ScriptedInput = new DMDollInput();
+                StartCoroutine(Fidget());
+            }
             if (host)
             {
                 yield return Expect(() => DMWaitingRoom.Instance.CanStart, 20f, "host_can_start");
                 yield return new WaitForSeconds(2f);
                 yield return Shoot("01_waiting_room");
+                if (DMArgs.TryGet("dmnetshots=", out string folder))
+                {
+                    yield return DMFrameRecorder.Record(System.IO.Path.Combine(folder, "friends_move"), 2f);
+                }
                 yield return LineUp();
                 Check(DMRoomFlow.EnterWorkshop(), "host_opens_workshop");
             }
@@ -160,6 +170,18 @@ namespace DreamMovers
             DMGameMode.Instance.IgnoreAllDown = true;
             yield return Shoot("03_dream");
             Check(Target == Promised(crew), "the_list_the_board_showed", $"{Target} antiques for {crew}: {Tasks()}");
+        }
+
+        /// <summary>In the waiting room only.</summary>
+        static IEnumerator Fidget()
+        {
+            while (DMRoomFlow.InWaitingRoom && DMDoll.Local != null)
+            {
+                float t = Time.time + Net.LocalClientId;
+                DMDoll.Local.OwnerSetPitch(Mathf.Sin(t * 2f) * 45f);
+                DMDoll.Local.ScriptedInput = new DMDollInput { Move = new Vector2(Mathf.Sign(Mathf.Sin(t * 3f)), 0f) };
+                yield return null;
+            }
         }
 
         /// <summary>The wardrobe's page with everyone side by side, small and large.</summary>
@@ -265,7 +287,7 @@ namespace DreamMovers
             ulong[] friends = Net.ConnectedClientsIds.Where(id => id != NetworkManager.ServerClientId).ToArray();
             ulong victim = friends[friends.Length - 1];
             int target = Target;
-            DMDoll.ForClient(victim).Down();
+            DMDoll.ForClient(victim).Down(new DMCaughtCause(DMMonster.All[0], DMDoll.ForClient(victim)));
             yield return Expect(() => DMCottonBall.ForClient(victim) != null && DMDoll.All.Count == crew - 1, 5f, "caught_friend_is_a_cotton_ball");
             yield return new WaitForSeconds(1f);
             yield return Snap("07_friend_caught");

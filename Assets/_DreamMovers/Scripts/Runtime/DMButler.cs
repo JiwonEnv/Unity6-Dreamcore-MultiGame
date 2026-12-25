@@ -37,6 +37,8 @@ namespace DreamMovers
         internal float LastRepathTime { get; set; }
         /// <summary>When the butler started standing still in a chase without being able to catch (0 = moving or catching).</summary>
         float chaseStallSince;
+        /// <summary>What gave away the doll it is after.</summary>
+        DMCaughtWhy spottedFor;
         /// <summary>Null for one without a bell.</summary>
         DMBellAbility bell;
         DMButlerBody body;
@@ -205,6 +207,9 @@ namespace DreamMovers
 
         bool Reaches(DMDoll doll) => Catch != null && Catch.CanCatch(doll);
 
+        protected internal override DMCaughtWhy WhyCaught(DMDoll doll) =>
+            State == DMMonsterState.Chase && doll == target ? spottedFor : DMCaughtWhy.TooClose;
+
         protected internal override void OnCaught() => ResumePatrol();
 
         /// <summary>
@@ -229,9 +234,11 @@ namespace DreamMovers
         /// <summary>Standing still tells no direction: then on past the spot, the way it is looking.</summary>
         internal Vector3 DirectionOf(Vector3 heading) => heading.magnitude < 0.3f ? LookDirection : heading;
 
-        internal void BeginChase(DMDoll doll)
+        /// <param name="why">What gave it away, when that is not how it looked just now.</param>
+        internal void BeginChase(DMDoll doll, DMCaughtWhy why = DMCaughtWhy.Unknown)
         {
             target = doll;
+            spottedFor = why != DMCaughtWhy.Unknown ? why : doll.TryGetComponent(out DMDollExposure exposure) ? exposure.WhySeen : DMCaughtWhy.Seen;
             Perception.Found(doll);
             wardrobe.Stop();
             doubt.Forget();

@@ -36,6 +36,9 @@ namespace DreamMovers
         /// <summary>Heard just now (for the speaking mark).</summary>
         public bool IsSpeaking => ready && buffer.Level * gain > settings.speakingLevel;
 
+        /// <summary>0..1, how loud the player speaks right now (as this listener set their volume; 0 when muted).</summary>
+        public float Loudness => IsSpeaking ? Mathf.Clamp01(buffer.Level * Mathf.Min(gain, 1f) / settings.loudLevel) : 0f;
+
         public static DMVoiceMouth Create(ulong clientId, DMVoiceSettings settings, int sampleRate, Transform parent)
         {
             var mouth = new GameObject($"Voice {clientId}", typeof(AudioSource), typeof(AudioLowPassFilter)).AddComponent<DMVoiceMouth>();

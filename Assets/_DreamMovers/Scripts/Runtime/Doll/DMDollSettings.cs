@@ -24,6 +24,20 @@ namespace DreamMovers
         [Tooltip("마우스 1픽셀에 도는 각도. 설정 화면의 감도가 여기에 곱해진다.")]
         [Min(0f)] public float lookSensitivity = 0.1f;
 
+        [Header("친구에게 보이는 몸짓 (모습만, 몬스터의 눈과 귀에는 영향 없음)")]
+        [Tooltip("위를 볼 때 고개가 젖혀지는 가장 큰 각도.")]
+        [Range(0f, 85f)] public float headUp = 40f;
+        [Tooltip("아래를 볼 때 고개가 숙여지는 가장 큰 각도.")]
+        [Range(0f, 85f)] public float headDown = 35f;
+        [Tooltip("가장 크게 말할 때 고개가 뒤로 젖혀지는 각도. 목소리 크기를 따라 움직인다.")]
+        [Range(0f, 60f)] public float talkTip = 28f;
+        [Tooltip("걸을 때 좌우로 뒤뚱거리는 각도.")]
+        [Range(0f, 30f)] public float rock = 7f;
+        [Tooltip("걸음마다 몸이 들썩이는 높이(m).")]
+        [Range(0f, 0.2f)] public float hop = 0.04f;
+        [Tooltip("뒤뚱거리는 한 걸음의 길이(m). 발소리 간격과는 따로다.")]
+        [Min(0.1f)] public float rockStride = 0.55f;
+
         [Header("몬스터가 듣는 거리 (m)")]
         [Min(0f)] public float sprintNoiseRadius = 8f;
         [Tooltip("작은 소리. 종 달린 말이 고개를 돌리고, 계속 들리면 달려온다.")]
