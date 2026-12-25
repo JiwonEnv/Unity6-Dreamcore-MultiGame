@@ -20,7 +20,7 @@ namespace DreamMovers
         VisualElement panel;
         Label title;
         Label body;
-        Label money;
+        DMCountUp money;
 
         /// <summary>The player pressed the close button.</summary>
         public event Action CloseAsked;
@@ -37,7 +37,7 @@ namespace DreamMovers
             panel = root.Q("station-panel");
             title = root.Q<Label>("station-title");
             body = root.Q<Label>("station-body");
-            money = root.Q<Label>("station-money");
+            money = new DMCountUp(root.Q<Label>("station-money"), amount => DMWorkshop.Instance != null ? DMWorkshop.Instance.Rules.Money(amount) : string.Empty);
             root.Q<Button>("station-close").clicked += () => CloseAsked?.Invoke();
             root.style.display = DisplayStyle.None;
         }
@@ -50,8 +50,9 @@ namespace DreamMovers
                 DMLoadouts.Instance.Changed -= Refresh;
                 DMLoadouts.Instance.Changed += Refresh;
             }
-            root.style.display = DisplayStyle.Flex;
+            DMMotion.Show(root, true);
             Refresh();
+            money.Jump(money.Target);
         }
 
         void OnDestroy() => StopFollowing();
@@ -68,7 +69,7 @@ namespace DreamMovers
         {
             StopFollowing();
             Page = null;
-            root.style.display = DisplayStyle.None;
+            DMMotion.Show(root, false);
         }
 
         public void Refresh()
@@ -79,8 +80,7 @@ namespace DreamMovers
             }
             title.text = Page.Title;
             body.text = Page.Body;
-            DMWorkshop workshop = DMWorkshop.Instance;
-            money.text = workshop != null ? workshop.Rules.Money(workshop.Money) : string.Empty;
+            money.Set(DMWorkshop.Instance != null ? DMWorkshop.Instance.Money : 0);
             cards.Clear();
             Page.GetCards(cards);
             list.Clear();

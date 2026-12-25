@@ -10,6 +10,7 @@ namespace DreamMovers
 
         // Screens
         Click = 1,
+        Hover = 2,
 
         // Dolls
         StepWalk = 10,

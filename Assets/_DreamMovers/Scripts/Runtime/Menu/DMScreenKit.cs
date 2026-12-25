@@ -56,19 +56,6 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Fades a screen in instead of popping it up. How long: ".fades" in UI_Common.uss.</summary>
-        public static void FadeIn(VisualElement element)
-        {
-            if (element == null)
-            {
-                return;
-            }
-            const int shownFirstMs = 16;
-            element.AddToClassList("fades");
-            element.AddToClassList("fades--from");
-            element.schedule.Execute(() => element.RemoveFromClassList("fades--from")).StartingIn(shownFirstMs);
-        }
-
         /// <summary>
         /// A clicked button keeps keyboard focus, and Enter or the arrow keys would then press it again even after its
         /// screen is gone (opening the Steam invite again, say). Every screen change starts without focus.

@@ -98,3 +98,8 @@
 .dm-compact .result-value { font-size: var(--dm-size-body); }
 .dm-compact .result-row--total > .result-value { font-size: var(--dm-size-title); }
 .dm-compact .result-footer { font-size: var(--dm-size-small); margin-top: 8px; }
+
+/* 정산: 큰 글자가 내려앉고, 줄이 하나씩 들어오고, 사진이 마지막에 붙는다. */
+.result-title.moves--from { scale: 1.35 1.35; }
+.result-row.moves--from { translate: -40px 0; }
+.result-photo.moves--from { scale: 1.2 1.2; translate: 0 -30px; }

@@ -58,6 +58,7 @@ namespace DreamMovers
         VisualElement safeFrame;
         Toggle showKeyHints;
         Toggle highContrast;
+        Toggle reduceMotion;
         /// <summary>What the size lists offer, in their order.</summary>
         readonly List<float> sizes = new List<float>();
         DropdownField language;
@@ -125,6 +126,7 @@ namespace DreamMovers
             safeFrame = root.Q("safe-frame");
             showKeyHints = Bind<Toggle, bool>("show-key-hints", v => { Settings.showKeyHints = v; Changed(); });
             highContrast = Bind<Toggle, bool>("high-contrast", v => { Settings.highContrast = v; Changed(); });
+            reduceMotion = Bind<Toggle, bool>("reduce-motion", v => { Settings.reduceMotion = v; Changed(); });
 
             language = Bind<DropdownField, string>("language", _ => { Settings.language = DMSettings.Languages[Mathf.Max(0, language.index)]; Changed(); });
 
@@ -237,6 +239,7 @@ namespace DreamMovers
             screenMargin?.SetValueWithoutNotify(Mathf.RoundToInt(settings.screenMargin * 100f));
             showKeyHints?.SetValueWithoutNotify(settings.showKeyHints);
             highContrast?.SetValueWithoutNotify(settings.highContrast);
+            reduceMotion?.SetValueWithoutNotify(settings.reduceMotion);
 
             int languageIndex = Array.IndexOf(DMSettings.Languages, settings.language);
             SetChoices(language, LanguageLabels.ToList(), languageIndex < 0 ? 0 : languageIndex);

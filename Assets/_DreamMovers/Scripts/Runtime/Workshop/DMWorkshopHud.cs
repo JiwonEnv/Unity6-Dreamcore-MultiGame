@@ -8,7 +8,7 @@ namespace DreamMovers
     public class DMWorkshopHud : MonoBehaviour
     {
         VisualElement root;
-        Label money;
+        DMCountUp money;
         Label reputation;
         Label merchant;
         Label payment;
@@ -20,7 +20,7 @@ namespace DreamMovers
         {
             root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
-            money = root.Q<Label>("workshop-money");
+            money = new DMCountUp(root.Q<Label>("workshop-money"), amount => DMWorkshop.Instance != null ? DMWorkshop.Instance.Rules.Money(amount) : string.Empty);
             reputation = root.Q<Label>("workshop-reputation");
             merchant = root.Q<Label>("workshop-merchant");
             payment = root.Q<Label>("workshop-payment");
@@ -52,7 +52,7 @@ namespace DreamMovers
             filled = true;
             shown = workshop.Status;
             merchantTime = workshop.MerchantTime;
-            money.text = workshop.Rules.Money(shown.Money);
+            money.Set(shown.Money);
             reputation.text = $"평판 {shown.Reputation} · {shown.RoundsPlayed}판";
             merchant.text = shown.MerchantHere ? $"골동품상이 창밖에 와 있다 {merchantTime}".TrimEnd()
                 : shown.MerchantOnHisWay ? $"골동품상 도착까지 {merchantTime}" : $"골동품상 {shown.RoundsToMerchant}판 뒤";

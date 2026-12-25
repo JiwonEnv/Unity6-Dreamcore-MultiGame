@@ -8,8 +8,9 @@ namespace DreamMovers
     public class DMHudNews
     {
         const float Seconds = 5f;
-        const float FadeSeconds = 0.6f;
         const int Most = 3;
+        /// <summary>Longer than any way out (--dm-time-leave).</summary>
+        const long AwayMs = 400;
 
         readonly VisualElement list;
         /// <summary>Oldest first, with the time each came.</summary>
@@ -27,6 +28,7 @@ namespace DreamMovers
             line.AddToClassList("news-line");
             line.EnableInClassList("news-line--bad", bad);
             list.Add(line);
+            DMMotion.Enter(line);
             lines.Add(new KeyValuePair<Label, float>(line, Time.time));
         }
 
@@ -36,16 +38,15 @@ namespace DreamMovers
             {
                 RemoveOldest();
             }
-            foreach (KeyValuePair<Label, float> line in lines)
-            {
-                line.Key.style.opacity = Mathf.Clamp01((Seconds - (Time.time - line.Value)) / FadeSeconds);
-            }
         }
 
+        /// <summary>It slides away and the ones under it move up into its place.</summary>
         void RemoveOldest()
         {
-            lines[0].Key.RemoveFromHierarchy();
+            Label line = lines[0].Key;
             lines.RemoveAt(0);
+            DMMotion.Show(line, false);
+            line.schedule.Execute(line.RemoveFromHierarchy).StartingIn(AwayMs);
         }
     }
 }

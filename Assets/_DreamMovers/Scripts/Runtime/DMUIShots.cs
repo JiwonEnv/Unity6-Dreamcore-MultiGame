@@ -57,8 +57,6 @@ namespace DreamMovers
             yield return Shot(ui, DMOutGameScreen.Credits, "06_credits");
             ui.Show(DMOutGameScreen.Menu);
             ui.ShowPopup("종료", "게임을 끌까요?", "끄기", null, "취소", null);
-            // Once it has faded in.
-            yield return new WaitForSecondsRealtime(0.2f);
             yield return Capture("07_popup");
             ui.ClosePopup(false);
             var pad = new DMPadCheck { Picture = Capture("07b_settings_chosen") };
@@ -111,6 +109,7 @@ namespace DreamMovers
             DMOutGameUI.Instance.Show(DMOutGameScreen.None);
             DMDoll.Local.Down();
             yield return new WaitUntil(() => DMResultView.IsShowing);
+            yield return new WaitForSecondsRealtime(1.5f);
             yield return Capture("12_result");
             // An open drop-down list with Korean choices (it opens above the screen's own root): checks it gets the Korean font too.
             DMOutGameUI.Instance.SettingsView.Open();
@@ -283,7 +282,8 @@ namespace DreamMovers
 
         IEnumerator Capture(string name)
         {
-            // Two frames: one to lay out, one to draw.
+            // What comes in has to be there (UI_Motion.uss), and two frames: one to lay out, one to draw.
+            yield return new WaitForSecondsRealtime(0.4f);
             yield return null;
             yield return new WaitForEndOfFrame();
             yield return null;

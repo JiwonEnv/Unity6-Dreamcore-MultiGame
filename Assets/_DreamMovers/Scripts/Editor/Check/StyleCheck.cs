@@ -10,7 +10,7 @@ namespace DreamMovers.Editor
 {
     /// <summary>
     /// The screens' styles: text sizes must be the --dm-size-… variables, or the text size option would not reach them, and
-    /// none may be too small to read.
+    /// none may be too small to read. Times must be the --dm-time-… variables, or "reduce motion" would not reach them.
     /// </summary>
     static class StyleCheck
     {
@@ -19,6 +19,8 @@ namespace DreamMovers.Editor
         static readonly Regex FixedText = new Regex(@"font-size:\s*[\d.]+", RegexOptions.Compiled);
         /// <summary>A color outside a variable ("--name: rgb(…)"); fully clear is no color.</summary>
         static readonly Regex FixedColor = new Regex(@"^(?!\s*--).*rgba?\((?!0, 0, 0, 0\))|^(?!\s*--).*:\s*#[0-9a-fA-F]{3}", RegexOptions.Compiled);
+        /// <summary>A time outside a variable; "0s" (at once) needs none.</summary>
+        static readonly Regex FixedTime = new Regex(@"transition(-duration|-delay)?:[^;]*(?<![\w.])(?!0m?s)[\d.]+m?s\b", RegexOptions.Compiled);
         static readonly Regex Used = new Regex(@"var\((--dm-size-[\w-]+)\)", RegexOptions.Compiled);
         static readonly Regex TextVariable = new Regex(@"font-size:\s*var\((--dm-size-[\w-]+)\)", RegexOptions.Compiled);
 
@@ -58,6 +60,10 @@ namespace DreamMovers.Editor
                     if (FixedColor.IsMatch(lines[i]) && !lines[i].Contains("{ --"))
                     {
                         report.Fail($"{at}: 색을 숫자로 적었어요. UI_Palette.uss의 이름을 써야 한 곳에서 바꾸고 고대비도 따라가요", asset);
+                    }
+                    if (FixedTime.IsMatch(lines[i]))
+                    {
+                        report.Fail($"{at}: 움직이는 시간을 숫자로 적었어요. UI_Motion.uss의 var(--dm-time-…)를 써야 한 곳에서 바꾸고 움직임 줄이기도 따라가요", asset);
                     }
                     foreach (Match match in Used.Matches(lines[i]))
                     {

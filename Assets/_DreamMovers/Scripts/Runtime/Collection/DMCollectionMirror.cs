@@ -69,7 +69,7 @@ namespace DreamMovers
         public override void Open()
         {
             open = true;
-            root.style.display = DisplayStyle.Flex;
+            DMMotion.Show(root, true);
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
             {
                 mirror = new DMDollMirror(560, 840);
@@ -81,7 +81,7 @@ namespace DreamMovers
         public override void Close()
         {
             open = false;
-            root.style.display = DisplayStyle.None;
+            DMMotion.Show(root, false);
             Page.Hide();
             doll.style.backgroundImage = StyleKeyword.None;
             mirror?.Dispose();

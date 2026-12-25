@@ -17,7 +17,7 @@
     align-items: center;
     justify-content: center;
     transition-property: width, height;
-    transition-duration: 0.08s;
+    transition-duration: var(--dm-time-state);
 }
 .slot--empty { background-color: var(--dm-shade); border-color: var(--dm-empty); }
 .slot--chosen { width: var(--dm-size-slot-chosen); height: var(--dm-size-slot-chosen); border-width: 5px; border-color: var(--dm-accent); }
@@ -59,7 +59,7 @@
     background-color: var(--dm-panel);
     border-radius: 7px;
     transition-property: scale;
-    transition-duration: 0.12s;
+    transition-duration: var(--dm-time-state);
 }
 .slot--chosen > .slot-count {
     right: 6px;

@@ -23,7 +23,9 @@
     max-width: 96%;
 }
 
-.task { margin-bottom: 12px; }
+.task { margin-bottom: 12px; border-radius: 6px; transition-property: background-color; transition-duration: var(--dm-time-reveal); }
+/* 방금 끝낸 줄이 잠깐 빛난다. */
+.task--fresh { background-color: var(--dm-good); transition-duration: 0s; }
 
 .task-text {
     flex-shrink: 1;
@@ -47,6 +49,9 @@
 .bar-fill {
     height: 100%;
     background-color: var(--dm-accent);
+    transition-property: width;
+    transition-duration: var(--dm-time-fill);
+    transition-timing-function: var(--dm-ease-enter);
 }
 
 .task--done .bar-fill {
@@ -217,6 +222,10 @@
     padding: 3px 16px;
     margin-bottom: 4px;
 }
+/* 왼쪽에서 들어와 쌓이고, 갈 때는 왼쪽으로 빠진다. */
+.news-line.moves--from { translate: -60px 0; }
+.news-line.moves--to { translate: -30px 0; }
+.escape.moves--from { translate: 0 -20px; scale: 1.08 1.08; }
 
 .news-line--bad {
     color: var(--dm-on-accent);

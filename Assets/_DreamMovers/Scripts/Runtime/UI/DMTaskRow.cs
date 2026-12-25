@@ -11,6 +11,8 @@ namespace DreamMovers
         readonly VisualElement fill = new VisualElement();
         DMObjectiveProgress shown;
         bool any;
+        /// <summary>How long the line of a task just done stays lit.</summary>
+        const long FreshMs = 500;
 
         public DMTaskRow()
         {
@@ -38,6 +40,15 @@ namespace DreamMovers
             if (any && shown.Equals(progress))
             {
                 return;
+            }
+            if (any && shown.Current != progress.Current)
+            {
+                DMMotion.Pop(count);
+            }
+            if (any && !shown.IsComplete && progress.IsComplete)
+            {
+                AddToClassList("task--fresh");
+                schedule.Execute(() => RemoveFromClassList("task--fresh")).StartingIn(FreshMs);
             }
             any = true;
             shown = progress;

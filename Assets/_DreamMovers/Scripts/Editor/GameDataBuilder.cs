@@ -358,7 +358,7 @@ namespace DreamMovers.Editor
                 }
             }
             sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicDream;
-            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Banked || cue >= DMSoundCue.EscapeOpens && cue <= DMSoundCue.Repair;
+            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Hover || cue == DMSoundCue.Banked || cue >= DMSoundCue.EscapeOpens && cue <= DMSoundCue.Repair;
             if (sound.flat)
             {
                 sound.pitch = Vector2.one;

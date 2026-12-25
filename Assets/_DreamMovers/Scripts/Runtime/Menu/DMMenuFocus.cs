@@ -78,6 +78,7 @@ namespace DreamMovers
             if (next != null)
             {
                 next.Focus();
+                DMSounds.Play(DMSoundCue.Hover);
                 next.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(next);
             }
         }

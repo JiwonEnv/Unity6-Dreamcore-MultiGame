@@ -3,4 +3,5 @@
 @import url("../Theme/UI_Fonts.uss");
 @import url("../Theme/UI_Sizes.uss");
 @import url("../Theme/UI_SizeSteps.uss");
+@import url("../Theme/UI_Motion.uss");
 @import url("../Theme/UI_Common.uss");

@@ -18,7 +18,7 @@ namespace DreamMovers
         Label title;
         float until;
 
-        public bool IsShowing => note != null && note.style.display == DisplayStyle.Flex;
+        public bool IsShowing => note != null && DMMotion.IsShown(note);
 
         void OnEnable()
         {
@@ -47,12 +47,12 @@ namespace DreamMovers
             }
             if (waiting.Count == 0 || MustWait)
             {
-                note.style.display = DisplayStyle.None;
+                DMMotion.Show(note, false);
                 return;
             }
             (DMCosmetic cosmetic, DMCosmeticWay how) = waiting.Dequeue();
             until = Time.unscaledTime + seconds;
-            note.style.display = DisplayStyle.Flex;
+            DMMotion.Enter(note);
             title.text = cosmetic.displayName;
             way.text = how == DMCosmeticWay.Dream ? "꾸러미에서 나온 새 장식품" : how == DMCosmeticWay.Trader ? "골동품상에게 산 새 장식품" : "도전에 성공해 얻은 새 장식품";
             RenderTexture picture = DMCosmeticPhotos.Of(cosmetic);
