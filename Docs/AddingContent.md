@@ -156,6 +156,7 @@
 - 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
 - 시야가 내려앉는 깊이: 카메라의 `DMViewCamera`. "화면 움직임 줄이기"를 켜면 언제나 0이에요.
 
+- 점프 여유(`Data/Doll/DMDoll_Default`의 `jumpEarlySeconds`, `jumpLateSeconds`): 착지 직전에 누르거나 발판 끝을 막 벗어나 눌러도 점프가 돼요. 0이면 꺼져요. 확인: `DMDollMoverTests`.
 - 부딪힘: 소리의 크기와 무거운 소리가 나는 무게는 `Data/Parts/DMNoise_Antique`, 금이 갈 때 떨어지는 조각은 `Data/Parts/DMShard_Antique`의 "금이 갈 때". 플레이어가 듣는 소리만 바뀌고, 몬스터가 듣는 거리(`radius`)는 규칙이라 따로 있어요.
 
 - 납품 · 잡힘 · 되살아남에 날리는 조각: `Data/Rules/DMMomentLooks_Default`. 새 순간은 `DMMoment`에 한 줄, 에셋에 한 칸, 그 일이 일어나는 곳에서 `DMRoundEffects.Moment` 한 줄이에요.

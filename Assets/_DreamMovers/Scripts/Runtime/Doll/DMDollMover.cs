@@ -13,6 +13,9 @@ namespace DreamMovers
         Vector3 velocity;
         /// <summary>When it last stood on something (brief step-down gaps are not a fall).</summary>
         float lastOnGroundTime;
+        float jumpAskedAt = float.NegativeInfinity;
+        /// <summary>Off the ground by its own jump: no second one from the air.</summary>
+        bool jumped;
 
         public DMDollMover(CharacterController controller, DMDollSettings settings)
         {
@@ -34,7 +37,11 @@ namespace DreamMovers
             controller.center = new Vector3(0f, height * 0.5f, 0f);
         }
 
-        public void Stop() => velocity = Vector3.zero;
+        public void Stop()
+        {
+            velocity = Vector3.zero;
+            jumpAskedAt = float.NegativeInfinity;
+        }
 
         /// <summary>One frame of moving. True while it stands on something.</summary>
         public bool Move(DMDollInput input, bool crouched)
@@ -42,16 +49,17 @@ namespace DreamMovers
             float speed = crouched ? settings.crouchSpeed : input.Sprint ? settings.sprintSpeed : settings.walkSpeed;
             Vector3 wish = controller.transform.TransformDirection(new Vector3(input.Move.x, 0f, input.Move.y));
             wish = Vector3.ClampMagnitude(wish, 1f) * speed;
+            if (input.Jump)
+            {
+                jumpAskedAt = Time.time;
+            }
             bool onGround = controller.isGrounded;
+            jumped &= !onGround;
             if (onGround)
             {
                 velocity.x = wish.x;
                 velocity.z = wish.z;
                 velocity.y = -1f;
-                if (input.Jump && !crouched)
-                {
-                    velocity.y = settings.jumpSpeed;
-                }
             }
             else
             {
@@ -61,6 +69,14 @@ namespace DreamMovers
                 velocity.x = flat.x;
                 velocity.z = flat.z;
                 velocity.y += Physics.gravity.y * Time.deltaTime;
+            }
+            // Pressed a moment too early or too late still counts: what the player meant, not what the frame saw.
+            bool canJump = onGround || (!jumped && Time.time - lastOnGroundTime <= settings.jumpLateSeconds);
+            if (canJump && !crouched && Time.time - jumpAskedAt <= settings.jumpEarlySeconds)
+            {
+                velocity.y = settings.jumpSpeed;
+                jumped = true;
+                jumpAskedAt = float.NegativeInfinity;
             }
             controller.Move(velocity * Time.deltaTime);
             if (controller.isGrounded)
