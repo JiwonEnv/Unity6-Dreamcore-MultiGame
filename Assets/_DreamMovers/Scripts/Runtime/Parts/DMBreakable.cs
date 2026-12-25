@@ -34,7 +34,7 @@ namespace DreamMovers
         bool broken;
 
         /// <summary>Server: it cracked but holds. The share of its value this hit costs.</summary>
-        public event Action<float> Cracked;
+        public event Action<float, Vector3> Cracked;
         /// <summary>Server: the last crack, just before it despawns.</summary>
         public event Action Broke;
         /// <summary>Every machine: the number of cracks changed.</summary>
@@ -97,8 +97,11 @@ namespace DreamMovers
             return true;
         }
 
-        /// <summary>Server: one crack from a hit at this speed (m/s).</summary>
-        public void ServerCrack(float speed)
+        /// <summary>Server: one crack from a hit at this speed (m/s), in its middle.</summary>
+        public void ServerCrack(float speed) => ServerCrack(speed, transform.position);
+
+        /// <summary>Server: one crack from a hit at this speed (m/s) on this point.</summary>
+        public void ServerCrack(float speed, Vector3 point)
         {
             if (!IsServer || !IsSpawned || broken || sturdy.Value)
             {
@@ -111,7 +114,7 @@ namespace DreamMovers
             if (!broken)
             {
                 // A hit twice as hard as Crack Speed costs twice as much.
-                Cracked?.Invoke(Preset.lossPerCrack * (speed / CrackSpeed));
+                Cracked?.Invoke(Preset.lossPerCrack * (speed / CrackSpeed), point);
                 return;
             }
             DMNoise.Report(transform.position, Preset.breakNoiseRadius, gameObject, DMNoiseKind.Break);

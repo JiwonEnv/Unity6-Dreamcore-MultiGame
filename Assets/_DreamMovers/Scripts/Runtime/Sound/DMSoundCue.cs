@@ -35,6 +35,8 @@ namespace DreamMovers
         EquipmentUse = 26,
         CartRoll = 27,
         Decoy = 28,
+        /// <summary>Something heavy bumps into things.</summary>
+        BumpHeavy = 29,
 
         // Monsters
         ButlerStep = 30,

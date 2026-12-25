@@ -156,7 +156,17 @@
 - 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
 - 시야가 내려앉는 깊이: 카메라의 `DMViewCamera`. "화면 움직임 줄이기"를 켜면 언제나 0이에요.
 
-확인: `DMGrabFeelTests`.
+- 부딪힘: 소리의 크기와 무거운 소리가 나는 무게는 `Data/Parts/DMNoise_Antique`, 금이 갈 때 떨어지는 조각은 `Data/Parts/DMShard_Antique`의 "금이 갈 때". 플레이어가 듣는 소리만 바뀌고, 몬스터가 듣는 거리(`radius`)는 규칙이라 따로 있어요.
+
+확인: `DMGrabFeelTests`, `DMRulesTests`.
+
+## 그래픽 품질
+
+설정의 낮음 · 보통 · 높음은 프로젝트 설정의 Quality 단계(`Low`, `Medium`, `High`)이고, 그리는 숫자는 단계마다 `Settings`의 `PC_Low_RPAsset`, `PC_Medium_RPAsset`, `PC_RPAsset`에 있어요.
+
+- 숫자 바꾸기: 그 에셋의 그림자 거리, MSAA(가장자리 다듬기), Render Scale(그리는 크기)을 고쳐요.
+- 단계 더하기: Quality에 단계를 만들고 `DMGraphicsQuality`에 이름과 한글을 한 줄 더해요. 저장은 이름으로 해서 가운데에 끼워 넣어도 돼요.
+- 렌더러(`PC_Renderer`)는 셋이 같이 써요. 효과를 거기에 더하면 모든 단계에 들어가요. 하나라도 다르면 프로젝트 점검이 알려 줘요.
 
 ## 저장 파일
 

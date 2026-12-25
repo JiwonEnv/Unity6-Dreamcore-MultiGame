@@ -190,7 +190,10 @@ namespace DreamMovers.Tests
             breakable.ServerCrack(breakable.CrackSpeed);
             Assert.AreEqual(1, item.Cracks);
             Assert.AreEqual(full - Mathf.RoundToInt(full * breakable.Preset.lossPerCrack), item.CurrentValue, "a crack right at crack speed costs the preset's share");
+            yield return null;
+            yield return null;
             int alive = DMRoundEffects.Shards.AliveCount;
+            Assert.AreEqual(DMShardPreset.Default.chips, alive, "a few chips off the crack");
             while (item != null && item.IsSpawned)
             {
                 breakable.ServerCrack(breakable.CrackSpeed);

@@ -62,7 +62,7 @@ namespace DreamMovers
             }
             if (cracks)
             {
-                breakable.ServerCrack(speed);
+                breakable.ServerCrack(speed, point);
             }
         }
     }
