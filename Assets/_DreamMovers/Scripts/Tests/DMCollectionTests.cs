@@ -43,7 +43,7 @@ namespace DreamMovers.Tests
                 SceneManager.SetActiveScene(SceneManager.CreateScene($"After {played.name}"));
                 yield return SceneManager.UnloadSceneAsync(played);
             }
-            foreach (string file in new[] { settingsPath, DMWorkshopSaveFile.FilePath, DMCollection.FilePath })
+            foreach (string file in new[] { settingsPath, DMWorkshopSaveFile.FilePath, DMCollection.FilePath, DMSafeFile.PreviousOf(DMCollection.FilePath) })
             {
                 File.Delete(file);
             }
@@ -136,8 +136,10 @@ namespace DreamMovers.Tests
             Assert.AreEqual(0, DMCollection.Count);
             File.WriteAllText(Path.ChangeExtension(path, null) + "_collection.json", "{ broken");
             DMSettings.PathOverride = path;
-            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("collection could not be read"));
-            Assert.AreEqual(0, DMCollection.Count);
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("could not be read"));
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("the one before"));
+            Assert.IsTrue(DMCollection.Has(first), "the one before takes its place");
+            Assert.IsTrue(DMSafeFile.TakeNotice(out _), "the player is told");
             string[] kept = Directory.GetFiles(Path.GetDirectoryName(path), Path.GetFileName(DMCollection.FilePath) + ".*.bak");
             Assert.AreEqual(1, kept.Length, "the unreadable file is kept");
             File.Delete(kept[0]);

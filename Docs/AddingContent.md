@@ -142,3 +142,12 @@
 6. 점검: 새로 만든 비면 안 되는 칸을 `Scripts/Editor/Check/SceneCheck`의 표에 한 줄 더해요.
 
 확인: `DMMonsterTests`, `DMSenseTests`, `DMGameplayTests`. 새 몬스터가 하는 일마다 테스트를 하나씩 더하고, 둘이 할 때는 두 프로세스 점검(`-dmnettest`)으로 봐요.
+
+## 저장 파일
+
+저장하는 것은 모두 `Scripts/Runtime/Saving`의 `DMSafeFile`을 거친다. 새로 저장할 것이 생기면 `DMSave`를 물려받는 클래스를 만들고 `DMSafeFile.Load` · `Write`를 부른다.
+
+1. **칸을 더할 때**: 그냥 더한다. 옛 파일에서는 기본값이 된다.
+2. **칸의 뜻이 바뀔 때**: `NewestVersion`을 하나 올리고, `UpgradeFrom(옛 번호)`에 옛 값을 새 값으로 바꾸는 한 단계를 적는다. 단계는 지우지 않는다.
+3. 쓰는 도중 꺼져도 파일이 반만 남지 않는다. 바로 전 파일은 `.previous`로 남아 있고, 읽을 수 없는 파일은 `.날짜.bak`으로 치워 둔 뒤 바로 전 것을 쓰며 플레이어에게 알린다.
+4. 더 새 게임에서 만든 파일은 읽지 않고 치워 둔다.

@@ -4,15 +4,12 @@ using System.Collections.Generic;
 namespace DreamMovers
 {
     /// <summary>
-    /// The run's progress, kept on the host's PC in one file. Raise <see cref="CurrentVersion"/> when a field changes its
-    /// meaning and convert old files in <see cref="DMWorkshopSaveFile"/>; new fields just get their default.
+    /// The run's progress, kept on the host's PC in one file
+    /// (<see cref="DMWorkshopSaveFile"/>).
     /// </summary>
     [Serializable]
-    public class DMWorkshopSave
+    public class DMWorkshopSave : DMSave
     {
-        public const int CurrentVersion = 1;
-
-        public int version = CurrentVersion;
         /// <summary>False: nobody has been in the workshop since the last full game over.</summary>
         public bool started;
         public int money;

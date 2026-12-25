@@ -24,6 +24,8 @@ namespace DreamMovers
         /// <summary>A single message may not turn it further than this (degrees).</summary>
         const float MaxRotatePerMessage = 180f;
 
+        static readonly RaycastHit[] Under = new RaycastHit[8];
+
         DMDoll doll;
         /// <summary>May be missing: then a tool just stays in the hand.</summary>
         DMPocket pocket;
@@ -444,7 +446,7 @@ namespace DreamMovers
             Vector3 grabPoint = serverHeld.transform.TransformPoint(localGrabOffset.Value);
             Vector3 target = ViewLocation + AimDirection * holdDistance;
             Vector3 offset = target - grabPoint;
-            if (offset.magnitude > settings.breakDistance)
+            if (offset.magnitude > settings.breakDistance || StandsOnHeld())
             {
                 ServerDropHeld();
                 return;
@@ -478,6 +480,25 @@ namespace DreamMovers
                 Debug.Log($"[GrabTrace] {name} holds {serverHeld.DisplayName} ({mass} kg, {holders} holders): offset {offset} force {force} " +
                     $"kinematic {body.isKinematic} sleeping {body.IsSleeping()} velocity {body.linearVelocity} at {body.position}");
             }
+        }
+
+        /// <summary>Nobody holds on to what they stand on: the thread hangs on the doll itself, which would fly off with it.</summary>
+        bool StandsOnHeld()
+        {
+            const float radius = 0.2f;
+            const float above = 0.4f;
+            const float below = 0.3f;
+            Vector3 from = doll.transform.position + Vector3.up * above;
+            int count = Physics.SphereCastNonAlloc(from, radius, Vector3.down, Under, above + below - radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                // Distance 0: beside the doll, not under it.
+                if (Under[i].distance > 0f && Under[i].rigidbody == serverHeld.Body)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>A capped, damped turn toward the rotation it is held at. Too heavy to lift alone also turns slowly alone.</summary>
