@@ -20,7 +20,7 @@ MonoBehaviour:
   standsInRecovery: 1
   windupCue: 33
   activeCue: 0
-  recoveryCue: 0
+  recoveryCue: 93
   windupPose:
     lean: -28
     lift: 0.3

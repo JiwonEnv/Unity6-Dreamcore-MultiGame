@@ -226,6 +226,32 @@ namespace DreamMovers.Tests
             Assert.AreEqual(stood, steps);
             Assert.AreEqual(0f, Mathf.DeltaAngle(yaw, horse.transform.eulerAngles.y), 1f);
         }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheChaseIsHeardInTheMusic()
+        {
+            yield return StartDream();
+            DMMusic music = DMSounds.Player.GetComponent<DMMusic>();
+            yield return Until(() => music.Tension <= 0f, 7f, "nobody is after anyone");
+            Doll.OwnerTeleport(Plan(200f, 0f) + Vector3.up * 0.05f, Yaw(180f));
+            Butler.ServerPlace(Plan(-200f, 0f), Yaw(0f));
+            Butler.ThinkPaused = false;
+            yield return Until(() => Butler.State == DMMonsterState.Chase, 12f, "it sees the doll");
+            Butler.ThinkPaused = true;
+            yield return Until(() => music.Tension > 0.9f, 2f, "near and after someone");
+
+            Doll.OwnerTeleport(Butler.transform.position + Vector3.right * 100f, 0f);
+            float before = music.Tension;
+            yield return new WaitForSeconds(0.5f);
+            Assert.That(music.Tension, Is.InRange(0.5f, before - 0.05f), "it dies away, not at once");
+            yield return Until(() => music.Tension <= 0f, 7f, "far away: over");
+
+            // Caught: it stops at once.
+            Doll.OwnerTeleport(Butler.transform.position + Vector3.right * 3f, 0f);
+            yield return Until(() => music.Tension > 0.9f, 2f, "near again");
+            Doll.Down();
+            yield return Until(() => music.Tension <= 0f, 1.2f, "caught");
+        }
     }
 }
 #endif

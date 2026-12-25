@@ -24,6 +24,11 @@ namespace DreamMovers
 
         [SerializeField] List<Entry> entries = new List<Entry>();
 
+        [Tooltip("몬스터가 가까이서 쫓을 때 나오는 음악")]
+        [SerializeField] DMTension.Settings tension = new DMTension.Settings();
+
+        public DMTension.Settings Tension => tension;
+
         Dictionary<DMSoundCue, DMSound> byCue;
 
         public IReadOnlyList<Entry> Entries => entries;

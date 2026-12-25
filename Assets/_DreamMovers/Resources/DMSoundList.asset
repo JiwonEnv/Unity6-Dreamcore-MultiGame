@@ -101,3 +101,20 @@ MonoBehaviour:
     sound: {fileID: 11400000, guid: 90984516b719a0c4b892ebc0079a6bbe, type: 2}
   - cue: 29
     sound: {fileID: 11400000, guid: e4d4fd967c4f9854397f2e585aecd844, type: 2}
+  - cue: 64
+    sound: {fileID: 11400000, guid: 1b6158481823ade43bac844cbcc7ee47, type: 2}
+  - cue: 90
+    sound: {fileID: 11400000, guid: 15efe9cfa6dd8a444b3296ba98b7a8f3, type: 2}
+  - cue: 91
+    sound: {fileID: 11400000, guid: e9980fdcc1d922242bd2f25c404e79d5, type: 2}
+  - cue: 92
+    sound: {fileID: 11400000, guid: 1d357b18b0ce757449e37dd6e52686b7, type: 2}
+  - cue: 93
+    sound: {fileID: 11400000, guid: e4d15ebbf8625bb4a8e2e85841eec0f6, type: 2}
+  tension:
+    near: 6
+    far: 18
+    whileSearching: 0.35
+    riseSeconds: 0.8
+    fallSeconds: 5
+    duck: 0.6
