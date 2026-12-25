@@ -36,6 +36,7 @@ namespace DreamMovers.Editor
             [typeof(DMDollExposure)] = new[] { "settings" },
             [typeof(DMMonster)] = new[] { "profile" },
             [typeof(DMMonsterHealth)] = new[] { "settings" },
+            [typeof(DMMonsterAbility)] = new[] { "settings" },
             [typeof(DMHandTool)] = new[] { "data" },
             [typeof(DMFear)] = new[] { "settings" },
             [typeof(DMWorkshop)] = new[] { "rules" },

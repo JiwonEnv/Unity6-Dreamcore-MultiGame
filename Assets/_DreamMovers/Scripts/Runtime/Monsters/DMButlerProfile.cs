@@ -51,12 +51,6 @@ namespace DreamMovers
         [Tooltip("촛불 빛이 퍼지는 각도(좌우 각각).")]
         [Range(1f, 80f)] public float candleHalfAngle = 32f;
 
-        [Header("손종")]
-        [Tooltip("종소리가 들리는 거리(m).")]
-        [Min(0f)] public float bellRadius = 40f;
-        [Tooltip("추격 중 종을 다시 울리는 간격(초).")]
-        [Min(0.1f)] public float bellInterval = 5f;
-
         [Header("서랍장")]
         [Tooltip("인형이 숨는 걸 본 서랍장 앞에서 열기 전까지 서 있는 시간(초).")]
         [Min(0f)] public float inspectSeconds = 2f;

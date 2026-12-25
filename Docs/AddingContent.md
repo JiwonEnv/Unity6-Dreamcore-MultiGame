@@ -128,6 +128,10 @@
 3. `Gameplay/NetworkPrefabs`에 새 프리팹을 넣어요.
 4. 꿈 씬 `GameMode`의 `butlerPrefab`이나 `bellHorsePrefab`에 끼우면 그 몬스터 대신 나와요.
 
+**능력 바꾸기 (코드 없음)**: `Data/Monsters/Abilities`의 `DMAbility_…` 하나에 예고 · 실행 · 빈틈 · 쉬는 시간, 소리, 몸짓이 다 있어요. 복제해서 다른 몬스터 프리팹의 능력 부품에 끼워도 돼요.
+
+**새 능력 (코드)**: `DMAbilitySettings`(이 능력만의 숫자)와 `DMMonsterAbility`(`Execute` 하나면 돼요. 예고 중에 할 일은 `WindUp`, 끝나는 때는 `IsDone`)를 물려받아요. 예고 → 실행 → 빈틈 → 쉬는 시간, 친구 화면에 보내기, 소리, 맞으면 끊기는 것은 저절로 돼요. `DMBellAbility`가 가장 짧아요. 움직임은 개발 빌드를 `-dmmonstershot=폴더`로 켜서 프레임마다 볼 수 있어요. `GameDataBuilder`에 숫자, `GameplayPrefabBuilder`의 `WithAbility`에 한 줄을 더해요.
+
 **완전히 새로운 몬스터 (코드)**
 
 1. `DMMonsterProfile`을 물려받아 이 몬스터만의 숫자를 담는 클래스를 만들어요 (`DMBellHorseProfile`이 가장 짧아요).
@@ -135,6 +139,7 @@
    - `BuildBody`: 임시 모양. `DisplayName`, `Radius`, `Height`: 이름과 크기.
    - `ServerThink`: 매번 무엇을 할지. 방장에서만 실행돼요.
    - `OnHeard`: 들었을 때. 눈과 귀는 프로필에 에셋을 넣으면 저절로 달려요.
+   - 능력: 잡기(`DMCatchAbility`) · 손종(`DMBellAbility`) · 돌진(`DMChargeAbility`)을 프리팹에 붙이고 숫자 에셋을 끼워요. 행동 코드는 언제 쓸지만 불러요.
    - `OnHurt`: 맞았을 때 어떻게 할지. 프리팹에 `DMMonsterHealth`와 `DMMonsterHurtLook`을 붙이고 체력 에셋(`DMHealth_…`)을 넣어야 물리칠 수 있어요.
 3. 나오게 하기: `DMLevelFiller`의 `Prefabs`와 `SpawnMonsters`, `DMGameMode`의 프리팹 칸, `DMQuestData`의 켜고 끄는 칸(`butler`, `bellHorse` 옆)에 하나씩 더해요.
 4. 도구: `GameDataBuilder`에 프로필, `GameplayPrefabBuilder.Build`에 프리팹 한 줄. 그다음 메뉴 **Build Gameplay Prefabs**를 누르면 프리팹이 생기고 목록에도 들어가요.

@@ -141,7 +141,7 @@ namespace DreamMovers.Tests
             butler.ServerPlace(InHall(0f, 0f, 1f), Hall.eulerAngles.y + 180f);
             Assert.IsTrue(DMSafeZone.Contains(Doll.Center));
             Assert.IsFalse(butler.CanSee(Doll), "not seen in the hall");
-            Assert.IsFalse(butler.CanCatch(Doll), "not caught in the hall");
+            Assert.IsFalse(butler.Catch.CanCatch(Doll), "not caught in the hall");
             // Players' side of the map stays walkable; only the monsters' mask leaves the hall out.
             Assert.IsTrue(NavMesh.SamplePosition(inside, out _, 1f, NavMesh.AllAreas), "the hall has a navmesh");
             Assert.IsFalse(NavMesh.SamplePosition(inside, out _, 1f, DMSafeZone.MonsterAreaMask), "but not for monsters");

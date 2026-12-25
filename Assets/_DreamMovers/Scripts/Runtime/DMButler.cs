@@ -33,11 +33,12 @@ namespace DreamMovers
         int patrolIndex;
         float pauseUntil;
         DMDoll target;
-        float lastBellTime = -100f;
         /// <summary>When it last chose its way again while following someone.</summary>
         internal float LastRepathTime { get; set; }
         /// <summary>When the butler started standing still in a chase without being able to catch (0 = moving or catching).</summary>
         float chaseStallSince;
+        /// <summary>Null for one without a bell.</summary>
+        DMBellAbility bell;
         DMButlerBody body;
         DMButlerSpots spots;
         DMButlerSuspicion doubt;
@@ -85,6 +86,7 @@ namespace DreamMovers
             doubt = new DMButlerSuspicion(this, spots);
             wardrobe = new DMButlerWardrobe(this);
             base.Awake();
+            bell = GetComponent<DMBellAbility>();
             sight.Eye = body.Eyes;
             // It turns its body itself, after its head.
             agent.updateRotation = false;
@@ -119,6 +121,7 @@ namespace DreamMovers
             {
                 return;
             }
+            body.Move(Catch, bell, Time.deltaTime);
             if (!IsServer)
             {
                 shownYaw = Mathf.SmoothDampAngle(shownYaw, lookYaw.Value, ref shownVelocity, 0.06f);
@@ -184,12 +187,25 @@ namespace DreamMovers
         /// <summary>How fast it would notice the doll from where it is and how much of it shows; what the doll does and the light are not in it (tests).</summary>
         public float SightRateOf(DMDoll doll) => sight.LookAt(doll, LookDirection).Rate;
 
-        void RingBell()
+        void CallOthers(bool rested)
         {
-            lastBellTime = Time.time;
-            DMNoise.Report(transform.position, Own.bellRadius, gameObject, DMNoiseKind.Bell);
-            DMSounds.PlayForEveryone(DMSoundCue.ButlerBell, transform.position + Vector3.up);
+            if (bell != null)
+            {
+                bell.TryRing(rested);
+            }
         }
+
+        void Watch()
+        {
+            if (Catch != null)
+            {
+                Catch.Watch();
+            }
+        }
+
+        bool Reaches(DMDoll doll) => Catch != null && Catch.CanCatch(doll);
+
+        protected internal override void OnCaught() => ResumePatrol();
 
         /// <summary>
         /// Walk to the last known spot (or the nearest walkable point to it) and look around; then, unless the doll was
@@ -221,7 +237,8 @@ namespace DreamMovers
             doubt.Forget();
             SetState(DMMonsterState.Chase);
             chaseStallSince = 0f;
-            RingBell();
+            // Someone new: it calls at once, however lately it rang.
+            CallOthers(true);
             Go(ReachablePoint(doll.transform.position), Own.chaseSpeed, true);
         }
 
@@ -290,11 +307,7 @@ namespace DreamMovers
         {
             float now = Time.time;
             director.Watch(transform.position, State == DMMonsterState.Chase, deltaTime);
-            if (TryCatch() != null)
-            {
-                ResumePatrol();
-                return;
-            }
+            Watch();
 
             // On a breather it notices half as fast; once uneasy, quicker.
             bool uneasy = State == DMMonsterState.Wary || State == DMMonsterState.Search;
@@ -374,7 +387,7 @@ namespace DreamMovers
                     Vector3 flatVelocity = Velocity;
                     flatVelocity.y = 0f;
                     bool still = flatVelocity.magnitude < 0.2f;
-                    bool stalled = still && !CanCatch(chased);
+                    bool stalled = still && !Reaches(chased);
                     // Out of sight it runs on the way they were going for a moment, not to the exact spot they vanished.
                     Vector3 believed = Perception.LastKnown(chased) + (sees ? Vector3.zero : Perception.Heading(chased) * Mathf.Min(Perception.SecondsUnseen(chased), 1f));
                     Gaze.Staring = believed;
@@ -390,10 +403,7 @@ namespace DreamMovers
                         // Toward where it can actually stand: next to them if they are in view, else the last place it saw them.
                         Go(ReachablePoint(believed), Own.chaseSpeed, true);
                     }
-                    if (now - lastBellTime > Own.bellInterval)
-                    {
-                        RingBell();
-                    }
+                    CallOthers(false);
                     break;
                 }
 

@@ -13,7 +13,7 @@ namespace DreamMovers
         static bool Allowed => Debug.isDebugBuild || Application.isEditor;
 
         /// <summary>An automated run (screenshots, network check, playthrough): nobody is at the keyboard and the window may be in the back.</summary>
-        public static bool IsAutomated => automated ??= Has("dmnettest") || TryGet("dmcrew=", out _) || TryGet("dmuishot=", out _) || TryGet("dmshot=", out _) || TryGet("dmplaythrough=", out _) || TryGet("dmendure=", out _) || TryGet("dmmotionshot=", out _);
+        public static bool IsAutomated => automated ??= Has("dmnettest") || TryGet("dmcrew=", out _) || TryGet("dmuishot=", out _) || TryGet("dmshot=", out _) || TryGet("dmplaythrough=", out _) || TryGet("dmendure=", out _) || TryGet("dmmotionshot=", out _) || TryGet("dmmonstershot=", out _);
         static bool? automated;
 
         public static bool Has(string name)

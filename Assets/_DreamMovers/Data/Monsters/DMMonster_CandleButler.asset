@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73e3985fad8932a47b7a694082607c75, type: 3}
   m_Name: DMMonster_CandleButler
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMButlerProfile
-  catchRadius: 0.4
-  catchWindup: 0.3
   sight: {fileID: 11400000, guid: 5b7a3ed978ad2f9499c2b5c50d9c2da1, type: 2}
   hearing: {fileID: 0}
   awareness: {fileID: 11400000, guid: 64094574141d5554a985ce8e888ab326, type: 2}
@@ -37,8 +35,6 @@ MonoBehaviour:
   sweepAngle: 110
   candleRange: 10
   candleHalfAngle: 32
-  bellRadius: 40
-  bellInterval: 5
   inspectSeconds: 2
   breatherAbove: 0.7
   breatherSeconds: 25

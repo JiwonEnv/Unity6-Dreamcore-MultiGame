@@ -233,7 +233,7 @@ namespace DreamMovers.Tests
             Check(noisesFromWardrobe > 0, "wardrobe_enter_makes_noise");
             Vector3 inFront = wardrobe.transform.TransformPoint(new Vector3(0f, 0f, wardrobe.Size.z * 0.5f + 1.5f));
             Butler.ServerPlace(inFront, wardrobe.transform.eulerAngles.y + 180f);
-            Check(!Butler.CanSee(doll) && !Butler.CanCatch(doll), "hidden_doll_unseen_and_uncatchable");
+            Check(!Butler.CanSee(doll) && !Butler.Catch.CanCatch(doll), "hidden_doll_unseen_and_uncatchable");
             DMValuable anyItem = DMValuable.All.First();
             Check(!doll.Grab.ServerGrab(anyItem, anyItem.transform.position), "server_rejects_grab_while_hidden");
             doll.ServerInteract();
@@ -243,9 +243,9 @@ namespace DreamMovers.Tests
             // ---- Catching geometry (start module: 10 x 10 m, walls at plan x/y = +-500) ----
             doll.OwnerTeleport(Plan(-430f, 0f, 5f), PlanYaw(180f));
             Butler.ServerPlace(Plan(-560f, 0f, 0f), PlanYaw(0f));
-            Check(!Butler.CanCatch(doll), "no_catch_through_wall", "doll inside, butler just outside the wall");
+            Check(!Butler.Catch.CanCatch(doll), "no_catch_through_wall", "doll inside, butler just outside the wall");
             Butler.ServerPlace(Plan(-350f, 0f, 0f), PlanYaw(180f));
-            Check(Butler.CanCatch(doll), "catch_in_the_open", "0.8 m apart, nothing between");
+            Check(Butler.Catch.CanCatch(doll), "catch_in_the_open", "0.8 m apart, nothing between");
             Butler.ServerPlace(Plan(300f, 300f, 0f), PlanYaw(0f));
             yield return Wait(0.2f);
 

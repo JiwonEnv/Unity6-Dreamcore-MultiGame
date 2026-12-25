@@ -16,6 +16,9 @@ GameObject:
   - component: {fileID: 3970773305390802999}
   - component: {fileID: 8589016828800629422}
   - component: {fileID: 5898064565717589594}
+  - component: {fileID: 1534928155086775484}
+  - component: {fileID: 3101469329304272238}
+  - component: {fileID: 6651221773235697884}
   m_Layer: 0
   m_Name: CandleButler
   m_TagString: Untagged
@@ -163,7 +166,6 @@ MonoBehaviour:
   states:
   - state: 2
     cue: 34
-  reach: 35
   hurt: 36
   defeated: 37
 --- !u!114 &8589016828800629422
@@ -192,3 +194,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd8fb30d08ae89a468ca19b1cfb3c4df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterHurtLook
+--- !u!114 &1534928155086775484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5da40f51e7f87499a7e1bc5c9db56c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMCatchAbility
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: b0a7b650e4f187b4eb1abc79827ac0a0, type: 2}
+--- !u!114 &3101469329304272238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30a60b473b8ee6042bbd5f5de68f03bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterPose
+  easeSeconds: 0.12
+--- !u!114 &6651221773235697884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4076d0de71848d48a7db7a8d6970f5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellAbility
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 611a6f25461d670468004461b470109c, type: 2}

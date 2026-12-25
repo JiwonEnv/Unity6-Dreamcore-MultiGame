@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -79,22 +78,6 @@ namespace DreamMovers
             Application.Quit(0);
         }
 
-        IEnumerator Record(string name, float seconds)
-        {
-            var frames = new List<(int Ms, Texture2D Picture)>();
-            float from = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - from < seconds)
-            {
-                yield return new WaitForEndOfFrame();
-                frames.Add((Mathf.RoundToInt((Time.realtimeSinceStartup - from) * 1000f), ScreenCapture.CaptureScreenshotAsTexture()));
-            }
-            string into = Path.Combine(folder, name);
-            Directory.CreateDirectory(into);
-            foreach ((int ms, Texture2D picture) in frames)
-            {
-                File.WriteAllBytes(Path.Combine(into, $"{ms:0000}.png"), picture.EncodeToPNG());
-                Destroy(picture);
-            }
-        }
+        IEnumerator Record(string name, float seconds) => DMFrameRecorder.Record(Path.Combine(folder, name), seconds);
     }
 }

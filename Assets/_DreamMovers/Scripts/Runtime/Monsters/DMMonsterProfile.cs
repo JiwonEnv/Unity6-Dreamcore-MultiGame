@@ -10,12 +10,6 @@ namespace DreamMovers
     /// </summary>
     public abstract class DMMonsterProfile : ScriptableObject
     {
-        [Header("잡기")]
-        [Tooltip("몸이 닿는 거리에서 이만큼(m) 더 멀리까지 잡는다.")]
-        [Min(0f)] public float catchRadius = 0.4f;
-        [Tooltip("손을 뻗고 나서 잡기까지의 시간(초). 이 사이에 벗어나면 안 잡힌다.")]
-        [Min(0f)] public float catchWindup = 0.3f;
-
         [Header("감각과 기억")]
         [Tooltip("눈. 비우면 못 본다.")]
         public DMSightSettings sight;

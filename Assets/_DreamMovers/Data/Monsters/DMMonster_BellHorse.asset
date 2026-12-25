@@ -12,14 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0f541fc11b052e4da149b0dbf4d477c, type: 3}
   m_Name: DMMonster_BellHorse
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellHorseProfile
-  catchRadius: 0.4
-  catchWindup: 0.3
   sight: {fileID: 0}
   hearing: {fileID: 11400000, guid: a3ec8f041f5840c42838558b2e93e84c, type: 2}
   awareness: {fileID: 0}
   search: {fileID: 0}
-  chargeSpeed: 6
   returnSpeed: 1.7
-  chargeWindup: 0.6
+  turnSpeed: 240
   searchSeconds: 3
   alertSeconds: 2.5

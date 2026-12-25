@@ -38,6 +38,10 @@ namespace DreamMovers.Editor
             BellHorse();
             ButlerHealth();
             BellHorseHealth();
+            ButlerCatch();
+            ButlerBell();
+            BellHorseCatch();
+            BellHorseCharge();
             ShotPathMaterial();
             Exposure();
             Doll();
@@ -92,6 +96,52 @@ namespace DreamMovers.Editor
         {
             h.health = 8;
             h.puffColor = new Color(0.45f, 0.68f, 0.6f);
+        });
+
+        // ---- What monsters can do (the times are first values for testing) ----
+
+        const string Abilities = Monsters + "/Abilities";
+
+        public static DMCatchSettings ButlerCatch() => Get<DMCatchSettings>(Abilities + "/DMAbility_ButlerCatch.asset", a =>
+        {
+            FillCatch(a);
+            a.windupPose = new DMAbilityPose { lean = 12f };
+            a.recoveryPose = new DMAbilityPose { lean = 20f };
+        });
+
+        public static DMCatchSettings BellHorseCatch() => Get<DMCatchSettings>(Abilities + "/DMAbility_BellHorseCatch.asset", a =>
+        {
+            FillCatch(a);
+            a.windupPose = new DMAbilityPose { lean = 10f };
+            a.recoveryPose = new DMAbilityPose { lean = 6f };
+        });
+
+        static void FillCatch(DMCatchSettings a)
+        {
+            a.windupSeconds = 0.3f;
+            a.recoverySeconds = 0.4f;
+            a.windupCue = DMSoundCue.Reach;
+        }
+
+        /// <summary>It walks on with the bell up, and rings every five seconds of a chase.</summary>
+        public static DMBellSettings ButlerBell() => Get<DMBellSettings>(Abilities + "/DMAbility_ButlerBell.asset", a =>
+        {
+            a.windupSeconds = 0.4f;
+            a.recoverySeconds = 0.8f;
+            a.cooldownSeconds = 4.6f;
+            a.standsInWindup = false;
+            a.standsInRecovery = false;
+            a.activeCue = DMSoundCue.ButlerBell;
+        });
+
+        public static DMChargeSettings BellHorseCharge() => Get<DMChargeSettings>(Abilities + "/DMAbility_BellHorseCharge.asset", a =>
+        {
+            a.windupSeconds = 0.6f;
+            a.recoverySeconds = 0.8f;
+            a.windupCue = DMSoundCue.HorseRear;
+            a.windupPose = new DMAbilityPose { lean = -28f, lift = 0.3f, shake = 3f, shakesPerSecond = 7f };
+            a.activePose = new DMAbilityPose { lean = 5f, lift = 0.05f, shake = 5f, shakesPerSecond = 3f };
+            a.recoveryPose = new DMAbilityPose { lean = 9f, lift = -0.03f, shake = 2f, shakesPerSecond = 2f };
         });
 
         // ---- Weapons (names, shapes and numbers are first values for testing) ----

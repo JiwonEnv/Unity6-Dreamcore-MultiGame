@@ -214,7 +214,8 @@ namespace DreamMovers.Tests
             float spotTime = Time.time - started;
             Check(stopped, "suspicious_first");
             Check(Butler.State == DMMonsterState.Chase && spotTime > 0.7f && spotTime < 8f, "spotted_and_chased", $"{Butler.State} after {spotTime:0.00} s");
-            yield return null;
+            Check(Horse.State != DMMonsterState.Charge, "the_bell_goes_up_first", $"{Horse.State}");
+            yield return Wait(0.6f);
             Check(!horseInEarshot || Horse.State == DMMonsterState.Charge, "bell_calls_the_horse", $"horse {Horse.State}, {Vector3.Distance(horsePost, Butler.transform.position):0.0} m away");
             foreach (DMMonster monster in DMMonster.All)
             {
