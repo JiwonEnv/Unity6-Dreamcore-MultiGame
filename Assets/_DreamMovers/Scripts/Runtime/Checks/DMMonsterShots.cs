@@ -59,6 +59,16 @@ namespace DreamMovers
             DMBellHorse horse = DMMonster.All.OfType<DMBellHorse>().First();
             yield return new WaitForSeconds(3f);
 
+            // Hears something faint behind its shoulder and turns to it, neck first; then goes home on foot.
+            Stand(-50f, -330f, 90f);
+            horse.ServerPlace(Plan(0f, 150f), Yaw(0f));
+            yield return new WaitForSeconds(0.5f);
+            horse.ThinkPaused = false;
+            DMNoise.Report(Plan(-40f, -140f), 5f, null);
+            yield return Record("0_listens", 1.6f);
+            horse.ServerPark();
+            horse.ThinkPaused = true;
+
             // Rears, runs across the room, stands winded.
             Stand(-50f, -330f, 90f);
             horse.ServerPlace(Plan(-250f, 150f), Yaw(0f));

@@ -14,5 +14,17 @@ namespace DreamMovers
         [Min(0f)] public float searchSeconds = 3f;
         [Tooltip("작은 소리 쪽으로 고개를 돌리고 서 있는 시간(초).")]
         [Min(0f)] public float alertSeconds = 2.5f;
+
+        [Header("목 (모습만)")]
+        [Tooltip("목이 몸보다 더 돌아가는 가장 큰 각도.")]
+        [Range(0f, 90f)] public float neckLimit = 65f;
+        [Tooltip("목이 따라오는 데 걸리는 시간(초). 작을수록 휙 돈다.")]
+        [Min(0.01f)] public float neckSmooth = 0.12f;
+        [Tooltip("소리 난 곳에서 좌우로 살피는 각도.")]
+        [Range(0f, 90f)] public float neckSweep = 50f;
+        [Tooltip("좌우로 한 번 살피는 데 걸리는 시간(초).")]
+        [Min(0.2f)] public float neckSweepSeconds = 2.2f;
+        [Tooltip("지쳤을 때 고개를 떨구는 각도.")]
+        [Range(0f, 60f)] public float windedDroop = 22f;
     }
 }

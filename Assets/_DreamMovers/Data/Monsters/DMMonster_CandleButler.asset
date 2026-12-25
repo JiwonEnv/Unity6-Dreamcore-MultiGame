@@ -16,6 +16,7 @@ MonoBehaviour:
   hearing: {fileID: 0}
   awareness: {fileID: 11400000, guid: 64094574141d5554a985ce8e888ab326, type: 2}
   search: {fileID: 11400000, guid: be034acb65bb29b4285121305a0afef4, type: 2}
+  gait: {fileID: 11400000, guid: 051125e35524cc64c8da17c1c9296ccf, type: 2}
   patrolSpeed: 1.4
   chaseSpeed: 2.7
   pausePerPoint: 1.5

@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 1589551599418950521}
   - component: {fileID: 6932463764340566727}
   - component: {fileID: 2421072169359899083}
+  - component: {fileID: 7455318972211684621}
   m_Layer: 0
   m_Name: BellHorse
   m_TagString: Untagged
@@ -161,7 +162,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
   step: 32
-  stride: 1.4
   states: []
   hurt: 36
   defeated: 37
@@ -232,3 +232,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMChargeAbility
   ShowTopMostFoldoutHeaderGroup: 1
   settings: {fileID: 11400000, guid: c9be68e7810183143a975b59e85eda0a, type: 2}
+--- !u!114 &7455318972211684621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 188115f48818caf49a33ec5a6c4e9f4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterGait

@@ -19,5 +19,9 @@ namespace DreamMovers
         public DMAwarenessSettings awareness;
         [Tooltip("놓친 인형을 찾는 방법.")]
         public DMSearchSettings search;
+
+        [Header("모습")]
+        [Tooltip("다리, 들썩임, 숨, 한 걸음의 길이.")]
+        public DMGaitSettings gait;
     }
 }

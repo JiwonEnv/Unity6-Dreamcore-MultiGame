@@ -62,10 +62,10 @@ namespace DreamMovers.Editor
                 WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()), GameDataBuilder.ButlerHealth()),
-                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()),
-                WithAbility<DMChargeAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse()), GameDataBuilder.BellHorseHealth()),
-                    s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f)), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
+                WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler())), GameDataBuilder.ButlerHealth()),
+                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, DMMonsterState.Chase, DMSoundCue.Spotted)), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()),
+                WithAbility<DMChargeAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse())), GameDataBuilder.BellHorseHealth()),
+                    s => FillMonsterSounds(s, DMSoundCue.HorseStep)), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
                 bucket,
                 cart,
                 decoy,
@@ -242,11 +242,10 @@ namespace DreamMovers.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, float stride, DMMonsterState state = DMMonsterState.Idle, DMSoundCue stateCue = DMSoundCue.None)
+        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, DMMonsterState state = DMMonsterState.Idle, DMSoundCue stateCue = DMSoundCue.None)
         {
             var serialized = new SerializedObject(sounds);
             serialized.FindProperty("step").intValue = (int)step;
-            serialized.FindProperty("stride").floatValue = stride;
             SerializedProperty states = serialized.FindProperty("states");
             states.arraySize = stateCue == DMSoundCue.None ? 0 : 1;
             if (states.arraySize > 0)

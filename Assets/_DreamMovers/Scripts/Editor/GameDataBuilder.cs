@@ -89,16 +89,16 @@ namespace DreamMovers.Editor
 
         const string Monsters = Folder + "/Monsters";
 
-        public static DMButlerProfile Butler() => Get<DMButlerProfile>(Monsters + "/DMMonster_CandleButler.asset", p =>
+        public static DMButlerProfile Butler() => WithGait(Get<DMButlerProfile>(Monsters + "/DMMonster_CandleButler.asset", p =>
         {
             p.sight = Get<DMSightSettings>(Monsters + "/DMSight_Butler.asset");
             p.awareness = Get<DMAwarenessSettings>(Monsters + "/DMAwareness_Butler.asset");
             p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
-        });
+        }), Get<DMGaitSettings>(Monsters + "/DMGait_Butler.asset"));
 
         public static DMExposureSettings Exposure() => Get<DMExposureSettings>(Monsters + "/DMExposure_Doll.asset");
 
-        public static DMBellHorseProfile BellHorse() => Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
+        public static DMBellHorseProfile BellHorse() => WithGait(Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
             p.hearing = Get<DMHearingSettings>(Monsters + "/DMHearing_BellHorse.asset", h =>
             {
                 // A doll's own steps count however close: walking right past it is the last thing to get away with.
@@ -106,7 +106,28 @@ namespace DreamMovers.Editor
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Landing, evenWhenClose = true });
                 // The butler's bell is the call it waits for.
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Bell, throughWalls = true, alwaysLoud = true });
+            })), Get<DMGaitSettings>(Monsters + "/DMGait_BellHorse.asset", g =>
+            {
+                g.stride = 1.4f;
+                g.legSwing = 34f;
+                g.fullSwingSpeed = 3f;
+                g.bob = 0.06f;
+                g.leanPerSpeed = 0.8f;
+                g.maxLean = 5f;
+                g.breath = 0.015f;
+                g.breathSeconds = 2.8f;
             }));
+
+        /// <summary>Its walk, unless it has one already.</summary>
+        static T WithGait<T>(T profile, DMGaitSettings gait) where T : DMMonsterProfile
+        {
+            if (profile.gait == null)
+            {
+                profile.gait = gait;
+                EditorUtility.SetDirty(profile);
+            }
+            return profile;
+        }
 
         public static DMHealthSettings ButlerHealth() => Get<DMHealthSettings>(Monsters + "/DMHealth_Butler.asset");
         public static DMHealthSettings BellHorseHealth() => Get<DMHealthSettings>(Monsters + "/DMHealth_BellHorse.asset", h =>

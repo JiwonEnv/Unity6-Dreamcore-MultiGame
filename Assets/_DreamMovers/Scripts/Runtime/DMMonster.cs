@@ -41,6 +41,11 @@ namespace DreamMovers
         public Transform BodyRoot { get; private set; }
         /// <summary>Around the body: its abilities move it as a whole (<see cref="DMMonsterPose"/>).</summary>
         public Transform PoseRoot { get; private set; }
+        /// <summary>Between the two: its walk and breath move it (<see cref="DMMonsterGait"/>).</summary>
+        public Transform GaitRoot { get; private set; }
+        /// <summary>The legs of its placeholder body; none for one that has its own walk.</summary>
+        public IReadOnlyList<DMLeg> Legs => legs;
+        readonly List<DMLeg> legs = new List<DMLeg>();
         Vector3 spawnedAt;
         float spawnedYaw;
         float stateStartTime;
@@ -96,8 +101,10 @@ namespace DreamMovers
 
             PoseRoot = new GameObject("Pose").transform;
             PoseRoot.SetParent(transform, false);
+            GaitRoot = new GameObject("Gait").transform;
+            GaitRoot.SetParent(PoseRoot, false);
             BodyRoot = new GameObject("Body").transform;
-            BodyRoot.SetParent(PoseRoot, false);
+            BodyRoot.SetParent(GaitRoot, false);
             BuildBody();
 
             Perception = profile.awareness != null ? new DMPerception(profile.awareness) : null;
@@ -135,6 +142,17 @@ namespace DreamMovers
             // UE pitch tips the top forward when negative; Unity's X rotation tips it forward when positive.
             Vector3 euler = new Vector3(-uePitchYawRoll.x, uePitchYawRoll.y, -uePitchYawRoll.z);
             return DMShapes.AddPart(BodyRoot, partName, shape, position, size, color, roughness, metallic, euler);
+        }
+
+        /// <summary>Makes a part a leg: it swings from its top. beat: legs with the same one step together (0 or 1).</summary>
+        protected internal void AddLeg(MeshRenderer part, int beat)
+        {
+            Transform leg = part.transform;
+            Transform hip = new GameObject(part.name + "Hip").transform;
+            hip.SetParent(BodyRoot, false);
+            hip.localPosition = leg.localPosition + Vector3.up * (part.GetComponent<MeshFilter>().sharedMesh.bounds.extents.y * leg.localScale.y);
+            leg.SetParent(hip, true);
+            legs.Add(new DMLeg(hip, beat));
         }
 
         public override void OnNetworkSpawn()
