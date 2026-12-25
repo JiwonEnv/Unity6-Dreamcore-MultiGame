@@ -134,7 +134,7 @@ namespace DreamMovers
             yield return new WaitForSeconds(0.5f);
             StartCoroutine(After(0.2f, item.Extract));
             yield return Record("7_delivery", 1.4f);
-            StartCoroutine(After(0.2f, doll.Down));
+            StartCoroutine(After(0.2f, () => doll.Down(new DMCaughtCause(DMMonster.All.OfType<DMButler>().First(), doll))));
             yield return Record("8_caught", 1.6f);
         }
 

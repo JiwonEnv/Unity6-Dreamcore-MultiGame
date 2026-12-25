@@ -340,7 +340,7 @@ namespace DreamMovers
         }
 
         /// <summary>Server: a caught doll bursts into a cotton ball teammates can carry to the extraction zone.</summary>
-        public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw) => dolls.SpawnCottonBall(clientId, position, yaw);
+        public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw, DMCaughtCause cause) => dolls.SpawnCottonBall(clientId, position, yaw, cause);
 
         /// <summary>Gives a caught player a fresh doll here (feet). False when the player is gone or already up.</summary>
         public bool RevivePlayer(ulong clientId, Vector3 location) => dolls.Revive(clientId, location);

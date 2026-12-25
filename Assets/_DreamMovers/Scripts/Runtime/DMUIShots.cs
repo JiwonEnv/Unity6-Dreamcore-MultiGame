@@ -107,7 +107,12 @@ namespace DreamMovers
             DMOutGameUI.Instance.OpenPause();
             yield return Capture("11_pause");
             DMOutGameUI.Instance.Show(DMOutGameScreen.None);
-            DMDoll.Local.Down();
+            // The longest words there are for being caught, first in the dream, then under the verdict.
+            DMGameMode.Instance.IgnoreAllDown = true;
+            DMDoll.Local.Down(new DMCaughtCause { Monster = "종 달린 말", Why = DMCaughtWhy.HeardBell });
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("11b_caught");
+            DMGameMode.Instance.IgnoreAllDown = false;
             yield return new WaitUntil(() => DMResultView.IsShowing);
             yield return new WaitForSecondsRealtime(1.5f);
             yield return Capture("12_result");

@@ -12,6 +12,8 @@ namespace DreamMovers
     {
         [SerializeField] float ballArmLength = 3.2f;
         [SerializeField] float ballPitch = 35f;
+        [Tooltip("솜뭉치일 때 올려다볼 수 있는 각도(음수가 위쪽)와 내려다볼 수 있는 각도.")]
+        [SerializeField] Vector2 ballPitchRange = new Vector2(-10f, 80f);
 
         [Header("몸으로 느끼는 움직임")]
         [Tooltip("혼자 들 수 있는 가장 무거운 것을 들 때 시야가 잠깐 내려앉는 깊이(m).")]
@@ -23,6 +25,12 @@ namespace DreamMovers
 
         Camera view;
         DMViewDip dip;
+        DMBallView ballView;
+        /// <summary>From the last doll: a caught player's mouse feels the same as before.</summary>
+        float lookSensitivity = 0.1f;
+
+        /// <summary>Tests turn the view around the cotton ball through this instead of the mouse.</summary>
+        public Vector2? ScriptedLook { get; set; }
 
         public static DMViewCamera Instance { get; private set; }
         public Camera Camera => view;
@@ -34,6 +42,7 @@ namespace DreamMovers
             Instance = this;
             view = GetComponent<Camera>();
             dip = new DMViewDip(liftDip, landDip, dipSeconds);
+            ballView = new DMBallView(ballPitch, ballPitchRange.x, ballPitchRange.y);
             view.nearClipPlane = 0.03f;
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(90f, Mathf.Max(0.1f, view.aspect));
         }
@@ -59,6 +68,7 @@ namespace DreamMovers
             DMDoll doll = DMDoll.Local;
             if (doll != null)
             {
+                lookSensitivity = doll.Settings.lookSensitivity;
                 transform.SetPositionAndRotation(doll.EyePosition + Vector3.down * dip.Step(doll, Time.deltaTime), doll.ViewRotation);
                 return true;
             }
@@ -73,8 +83,8 @@ namespace DreamMovers
                 return false;
             }
             FollowedBall = ball;
-            // Fixed rotation, so the view does not tumble with the rolling ball; pulled in front of walls.
-            Quaternion rotation = Quaternion.Euler(ballPitch, ball.FacingYaw, 0f);
+            // Its own rotation, so the view does not tumble with the rolling ball; pulled in front of walls.
+            Quaternion rotation = ballView.Turn(ball, ScriptedLook ?? BallLook());
             Vector3 pivot = ball.transform.position;
             Vector3 wanted = pivot - rotation * Vector3.forward * ballArmLength;
             if (DMPhysics.Linecast(pivot, wanted, ball.transform, out RaycastHit hit))
@@ -83,6 +93,20 @@ namespace DreamMovers
             }
             transform.SetPositionAndRotation(wanted, rotation);
             return true;
+        }
+
+        Vector2 BallLook()
+        {
+            if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused || DMOutGameUI.BlocksGameInput)
+            {
+                return Vector2.zero;
+            }
+            // The doll switched all keys off when it went.
+            if (!DMControls.Look.enabled)
+            {
+                DMControls.Look.Enable();
+            }
+            return DMLookInput.Read(lookSensitivity);
         }
     }
 }

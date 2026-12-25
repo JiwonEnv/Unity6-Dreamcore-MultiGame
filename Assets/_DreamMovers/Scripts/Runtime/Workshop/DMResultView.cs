@@ -13,6 +13,7 @@ namespace DreamMovers
 
         VisualElement root;
         Label title;
+        Label why;
         VisualElement rows;
         Label footer;
         VisualElement photo;
@@ -29,6 +30,7 @@ namespace DreamMovers
             root = DMScreenScale.Attach(GetComponent<UIDocument>());
             root.pickingMode = PickingMode.Ignore;
             title = root.Q<Label>("result-title");
+            why = root.Q<Label>("result-why");
             rows = root.Q("result-rows");
             footer = root.Q<Label>("result-footer");
             photo = root.Q("result-photo");
@@ -71,6 +73,10 @@ namespace DreamMovers
             bool over = shown.GameOver != DMGameOverReason.None;
             title.text = over ? "공방이 문을 닫았다" : shown.Success ? "수거 성공!" : "수거 실패...";
             title.EnableInClassList("result-title--bad", over || !shown.Success);
+            DMCottonBall ownBall = Unity.Netcode.NetworkManager.Singleton != null ? DMCottonBall.ForClient(Unity.Netcode.NetworkManager.Singleton.LocalClientId) : null;
+            bool tell = ownBall != null && ownBall.Cause.IsKnown;
+            why.style.display = tell ? DisplayStyle.Flex : DisplayStyle.None;
+            why.text = tell ? $"{DMCaughtWords.Line(ownBall.Cause)}\n{DMCaughtWords.Tip(ownBall.Cause.Why)}" : string.Empty;
             rows.Clear();
             if (shown.Success)
             {
@@ -125,6 +131,10 @@ namespace DreamMovers
             const long lineMs = 140;
             long at = 2 * lineMs;
             DMMotion.Enter(title);
+            if (why.text.Length > 0)
+            {
+                DMMotion.Enter(why, lineMs);
+            }
             foreach (VisualElement row in rows.Children())
             {
                 DMMotion.Enter(row, at);

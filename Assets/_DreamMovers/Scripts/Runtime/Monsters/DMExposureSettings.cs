@@ -25,6 +25,8 @@ namespace DreamMovers
         public bool useLight = true;
         [Tooltip("가로: 인형이 선 자리의 밝기(0 = 캄캄함, 1 = 햇빛).")]
         public AnimationCurve lightSpot = DMSightSettings.Line(0f, 0.3f, 0.2f, 0.45f, 0.5f, 0.85f, 0.8f, 1f);
+        [Tooltip("이 밝기부터는 잡혔을 때 '밝은 곳에서 눈에 띄었다'고 알려 준다. 들키는 빠르기와는 관계없다.")]
+        [Range(0f, 1f)] public float brightFrom = 0.5f;
 
         [Header("발소리가 들리는 거리")]
         [Tooltip("큰 물건을 들었을 때.")]

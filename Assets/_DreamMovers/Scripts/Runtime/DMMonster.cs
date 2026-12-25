@@ -252,6 +252,9 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: what gave this doll away, asked as it is caught. A monster with senses says which one here.</summary>
+        protected internal virtual DMCaughtWhy WhyCaught(DMDoll doll) => DMCaughtWhy.TooClose;
+
         /// <summary>Server: it caught a doll.</summary>
         protected internal virtual void OnCaught() { }
 

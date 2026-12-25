@@ -35,6 +35,14 @@ namespace DreamMovers
             head.transform.localScale = Vector3.one * (crouched ? 0.4f : 0.45f);
         }
 
+        /// <summary>Tips the head (degrees, down is positive), leans the body to a side (degrees) and lifts it (m).</summary>
+        public void Pose(float headPitch, float rock, float lift)
+        {
+            head.transform.localRotation = Quaternion.Euler(headPitch, 0f, 0f);
+            root.localRotation = Quaternion.Euler(0f, 0f, rock);
+            root.localPosition = Vector3.up * lift;
+        }
+
         /// <summary>Only other players see the body; its shadow stays.</summary>
         public void OnlyShadow()
         {

@@ -42,10 +42,10 @@ namespace DreamMovers
             Spawn(clientId, starts.Length > 0 ? starts[Mathf.Abs(index) % starts.Length].position : Vector3.up);
         }
 
-        public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw)
+        public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw, DMCaughtCause cause)
         {
             NetworkObject ball = Object.Instantiate(cottonBallPrefab, position, Quaternion.Euler(0f, yaw, 0f));
-            ball.GetComponent<DMCottonBall>().SetDownedPlayer(clientId, yaw);
+            ball.GetComponent<DMCottonBall>().SetDownedPlayer(clientId, yaw, cause);
             ball.Spawn(true);
         }
 

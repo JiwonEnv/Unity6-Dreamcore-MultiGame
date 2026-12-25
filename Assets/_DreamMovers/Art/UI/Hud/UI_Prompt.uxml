@@ -16,6 +16,8 @@
         </ui:VisualElement>
         <ui:VisualElement class="prompt-stack prompt-middle">
             <dm:DMPromptLine name="headline" class="prompt-line--headline" />
+            <dm:DMPromptLine name="headline-why" />
+            <dm:DMPromptLine name="headline-tip" class="prompt-line--soft" />
             <dm:DMPromptLine name="headline-more" />
         </ui:VisualElement>
         <ui:VisualElement name="over-bar" class="prompt-stack prompt-bottom">

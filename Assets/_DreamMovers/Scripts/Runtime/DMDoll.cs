@@ -48,12 +48,16 @@ namespace DreamMovers
         DMDollSilhouette silhouette;
         DMDollMover mover;
         DMDollBody body;
+        DMDollMotion motion;
         DMDollFootsteps footsteps;
 
         /// <summary>Tests drive the doll through this instead of the devices when it is set (owner only).</summary>
         public DMDollInput? ScriptedInput { get; set; }
 
         public DMGrab Grab => grab;
+        /// <summary>How its body moves for the others to see (tests).</summary>
+        public DMDollMotion Motion => motion;
+        public DMDollSettings Settings => settings;
         /// <summary>What it took along, or null on a doll without that part.</summary>
         public DMDollEquipment Equipment { get; private set; }
         /// <summary>Its slots for tools and small things, or null on a doll without that part.</summary>
@@ -155,6 +159,7 @@ namespace DreamMovers
             exposures = GetComponents<IDMExposure>();
             mover = new DMDollMover(controller, settings);
             body = new DMDollBody(transform);
+            motion = new DMDollMotion(transform, body, settings);
             footsteps = new DMDollFootsteps(this, settings);
         }
 
@@ -234,6 +239,8 @@ namespace DreamMovers
             {
                 OwnerUpdate();
             }
+            float voice = DMVoiceChat.Instance != null ? DMVoiceChat.Instance.LoudnessOf(OwnerClientId) : 0f;
+            motion.Move(pitch.Value, voice, Time.deltaTime);
             if (IsServer)
             {
                 footsteps.Update(Time.deltaTime);
@@ -491,7 +498,8 @@ namespace DreamMovers
         }
 
         /// <summary>Server: caught by a monster. The doll bursts into a cotton ball teammates can carry to the extraction zone.</summary>
-        public void Down()
+        /// <param name="cause">Who caught it and why, for its player to read; nothing in tests.</param>
+        public void Down(DMCaughtCause cause = default)
         {
             if (!IsServer || downed)
             {
@@ -500,7 +508,7 @@ namespace DreamMovers
             downed = true;
             DMSounds.PlayForEveryone(DMSoundCue.Caught, Center);
             DMRoundEffects.Moment(DMMoment.Caught, Center, Vector3.one * 0.5f);
-            Debug.Log($"[DreamMovers] {name} (client {OwnerClientId}) was caught");
+            Debug.Log($"[DreamMovers] {name} (client {OwnerClientId}) was caught {(cause.IsKnown ? $"({cause.Monster}, {cause.Why})" : "")}");
             DMHidingSpot spot = HidingSpot;
             if (spot != null)
             {
@@ -513,7 +521,7 @@ namespace DreamMovers
             grab.ServerDropHeld();
             if (DMGameMode.Instance != null)
             {
-                DMGameMode.Instance.SpawnCottonBall(OwnerClientId, Center, transform.eulerAngles.y);
+                DMGameMode.Instance.SpawnCottonBall(OwnerClientId, Center, transform.eulerAngles.y, cause);
             }
             NetworkObject.Despawn(true);
         }

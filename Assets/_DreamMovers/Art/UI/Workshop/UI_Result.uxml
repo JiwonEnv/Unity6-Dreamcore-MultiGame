@@ -2,6 +2,8 @@
     <Style src="UI_Workshop.uss" />
     <ui:VisualElement picking-mode="Ignore" class="result-holder dm-safe-inside">
         <ui:Label name="result-title" picking-mode="Ignore" text="수거 성공!" class="result-title" />
+        <!-- 내가 잡힌 채 끝났을 때만: 누구에게 왜, 다음에는 어떻게. -->
+        <ui:Label name="result-why" picking-mode="Ignore" class="result-why" />
         <ui:VisualElement picking-mode="Ignore" class="result-body">
         <ui:VisualElement picking-mode="Ignore" class="dm-label result-panel">
             <!-- 줄은 DMResultView가 채운다. -->

@@ -134,6 +134,8 @@
 
 **몬스터 소리 바꾸기 (코드 없음)**: 상태가 바뀔 때 나는 소리(알아챔, 의심, 포기)는 몬스터 프리팹의 `DMMonsterSounds`에, 능력의 소리는 `DMAbility_…`에 있어요. 쫓길 때 커지는 음악의 거리와 빠르기는 `Resources/DMSoundList`의 `tension` 칸이고, 음악 자체는 `DMSound_MusicChase`예요.
 
+**잡힌 까닭 알려 주기**: 잡힌 사람과 친구에게 보이는 말과 도움말은 `DMCaughtWords` 한 곳에 있어요. 새 까닭은 `DMCaughtWhy` 맨 끝에 더하고 `DMCaughtWords`의 두 표에 한 줄씩 적어요. 새 몬스터는 `WhyCaught`에서 어느 까닭인지 돌려주면 돼요(안 적으면 "너무 가까이 갔다").
+
 **새 능력 (코드)**: `DMAbilitySettings`(이 능력만의 숫자)와 `DMMonsterAbility`(`Execute` 하나면 돼요. 예고 중에 할 일은 `WindUp`, 끝나는 때는 `IsDone`)를 물려받아요. 예고 → 실행 → 빈틈 → 쉬는 시간, 친구 화면에 보내기, 소리, 맞으면 끊기는 것은 저절로 돼요. `DMBellAbility`가 가장 짧아요. 움직임은 개발 빌드를 `-dmmonstershot=폴더`로 켜서 프레임마다 볼 수 있어요. `GameDataBuilder`에 숫자, `GameplayPrefabBuilder`의 `WithAbility`에 한 줄을 더해요.
 
 **완전히 새로운 몬스터 (코드)**
