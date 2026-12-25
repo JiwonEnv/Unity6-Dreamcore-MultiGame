@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 1534928155086775484}
   - component: {fileID: 3101469329304272238}
   - component: {fileID: 6651221773235697884}
+  - component: {fileID: 2163514397387930572}
   m_Layer: 0
   m_Name: CandleButler
   m_TagString: Untagged
@@ -162,7 +163,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
   step: 30
-  stride: 0.8
   states:
   - state: 2
     cue: 34
@@ -235,3 +235,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBellAbility
   ShowTopMostFoldoutHeaderGroup: 1
   settings: {fileID: 11400000, guid: 611a6f25461d670468004461b470109c, type: 2}
+--- !u!114 &2163514397387930572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 188115f48818caf49a33ec5a6c4e9f4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterGait

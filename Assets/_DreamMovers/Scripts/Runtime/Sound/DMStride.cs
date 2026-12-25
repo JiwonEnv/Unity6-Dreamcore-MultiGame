@@ -19,6 +19,9 @@ namespace DreamMovers
         /// <summary>Flat speed, smoothed: positions from the network come in steps (m/s).</summary>
         public float Speed { get; private set; }
 
+        /// <summary>How far into the next step, 0..1.</summary>
+        public float Phase => walked / stride;
+
         public DMStride(float strideMeters) => stride = Mathf.Max(0.1f, strideMeters);
 
         /// <summary>Every frame. True when a foot comes down.</summary>

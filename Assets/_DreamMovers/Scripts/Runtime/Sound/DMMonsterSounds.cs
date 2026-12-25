@@ -21,8 +21,6 @@ namespace DreamMovers
         }
 
         [SerializeField] DMSoundCue step = DMSoundCue.ButlerStep;
-        [Tooltip("한 걸음의 길이(m).")]
-        [SerializeField, Min(0.1f)] float stride = 0.8f;
         [SerializeField] List<StateSound> states = new List<StateSound>();
         [Tooltip("맞았을 때.")]
         [SerializeField] DMSoundCue hurt = DMSoundCue.MonsterHurt;
@@ -30,7 +28,6 @@ namespace DreamMovers
         [SerializeField] DMSoundCue defeated = DMSoundCue.MonsterDefeated;
 
         DMMonster monster;
-        DMStride steps;
         DMMonsterState lastState;
         /// <summary>Health when last looked; below 0 before the first look.</summary>
         int lastHealth = -1;
@@ -38,7 +35,11 @@ namespace DreamMovers
         void Awake()
         {
             monster = GetComponent<DMMonster>();
-            steps = new DMStride(stride);
+            // Its feet say when; one without a walk makes no steps.
+            if (TryGetComponent(out DMMonsterGait gait))
+            {
+                gait.Stepped += () => DMSounds.Play(step, transform.position);
+            }
         }
 
         void Update()
@@ -48,10 +49,6 @@ namespace DreamMovers
                 return;
             }
             Vector3 at = transform.position;
-            if (steps.Step(at, Time.deltaTime) && steps.Speed > 0.3f)
-            {
-                DMSounds.Play(step, at);
-            }
             DMMonsterState state = monster.State;
             if (state != lastState)
             {

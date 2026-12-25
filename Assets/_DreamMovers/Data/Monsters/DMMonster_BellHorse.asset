@@ -16,7 +16,13 @@ MonoBehaviour:
   hearing: {fileID: 11400000, guid: a3ec8f041f5840c42838558b2e93e84c, type: 2}
   awareness: {fileID: 0}
   search: {fileID: 0}
+  gait: {fileID: 11400000, guid: 53c332722d2f22841bc750dbacb424f7, type: 2}
   returnSpeed: 1.7
   turnSpeed: 240
   searchSeconds: 3
   alertSeconds: 2.5
+  neckLimit: 65
+  neckSmooth: 0.12
+  neckSweep: 50
+  neckSweepSeconds: 2.2
+  windedDroop: 22

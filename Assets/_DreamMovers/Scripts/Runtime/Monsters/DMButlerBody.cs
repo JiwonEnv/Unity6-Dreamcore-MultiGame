@@ -35,8 +35,8 @@ namespace DreamMovers
         public DMButlerBody(DMButler butler, DMButlerProfile profile)
         {
             Vector3 thin = new Vector3(0.07f, 0.07f, 0.95f);
-            butler.AddPart("LegL", DMShape.Cylinder, new Vector3(0f, -12f, -47f), thin, Shadow);
-            butler.AddPart("LegR", DMShape.Cylinder, new Vector3(0f, 12f, -47f), thin, Shadow);
+            butler.AddLeg(butler.AddPart("LegL", DMShape.Cylinder, new Vector3(0f, -12f, -47f), thin, Shadow), 0);
+            butler.AddLeg(butler.AddPart("LegR", DMShape.Cylinder, new Vector3(0f, 12f, -47f), thin, Shadow), 1);
             butler.AddPart("Coat", DMShape.Cylinder, new Vector3(0f, 0f, 25f), new Vector3(0.42f, 0.36f, 0.7f), Velvet, 0.85f);
             butler.AddPart("WaxL", DMShape.Cylinder, new Vector3(10f, -20f, 5f), new Vector3(0.12f, 0.12f, 0.35f), Wax, 0.4f);
             butler.AddPart("WaxR", DMShape.Cylinder, new Vector3(10f, 20f, 5f), new Vector3(0.12f, 0.12f, 0.35f), Wax, 0.4f);
