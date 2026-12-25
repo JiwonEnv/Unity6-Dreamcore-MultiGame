@@ -185,3 +185,17 @@
 2. **칸의 뜻이 바뀔 때**: `NewestVersion`을 하나 올리고, `UpgradeFrom(옛 번호)`에 옛 값을 새 값으로 바꾸는 한 단계를 적는다. 단계는 지우지 않는다.
 3. 쓰는 도중 꺼져도 파일이 반만 남지 않는다. 바로 전 파일은 `.previous`로 남아 있고, 읽을 수 없는 파일은 `.날짜.bak`으로 치워 둔 뒤 바로 전 것을 쓰며 플레이어에게 알린다.
 4. 더 새 게임에서 만든 파일은 읽지 않고 치워 둔다.
+
+## 불러오는 화면의 도움말
+
+`Scripts/Runtime/Menu/DMLoadingTips.cs`의 `HowTo`에 한 줄을 더한다. 규칙을 없애거나 바꾸면 여기 말도 함께 고친다. 몬스터 이야기는 `DMCaughtWords`의 도움말을 그대로 쓴다.
+
+## 공방 안내판
+
+`WorkshopSceneBuilder.AddSigns`에 한 줄을 더하고 메뉴 Dream Movers > Build Workshop Scene을 누른다. 판의 크기는 글자 수에 맞춰진다.
+
+## 맵 검사
+
+맵 조각이나 놓는 물건을 바꾸면 빌드로 돌려 본다. 끼이거나 막힌 곳이 있으면 `FAIL`과 씨앗 번호가 적힌다.
+
+`DreamMovers.exe -batchmode -nographics -dmendure=DMQuest_DeepManor -dmendurerounds=12 -dmendureseconds=0 -dmendureseed=1 -logFile map.log`

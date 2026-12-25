@@ -3,6 +3,13 @@
     <ui:VisualElement name="loading-screen" class="dm-safe-inside screen screen--solid">
         <ui:Label name="loading-text" text="꿈으로 들어가는 중…" class="title loading-text" />
         <ui:Label name="loading-detail" class="blink" />
+        <ui:VisualElement class="loading-thread">
+            <ui:VisualElement name="loading-light" class="loading-light" />
+        </ui:VisualElement>
         <ui:Button name="cancel" text="취소" class="button--small loading-cancel" />
+        <ui:VisualElement name="loading-tip" class="loading-tip">
+            <ui:Label text="도움말" class="loading-tip-name" />
+            <ui:Label name="loading-tip-text" class="loading-tip-text" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

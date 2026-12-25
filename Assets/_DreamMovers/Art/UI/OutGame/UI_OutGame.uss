@@ -298,6 +298,13 @@
 /* 로딩 화면의 말은 게임 이름보다 작게 */
 .loading-text { font-size: var(--dm-size-huge); }
 .loading-cancel { margin-top: 24px; }
+/* 실을 따라 빛이 지나간다: 멈춘 것이 아니다 */
+.loading-thread { width: 420px; max-width: 70%; height: 6px; margin-top: 24px; background-color: var(--dm-row-on); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+.loading-light { position: absolute; top: 0; bottom: 0; background-color: var(--dm-accent); border-radius: 3px; }
+/* 도움말은 아래에. 기다리는 말과 따로 읽힌다 */
+.loading-tip { position: absolute; left: 10%; right: 10%; bottom: 9%; align-items: center; }
+.loading-tip-name { font-size: var(--dm-size-small); color: var(--dm-accent); -unity-text-align: middle-center; }
+.loading-tip-text { font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; }
 
 .key-list { flex-shrink: 1; }
 

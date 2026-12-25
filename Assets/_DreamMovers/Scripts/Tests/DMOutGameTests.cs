@@ -172,6 +172,24 @@ namespace DreamMovers.Tests
         }
 
         [Test]
+        public void EveryTipComesUpBeforeOneComesAgain()
+        {
+            System.Collections.Generic.List<string> all = DMLoadingTips.All();
+            CollectionAssert.AllItemsAreUnique(all);
+            CollectionAssert.DoesNotContain(all, string.Empty);
+            var tips = new DMLoadingTips();
+            var seen = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                tips.Next();
+                seen.Add(tips.Current);
+            }
+            CollectionAssert.AreEquivalent(all, seen);
+            tips.Next();
+            Assert.AreNotEqual(seen[seen.Count - 1], tips.Current, "not the same one twice in a row");
+        }
+
+        [Test]
         public void DroppedPlayersReadKoreanReasons()
         {
             Assert.AreEqual("방이 가득 찼습니다 (최대 4명)", DMConnectionMessages.ReasonForPlayer("방이 가득 찼습니다 (최대 4명)", false, "1.2.3.4"), "host's refusal shown as is");

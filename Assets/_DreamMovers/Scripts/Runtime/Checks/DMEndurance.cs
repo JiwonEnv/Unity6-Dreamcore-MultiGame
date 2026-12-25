@@ -13,7 +13,8 @@ namespace DreamMovers
     /// map, with a doll that does things at random while the monsters hunt it. Before it starts, everything the tasks need has
     /// to be within reach; then nobody may fall out of the world, the tasks have to come to an end, and nothing may be
     /// written to the log as an error. Logs "[DMEndure]" lines and quits (exit code 1 on any failure).
-    /// -dmendureseed=N the first map, -dmendurerounds=N how many, -dmendureseconds=N of fooling about in each.
+    /// -dmendureseed=N the first map, -dmendurerounds=N how many, -dmendureseconds=N of fooling about in each
+    /// (0: only look at each map, <see cref="DMMapCheck"/>).
     /// The same numbers give the same maps and the same doings, though not the same physics.
     /// </summary>
     public class DMEndurance : MonoBehaviour
@@ -83,7 +84,8 @@ namespace DreamMovers
             yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && Doll != null, 60f, "the waiting room");
             Doll.ServerInteract();
             yield return WaitFor(() => InOpenWorkshop, 60f, "the workshop");
-            for (int i = 0; i < rounds && failures == 0; i++)
+            // Only looking at maps: every one of them, whatever is wrong with the ones before.
+            for (int i = 0; i < rounds && (failures == 0 || seconds == 0); i++)
             {
                 yield return PlayRound(firstSeed + i);
             }
@@ -109,7 +111,11 @@ namespace DreamMovers
                 Fail($"seed {seed}: no dream, {State.AbortReason}");
                 yield break;
             }
-            CheckReach(seed);
+            yield return new DMMapCheck(what => Fail($"seed {seed}: {what}")).Run();
+            if (seconds == 0)
+            {
+                Doll.Down();
+            }
             string tasks = string.Join(", ", State.Objectives.AsNativeArray().ToArray().Select(line => line.Label));
             float began = Time.time;
             while (IsPlaying && Doll != null && Time.time - began < seconds)
@@ -133,38 +139,6 @@ namespace DreamMovers
         }
 
         // ---- What has to hold ----
-
-        /// <summary>A way on foot from the start to within an arm of everything the tasks need.</summary>
-        void CheckReach(int seed)
-        {
-            foreach (DMObjectiveProgress line in State.Objectives)
-            {
-                if (line.Target <= 0)
-                {
-                    Fail($"seed {seed}: nothing to do for '{line.Label}'");
-                }
-            }
-            foreach (DMValuable item in DMValuable.All.Where(v => State.Wants(v) || v.IsScared || v is IDMHandTool))
-            {
-                CheckWayTo(seed, item.transform.position, item.Title);
-            }
-            DMStainField stains = DMStainField.Instance;
-            for (int i = 0; stains != null && i < stains.Count; i++)
-            {
-                CheckWayTo(seed, stains[i].Position, $"stain {i}");
-            }
-        }
-
-        void CheckWayTo(int seed, Vector3 goal, string what)
-        {
-            const float arm = 1.5f;
-            var way = new NavMeshPath();
-            if (!NavMesh.SamplePosition(Doll.transform.position, out NavMeshHit from, arm, NavMesh.AllAreas) || !NavMesh.SamplePosition(goal, out NavMeshHit to, arm, NavMesh.AllAreas)
-                || !NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, way) || way.status != NavMeshPathStatus.PathComplete)
-            {
-                Fail($"seed {seed}: no way to {what} at {goal}");
-            }
-        }
 
         void CheckPlaces(int seed)
         {

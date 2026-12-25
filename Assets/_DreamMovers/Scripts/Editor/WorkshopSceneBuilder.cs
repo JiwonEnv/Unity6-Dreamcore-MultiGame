@@ -35,10 +35,7 @@ namespace DreamMovers.Editor
             {
                 Object.DestroyImmediate(label.gameObject);
             }
-            var signs = new GameObject("Signs (임시 안내판)");
-            GrayboxKit.Label(signs, "의뢰 게시판", new Vector3(2.8f, Floor + 2.9f, 0.7f), 0.4f);
-            GrayboxKit.Label(signs, "작업장", new Vector3(-5.2f, Floor + 2.4f, 9.5f), 0.4f);
-            GrayboxKit.Label(signs, "회수품 창고", new Vector3(-5.2f, Floor + 2.6f, 1.2f), 0.4f);
+            AddSigns();
 
             var stations = new GameObject("Stations");
             Station(stations, "Merchant (거래 창문)", DMStationKind.Merchant, new Vector3(-7f, Floor, -2.5f), new Vector3(-6f, Floor, -2.5f));
@@ -54,7 +51,6 @@ namespace DreamMovers.Editor
             shelf.transform.localScale = new Vector3(0.4f, 1.8f, 2f);
             shelf.GetComponent<Renderer>().sharedMaterial = GameObject.Find("Shelf_Storage").GetComponent<Renderer>().sharedMaterial;
             Station(stations, "Equipment (장비 선반)", DMStationKind.Equipment, new Vector3(-6.5f, Floor, 7.9f), new Vector3(-5.6f, Floor, 7.9f));
-            GrayboxKit.Label(signs, "장비 선반", new Vector3(-6.4f, Floor + 2.2f, 7.9f), 0.3f);
 
             PeopleBoard(shelf.GetComponent<Renderer>().sharedMaterial);
             Mirror(shelf.GetComponent<Renderer>().sharedMaterial);
@@ -78,6 +74,26 @@ namespace DreamMovers.Editor
             Debug.Log($"[DreamMovers] built {ScenePath}");
         }
 
+        /// <summary>What is where: over every door the way to it, and at the place itself.</summary>
+        static void AddSigns()
+        {
+            var signs = new GameObject("Signs (임시 안내판)");
+            void Sign(string text, float x, float up, float z, Vector3 look, float height = 0.26f) =>
+                GrayboxKit.Sign(signs, text, new Vector3(x, Floor + up, z), look, height);
+            const float overDoor = 2.8f;
+            // Seen from the hall.
+            Sign("의뢰 게시판", 2.8f, 2.2f, 0.9f, Vector3.forward);
+            Sign("장부", 4.1f, 2.7f, -4.9f, Vector3.back);
+            Sign("출동 장치", 4.9f, 3.28f, -2.5f, Vector3.right);
+            Sign("창고 · 장비 선반", -2.9f, overDoor, -2.5f, Vector3.left);
+            // On from there: store rooms, then the workshop behind them.
+            Sign("골동품상 창문", -6.9f, overDoor, -2.5f, Vector3.left);
+            Sign("회수품 창고 · 장비 선반", -4.5f, overDoor, 0.9f, Vector3.forward, 0.2f);
+            Sign("작업장 · 장비 선반", -4.5f, overDoor, 5.9f, Vector3.forward, 0.22f);
+            Sign("작업장", -5.2f, 1.7f, 10.9f, Vector3.forward);
+            Sign("장비 선반", -6.9f, 2.2f, 7.9f, Vector3.left, 0.22f);
+        }
+
         static GameObject Find(string name) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(t => t.name == name).gameObject;
 
         /// <summary>The people in the room, left of the quest board. This one object is all of it: delete it to do without.</summary>
@@ -90,9 +106,7 @@ namespace DreamMovers.Editor
             plank.transform.position = new Vector3(0.3f, Floor + 1.15f, 0.82f);
             plank.transform.localScale = new Vector3(1f, 1.3f, 0.1f);
             plank.GetComponent<Renderer>().sharedMaterial = wood;
-            GrayboxKit.Label(board, "인원 명단", Vector3.zero, 0.3f);
-            // The board faces the hall, so its children are placed in the world.
-            board.GetComponentInChildren<TextMesh>().transform.SetPositionAndRotation(new Vector3(0.3f, Floor + 2.1f, 0.7f), Quaternion.identity);
+            GrayboxKit.Sign(board, "인원 명단", new Vector3(0.3f, Floor + 2.15f, 0.9f), Vector3.forward, 0.18f);
             WorkshopUIBuilder.AddPeopleTo(board);
         }
 
@@ -113,8 +127,7 @@ namespace DreamMovers.Editor
             Part("Frame", new Vector3(-1.7f, Floor + 1.05f, -4.8f), new Vector3(1.1f, 2.1f, 0.1f));
             GameObject glass = Part("Glass", new Vector3(-1.7f, Floor + 1.05f, -4.74f), new Vector3(0.9f, 1.9f, 0.02f));
             glass.GetComponent<Renderer>().sharedMaterial = GrayboxKit.MaterialFor("Glass", new Color(0.62f, 0.76f, 0.88f));
-            GrayboxKit.Label(mirror, "장식품 도감", Vector3.zero, 0.3f);
-            mirror.GetComponentInChildren<TextMesh>().transform.SetPositionAndRotation(new Vector3(-1.7f, Floor + 2.35f, -4.68f), Quaternion.Euler(0f, 180f, 0f));
+            GrayboxKit.Sign(mirror, "장식품 도감", new Vector3(-1.7f, Floor + 2.4f, -4.9f), Vector3.back, 0.18f);
             WorkshopUIBuilder.AddCollectionTo(mirror);
         }
 

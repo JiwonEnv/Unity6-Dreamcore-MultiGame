@@ -4,28 +4,25 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// The loading screen (UI_Loading.uxml): shows itself while something is being waited for, says what, and shows the
-    /// next tip each time it comes up.
+    /// The loading screen (UI_Loading.uxml): shows itself while something is being waited for, says what, and shows
+    /// a tip (<see cref="DMLoadingTips"/>) while a place is being loaded.
     /// </summary>
     public class DMLoadingView
     {
-        static readonly string[] Tips =
-        {
-            "무거운 골동품은 둘이 같이 잡아야 들립니다",
-            "달리면 종 달린 말이 듣습니다",
-            "촛대 집사의 촛불 빛 밖, 그림자로 다니세요",
-            "골동품을 가져갈수록 꿈이 빨리 깹니다",
-            "잡힌 친구는 솜뭉치가 됩니다. 오르골 침대로 데려가면 살아납니다",
-            "목표를 다 채우면 오르골이 열립니다. 모두 모여야 꿈에서 나갑니다",
-            "현관 홀에는 몬스터가 들어오지 못합니다",
-            "잡은 물건은 돌려서 좁은 문을 지날 수 있습니다",
-        };
+        /// <summary>How long (s) the light takes along the thread once.</summary>
+        const float SweepSeconds = 1.6f;
+        /// <summary>How long (s) one tip stays when it takes longer.</summary>
+        const float TipSeconds = 7f;
 
+        readonly DMLoadingTips tips = new DMLoadingTips();
+        float tipUntil;
         VisualElement root;
         Label title;
         Label small;
         Button cancel;
-        int tip;
+        VisualElement tipBox;
+        Label tipText;
+        VisualElement light;
 
         public bool Visible { get; private set; }
 
@@ -39,8 +36,10 @@ namespace DreamMovers
             {
                 cancel.clicked += () => DMSession.Leave();
             }
+            tipBox = root?.Q("loading-tip");
+            tipText = root?.Q<Label>("loading-tip-text");
+            light = root?.Q("loading-light");
             DMScreenKit.SetVisible(root, false);
-            tip = Random.Range(0, Tips.Length);
         }
 
         /// <summary>Every frame: whether to show, and what is being waited for.</summary>
@@ -49,6 +48,7 @@ namespace DreamMovers
             string text = null;
             string detail = null;
             bool canCancel = false;
+            bool withTip = false;
             DMGameState state = DMGameState.Instance;
             if (DMSession.IsClosing)
             {
@@ -74,7 +74,7 @@ namespace DreamMovers
             else if (DMRoomFlow.IsChangingScene)
             {
                 text = DMRoomFlow.GoingToDream ? "꿈에 들어가는 중…" : DMRoomFlow.GoingToWorkshop ? "공방으로 가는 중…" : "대기실로 돌아가는 중…";
-                detail = Tips[tip % Tips.Length];
+                withTip = true;
             }
             else if (DMSession.IsConnecting)
             {
@@ -86,13 +86,14 @@ namespace DreamMovers
             {
                 // Preparing on the host, or this machine still building the map (joined mid-round, slow PC).
                 text = "꿈을 짓는 중…";
-                detail = Tips[tip % Tips.Length];
+                withTip = true;
                 canCancel = true;
             }
             bool show = text != null;
-            if (show && !Visible)
+            if (show && withTip && (!Visible || Time.unscaledTime > tipUntil))
             {
-                tip = (tip + 1) % Tips.Length;
+                tips.Next();
+                tipUntil = Time.unscaledTime + TipSeconds;
             }
             Visible = show && root != null;
             if (!Visible)
@@ -106,8 +107,22 @@ namespace DreamMovers
                 DMScreenKit.SetVisible(root, true);
                 title.text = text;
                 small.text = detail ?? string.Empty;
+                DMScreenKit.SetVisible(small, detail != null);
+                tipText.text = tips.Current;
+                DMScreenKit.SetVisible(tipBox, withTip);
+                Sweep();
                 DMScreenKit.SetVisible(cancel, canCancel);
             }
+        }
+
+        /// <summary>The light runs along the thread: still going. Without movement it fills the thread and stands.</summary>
+        void Sweep()
+        {
+            const float width = 30f;
+            bool still = DMSettings.Current.reduceMotion;
+            float along = Mathf.Repeat(Time.unscaledTime / SweepSeconds, 1f);
+            light.style.width = Length.Percent(still ? 100f : width);
+            light.style.left = Length.Percent(still ? 0f : Mathf.Lerp(-width, 100f, along));
         }
 
         /// <summary>
