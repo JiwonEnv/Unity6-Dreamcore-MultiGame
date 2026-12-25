@@ -92,6 +92,7 @@ namespace DreamMovers
             }
             DMRoundEffects.Shards.Emit(new DMShardBurstData
             {
+                Shape = DMPieceShape.Puff,
                 Position = transform.position + Vector3.up * (monster.Height * 0.6f),
                 Rotation = Quaternion.identity,
                 Size = Vector3.one * size,

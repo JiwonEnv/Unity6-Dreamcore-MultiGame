@@ -23,8 +23,8 @@ namespace DreamMovers
         public int resolutionWidth;
         public int resolutionHeight;
         public FullScreenMode windowMode = FullScreenMode.FullScreenWindow;
-        /// <summary>-1 = the project's default quality level.</summary>
-        public int qualityLevel = -1;
+        /// <summary>One of <see cref="DMGraphicsQuality"/>, empty = the default.</summary>
+        public string quality = string.Empty;
         public bool vSync = true;
         /// <summary>The number of people at the bottom of the screen.</summary>
         public bool showRoomBar = true;
@@ -285,12 +285,10 @@ namespace DreamMovers
             // Batch runs (tests, the network check) keep their window and frame rate as launched.
             if (!Application.isBatchMode)
             {
+                // The level first: it brings its own vertical sync.
+                DMGraphicsQuality.Apply(quality);
                 QualitySettings.vSyncCount = vSync ? 1 : 0;
                 Application.targetFrameRate = frameLimit > 0 ? frameLimit : -1;
-                if (qualityLevel >= 0 && qualityLevel < QualitySettings.names.Length && qualityLevel != QualitySettings.GetQualityLevel())
-                {
-                    QualitySettings.SetQualityLevel(qualityLevel, true);
-                }
                 if (displaySaved && resolutionWidth > 0 && resolutionHeight > 0)
                 {
                     (int, int, FullScreenMode) wanted = (resolutionWidth, resolutionHeight, windowMode);

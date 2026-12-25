@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Part: leaves shards when it breaks. The server tells every machine once where, how big and what color
+    /// Part: leaves shards when it breaks, and a few chips where a hit cracked it. The server tells every machine once where, how big and what color
     /// (<see cref="DMRoundEffects"/>), and each draws its own shards (<see cref="DMShardPlayer"/>). Needs <see cref="DMBreakable"/>.
     /// </summary>
     [DisallowMultipleComponent]
@@ -23,9 +23,17 @@ namespace DreamMovers
 
         void Awake() => breakable = GetComponent<DMBreakable>();
 
-        void OnEnable() => breakable.Broke += Burst;
+        void OnEnable()
+        {
+            breakable.Broke += Burst;
+            breakable.Cracked += Chip;
+        }
 
-        void OnDisable() => breakable.Broke -= Burst;
+        void OnDisable()
+        {
+            breakable.Broke -= Burst;
+            breakable.Cracked -= Chip;
+        }
 
         /// <summary>From an antique's data. A null preset keeps the assigned one.</summary>
         public void Configure(DMShardPreset newPreset, Color newColor, Vector3 newSize)
@@ -38,15 +46,46 @@ namespace DreamMovers
             size = newSize;
         }
 
+        DMShardPreset Preset => preset != null ? preset : DMShardPreset.Default;
+
+        Vector3 Box()
+        {
+            if (size != Vector3.zero)
+            {
+                return size;
+            }
+            var look = GetComponentInChildren<Renderer>();
+            return look != null ? look.bounds.size : Vector3.one * 0.3f;
+        }
+
+        void Chip(float loss, Vector3 at)
+        {
+            // Off the floor, or half of them would start under it.
+            const float lift = 0.06f;
+            DMShardPreset p = Preset;
+            if (p.chips <= 0)
+            {
+                return;
+            }
+            Vector3 box = Box();
+            DMRoundEffects.Shatter(new DMShardBurstData
+            {
+                Position = at + Vector3.up * lift,
+                Rotation = transform.rotation,
+                // All around the hit part: from the point itself the item would hide them.
+                Size = Vector3.one * Mathf.Min(box.x, box.y, box.z),
+                Tint = color,
+                Count = (byte)p.chips,
+                PieceSize = Mathf.Max(box.x, box.y, box.z) * p.pieceShare * p.chipShare,
+                Speed = p.speed,
+                Lifetime = p.chipLifetime
+            });
+        }
+
         void Burst()
         {
-            DMShardPreset p = preset != null ? preset : DMShardPreset.Default;
-            Vector3 box = size;
-            if (box == Vector3.zero)
-            {
-                var look = GetComponentInChildren<Renderer>();
-                box = look != null ? look.bounds.size : Vector3.one * 0.3f;
-            }
+            DMShardPreset p = Preset;
+            Vector3 box = Box();
             float longest = Mathf.Max(box.x, box.y, box.z);
             DMRoundEffects.Shatter(new DMShardBurstData
             {

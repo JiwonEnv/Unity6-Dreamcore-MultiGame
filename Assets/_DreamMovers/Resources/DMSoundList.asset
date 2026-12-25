@@ -99,3 +99,5 @@ MonoBehaviour:
     sound: {fileID: 11400000, guid: 1d2a4fd80295c0744ba393eead4fa665, type: 2}
   - cue: 18
     sound: {fileID: 11400000, guid: 90984516b719a0c4b892ebc0079a6bbe, type: 2}
+  - cue: 29
+    sound: {fileID: 11400000, guid: e4d4fd967c4f9854397f2e585aecd844, type: 2}

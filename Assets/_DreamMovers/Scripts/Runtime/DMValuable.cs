@@ -397,7 +397,7 @@ namespace DreamMovers
         protected void MarkExtracted() => extracted = true;
 
         /// <summary>Server: a crack that did not break it costs this share of its full value.</summary>
-        void OnCracked(float loss)
+        void OnCracked(float loss, Vector3 at)
         {
             currentValue.Value = Mathf.Max(0, currentValue.Value - Mathf.RoundToInt(baseValue * loss));
         }

@@ -7,8 +7,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// -dmmonstershot=FOLDER (dev builds and the editor only): what each monster can do and the thread
-    /// under strain, seen by a doll in the start room, a folder of frames each. For looking at the warnings and for moving pictures.
+    /// -dmmonstershot=FOLDER (dev builds and the editor only): what each monster can do, the thread
+    /// under strain, and the pieces that fly at a crack, a delivery and a catch, seen by a doll in the start room, a folder of frames each. For looking at the warnings and for moving pictures.
     /// </summary>
     public class DMMonsterShots : MonoBehaviour
     {
@@ -25,6 +25,8 @@ namespace DreamMovers
                 Directory.CreateDirectory(path);
                 DMSettings.PathOverride = Path.Combine(path, "settings.json");
                 DMSettings.Reload();
+                // Put a settings.json in the folder to look at another graphics quality.
+                DMSettings.Current.Apply();
                 Application.runInBackground = true;
                 var shots = new GameObject("DM Monster Shots").AddComponent<DMMonsterShots>();
                 shots.folder = path;
@@ -104,7 +106,32 @@ namespace DreamMovers
             item.Body.isKinematic = true;
             doll.ScriptedInput = new DMDollInput { Move = Vector2.down };
             yield return Record("5_thread_snaps", 1.6f);
+            doll.ScriptedInput = new DMDollInput();
+            item.Body.isKinematic = false;
+            yield return Moments(doll, item);
             Application.Quit(0);
+        }
+
+        /// <summary>A hard drop cracks it, it is handed over, the doll is caught.</summary>
+        IEnumerator Moments(DMDoll doll, DMValuable item)
+        {
+            Stand(150f, 0f, 180f);
+            doll.OwnerSetPitch(20f);
+            yield return new WaitForSeconds(0.6f);
+            item.ServerPlace(Plan(-60f, 0f) + Vector3.up * 1.6f, Quaternion.Euler(0f, 30f, 0f));
+            item.Body.linearVelocity = Vector3.down * 8f;
+            yield return Record("6_crack", 1.4f);
+            yield return new WaitForSeconds(0.5f);
+            StartCoroutine(After(0.2f, item.Extract));
+            yield return Record("7_delivery", 1.4f);
+            StartCoroutine(After(0.2f, doll.Down));
+            yield return Record("8_caught", 1.6f);
+        }
+
+        static IEnumerator After(float seconds, System.Action act)
+        {
+            yield return new WaitForSeconds(seconds);
+            act();
         }
 
         IEnumerator Record(string name, float seconds) => DMFrameRecorder.Record(Path.Combine(folder, name), seconds);

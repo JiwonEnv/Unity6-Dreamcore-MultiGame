@@ -138,7 +138,10 @@ namespace DreamMovers.Editor
             root.AddComponent<NetworkObject>();
             root.AddComponent<DMGameState>();
             root.AddComponent<DMSoloPause>();
-            Reference(root.AddComponent<DMRoundEffects>(), "shardMaterial", GameDataBuilder.ShardMaterial());
+            var effects = root.AddComponent<DMRoundEffects>();
+            Reference(effects, "shardMaterial", GameDataBuilder.ShardMaterial());
+            Reference(effects, "sparkMaterial", GameDataBuilder.SparkMaterial());
+            Reference(effects, "moments", GameDataBuilder.Moments());
             return root;
         }
 
@@ -350,6 +353,8 @@ namespace DreamMovers.Editor
         static GameObject WithRoundNumbers(GameObject prefab)
         {
             FillEmpty(prefab.GetComponent<DMGameState>(), "settings", GameDataBuilder.Round());
+            FillEmpty(prefab.GetComponent<DMRoundEffects>(), "sparkMaterial", GameDataBuilder.SparkMaterial());
+            FillEmpty(prefab.GetComponent<DMRoundEffects>(), "moments", GameDataBuilder.Moments());
             PrefabUtility.SavePrefabAsset(prefab);
             return prefab;
         }

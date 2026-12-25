@@ -10,12 +10,15 @@ namespace DreamMovers
         [SerializeField] DMNoisePreset preset;
 
         float lastNoiseTime = -10f;
+        Rigidbody body;
 
         public DMNoisePreset Preset
         {
             get => preset != null ? preset : DMNoisePreset.Default;
             set => preset = value;
         }
+
+        void Awake() => body = GetComponent<Rigidbody>();
 
         /// <summary>Server, from the impact sensor.</summary>
         public void Report(float speed, Vector3 point, bool cracked)
@@ -31,7 +34,7 @@ namespace DreamMovers
             if (!cracked)
             {
                 // A crack has a sound of its own (DMBreakable).
-                DMSounds.PlayForEveryone(p.bumpSound, point, Mathf.Lerp(0.3f, 1f, strength));
+                DMSounds.PlayForEveryone(body.mass >= p.heavyFromKg ? p.heavyBumpSound : p.bumpSound, point, Mathf.Lerp(0.3f, 1f, strength));
             }
             DMNoise.Report(point, cracked ? radius * p.crackMultiplier : radius, gameObject, DMNoiseKind.Bump);
         }

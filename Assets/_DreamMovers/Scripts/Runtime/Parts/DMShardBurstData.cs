@@ -6,6 +6,7 @@ namespace DreamMovers
     /// <summary>One burst of shards, sent once from the server to every machine.</summary>
     public struct DMShardBurstData : INetworkSerializable
     {
+        public DMPieceShape Shape;
         public Vector3 Position;
         public Quaternion Rotation;
         /// <summary>The broken object's full size (m): shards start inside this box.</summary>
@@ -18,6 +19,7 @@ namespace DreamMovers
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
+            serializer.SerializeValue(ref Shape);
             serializer.SerializeValue(ref Position);
             serializer.SerializeValue(ref Rotation);
             serializer.SerializeValue(ref Size);

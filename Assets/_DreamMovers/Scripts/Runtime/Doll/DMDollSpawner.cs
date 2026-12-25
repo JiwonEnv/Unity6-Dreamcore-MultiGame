@@ -58,6 +58,7 @@ namespace DreamMovers
             }
             Spawn(clientId, location);
             DMSounds.PlayForEveryone(DMSoundCue.Revived, location);
+            DMRoundEffects.Moment(DMMoment.Revived, location + Vector3.up * 0.6f, Vector3.one * 0.6f);
             return true;
         }
 

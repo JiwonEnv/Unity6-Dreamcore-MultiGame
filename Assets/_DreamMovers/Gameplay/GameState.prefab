@@ -332,6 +332,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRoundEffects
   ShowTopMostFoldoutHeaderGroup: 1
   shardMaterial: {fileID: 2100000, guid: 920e7c8e8d1c8834a830906aa528816b, type: 2}
+  sparkMaterial: {fileID: 2100000, guid: c41b50e1317e3514b92d1362ed200ae5, type: 2}
+  moments: {fileID: 11400000, guid: a6223d33c0f90db4282f233e4b68d02a, type: 2}
 --- !u!114 &5535200361461424749
 MonoBehaviour:
   m_ObjectHideFlags: 0

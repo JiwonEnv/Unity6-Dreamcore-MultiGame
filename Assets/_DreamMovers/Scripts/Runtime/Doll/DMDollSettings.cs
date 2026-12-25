@@ -13,6 +13,10 @@ namespace DreamMovers
         [Tooltip("웅크린 걸음은 소리가 나지 않는다.")]
         [Min(0f)] public float crouchSpeed = 1.5f;
         [Min(0f)] public float jumpSpeed = 3.8f;
+        [Tooltip("땅에 닿기 이만큼 전(초)에 눌러도 닿자마자 점프한다.")]
+        [Range(0f, 0.3f)] public float jumpEarlySeconds = 0.12f;
+        [Tooltip("발판 끝을 벗어난 뒤 이만큼(초)까지는 점프할 수 있다.")]
+        [Range(0f, 0.3f)] public float jumpLateSeconds = 0.1f;
         [Tooltip("공중에서 방향을 바꿀 수 있는 정도.")]
         [Range(0f, 1f)] public float airControl = 0.35f;
 

@@ -20,6 +20,10 @@ namespace DreamMovers
         [Tooltip("부딪힐 때 플레이어가 듣는 소리 (소리 목록의 이름). 세게 부딪힐수록 크다.")]
         public DMSoundCue bumpSound = DMSoundCue.Bump;
 
+        [Tooltip("이 무게(kg)부터는 아래의 무거운 소리가 난다.")]
+        [Min(0f)] public float heavyFromKg = 10f;
+        public DMSoundCue heavyBumpSound = DMSoundCue.BumpHeavy;
+
         static DMNoisePreset fallback;
 
         public static DMNoisePreset Default => fallback != null ? fallback : fallback = CreateInstance<DMNoisePreset>();

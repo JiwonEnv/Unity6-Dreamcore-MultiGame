@@ -107,6 +107,7 @@ namespace DreamMovers.Tests
         public void KeyChangesAreSavedAndRestored()
         {
             DMControls.Map.RemoveAllBindingOverrides();
+            Assert.AreSame(DMControls.KeyName(DMControls.Drop), DMControls.KeyName(DMControls.Drop), "a key's name is made once, not each time a screen asks");
             DMControls.Jump.ApplyBindingOverride(0, "<Keyboard>/f");
             string saved = DMControls.SaveOverrides();
             DMControls.Map.RemoveAllBindingOverrides();
@@ -501,6 +502,22 @@ namespace DreamMovers.Tests
             {
                 Application.logMessageReceived -= OnLog;
             }
+        }
+
+        [Test]
+        public void QualityIsRememberedByName()
+        {
+            string before = DMSettings.Current.quality;
+            int level = QualitySettings.GetQualityLevel();
+            foreach (string name in DMGraphicsQuality.Names)
+            {
+                DMGraphicsQuality.Apply(name);
+                Assert.AreEqual(name, QualitySettings.names[QualitySettings.GetQualityLevel()]);
+            }
+            Assert.DoesNotThrow(() => DMGraphicsQuality.Apply("a level that is gone"));
+            Assert.That(DMGraphicsQuality.Names, Does.Contain(QualitySettings.names[QualitySettings.GetQualityLevel()]));
+            Assert.AreEqual(before, DMSettings.Current.quality, "trying a level does not save it");
+            QualitySettings.SetQualityLevel(level);
         }
     }
 }

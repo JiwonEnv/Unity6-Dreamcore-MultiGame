@@ -27,6 +27,7 @@ namespace DreamMovers.Editor
         {
             [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab", "cleaningTools", "weapons", "purifiers" },
             [typeof(DMGameState)] = new[] { "settings" },
+            [typeof(DMRoundEffects)] = new[] { "shardMaterial", "sparkMaterial", "moments" },
             [typeof(DMHudView)] = new[] { "priceTagLayout" },
             [typeof(DMWaitingRoom)] = new[] { "gameStatePrefab", "dollPrefab", "playerStarts" },
             [typeof(DMNetworkBootstrap)] = new[] { "network" },

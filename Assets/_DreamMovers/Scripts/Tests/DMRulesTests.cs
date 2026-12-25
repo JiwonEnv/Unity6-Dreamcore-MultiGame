@@ -178,6 +178,22 @@ namespace DreamMovers.Tests
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator DeliveriesAndCaughtDollsAreSeen()
+        {
+            yield return StartDream();
+            Assert.AreEqual(0, DMRoundEffects.Shards.AliveCount);
+            Antique(v => v.CanExtract).Extract();
+            yield return null;
+            yield return null;
+            int delivered = DMRoundEffects.Shards.AliveCount;
+            Assert.Greater(delivered, 0, "a delivery is seen");
+            Doll.Down();
+            yield return null;
+            yield return null;
+            Assert.Greater(DMRoundEffects.Shards.AliveCount, delivered, "so is a doll that bursts");
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator BreakingCostsValueAndLeavesShards()
         {
             yield return StartDream();
@@ -190,7 +206,10 @@ namespace DreamMovers.Tests
             breakable.ServerCrack(breakable.CrackSpeed);
             Assert.AreEqual(1, item.Cracks);
             Assert.AreEqual(full - Mathf.RoundToInt(full * breakable.Preset.lossPerCrack), item.CurrentValue, "a crack right at crack speed costs the preset's share");
+            yield return null;
+            yield return null;
             int alive = DMRoundEffects.Shards.AliveCount;
+            Assert.AreEqual(DMShardPreset.Default.chips, alive, "a few chips off the crack");
             while (item != null && item.IsSpawned)
             {
                 breakable.ServerCrack(breakable.CrackSpeed);
