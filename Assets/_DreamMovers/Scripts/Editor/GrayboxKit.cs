@@ -159,6 +159,58 @@ namespace DreamMovers.Editor
             label.GetComponent<MeshRenderer>().sharedMaterial = labelFont.material;
         }
 
+        /// <summary>
+        /// A sign on a wall: light letters on a dark board that fits them, hidden by what is in front of it. at: on the
+        /// wall's face; look: the way somebody reading it looks (into the wall); height: of the letters (m).
+        /// </summary>
+        internal static GameObject Sign(GameObject parent, string text, Vector3 at, Vector3 look, float height = 0.26f)
+        {
+            const float thick = 0.06f;
+            const float letterFontSize = 64f;
+            var sign = new GameObject($"Sign · {text}");
+            sign.transform.SetParent(parent.transform, false);
+            sign.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look));
+
+            var letters = new GameObject("Letters");
+            letters.transform.SetParent(sign.transform, false);
+            letters.transform.localPosition = Vector3.back * (thick + 0.01f);
+            var mesh = letters.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.font = labelFont;
+            mesh.fontSize = (int)letterFontSize;
+            mesh.characterSize = height * 10f / letterFontSize;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.color = new Color(1f, 0.97f, 0.9f);
+            var renderer = letters.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = LetterMaterial();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // Korean letters are about as wide as they are high, spaces a third of it.
+            float width = 0f;
+            foreach (char letter in text)
+            {
+                width += height * (letter == ' ' || letter == '·' ? 0.35f : 0.95f);
+            }
+            GameObject board = Box(sign, "Board", Vector3.back * (thick * 0.5f), "SignBoard", new Color(0.13f, 0.09f, 0.18f), false);
+            board.transform.localScale = new Vector3(width + height * 1.2f, height * 1.7f, thick);
+            return sign;
+        }
+
+        static Material LetterMaterial()
+        {
+            string path = $"{assetFolder}/Materials/M_SignText.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                EnsureFolder(assetFolder + "/Materials");
+                material = new Material(Shader.Find("DreamMovers/Sign Text"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.mainTexture = labelFont.material.mainTexture;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder))
