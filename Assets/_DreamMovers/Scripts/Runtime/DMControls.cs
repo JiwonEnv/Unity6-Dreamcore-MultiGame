@@ -52,6 +52,9 @@ namespace DreamMovers
             { "<Mouse>/middleButton", "마우스 휠 단추" },
         };
 
+        /// <summary>Key names by path. Asking the input system takes a tenth of a millisecond or more each time.</summary>
+        static readonly Dictionary<string, string> KeyNames = new Dictionary<string, string>();
+
         static InputActionMap map;
 
         public static InputActionMap Map
@@ -61,7 +64,11 @@ namespace DreamMovers
                 if (map == null)
                 {
                     map = Build();
+                    // Another keyboard, or another language on it, may call its keys something else.
+                    InputSystem.onDeviceChange -= ForgetKeyNames;
+                    InputSystem.onDeviceChange += ForgetKeyNames;
                     LoadOverrides(DMSettings.Current.bindingOverrides);
+                    LearnKeyNames();
                 }
                 return map;
             }
@@ -88,6 +95,17 @@ namespace DreamMovers
 
         /// <summary>The key of a pocket slot (0 is the first), or null: there are more slots than keys.</summary>
         public static InputAction Pocket(int slot) => slot < PocketKeys ? Map[PocketNames[slot]] : null;
+
+        /// <summary>All of them with the first screen: the first few take long enough to stop the picture when a dream begins.</summary>
+        static void LearnKeyNames()
+        {
+            foreach (Rebindable key in Rebindables())
+            {
+                KeyName(key);
+            }
+        }
+
+        static void ForgetKeyNames(InputDevice device, InputDeviceChange change) => KeyNames.Clear();
 
         static InputActionMap Build()
         {
@@ -174,7 +192,13 @@ namespace DreamMovers
             {
                 return "없음";
             }
-            return MouseNames.TryGetValue(path, out string name) ? name : action.GetBindingDisplayString(binding);
+            if (MouseNames.TryGetValue(path, out string name) || KeyNames.TryGetValue(path, out name))
+            {
+                return name;
+            }
+            name = action.GetBindingDisplayString(binding);
+            KeyNames[path] = name;
+            return name;
         }
 
         /// <summary>One line per key, for the pause menu's key list.</summary>
