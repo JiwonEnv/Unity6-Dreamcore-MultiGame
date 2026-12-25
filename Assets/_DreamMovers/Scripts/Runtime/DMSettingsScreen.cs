@@ -85,7 +85,7 @@ namespace DreamMovers
 
             resolution = Bind<DropdownField, string>("resolution", OnResolution);
             windowMode = Bind<DropdownField, string>("window-mode", _ => OnWindowMode());
-            quality = Bind<DropdownField, string>("quality", _ => { Settings.qualityLevel = quality.index; Changed(); });
+            quality = Bind<DropdownField, string>("quality", _ => { Settings.quality = DMGraphicsQuality.NameAt(quality.index); Changed(); });
             vSync = Bind<Toggle, bool>("vsync", v => { Settings.vSync = v; Changed(); });
             frameLimit = Bind<DropdownField, string>("frame-limit", _ => { Settings.frameLimit = DMSettings.FrameLimits[Mathf.Max(0, frameLimit.index)]; Changed(); });
 
@@ -211,7 +211,7 @@ namespace DreamMovers
             FullScreenMode mode = settings.displaySaved ? settings.windowMode : Screen.fullScreenMode;
             int modeIndex = Array.FindIndex(WindowModes, m => m.Mode == mode);
             SetChoices(windowMode, WindowModes.Select(m => m.Label).ToList(), modeIndex < 0 ? 1 : modeIndex);
-            SetChoices(quality, QualitySettings.names.ToList(), settings.qualityLevel >= 0 ? settings.qualityLevel : QualitySettings.GetQualityLevel());
+            SetChoices(quality, DMGraphicsQuality.Labels, DMGraphicsQuality.IndexOf(settings.quality));
             vSync?.SetValueWithoutNotify(settings.vSync);
             int limitIndex = Array.IndexOf(DMSettings.FrameLimits, settings.frameLimit);
             SetChoices(frameLimit, DMSettings.FrameLimits.Select(f => f == 0 ? "제한 없음" : $"{f} fps").ToList(), limitIndex < 0 ? 0 : limitIndex);
