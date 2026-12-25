@@ -25,6 +25,16 @@ namespace DreamMovers
         [Min(0f)] public float breakDistance = 2.5f;
 
         [Header("모양")]
+        [Tooltip("빛을 받지 않는 재질. 어두운 방에서도 색이 보여야 한다.")]
+        public Material threadMaterial;
         public Color threadColor = new Color(1f, 0.35f, 0.55f);
+        [Tooltip("끊어지기 직전의 색.")]
+        public Color strainedColor = new Color(1f, 0.12f, 0.08f);
+        [Tooltip("물건 쪽 굵기(m). 손 쪽은 눈에 가까워서 더 가늘게 그린다.")]
+        [Min(0.001f)] public float threadWidth = 0.015f;
+        [Tooltip("편하게 들 때 실이 처지는 정도. 길이에 곱한다.")]
+        [Range(0f, 0.3f)] public float threadSag = 0.07f;
+        [Tooltip("끊어지기 직전에 떨리는 폭(m).")]
+        [Range(0f, 0.05f)] public float threadTremble = 0.012f;
     }
 }

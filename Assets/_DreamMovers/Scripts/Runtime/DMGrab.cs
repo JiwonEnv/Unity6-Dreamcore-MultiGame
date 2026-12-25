@@ -19,6 +19,10 @@ namespace DreamMovers
         /// <summary>Grab point in the item's local space, synced so every machine draws the thread to the same spot.</summary>
         readonly NetworkVariable<Vector3> localGrabOffset = new NetworkVariable<Vector3>();
 
+        /// <summary>How near the thread is to snapping, in steps: seen and heard by everyone.</summary>
+        readonly NetworkVariable<byte> strain = new NetworkVariable<byte>();
+        const int StrainSteps = 16;
+
         /// <summary>Turning messages per second at most; the mouse moves add up in between.</summary>
         const float RotateSendInterval = 1f / 30f;
         /// <summary>A single message may not turn it further than this (degrees).</summary>
@@ -36,12 +40,14 @@ namespace DreamMovers
         bool orienting;
         Quaternion heldRotation;
         float holdDistance = 2f;
-        LineRenderer thread;
+        DMThread thread;
         DMValuable serverHeld;
         bool trace;
         float lastTrace;
 
         public float MaxLiftKg => settings.maxLiftKg;
+        /// <summary>How near the thread is to snapping, 0..1, on every machine.</summary>
+        public float Strain => strain.Value / (float)StrainSteps;
         public float GrabRange => settings.grabRange;
         /// <summary>The closest something can hang on the thread (m from the eye).</summary>
         public float NearestHold => settings.minHoldDistance;
@@ -63,18 +69,7 @@ namespace DreamMovers
         {
             doll = GetComponent<DMDoll>();
             pocket = GetComponent<DMPocket>();
-            // Purely cosmetic and rebuilt on every machine from the synced grab state.
-            var threadObject = new GameObject("Grab Thread");
-            threadObject.transform.SetParent(transform, false);
-            thread = threadObject.AddComponent<LineRenderer>();
-            thread.useWorldSpace = true;
-            thread.positionCount = 2;
-            thread.widthMultiplier = 0.015f;
-            thread.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            // The shared shape material (URP Lit, always in the build) tinted like every placeholder part.
-            thread.sharedMaterial = DMShapes.SharedMaterial;
-            DMShapes.Tint(thread, settings.threadColor, 0.9f);
-            thread.enabled = false;
+            thread = new DMThread(transform, settings);
             trace = DMArgs.Has("dmgrabtrace");
         }
 
@@ -414,6 +409,7 @@ namespace DreamMovers
             if (IsSpawned)
             {
                 held.Value = default;
+                strain.Value = 0;
             }
         }
 
@@ -431,6 +427,7 @@ namespace DreamMovers
                 serverHeld = null;
                 orienting = false;
                 held.Value = default;
+                strain.Value = 0;
                 return;
             }
             if (!(serverHeld is IDMHandTool))
@@ -446,11 +443,18 @@ namespace DreamMovers
             Vector3 grabPoint = serverHeld.transform.TransformPoint(localGrabOffset.Value);
             Vector3 target = ViewLocation + AimDirection * holdDistance;
             Vector3 offset = target - grabPoint;
-            if (offset.magnitude > settings.breakDistance || StandsOnHeld())
+            if (offset.magnitude > settings.breakDistance)
+            {
+                DMSounds.PlayForEveryone(DMSoundCue.ThreadSnap, grabPoint);
+                ServerDropHeld();
+                return;
+            }
+            if (StandsOnHeld())
             {
                 ServerDropHeld();
                 return;
             }
+            strain.Value = (byte)Mathf.RoundToInt(offset.magnitude / settings.breakDistance * StrainSteps);
 
             // Mass-scaled damped spring, so light and heavy items feel equally responsive until the cap kicks in.
             // Gravity compensation is shared between holders; otherwise two holders would fling light items upward.
@@ -528,12 +532,10 @@ namespace DreamMovers
             if (item == null || item is IDMHandTool)
             {
                 pendingRotation = Vector2.zero;
-                thread.enabled = false;
+                thread.Hide();
                 return;
             }
-            thread.SetPosition(0, ThreadStart);
-            thread.SetPosition(1, item.transform.TransformPoint(localGrabOffset.Value));
-            thread.enabled = true;
+            thread.Draw(ThreadStart, item.transform.TransformPoint(localGrabOffset.Value), Strain, Time.deltaTime);
         }
     }
 }

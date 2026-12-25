@@ -19,6 +19,11 @@ namespace DreamMovers
         Grab = 13,
         Caught = 14,
         Revived = 15,
+        /// <summary>Taking hold of something heavy.</summary>
+        LiftHeavy = 16,
+        /// <summary>The thread creaks before it snaps.</summary>
+        ThreadStrain = 17,
+        ThreadSnap = 18,
 
         // Things
         Bump = 20,

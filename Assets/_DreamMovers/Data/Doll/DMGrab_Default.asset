@@ -21,4 +21,9 @@ MonoBehaviour:
   springFrequency: 9
   springDampingRatio: 0.9
   breakDistance: 2.5
+  threadMaterial: {fileID: 2100000, guid: 99ff8e48b35310f4996b2cfa2fbca954, type: 2}
   threadColor: {r: 1, g: 0.35, b: 0.55, a: 1}
+  strainedColor: {r: 1, g: 0.12, b: 0.08, a: 1}
+  threadWidth: 0.015
+  threadSag: 0.07
+  threadTremble: 0.012

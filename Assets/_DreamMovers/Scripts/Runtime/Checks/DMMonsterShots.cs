@@ -7,8 +7,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// -dmmonstershot=FOLDER (dev builds and the editor only): what each monster can do, seen by a
-    /// doll in the start room, a folder of frames each. For looking at the warnings and for moving pictures.
+    /// -dmmonstershot=FOLDER (dev builds and the editor only): what each monster can do and the thread
+    /// under strain, seen by a doll in the start room, a folder of frames each. For looking at the warnings and for moving pictures.
     /// </summary>
     public class DMMonsterShots : MonoBehaviour
     {
@@ -85,6 +85,25 @@ namespace DreamMovers
             butler.ThinkPaused = false;
             DMDoll.Local.ScriptedInput = new DMDollInput { Move = Vector2.down, Sprint = true };
             yield return Record("3_reach", 1.6f);
+            butler.ThinkPaused = true;
+            butler.ServerPlace(Plan(-420f, 400f), Yaw(0f));
+
+            // Holds something with ease; it gets stuck, the doll walks off, the thread snaps.
+            DMDoll doll = DMDoll.Local;
+            doll.ScriptedInput = new DMDollInput();
+            Stand(150f, 0f, 180f);
+            doll.OwnerSetPitch(0f);
+            yield return new WaitForSeconds(0.5f);
+            DMValuable item = DMValuable.All.First(v => v.CanExtract && !(v is DMCottonBall) && v.MassKg > 5f && v.MassKg <= doll.Grab.MaxLiftKg);
+            Vector3 at = doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.8f;
+            item.Body.position = at;
+            item.transform.position = at;
+            Physics.SyncTransforms();
+            doll.Grab.ServerGrab(item, item.GetComponentInChildren<Collider>().ClosestPoint(doll.EyePosition));
+            yield return Record("4_thread_easy", 0.6f);
+            item.Body.isKinematic = true;
+            doll.ScriptedInput = new DMDollInput { Move = Vector2.down };
+            yield return Record("5_thread_snaps", 1.6f);
             Application.Quit(0);
         }
 

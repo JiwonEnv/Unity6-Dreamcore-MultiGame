@@ -148,6 +148,16 @@
 
 확인: `DMMonsterTests`, `DMSenseTests`, `DMGameplayTests`. 새 몬스터가 하는 일마다 테스트를 하나씩 더하고, 둘이 할 때는 두 프로세스 점검(`-dmnettest`)으로 봐요.
 
+## 들기 손맛
+
+규칙(드는 힘, 끊어지는 거리)과 느낌(실 모양, 소리, 시야)은 따로 있어요. 느낌만 바꿀 때는 아래 숫자만 만져요.
+
+- 실 모양: `Data/Doll/DMGrab_Default`의 "모양". 색, 굵기, 처지는 정도, 떨리는 폭. 그리는 것은 `DMThread` 하나예요.
+- 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
+- 시야가 내려앉는 깊이: 카메라의 `DMViewCamera`. "화면 움직임 줄이기"를 켜면 언제나 0이에요.
+
+확인: `DMGrabFeelTests`.
+
 ## 저장 파일
 
 저장하는 것은 모두 `Scripts/Runtime/Saving`의 `DMSafeFile`을 거친다. 새로 저장할 것이 생기면 `DMSave`를 물려받는 클래스를 만들고 `DMSafeFile.Load` · `Write`를 부른다.

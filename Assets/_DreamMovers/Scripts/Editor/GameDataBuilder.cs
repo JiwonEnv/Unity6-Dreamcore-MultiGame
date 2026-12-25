@@ -62,7 +62,17 @@ namespace DreamMovers.Editor
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
         public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");
-        public static DMGrabSettings Grab() => Get<DMGrabSettings>(Folder + "/Doll/DMGrab_Default.asset");
+        public static DMGrabSettings Grab()
+        {
+            var grab = Get<DMGrabSettings>(Folder + "/Doll/DMGrab_Default.asset");
+            if (grab.threadMaterial == null)
+            {
+                grab.threadMaterial = Unlit(Folder + "/Doll/M_Thread.mat", Color.white);
+                EditorUtility.SetDirty(grab);
+            }
+            return grab;
+        }
+
         public static DMPocketSettings Pocket() => Get<DMPocketSettings>(Folder + "/Doll/DMPocket_Default.asset");
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
@@ -223,16 +233,17 @@ namespace DreamMovers.Editor
             p.holdEuler = new Vector3(0f, -20f, 0f);
         });
 
-        /// <summary>An asset, so its shader is in the build.</summary>
-        public static Material ShotPathMaterial()
+        public static Material ShotPathMaterial() => Unlit(Weapons + "/M_ShotPath.mat", new Color(1f, 0.93f, 0.72f));
+
+        /// <summary>Seen in the dark, too. An asset, so its shader is in the build.</summary>
+        static Material Unlit(string path, Color color)
         {
-            const string Path = Weapons + "/M_ShotPath.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(Path);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
                 material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-                material.SetColor("_BaseColor", new Color(1f, 0.93f, 0.72f));
-                AssetDatabase.CreateAsset(material, Path);
+                material.SetColor("_BaseColor", color);
+                AssetDatabase.CreateAsset(material, path);
             }
             return material;
         }
