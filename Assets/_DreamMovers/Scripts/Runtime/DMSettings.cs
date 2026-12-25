@@ -10,8 +10,10 @@ namespace DreamMovers
     /// Subtitles and language only take effect once something speaks and there is a translation; they are saved already.
     /// </summary>
     [Serializable]
-    public class DMSettings
+    public class DMSettings : DMSave
     {
+        const string What = "설정";
+
         public const int MaxNicknameLength = 12;
         public static readonly int[] FrameLimits = { 0, 30, 60, 120, 144, 240 };
         public static readonly string[] Languages = { "ko", "en" };
@@ -127,19 +129,7 @@ namespace DreamMovers
 
         public static DMSettings Load()
         {
-            var settings = new DMSettings();
-            try
-            {
-                if (File.Exists(FilePath))
-                {
-                    JsonUtility.FromJsonOverwrite(File.ReadAllText(FilePath), settings);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[DreamMovers] settings could not be read, using defaults: {e.Message}");
-                settings = new DMSettings();
-            }
+            var settings = DMSafeFile.Load<DMSettings>(FilePath, What);
             TakeFromCommandLine(settings);
             settings.Sanitize();
             return settings;
@@ -165,19 +155,7 @@ namespace DreamMovers
         public void Save()
         {
             Sanitize();
-            try
-            {
-                string folder = Path.GetDirectoryName(FilePath);
-                if (!string.IsNullOrEmpty(folder))
-                {
-                    Directory.CreateDirectory(folder);
-                }
-                File.WriteAllText(FilePath, JsonUtility.ToJson(this, true));
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[DreamMovers] settings could not be saved: {e.Message}");
-            }
+            DMSafeFile.Write(FilePath, this, What);
         }
 
         /// <summary>Back to the defaults, keeping the profile (nickname, last address and clothes).</summary>

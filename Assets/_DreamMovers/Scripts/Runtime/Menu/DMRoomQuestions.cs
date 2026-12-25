@@ -20,6 +20,15 @@ namespace DreamMovers
             DMSession.MenuMessage = null;
         }
 
+        /// <summary>A save that could not be read or written.</summary>
+        public static void TellAboutFiles(DMPopup popup)
+        {
+            if (DMSafeFile.TakeNotice(out string notice))
+            {
+                popup.Show("저장 파일", notice, "확인", null);
+            }
+        }
+
         /// <summary>Playing with friends goes through Steam: say so when it is not running.</summary>
         public static bool NeedSteam(DMPopup popup)
         {

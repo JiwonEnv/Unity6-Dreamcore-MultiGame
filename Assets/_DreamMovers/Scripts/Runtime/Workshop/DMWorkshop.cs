@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -392,12 +393,13 @@ namespace DreamMovers
                 return false;
             }
             DMQuestData quest = QuestOf(offers[offer]);
-            if (quest == null || !quest.IsOpenTo(this))
-            {
-                return false;
-            }
+            return quest != null && quest.IsOpenTo(this) && LeaveFor(quest, offers[offer].Seed);
+        }
+
+        bool LeaveFor(DMQuestData quest, int seed)
+        {
             ActiveQuest = quest;
-            ActiveSeed = offers[offer].Seed;
+            ActiveSeed = seed;
             lastRound.Value = default;
             if (DMRoomFlow.StartDream())
             {
@@ -428,5 +430,12 @@ namespace DreamMovers
 
         /// <summary>Tests and automatic play only: shows and saves what was changed in <see cref="DebugBook"/>.</summary>
         public void DebugCommit() => Commit();
+
+        /// <summary>Automatic play only: off to this quest, whatever it asks for.</summary>
+        public bool DebugDepart(string quest, int seed)
+        {
+            DMQuestData chosen = rules.questBoard.Quests.FirstOrDefault(q => q.name == quest);
+            return IsServer && Trading && chosen != null && LeaveFor(chosen, seed);
+        }
     }
 }

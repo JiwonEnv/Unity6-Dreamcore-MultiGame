@@ -8,17 +8,11 @@ namespace DreamMovers
     /// </summary>
     public static class DMWorkshopSaveFile
     {
-        const string What = "workshop save";
+        const string What = "공방 저장";
 
         public static string FilePath => Path.ChangeExtension(DMSettings.FilePath, null) + "_workshop.json";
 
-        public static DMWorkshopSave Load()
-        {
-            DMWorkshopSave save = DMSafeFile.Load<DMWorkshopSave>(FilePath, What,
-                read => read.version > 0 && read.version <= DMWorkshopSave.CurrentVersion ? null : $"version {read.version} is not known here");
-            save.version = DMWorkshopSave.CurrentVersion;
-            return save;
-        }
+        public static DMWorkshopSave Load() => DMSafeFile.Load<DMWorkshopSave>(FilePath, What);
 
         public static void Write(DMWorkshopSave save) => DMSafeFile.Write(FilePath, save, What);
     }

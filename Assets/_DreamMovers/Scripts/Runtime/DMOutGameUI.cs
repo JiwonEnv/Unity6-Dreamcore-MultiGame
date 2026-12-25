@@ -347,6 +347,10 @@ namespace DreamMovers
                 // Said while the menu was already up (a Steam join that failed); leaving a room shows it in Start.
                 DMRoomQuestions.TellMenuMessage(popup);
             }
+            if (!PopupOpen && !LoadingVisible)
+            {
+                DMRoomQuestions.TellAboutFiles(popup);
+            }
 
             // Menus close once a room is asked for; the pause menu only exists in a room.
             if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings

@@ -72,7 +72,7 @@ namespace DreamMovers.Tests
             Object.Destroy(rules);
             Object.Destroy(bench);
             Object.Destroy(quest);
-            foreach (string file in new[] { settingsPath, DMWorkshopSaveFile.FilePath })
+            foreach (string file in new[] { settingsPath, DMWorkshopSaveFile.FilePath, DMSafeFile.PreviousOf(DMWorkshopSaveFile.FilePath) })
             {
                 File.Delete(file);
             }
@@ -310,7 +310,9 @@ namespace DreamMovers.Tests
             string path = DMWorkshopSaveFile.FilePath;
             File.WriteAllText(path, "{ \"version\": 99 }");
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("could not be read"));
-            Assert.IsFalse(DMWorkshopSaveFile.Load().started);
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("the one before"));
+            Assert.AreEqual(book.Save.money, DMWorkshopSaveFile.Load().money, "the one before takes its place");
+            Assert.IsTrue(DMSafeFile.TakeNotice(out _), "the player is told");
             string[] kept = Directory.GetFiles(Path.GetDirectoryName(path), Path.GetFileName(path) + ".*.bak");
             Assert.AreEqual(1, kept.Length, "the unreadable file is kept");
             File.Delete(kept[0]);

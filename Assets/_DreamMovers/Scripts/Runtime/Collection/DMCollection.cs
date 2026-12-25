@@ -27,6 +27,8 @@ namespace DreamMovers
             Changed = null;
         }
 
+        const string What = "장식품 도감";
+
         public static string FilePath => Path.ChangeExtension(DMSettings.FilePath, null) + "_collection.json";
 
         public static DMCollectionSave Save
@@ -36,8 +38,7 @@ namespace DreamMovers
                 string path = FilePath;
                 if (save == null || loadedFrom != path)
                 {
-                    save = DMSafeFile.Load<DMCollectionSave>(path, "collection",
-                        read => read.version > 0 && read.version <= DMCollectionSave.CurrentVersion ? null : $"version {read.version} is not known here");
+                    save = DMSafeFile.Load<DMCollectionSave>(path, What);
                     loadedFrom = path;
                 }
                 return save;
@@ -104,7 +105,7 @@ namespace DreamMovers
             }
         }
 
-        static void Write() => DMSafeFile.Write(FilePath, Save, "collection");
+        static void Write() => DMSafeFile.Write(FilePath, Save, What);
 
         // ---- Wearing ----
 

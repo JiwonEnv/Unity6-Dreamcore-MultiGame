@@ -339,6 +339,33 @@ namespace DreamMovers.Tests
             Check(doll.Grab.ServerGrab(spare, onItem), "server_accepts_valid_grab", $"item {Vector3.Distance(doll.EyePosition, onItem):0.00} m away in plain view");
             doll.Grab.ServerDropHeld();
 
+            // ---- Nobody flies on what they hold ----
+            // Away from the delivery spot, which would take it.
+            Vector3 here = Plan(0f, 0f, 5f);
+            float highest = 0f;
+            foreach (DMValuable ride in DMValuable.All.Where(v => v.CanExtract && v.MassKg <= 5f && v.Size.y > 0.2f && v.Size.y < 0.7f).Take(4).ToList())
+            {
+                ride.MakeSturdy();
+                PlaceItem(ride, here + Vector3.up * (ride.Size.y * 0.5f + 0.02f));
+                doll.OwnerTeleport(here + Vector3.up * (ride.Size.y + 0.05f), doll.Yaw);
+                doll.OwnerSetPitch(20f);
+                yield return Wait(0.1f);
+                doll.Grab.ServerHold(ride);
+                doll.Grab.ServerSetHoldDistance(0f);
+                // Walking in a circle after it, as somebody would to stay on.
+                for (float until = Time.time + 1.5f; Time.time < until;)
+                {
+                    doll.ScriptedInput = new DMDollInput { Move = Vector2.up, Look = new Vector2(100f * Time.deltaTime, 0f) };
+                    highest = Mathf.Max(highest, doll.transform.position.y - here.y - ride.Size.y);
+                    yield return null;
+                }
+                doll.ScriptedInput = new DMDollInput();
+                doll.Grab.ServerDropHeld();
+                PlaceItem(ride, Plan(-300f, 200f, 60f));
+            }
+            Check(highest < 0.4f, "no_flying_on_the_held_item", $"{highest:0.00} m up");
+            doll.OwnerTeleport(here, doll.Yaw);
+
             // ---- The butler catches a doll in the open; solo, that ends the round ----
             Check(DMHud.Instance.Collapse < 0.02f, "full_color_in_the_dream", $"collapse {DMHud.Instance.Collapse:0.00}");
             doll.OwnerTeleport(Plan(0f, 0f, 5f), PlanYaw(0f));

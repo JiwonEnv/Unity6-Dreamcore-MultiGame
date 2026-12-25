@@ -88,6 +88,7 @@ namespace DreamMovers.Tests
             File.WriteAllText(settingsPath, "{ not json");
             DMSettings.Reload();
             Assert.AreEqual(1f, DMSettings.Current.masterVolume, "a broken file falls back to defaults");
+            Assert.IsTrue(DMSafeFile.TakeNotice(out _), "and says so");
 
             DMSettings.Current.masterVolume = 9f;
             DMSettings.Current.language = "xx";
