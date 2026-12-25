@@ -141,7 +141,7 @@ namespace DreamMovers.Tests
             butler.ServerPlace(InHall(0f, 0f, 1f), Hall.eulerAngles.y + 180f);
             Assert.IsTrue(DMSafeZone.Contains(Doll.Center));
             Assert.IsFalse(butler.CanSee(Doll), "not seen in the hall");
-            Assert.IsFalse(butler.CanCatch(Doll), "not caught in the hall");
+            Assert.IsFalse(butler.Catch.CanCatch(Doll), "not caught in the hall");
             // Players' side of the map stays walkable; only the monsters' mask leaves the hall out.
             Assert.IsTrue(NavMesh.SamplePosition(inside, out _, 1f, NavMesh.AllAreas), "the hall has a navmesh");
             Assert.IsFalse(NavMesh.SamplePosition(inside, out _, 1f, DMSafeZone.MonsterAreaMask), "but not for monsters");
@@ -307,6 +307,41 @@ namespace DreamMovers.Tests
             yield return new WaitForSeconds(5.2f);
             Assert.AreEqual(0, News(hud).Count, "old news goes away");
             yield return Until(() => hud.Q("news").childCount == 0, 1f, "and does not pile up unseen");
+        }
+
+        /// <summary>The line around what the key is for, the crosshair and the key's words belong together.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WhatCanBeUsedIsShown()
+        {
+            yield return StartDream();
+            var prompts = DMPrompts.Instance;
+            var line = Object.FindAnyObjectByType<DMAimHighlight>();
+            VisualElement crosshair = prompts.Root.Q("crosshair");
+            DMValuable item = Antique(v => v.MassKg < 1f);
+            item.Body.isKinematic = true;
+            Place(item, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.2f);
+            yield return Until(() => line.Target == item && crosshair.ClassListContains("crosshair--aim"), 2f, "aimed at");
+            item.Body.isKinematic = false;
+            Assert.IsTrue(Doll.Grab.ServerGrab(item, item.transform.position), "grabbed");
+            yield return Until(() => line.Target == null && !crosshair.ClassListContains("crosshair--aim"), 2f, "on the thread it needs none");
+            Doll.Grab.ServerDropHeld();
+
+            DMHidingSpot spot = DMHidingSpot.All[0];
+            Doll.OwnerTeleport(spot.transform.TransformPoint(new Vector3(0f, 0.05f, spot.Size.z * 0.5f + 0.5f)), spot.transform.eulerAngles.y + 180f);
+            yield return Until(() => (prompts.WordsAt("action") ?? "").StartsWith("서랍장에 숨기"), 2f, "what the key does here");
+            Assert.AreEqual(spot, line.Target);
+            Doll.ServerInteract();
+            yield return Until(() => prompts.WordsAt("action") == "서랍장에서 나오기", 2f, "inside: how to get out");
+            Assert.IsNull(line.Target);
+            DMOutGameUI.Instance.Show(DMOutGameScreen.Pause);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(DisplayStyle.None, prompts.Root.style.display.value, "nothing over a menu");
+            Assert.IsNull(prompts.WordsAt("action"));
+            DMOutGameUI.Instance.Show(DMOutGameScreen.None);
+            Doll.ServerInteract();
+            Doll.OwnerTeleport(InHall(0f, 0.05f, 0f), 0f);
+            yield return Until(() => prompts.WordsAt("action") == null && prompts.Line("action").style.display.value == DisplayStyle.None, 2f, "and it is gone again");
         }
 
         static List<string> News(VisualElement hud) => hud.Q("news").Query<Label>().ToList().Where(DMMotion.IsShown).Select(line => line.text).ToList();

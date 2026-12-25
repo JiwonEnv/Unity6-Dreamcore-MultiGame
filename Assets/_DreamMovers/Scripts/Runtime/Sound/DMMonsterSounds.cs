@@ -5,8 +5,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Part: a monster's footsteps, the sound of each thing it starts to do, the reach before a grab, and getting hurt. Everything comes
-    /// from what is synced already, so it sends nothing.
+    /// Part: a monster's footsteps, the sound of each thing it starts to do, and getting hurt. Everything comes from what is
+    /// synced already, so it sends nothing. What its abilities sound like is in their own settings.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(DMMonster))]
@@ -24,8 +24,6 @@ namespace DreamMovers
         [Tooltip("한 걸음의 길이(m).")]
         [SerializeField, Min(0.1f)] float stride = 0.8f;
         [SerializeField] List<StateSound> states = new List<StateSound>();
-        [Tooltip("인형에게 손을 뻗을 때.")]
-        [SerializeField] DMSoundCue reach = DMSoundCue.Reach;
         [Tooltip("맞았을 때.")]
         [SerializeField] DMSoundCue hurt = DMSoundCue.MonsterHurt;
         [Tooltip("쓰러져 사라질 때.")]
@@ -34,7 +32,6 @@ namespace DreamMovers
         DMMonster monster;
         DMStride steps;
         DMMonsterState lastState;
-        bool wasReaching;
         /// <summary>Health when last looked; below 0 before the first look.</summary>
         int lastHealth = -1;
 
@@ -67,12 +64,6 @@ namespace DreamMovers
                     }
                 }
             }
-            bool reaching = monster.IsReaching;
-            if (reaching && !wasReaching)
-            {
-                DMSounds.Play(reach, at + Vector3.up);
-            }
-            wasReaching = reaching;
             if (monster.Health != null && monster.Health.Left != lastHealth)
             {
                 if (monster.Health.Left < lastHealth)

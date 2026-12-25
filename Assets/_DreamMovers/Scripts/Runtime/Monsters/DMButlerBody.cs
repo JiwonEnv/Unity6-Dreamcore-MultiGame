@@ -21,6 +21,16 @@ namespace DreamMovers
         public Transform Head { get; }
         public Transform Eyes { get; }
         public Light Candlelight { get; }
+        /// <summary>Raised to reach (both) or to ring (the right one); degrees, forward and up.</summary>
+        readonly Transform armLeft;
+        readonly Transform armRight;
+        float leftUp;
+        float rightUp;
+        float light = 3f;
+        const float ReachUp = 80f;
+        const float BellUp = 140f;
+        const float BellSwing = 28f;
+        const float SwingsPerSecond = 5f;
 
         public DMButlerBody(DMButler butler, DMButlerProfile profile)
         {
@@ -34,6 +44,8 @@ namespace DreamMovers
             butler.AddPart("ArmR", DMShape.Cylinder, new Vector3(12f, 30f, 25f), new Vector3(0.05f, 0.05f, 0.6f), Shadow, 0.6f, 0f, new Vector3(0f, 0f, 20f));
             butler.AddPart("BellL", DMShape.Cone, new Vector3(18f, -40f, -8f), Vector3.one * 0.14f, Brass, 0.2f, 1f);
             butler.AddPart("BellR", DMShape.Cone, new Vector3(18f, 40f, -8f), Vector3.one * 0.14f, Brass, 0.2f, 1f);
+            armLeft = Shoulder(butler, "ShoulderL", -0.2f, "ArmL", "BellL");
+            armRight = Shoulder(butler, "ShoulderR", 0.2f, "ArmR", "BellR");
             Head = new GameObject("Head").transform;
             Head.SetParent(butler.BodyRoot, false);
             Head.localPosition = new Vector3(0f, 1.55f, 0f);
@@ -66,7 +78,36 @@ namespace DreamMovers
             bool alarmed = state == DMMonsterState.Chase;
             bool uneasy = state == DMMonsterState.Suspicious || state == DMMonsterState.Wary || state == DMMonsterState.Search;
             Candlelight.color = alarmed ? AlarmLight : uneasy ? Color.Lerp(CalmLight, AlarmLight, 0.35f) : CalmLight;
-            Candlelight.intensity = alarmed ? 6f : uneasy ? 4f : 3f;
+            light = alarmed ? 6f : uneasy ? 4f : 3f;
+            Candlelight.intensity = light;
+        }
+
+        /// <summary>Every frame on every machine: the arms go up before it grabs or rings, and the candle flares as it reaches.</summary>
+        public void Move(DMCatchAbility reach, DMBellAbility bell, float deltaTime)
+        {
+            bool reaching = reach != null && reach.IsReaching;
+            bool raised = bell != null && bell.Phase == DMAbilityPhase.Windup;
+            bool ringing = bell != null && (bell.Phase == DMAbilityPhase.Active || bell.Phase == DMAbilityPhase.Recovery);
+            float ease = 1f - Mathf.Exp(-14f * deltaTime);
+            leftUp = Mathf.Lerp(leftUp, reaching ? ReachUp : 0f, ease);
+            rightUp = Mathf.Lerp(rightUp, reaching ? ReachUp : raised || ringing ? BellUp : 0f, ease);
+            float swing = ringing && !reaching ? Mathf.Sin(bell.PhaseAge * SwingsPerSecond * Mathf.PI * 2f) * BellSwing : 0f;
+            armLeft.localRotation = Quaternion.Euler(-leftUp, 0f, 0f);
+            armRight.localRotation = Quaternion.Euler(-rightUp, 0f, swing);
+            Candlelight.intensity = Mathf.Lerp(Candlelight.intensity, reaching ? light * 1.8f : light, ease);
+        }
+
+        /// <summary>A joint at the top of the arm, with the arm and what it carries under it.</summary>
+        static Transform Shoulder(DMButler butler, string name, float side, params string[] parts)
+        {
+            Transform joint = new GameObject(name).transform;
+            joint.SetParent(butler.BodyRoot, false);
+            joint.localPosition = new Vector3(side, 1.45f, 0.12f);
+            foreach (string part in parts)
+            {
+                butler.BodyRoot.Find(part).SetParent(joint, true);
+            }
+            return joint;
         }
     }
 }

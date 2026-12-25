@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57b059e8d5f64a041b55af4c2e093449, type: 3}
+  m_Name: DMAbility_ButlerCatch
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMCatchSettings
+  windupSeconds: 0.3
+  activeSeconds: 0.1
+  recoverySeconds: 0.4
+  cooldownSeconds: 0
+  standsInWindup: 1
+  standsInRecovery: 1
+  windupCue: 35
+  activeCue: 0
+  recoveryCue: 0
+  windupPose:
+    lean: 12
+    lift: 0
+    shake: 0
+    shakesPerSecond: 0
+  activePose:
+    lean: 0
+    lift: 0
+    shake: 0
+    shakesPerSecond: 0
+  recoveryPose:
+    lean: 20
+    lift: 0
+    shake: 0
+    shakesPerSecond: 0
+  reach: 0.4
+  turnSpeed: 360

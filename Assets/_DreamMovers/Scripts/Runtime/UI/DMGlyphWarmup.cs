@@ -20,12 +20,7 @@ namespace DreamMovers
         /// <summary>Time for it in one frame (seconds): a letter takes one or two thousandths.</summary>
         const float FrameBudget = 0.004f;
 
-        /// <summary>Almost invisible: text that is fully clear may be skipped.</summary>
-        static readonly Color Unseen = new Color(0f, 0f, 0f, 0.004f);
-
         string letters;
-        GUIStyle style;
-        bool drawn;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
@@ -41,15 +36,14 @@ namespace DreamMovers
 
         IEnumerator Start()
         {
-            // The screens (UI Toolkit) and the lines drawn over play (IMGUI) each keep their own letters, made by Unity the
-            // first time they draw with the font: OnGUI draws one, the first screen the other.
-            // In a build they do not say which font they came from, but only those in use have letters by now.
-            while (!drawn)
+            // The letters are kept by fonts Unity makes the first time a screen is drawn. In a build they do not say which font
+            // they came from, but only those in use have letters by now.
+            while (!Stores().Any())
             {
                 yield return null;
             }
             yield return null;
-            List<FontAsset> stores = Resources.FindObjectsOfTypeAll<FontAsset>().Where(f => f.characterTable.Count > 0).ToList();
+            List<FontAsset> stores = Stores().ToList();
             int made = 0;
             float spent = 0f;
             foreach (char letter in letters)
@@ -72,17 +66,6 @@ namespace DreamMovers
             Destroy(gameObject);
         }
 
-        void OnGUI()
-        {
-            if (drawn || Event.current.type != EventType.Repaint)
-            {
-                return;
-            }
-            // The Latin letters, which do have such spaces, are made here the usual way.
-            style ??= new GUIStyle(GUI.skin.label) { font = DMFontSet.Current.body, fontSize = 8, wordWrap = true };
-            style.normal.textColor = Unseen;
-            GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height), new string(letters.Where(c => c <= '~').ToArray()), style);
-            drawn = true;
-        }
+        static IEnumerable<FontAsset> Stores() => Resources.FindObjectsOfTypeAll<FontAsset>().Where(f => f.characterTable.Count > 0);
     }
 }

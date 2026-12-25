@@ -26,6 +26,11 @@ namespace DreamMovers
         float lineUntil;
         float nextKeys;
 
+        public static DMHotbar Instance { get; private set; }
+
+        /// <summary>Where the bar begins, with the line over it (panel px from the top), or null while there is no bar.</summary>
+        public float? Top => root != null && root.resolvedStyle.display != DisplayStyle.None && line.worldBound.height > 0f ? line.worldBound.yMin : (float?)null;
+
         /// <summary>The layout's root (tests).</summary>
         public VisualElement Root => root;
         public DMHotbarSlot Pocket(int slot) => pocket[slot];
@@ -34,6 +39,7 @@ namespace DreamMovers
 
         void OnEnable()
         {
+            Instance = this;
             root = DMScreenScale.Attach(GetComponent<UIDocument>());
             pocketRow = root.Q("pocket");
             equipmentRow = root.Q("equipment");
@@ -48,6 +54,14 @@ namespace DreamMovers
             }
             IgnoreMouse();
             root.style.display = DisplayStyle.None;
+        }
+
+        void OnDisable()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
         }
 
         void IgnoreMouse()

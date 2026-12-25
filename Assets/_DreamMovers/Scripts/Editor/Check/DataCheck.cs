@@ -108,6 +108,10 @@ namespace DreamMovers.Editor
                 {
                     report.Fail($"{grab.name}: 가장 가까운 거리({grab.minHoldDistance})가 가장 먼 거리({grab.maxHoldDistance})보다 커요", grab);
                 }
+                if (grab.threadMaterial == null)
+                {
+                    report.Fail($"{grab.name}: 실 재질(threadMaterial)이 비어서 실이 안 보여요", grab);
+                }
             }
         }
 

@@ -62,10 +62,10 @@ namespace DreamMovers.Editor
                 WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()), GameDataBuilder.ButlerHealth()),
-                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)),
-                WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse()), GameDataBuilder.BellHorseHealth()),
-                    s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f, DMMonsterState.Charge, DMSoundCue.HorseRear)),
+                WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler()), GameDataBuilder.ButlerHealth()),
+                    s => FillMonsterSounds(s, DMSoundCue.ButlerStep, 0.8f, DMMonsterState.Chase, DMSoundCue.Spotted)), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()),
+                WithAbility<DMChargeAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse()), GameDataBuilder.BellHorseHealth()),
+                    s => FillMonsterSounds(s, DMSoundCue.HorseStep, 1.4f)), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
                 bucket,
                 cart,
                 decoy,
@@ -196,6 +196,10 @@ namespace DreamMovers.Editor
                 {
                     HudUIBuilder.AddToolTo(root.transform);
                 }
+                if (root.GetComponentInChildren<DMPrompts>(true) == null)
+                {
+                    HudUIBuilder.AddPromptsTo(root.transform);
+                }
                 if (root.GetComponentInChildren<DMResultView>(true) == null)
                 {
                     WorkshopUIBuilder.AddResultTo(root.transform);
@@ -235,15 +239,18 @@ namespace DreamMovers.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, float stride, DMMonsterState state, DMSoundCue stateCue)
+        static void FillMonsterSounds(DMMonsterSounds sounds, DMSoundCue step, float stride, DMMonsterState state = DMMonsterState.Idle, DMSoundCue stateCue = DMSoundCue.None)
         {
             var serialized = new SerializedObject(sounds);
             serialized.FindProperty("step").intValue = (int)step;
             serialized.FindProperty("stride").floatValue = stride;
             SerializedProperty states = serialized.FindProperty("states");
-            states.arraySize = 1;
-            states.GetArrayElementAtIndex(0).FindPropertyRelative("state").intValue = (int)state;
-            states.GetArrayElementAtIndex(0).FindPropertyRelative("cue").intValue = (int)stateCue;
+            states.arraySize = stateCue == DMSoundCue.None ? 0 : 1;
+            if (states.arraySize > 0)
+            {
+                states.GetArrayElementAtIndex(0).FindPropertyRelative("state").intValue = (int)state;
+                states.GetArrayElementAtIndex(0).FindPropertyRelative("cue").intValue = (int)stateCue;
+            }
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -382,6 +389,10 @@ namespace DreamMovers.Editor
         /// <summary>It can be driven off, and shows when it is hurt.</summary>
         static GameObject WithHealth(GameObject prefab, DMHealthSettings settings) =>
             WithPart<DMMonsterHurtLook>(WithPart<DMMonsterHealth>(prefab, h => Reference(h, "settings", settings)));
+
+        /// <summary>It can do this, and its body moves with it.</summary>
+        static GameObject WithAbility<T>(GameObject prefab, DMAbilitySettings settings) where T : DMMonsterAbility =>
+            WithPart<DMMonsterPose>(WithPart<T>(prefab, a => Reference(a, "settings", settings)));
 
         static GameObject MakeMonster<T>(string name) where T : DMMonster
         {

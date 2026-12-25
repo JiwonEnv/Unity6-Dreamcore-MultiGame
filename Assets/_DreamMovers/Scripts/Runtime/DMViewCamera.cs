@@ -13,7 +13,16 @@ namespace DreamMovers
         [SerializeField] float ballArmLength = 3.2f;
         [SerializeField] float ballPitch = 35f;
 
+        [Header("몸으로 느끼는 움직임")]
+        [Tooltip("혼자 들 수 있는 가장 무거운 것을 들 때 시야가 잠깐 내려앉는 깊이(m).")]
+        [SerializeField, Range(0f, 0.15f)] float liftDip = 0.05f;
+        [Tooltip("가장 세게 떨어졌을 때 내려앉는 깊이(m).")]
+        [SerializeField, Range(0f, 0.2f)] float landDip = 0.09f;
+        [Tooltip("다시 올라오는 데 걸리는 시간(초).")]
+        [SerializeField, Range(0.02f, 0.5f)] float dipSeconds = 0.14f;
+
         Camera view;
+        DMViewDip dip;
 
         public static DMViewCamera Instance { get; private set; }
         public Camera Camera => view;
@@ -24,6 +33,7 @@ namespace DreamMovers
         {
             Instance = this;
             view = GetComponent<Camera>();
+            dip = new DMViewDip(liftDip, landDip, dipSeconds);
             view.nearClipPlane = 0.03f;
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(90f, Mathf.Max(0.1f, view.aspect));
         }
@@ -49,7 +59,7 @@ namespace DreamMovers
             DMDoll doll = DMDoll.Local;
             if (doll != null)
             {
-                transform.SetPositionAndRotation(doll.EyePosition, doll.ViewRotation);
+                transform.SetPositionAndRotation(doll.EyePosition + Vector3.down * dip.Step(doll, Time.deltaTime), doll.ViewRotation);
                 return true;
             }
             NetworkManager manager = NetworkManager.Singleton;

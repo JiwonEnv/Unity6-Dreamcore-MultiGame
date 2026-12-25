@@ -16,6 +16,9 @@ GameObject:
   - component: {fileID: 5724536623117064550}
   - component: {fileID: 4760200200119227794}
   - component: {fileID: 3674423231106478490}
+  - component: {fileID: 1589551599418950521}
+  - component: {fileID: 6932463764340566727}
+  - component: {fileID: 2421072169359899083}
   m_Layer: 0
   m_Name: BellHorse
   m_TagString: Untagged
@@ -159,10 +162,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSounds
   step: 32
   stride: 1.4
-  states:
-  - state: 3
-    cue: 33
-  reach: 35
+  states: []
   hurt: 36
   defeated: 37
 --- !u!114 &4760200200119227794
@@ -191,3 +191,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd8fb30d08ae89a468ca19b1cfb3c4df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterHurtLook
+--- !u!114 &1589551599418950521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5da40f51e7f87499a7e1bc5c9db56c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMCatchAbility
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 0da5c05c4829ab44e8526cac8f2c5221, type: 2}
+--- !u!114 &6932463764340566727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30a60b473b8ee6042bbd5f5de68f03bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterPose
+  easeSeconds: 0.12
+--- !u!114 &2421072169359899083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620015681804571636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d48f03461a66b5848bc61df6272cbac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMChargeAbility
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: c9be68e7810183143a975b59e85eda0a, type: 2}

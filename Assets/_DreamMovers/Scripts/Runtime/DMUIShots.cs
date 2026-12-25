@@ -264,6 +264,15 @@ namespace DreamMovers
             DMCollection.Add(DMCosmeticDatabase.Current.cosmetics[3], DMCosmeticWay.Dream);
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("10i_tool_and_card");
+            // The tool in the hand and a wardrobe to hide in: two lines about keys at once.
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            DMHidingSpot wardrobe = DMHidingSpot.All[0];
+            doll.OwnerTeleport(wardrobe.transform.TransformPoint(new Vector3(0f, 0.05f, wardrobe.Size.z * 0.5f + 0.6f)), wardrobe.transform.eulerAngles.y + 180f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10j_hide_with_tool");
+            doll.OwnerTeleport(before, facing);
+            yield return new WaitForSecondsRealtime(0.5f);
         }
 
         static IEnumerator Tap(DMDollInput input)

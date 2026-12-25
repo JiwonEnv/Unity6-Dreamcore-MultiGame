@@ -10,7 +10,8 @@ namespace DreamMovers
     /// Its ears are a <see cref="DMHearingSense"/> with the hearing asset of its profile. Faint sounds (landings, light
     /// bumps) only turn its head; a second one soon after, or any loud one (sprinting, wardrobe doors, hard bumps,
     /// breaking, the butler's bell through any wall), sends it. Before charging it rears up for a moment with its bells
-    /// clanging, which is the warning to get out of the way.
+    /// clanging, which is the warning to get out of the way; at the end of the run it is winded for a moment, and then it
+    /// catches nobody (<see cref="DMChargeAbility"/>).
     /// Ported from the UE5 ADMBellHorse (meters, m/s).
     /// </summary>
     public class DMBellHorse : DMMonster
@@ -23,15 +24,22 @@ namespace DreamMovers
 
         Vector3 post;
         Vector3 noiseLocation;
-        /// <summary>Charging, but still rearing up until this time (then it runs).</summary>
-        float runAt;
-        bool running;
+        /// <summary>A loud sound it could not run to yet (it is winded).</summary>
+        Vector3? calledTo;
+        /// <summary>Null for one that cannot charge: it only turns its head.</summary>
+        DMChargeAbility charge;
 
         public override string DisplayName => "종 달린 말";
         public override float Radius => 0.5f;
         public override float Height => 1.6f;
         public override float HalfLength => 0.9f;
         public Vector3 Post => post;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            charge = GetComponent<DMChargeAbility>();
+        }
 
         protected override void BuildBody()
         {
@@ -84,56 +92,61 @@ namespace DreamMovers
         /// <summary>A blow tells it where someone is as well as any loud sound.</summary>
         protected override void OnHurt(Vector3 from) => Disturb(from);
 
+        /// <summary>Runs there, or turns the run it is on; winded, as soon as it has its breath back.</summary>
         void Disturb(Vector3 at)
         {
             noiseLocation = ReachablePoint(at);
-            if (State == DMMonsterState.Charge && running)
+            calledTo = null;
+            if (charge == null || charge.Redirect(noiseLocation))
             {
-                // Already running: just turn toward the newer sound.
-                MoveTo(noiseLocation, Own.chargeSpeed);
                 return;
             }
-            if (State != DMMonsterState.Charge)
+            if (charge.TryCharge(noiseLocation))
             {
-                // Rear up first: bells clanging, then run.
-                StopMoving();
                 SetState(DMMonsterState.Charge);
-                runAt = Time.time + Own.chargeWindup;
-                running = false;
+            }
+            else
+            {
+                calledTo = noiseLocation;
             }
         }
 
-        void TurnToward(Vector3 point, float deltaTime)
+        bool IsWinded => charge != null && charge.Phase == DMAbilityPhase.Recovery;
+
+        /// <summary>Whoever comes too close is caught, unless it is out of breath.</summary>
+        void Watch()
         {
-            Vector3 toward = point - transform.position;
-            toward.y = 0f;
-            if (toward.sqrMagnitude > 0.0001f)
+            if (Catch != null && !IsWinded)
             {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), 240f * deltaTime);
+                Catch.Watch();
             }
         }
 
         /// <summary>Charging but still rearing up (the warning before it runs).</summary>
-        public bool IsRearing => State == DMMonsterState.Charge && !running;
+        public bool IsRearing => charge != null && charge.Phase == DMAbilityPhase.Windup;
 
         /// <summary>Tests: send it home and stop it, so a noisy check does not leave it in the way.</summary>
         public void ServerPark()
         {
             ServerPlace(post, transform.eulerAngles.y);
             StopMoving();
-            running = false;
+            calledTo = null;
             hearing.Forget();
             SetState(DMMonsterState.Idle);
         }
 
         protected override void ServerThink(float deltaTime)
         {
+            if (calledTo.HasValue && !IsWinded)
+            {
+                Disturb(calledTo.Value);
+            }
             switch (State)
             {
                 case DMMonsterState.Alert:
                     // Head turned toward the faint sound, listening; nothing more: back to its post.
-                    TryCatch();
-                    TurnToward(noiseLocation, deltaTime);
+                    Watch();
+                    TurnToward(noiseLocation, Own.turnSpeed, deltaTime);
                     if (StateAge > Own.alertSeconds)
                     {
                         SetState(DMMonsterState.Return);
@@ -142,29 +155,21 @@ namespace DreamMovers
                     break;
 
                 case DMMonsterState.Charge:
-                    TryCatch();
-                    if (!running)
+                    Watch();
+                    // Over, or stopped by a blow: it looks around there.
+                    if (IsWinded || !charge.IsBusy)
                     {
-                        TurnToward(noiseLocation, deltaTime);
-                        if (Time.time >= runAt)
-                        {
-                            running = true;
-                            MoveTo(noiseLocation, Own.chargeSpeed);
-                        }
-                        break;
-                    }
-                    if (IsMoveDone())
-                    {
-                        StopMoving();
-                        running = false;
                         SetState(DMMonsterState.Search);
                     }
                     break;
 
                 case DMMonsterState.Search:
                     // Standing where the sound was; anyone who bumps into it now is caught.
-                    TryCatch();
-                    transform.Rotate(0f, 60f * deltaTime, 0f, Space.World);
+                    Watch();
+                    if (!IsWinded)
+                    {
+                        transform.Rotate(0f, 60f * deltaTime, 0f, Space.World);
+                    }
                     if (StateAge > Own.searchSeconds)
                     {
                         SetState(DMMonsterState.Return);
@@ -173,7 +178,7 @@ namespace DreamMovers
                     break;
 
                 case DMMonsterState.Return:
-                    TryCatch();
+                    Watch();
                     if (IsMoveDone())
                     {
                         SetState(DMMonsterState.Idle);

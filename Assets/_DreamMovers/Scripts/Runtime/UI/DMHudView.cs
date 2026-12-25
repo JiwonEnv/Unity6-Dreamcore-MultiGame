@@ -15,8 +15,6 @@ namespace DreamMovers
     [RequireComponent(typeof(UIDocument))]
     public class DMHudView : MonoBehaviour
     {
-        static DMHudView instance;
-
         [SerializeField] VisualTreeAsset priceTagLayout;
         [Tooltip("이 거리(m)보다 가까운 골동품에만 가격표가 보인다.")]
         [SerializeField] float tagDistance = 7f;
@@ -48,24 +46,11 @@ namespace DreamMovers
         DMHudMoments moments;
         bool wasEscapeOpen;
 
-        /// <summary>The toolkit HUD is in this scene and drawing, so the IMGUI one leaves those parts to it.</summary>
-        public static bool IsShowing => instance != null && instance.root != null;
-
         /// <summary>The layout's root (tests).</summary>
         public VisualElement Root => root;
 
         /// <summary>This antique has its tag up now.</summary>
         public bool HasTag(DMValuable item) => tags.Exists(t => t.Item == item);
-
-        void Awake() => instance = this;
-
-        void OnDestroy()
-        {
-            if (instance == this)
-            {
-                instance = null;
-            }
-        }
 
         void Start()
         {
