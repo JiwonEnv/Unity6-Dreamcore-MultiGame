@@ -12,6 +12,12 @@ namespace DreamMovers
         public List<string> fresh = new List<string>();
         public List<DMTallyCount> tallies = new List<DMTallyCount>();
 
+        /// <summary>Most that was brought home from one won dream.</summary>
+        public int mostBrought;
+        /// <summary>Dreams won one after another: now, and the most there ever were.</summary>
+        public int streak;
+        public int longestStreak;
+
         public int CountOf(DMTally tally) => tallies.Find(entry => entry.tally == tally)?.count ?? 0;
 
         public void Count(DMTally tally, int by)

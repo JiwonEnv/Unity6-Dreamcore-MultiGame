@@ -92,7 +92,8 @@ namespace DreamMovers
             TasksRow(state);
             if (shown.Success)
             {
-                Row(DMText.With($"공방으로 가져온 회수품 {shown.LootCount}개"), $"{shown.LootValue:N0}", Good);
+                Row(DMCollection.IsRecord(shown.LootValue) ? DMText.With($"가져온 회수품 {shown.LootCount}개 · 새 기록!") : DMText.With($"공방으로 가져온 회수품 {shown.LootCount}개"),
+                    $"{shown.LootValue:N0}", Good);
                 if (shown.Reward > 0)
                 {
                     Row(DMText.Of("의뢰 보수"), $"+{rules.Money(shown.Reward)}", Good);

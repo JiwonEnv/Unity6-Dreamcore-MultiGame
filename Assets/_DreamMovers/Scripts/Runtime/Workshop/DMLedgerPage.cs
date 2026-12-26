@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace DreamMovers
 {
-    /// <summary>The ledger with the payment box: the open bill, what comes next, and (host) starting over.</summary>
+    /// <summary>The ledger with the payment box: the open bill, what comes next, (host) starting over, and this player's records.</summary>
     public class DMLedgerPage : IDMStationPage
     {
         readonly DMWorkshop workshop;
@@ -68,6 +68,8 @@ namespace DreamMovers
                     Enabled = true
                 });
             }
+            // Last, and without a button: Press counts the ones before it.
+            cards.Add(DMRecordsCard.Make());
         }
 
         public void Press(int card)
