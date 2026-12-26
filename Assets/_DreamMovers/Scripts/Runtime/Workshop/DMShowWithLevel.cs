@@ -4,16 +4,16 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// What stands in the workshop while a facility is at these levels: rubble before the first repair, tools after it.
+    /// What stands in the workshop while a facility is at these levels: tools, lamps and whatever else a level brings.
     /// Everything under this object comes and goes together, so anything can be added by putting it under here.
-    /// A repair made from a screen waits for the screen to close, so that it is seen.
+    /// A level bought from a screen waits for the screen to close, so that it is seen.
     /// </summary>
     public class DMShowWithLevel : MonoBehaviour
     {
         const float GrowSeconds = 0.45f;
 
         [SerializeField] DMFacilityData facility;
-        [Tooltip("이 단계부터 보인다. 0은 고치기 전.")]
+        [Tooltip("이 단계부터 보인다. 0은 처음부터.")]
         [SerializeField, Min(0)] int from;
         [Tooltip("켜면 '이 단계까지만'을 쓴다.")]
         [SerializeField] bool ends;

@@ -178,22 +178,21 @@ namespace DreamMovers.Editor
             Label(floor, "거래 창문 2.4 × 2.2 (창턱 0.3)", new Vector3(X0 - 0.6f, 3.6f, LineZ), 0.5f);
         }
 
-        /// <summary>The workshop, a lean-to on the back (north) wall, half wrecked by the lightning.</summary>
+        /// <summary>The workshop, a lean-to on the back (north) wall.</summary>
         static void BuildAnnex(GameObject root)
         {
-            var annex = Group(root, "Annex 작업장 (뒤 별채, 번개 파손)");
+            var annex = Group(root, "Annex 작업장 (뒤 별채)");
             const float ax0 = -7f, ax1 = -1f, az0 = Z1, az1 = 11f;
             const float h = F2 - Slab - F1;
             Box(annex, "Floor", Span(ax0, 0f, az0, ax1, F1, az1), "Plinth", new Color(0.78f, 0.72f, 0.64f));
             WallAlongZ(annex, "Wall_West", ax0, az0, az1, F1, F1 + h);
-            WallAlongZ(annex, "Wall_East", ax1, az0, az1, F1, F1 + h, new[] { new Opening(8f, 10.2f, F1, F1 + 2f) }); // the broken hole
+            WallAlongZ(annex, "Wall_East", ax1, az0, az1, F1, F1 + h);
             WallAlongX(annex, "Wall_North", az1, ax0, ax1, F1, F1 + h - 1f);
             GameObject lean = Box(annex, "LeanToRoof", Vector3.zero, "Roof", new Color(0.55f, 0.4f, 0.52f), false);
             lean.transform.localPosition = new Vector3((ax0 + ax1) * 0.5f, F1 + h + 0.1f, (az0 + az1) * 0.5f);
             lean.transform.localScale = new Vector3(ax1 - ax0 + 0.6f, 0.2f, az1 - az0 + 0.6f);
             lean.transform.localRotation = Quaternion.Euler(-11f, 0f, 0f);
             Box(annex, "Workbench", Span(-6.8f, F1, 9.6f, -3.6f, F1 + 0.9f, 10.8f), "Wood", Wood);
-            Box(annex, "Rubble (번개 파손)", Span(-3.1f, F1, 7.5f, -1.1f, F1 + 1.2f, 10.8f), "Rock", new Color(0.45f, 0.38f, 0.42f));
             Label(annex, "작업장 (별채) 6 × 5", new Vector3(-4f, F1 + 3f, 8.5f));
         }
 

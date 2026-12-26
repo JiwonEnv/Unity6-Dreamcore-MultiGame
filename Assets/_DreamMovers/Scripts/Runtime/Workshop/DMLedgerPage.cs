@@ -54,7 +54,7 @@ namespace DreamMovers
                 cards.Add(new DMStationCard
                 {
                     Title = DMText.Of("공방의 돈"),
-                    Detail = DMText.Of("번 돈은 모두 공방의 것이다. 시설을 고치고 장비를 사는 데 쓴다."),
+                    Detail = DMText.Of("번 돈은 모두 공방의 것이다. 시설을 갖추고 장비를 사는 데 쓴다."),
                     Notes = new[] { DMRunForecast.FailureNote(workshop.Rules), DMText.Of("실패해도 공방은 그대로 남는다") }
                 });
             }
@@ -77,7 +77,7 @@ namespace DreamMovers
                 cards.Add(new DMStationCard
                 {
                     Title = DMText.Of("처음부터 다시"),
-                    Detail = DMText.Of("재화, 평판, 수리, 회수품을 모두 지우고 새로 시작한다. 옷은 그대로 남는다."),
+                    Detail = DMText.Of("재화, 평판, 시설, 회수품을 모두 지우고 새로 시작한다. 옷은 그대로 남는다."),
                     Notes = Array.Empty<string>(),
                     Button = DMText.Of("새로 시작"),
                     Enabled = true

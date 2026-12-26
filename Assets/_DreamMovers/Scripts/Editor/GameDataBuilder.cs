@@ -669,7 +669,7 @@ namespace DreamMovers.Editor
         public static DMFacilityData Workbench() => Get<DMFacilityData>(WorkshopData + "/DMFacility_Workbench.asset", data =>
         {
             data.displayName = "작업장";
-            data.description = "번개에 부서진 별채. 고칠수록 더 좋은 장비를 살 수 있다.";
+            data.description = "작은 별채. 갖출수록 더 좋은 장비를 살 수 있다.";
             data.levels.Add(new DMFacilityLevel { cost = 1500, unlocks = "장비 1단계" });
             data.levels.Add(new DMFacilityLevel { cost = 4000, unlocks = "장비 2단계" });
         });
@@ -677,7 +677,7 @@ namespace DreamMovers.Editor
         public static DMFacilityData Dispatch() => Get<DMFacilityData>(WorkshopData + "/DMFacility_Dispatch.asset", data =>
         {
             data.displayName = "출동 장치";
-            data.description = "꿈으로 데려다주는 장치. 고칠수록 더 깊은 꿈에 갈 수 있다.";
+            data.description = "꿈으로 데려다주는 장치. 갖출수록 더 깊은 꿈에 갈 수 있다.";
             data.levels.Add(new DMFacilityLevel { cost = 2000, unlocks = "깊은 저택 의뢰" });
             data.levels.Add(new DMFacilityLevel { cost = 5000, unlocks = "가장 깊은 저택 의뢰" });
         });

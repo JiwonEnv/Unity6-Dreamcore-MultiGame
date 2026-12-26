@@ -13,7 +13,7 @@ namespace DreamMovers
         [Tooltip("화면에 나오는 이름.")]
         public string displayName = "시설";
         [TextArea] public string description = "";
-        [Tooltip("수리 단계. 처음은 0단계(망가짐)이고, 한 줄이 한 단계다.")]
+        [Tooltip("갖추는 단계. 처음은 0단계(아무것도 없음)이고, 한 줄이 한 단계다.")]
         public List<DMFacilityLevel> levels = new List<DMFacilityLevel>();
     }
 }

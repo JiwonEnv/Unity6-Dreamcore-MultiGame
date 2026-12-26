@@ -4,10 +4,11 @@ using UnityEngine;
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// What every repair changes to look at in the workshop, in blocks: the lightning's mess goes, tools and lamps come.
+    /// What every level of a facility adds to look at in the workshop, in blocks. It starts small and bare; tools, lamps and
+    /// wheels come with the levels.
     /// One group for every step (<see cref="DMShowWithLevel"/>); real models go under the same groups later.
     /// </summary>
-    static class WorkshopRepairs
+    static class WorkshopGrowth
     {
         // The blockout's ground floor, the workbench's top and the portal's face.
         const float Floor = 0.5f;
@@ -18,21 +19,16 @@ namespace DreamMovers.Editor
         static readonly Color Brass = new Color(0.75f, 0.6f, 0.3f);
         static readonly Color Glow = new Color(1f, 0.86f, 0.5f);
 
-        /// <param name="rubble">The blockout's own heap in front of the hole.</param>
-        public static void Add(GameObject rubble)
+        public static void Add()
         {
-            var root = new GameObject("Repairs (수리하면 바뀌는 것)");
-            Workbench(root, rubble);
+            var root = new GameObject("Growth (갖추면 생기는 것)");
+            Workbench(root);
             Dispatch(root);
         }
 
-        static void Workbench(GameObject root, GameObject rubble)
+        static void Workbench(GameObject root)
         {
             DMFacilityData bench = GameDataBuilder.Workbench();
-            GameObject broken = Step(root, "작업장 0단계 (번개 파손)", bench, 0, 0);
-            rubble.isStatic = false;
-            rubble.transform.SetParent(broken.transform, true);
-
             GameObject first = Step(root, "작업장 1단계부터 (바느질 도구)", bench, 1);
             var threads = new[] { new Color(0.86f, 0.3f, 0.32f), new Color(0.95f, 0.78f, 0.35f), new Color(0.4f, 0.58f, 0.86f), new Color(0.46f, 0.72f, 0.48f), new Color(0.72f, 0.52f, 0.82f) };
             for (int i = 0; i < threads.Length; i++)
@@ -43,14 +39,8 @@ namespace DreamMovers.Editor
             Part(first, PrimitiveType.Cube, "SewingMachine_Post", new Vector3(-4.12f, Bench + 0.25f, 10.25f), new Vector3(0.14f, 0.32f, 0.18f), "Iron", new Color(0.2f, 0.2f, 0.26f));
             Part(first, PrimitiveType.Cube, "SewingMachine_Arm", new Vector3(-4.34f, Bench + 0.38f, 10.25f), new Vector3(0.56f, 0.12f, 0.16f), "Iron", new Color(0.2f, 0.2f, 0.26f));
             Part(first, PrimitiveType.Cylinder, "SewingMachine_Wheel", new Vector3(-4.02f, Bench + 0.36f, 10.25f), new Vector3(0.22f, 0.02f, 0.22f), "Brass", Brass, new Vector3(0f, 0f, 90f));
-            // Only half shut: enough that nobody falls out.
-            Plank(first, 0, 0.2f, 1.5f);
-            Plank(first, 1, 0.62f, -2f);
 
-            GameObject second = Step(root, "작업장 2단계부터 (막은 벽과 옷감장)", bench, 2);
-            Plank(second, 2, 1.04f, 1f);
-            Plank(second, 3, 1.46f, -1.5f);
-            Plank(second, 4, 1.86f, 0.5f);
+            GameObject second = Step(root, "작업장 2단계부터 (옷감장)", bench, 2);
             Part(second, PrimitiveType.Cube, "ClothCabinet", new Vector3(-1.45f, Floor + 0.7f, 10.45f), new Vector3(0.6f, 1.4f, 0.7f), "Wood", Wood, solid: true);
             for (int i = 0; i < 3; i++)
             {
@@ -58,18 +48,9 @@ namespace DreamMovers.Editor
             }
         }
 
-        /// <summary>One board across the hole in the annex's east wall.</summary>
-        static void Plank(GameObject step, int number, float up, float tilt) =>
-            Part(step, PrimitiveType.Cube, $"Plank_{number}", new Vector3(-1.12f, Floor + up, 9.1f), new Vector3(0.05f, 0.38f, 2.5f), "Wood", Wood, new Vector3(tilt, 0f, 0f), true);
-
         static void Dispatch(GameObject root)
         {
             DMFacilityData dispatch = GameDataBuilder.Dispatch();
-            GameObject broken = Step(root, "출동 장치 0단계 (번개 파손)", dispatch, 0, 0);
-            Part(broken, PrimitiveType.Cube, "LoosePanel", new Vector3(9.2f, Floor + 0.52f, -0.85f), new Vector3(0.05f, 1.1f, 0.7f), "Brass", Brass, new Vector3(0f, 0f, 18f));
-            Part(broken, PrimitiveType.Cylinder, "FallenPipe", new Vector3(8.9f, Floor + 0.07f, -4.35f), new Vector3(0.13f, 0.5f, 0.13f), "Iron", new Color(0.2f, 0.2f, 0.26f), new Vector3(90f, 35f, 0f));
-            Part(broken, PrimitiveType.Cylinder, "HangingPipe", new Vector3(9.32f, Floor + 2.35f, -3.95f), new Vector3(0.1f, 0.45f, 0.1f), "Iron", new Color(0.2f, 0.2f, 0.26f), new Vector3(28f, 0f, 12f));
-
             GameObject first = Step(root, "출동 장치 1단계부터 (문틀과 등)", dispatch, 1);
             foreach (float z in new[] { -3.92f, -1.08f })
             {
@@ -104,8 +85,8 @@ namespace DreamMovers.Editor
             turning.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>A group on the floor that is there from this level on, or only up to another.</summary>
-        static GameObject Step(GameObject root, string name, DMFacilityData facility, int from, int? until = null)
+        /// <summary>A group on the floor that is there from this level on.</summary>
+        static GameObject Step(GameObject root, string name, DMFacilityData facility, int from)
         {
             var step = new GameObject(name);
             step.transform.SetParent(root.transform, false);
@@ -113,8 +94,6 @@ namespace DreamMovers.Editor
             var settings = new SerializedObject(step.AddComponent<DMShowWithLevel>());
             settings.FindProperty("facility").objectReferenceValue = facility;
             settings.FindProperty("from").intValue = from;
-            settings.FindProperty("ends").boolValue = until.HasValue;
-            settings.FindProperty("until").intValue = until ?? 0;
             settings.ApplyModifiedPropertiesWithoutUndo();
             return step;
         }

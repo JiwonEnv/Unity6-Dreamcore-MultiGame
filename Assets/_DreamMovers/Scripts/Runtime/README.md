@@ -78,7 +78,7 @@
 | 가리키기 표시 | `Pointing/DMPointer`(누르기), `DMPointed`(이름), `DMPointMark`(화면), 숫자는 `DMPointSettings` |
 | 잡힌 친구 · 오르골의 표시, "혼자 남았다!" | `Rescue/DMRescueMarks`(표시), `DMLastStanding`(혼자인지), 켜고 끄기와 숫자는 `DMRescueSettings`. 표시의 모양과 자리는 `UI/DMSpotMark` |
 | 보고 있거나 든 물건의 키 안내 말 | `UI/DMHandKeys` |
-| 시설을 고치면 공방에 나타나고 사라지는 것 | `Workshop/DMShowWithLevel` (놓는 곳은 `Editor/WorkshopRepairs`) |
+| 시설을 갖추면 공방에 생기는 것 | `Workshop/DMShowWithLevel` (놓는 곳은 `Editor/WorkshopGrowth`) |
 | 공방의 실뭉치: 놓기 / 제자리로 돌아오기 / 바구니에 들어갔는지 / 가장 멀리 넣은 기록 | `Toys/DMToyShelf` / `DMToy` / `DMToyBasket` / `DMTossBoard`(안내판은 `DMTossSign`), 숫자는 `DMToySettings` |
 | 잡은 물건 던지기 | `Throwing/DMThrow`, 숫자는 `DMThrowSettings` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |

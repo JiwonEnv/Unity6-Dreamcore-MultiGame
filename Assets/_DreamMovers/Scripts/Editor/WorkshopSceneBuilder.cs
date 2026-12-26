@@ -41,8 +41,8 @@ namespace DreamMovers.Editor
             Station(stations, "Merchant (거래 창문)", DMStationKind.Merchant, new Vector3(-7f, Floor, -2.5f), new Vector3(-6f, Floor, -2.5f));
             Station(stations, "QuestBoard (의뢰 게시판)", DMStationKind.QuestBoard, new Vector3(2.8f, Floor, 0.8f), new Vector3(2.8f, Floor, -0.2f));
             Station(stations, "Ledger (장부와 납부함)", DMStationKind.Ledger, new Vector3(4.1f, Floor, -4.5f), new Vector3(4.1f, Floor, -3.4f));
-            Station(stations, "Workbench (작업장 수리)", DMStationKind.Facility, new Vector3(-5.2f, Floor, 10f), new Vector3(-5.2f, Floor, 8.9f), GameDataBuilder.Workbench());
-            Station(stations, "Dispatch (출동 장치 수리)", DMStationKind.Facility, new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f), GameDataBuilder.Dispatch());
+            Station(stations, "Workbench (작업장)", DMStationKind.Facility, new Vector3(-5.2f, Floor, 10f), new Vector3(-5.2f, Floor, 8.9f), GameDataBuilder.Workbench());
+            Station(stations, "Dispatch (출동 장치)", DMStationKind.Facility, new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f), GameDataBuilder.Dispatch());
 
             // On the annex's west wall, beside the workbench that opens the better things on it.
             GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -56,7 +56,7 @@ namespace DreamMovers.Editor
             Mirror(shelf.GetComponent<Renderer>().sharedMaterial);
             Notebook(shelf.GetComponent<Renderer>().sharedMaterial);
             WorkshopToys.Add(shelf.GetComponent<Renderer>().sharedMaterial);
-            WorkshopRepairs.Add(Find("Rubble (번개 파손)"));
+            WorkshopGrowth.Add();
 
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");

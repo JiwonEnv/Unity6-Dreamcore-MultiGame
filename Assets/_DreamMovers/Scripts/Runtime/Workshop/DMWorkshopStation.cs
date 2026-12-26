@@ -10,7 +10,7 @@ namespace DreamMovers
     public class DMWorkshopStation : MonoBehaviour, IDMPromptSource
     {
         [SerializeField] DMStationKind kind;
-        [Tooltip("종류가 Facility일 때: 여기서 고치는 시설.")]
+        [Tooltip("종류가 Facility일 때: 여기서 갖추는 시설.")]
         [SerializeField] DMFacilityData facility;
 
         DMInteractable interactable;
@@ -42,7 +42,7 @@ namespace DreamMovers
                     case DMStationKind.Equipment:
                         return status.Bill > 0 ? DMText.Of("장비 보기 (먼저 낼 돈이 있다)") : DMText.Of("장비 사기");
                     default:
-                        return facility != null ? DMText.With($"{facility.displayName} 고치기 ({workshop.LevelOf(facility)}단계)") : "";
+                        return facility != null ? DMText.With($"{facility.displayName} 갖추기 ({workshop.LevelOf(facility)}단계)") : "";
                 }
             }
         }

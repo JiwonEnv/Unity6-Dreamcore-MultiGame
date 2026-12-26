@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: DMFacility_Workbench
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMFacilityData
   displayName: "\uC791\uC5C5\uC7A5"
-  description: "\uBC88\uAC1C\uC5D0 \uBD80\uC11C\uC9C4 \uBCC4\uCC44. \uACE0\uCE60\uC218\uB85D
-    \uB354 \uC88B\uC740 \uC7A5\uBE44\uB97C \uC0B4 \uC218 \uC788\uB2E4."
+  description: "\uC791\uC740 \uBCC4\uCC44. \uAC16\uCD9C\uC218\uB85D \uB354 \uC88B\uC740 \uC7A5\uBE44\uB97C \uC0B4 \uC218 \uC788\uB2E4."
   levels:
   - cost: 1500
     unlocks: "\uC7A5\uBE44 1\uB2E8\uACC4"
