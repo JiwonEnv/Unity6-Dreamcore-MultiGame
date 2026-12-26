@@ -183,7 +183,7 @@
 .settings-foot { flex-direction: row; justify-content: space-between; flex-shrink: 0; margin-top: 16px; }
 
 /* 키 바꾸기: 두 줄로 나란히 */
-.key-list .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.key-list { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .key-row {
     flex-direction: row;
     align-items: center;
@@ -194,6 +194,8 @@
     border-radius: 12px;
     background-color: var(--dm-row);
 }
+/* 버튼 그림은 글자보다 조금 크게 */
+.key-row--pad > .unity-button { font-size: var(--dm-size-title); }
 .key-row:hover { background-color: var(--dm-row-on); }
 
 .key-row > Label {
@@ -306,7 +308,8 @@
 .loading-tip-name { font-size: var(--dm-size-small); color: var(--dm-accent); -unity-text-align: middle-center; }
 .loading-tip-text { font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; }
 
-.key-list { flex-shrink: 1; }
+/* 조작: 키보드 / 게임패드 */
+.sides { flex-direction: row; flex-shrink: 0; margin-bottom: 8px; }
 
 /* 설정 > 접근성: 지금 여백이 어디까지인지 */
 .safe-frame { border-width: 2px; border-color: var(--dm-text); }

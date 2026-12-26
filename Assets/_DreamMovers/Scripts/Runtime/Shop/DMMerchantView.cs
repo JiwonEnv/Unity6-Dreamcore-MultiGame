@@ -37,6 +37,7 @@ namespace DreamMovers
         public event Action Closed;
 
         public bool IsOpen => stock != null;
+        public VisualElement Root => root;
         public int SelectedCount => selected.Count;
         public int SelectedTotal { get; private set; }
 

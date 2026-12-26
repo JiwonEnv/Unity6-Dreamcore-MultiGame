@@ -11,7 +11,7 @@
                     <ui:Instance template="Participant" name="participant-2" />
                     <ui:Instance template="Participant" name="participant-3" />
                 </ui:ScrollView>
-                <ui:Button name="people-close" text="닫기 (Esc)" class="station-button station-button--quiet" />
+                <ui:Button name="people-close" text="닫기 ({back})" class="station-button station-button--quiet" />
             </dm:DMStitchBorder>
         </ui:VisualElement>
     </ui:VisualElement>

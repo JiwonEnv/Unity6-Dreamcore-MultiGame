@@ -119,7 +119,7 @@ namespace DreamMovers.Tests
             DMControls.People.ApplyBindingOverride(people.BindingIndex, "<Keyboard>/p");
             Assert.AreEqual("P", DMControls.KeyName(people), "but can get one");
             DMControls.People.ApplyBindingOverride(people.BindingIndex, "<Keyboard>/v");
-            Assert.IsNotNull(DMSettingsScreen.ResolveDuplicate(people, string.Empty), "a key in use is refused");
+            Assert.IsNotNull(DMKeyList.ResolveDuplicate(people, string.Empty), "a key in use is refused");
             Assert.AreEqual("없음", DMControls.KeyName(people));
             Assert.AreEqual("V", DMControls.Talk.GetBindingDisplayString(0), "and talking keeps its key");
             DMControls.LoadOverrides(string.Empty);
@@ -135,11 +135,11 @@ namespace DreamMovers.Tests
             DMControls.Rebindable forward = DMControls.Rebindables().Find(k => k.Action == DMControls.Move && k.Label.EndsWith("앞"));
             // Jump is changed to W, which Move forward uses.
             DMControls.Jump.ApplyBindingOverride(jump.BindingIndex, "<Keyboard>/w");
-            string note = DMSettingsScreen.ResolveDuplicate(jump, "<Keyboard>/space");
+            string note = DMKeyList.ResolveDuplicate(jump, "<Keyboard>/space");
             StringAssert.Contains(forward.Label, note);
             Assert.AreEqual("<Keyboard>/space", DMControls.Move.bindings[forward.BindingIndex].effectivePath, "forward takes jump's old key");
             Assert.AreEqual("<Keyboard>/w", DMControls.Jump.bindings[jump.BindingIndex].effectivePath);
-            Assert.IsNull(DMSettingsScreen.ResolveDuplicate(jump, "<Keyboard>/w"), "no clash, nothing swapped");
+            Assert.IsNull(DMKeyList.ResolveDuplicate(jump, "<Keyboard>/w"), "no clash, nothing swapped");
             DMControls.Map.RemoveAllBindingOverrides();
         }
 
@@ -150,13 +150,13 @@ namespace DreamMovers.Tests
             DMControls.Rebindable grab = DMControls.Rebindables().Find(k => k.Action == DMControls.Grab);
             // Grab is changed to E, which Interact uses: a swap would give Interact the left button, so it is undone.
             DMControls.Grab.ApplyBindingOverride(grab.BindingIndex, "<Keyboard>/e");
-            string note = DMSettingsScreen.ResolveDuplicate(grab, "<Mouse>/leftButton");
+            string note = DMKeyList.ResolveDuplicate(grab, "<Mouse>/leftButton");
             StringAssert.Contains("잡기 전용", note);
             Assert.AreEqual("<Mouse>/leftButton", DMControls.Grab.bindings[grab.BindingIndex].effectivePath, "grab keeps the left button");
             Assert.AreEqual("<Keyboard>/e", DMControls.Interact.bindings[0].effectivePath, "interact keeps E");
             // To a free key it moves fine.
             DMControls.Grab.ApplyBindingOverride(grab.BindingIndex, "<Keyboard>/x");
-            Assert.IsNull(DMSettingsScreen.ResolveDuplicate(grab, "<Mouse>/leftButton"));
+            Assert.IsNull(DMKeyList.ResolveDuplicate(grab, "<Mouse>/leftButton"));
             DMControls.Map.RemoveAllBindingOverrides();
         }
 

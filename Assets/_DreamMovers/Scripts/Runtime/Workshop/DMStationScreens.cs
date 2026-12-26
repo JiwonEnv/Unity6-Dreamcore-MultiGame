@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
@@ -18,6 +19,19 @@ namespace DreamMovers
         DMWorkshopScreen other;
 
         public static bool IsAnyOpen => Instance != null && (Instance.merchant.IsOpen || Instance.panel.IsOpen || Instance.OtherOpen);
+
+        /// <summary>The layout of the one that is up, for choosing in it with keys; null while none is.</summary>
+        public static VisualElement TopRoot => !IsAnyOpen ? null
+            : Instance.merchant.IsOpen ? Instance.merchant.Root : Instance.panel.IsOpen ? Instance.panel.Root : Instance.other.Root;
+
+        /// <summary>The next tab of the one that is up, or the one before; most have none.</summary>
+        public void StepTab(int step)
+        {
+            if (OtherOpen)
+            {
+                other.StepTab(step);
+            }
+        }
 
         bool OtherOpen => other != null && other.IsOpen;
 

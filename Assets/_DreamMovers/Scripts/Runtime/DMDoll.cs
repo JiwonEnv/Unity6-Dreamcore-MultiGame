@@ -157,7 +157,7 @@ namespace DreamMovers
 
         void Awake()
         {
-            controls = new DMDollControls(settings);
+            controls = new DMDollControls(this, settings);
             silhouette = new DMDollSilhouette(this);
             controller = GetComponent<CharacterController>();
             networkTransform = GetComponent<NetworkTransform>();
@@ -258,8 +258,9 @@ namespace DreamMovers
 
         void OwnerUpdate()
         {
-            if (Cursor.lockState != CursorLockMode.Locked && Application.isFocused && Mouse.current != null
-                && Mouse.current.leftButton.wasPressedThisFrame && !DMOutGameUI.BlocksGameInput)
+            // A click into the picture, or simply a gamepad in the hands.
+            if (Cursor.lockState != CursorLockMode.Locked && Application.isFocused && !DMOutGameUI.BlocksGameInput
+                && (DMLastInput.IsPad || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)))
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
@@ -309,15 +310,15 @@ namespace DreamMovers
             {
                 grab.Release(input.GrabCancelled);
             }
-            if (Mathf.Abs(input.HoldDistance) > 0.01f)
+            if (input.Turn != 0 || Mathf.Abs(input.HoldDistance) > 0.01f)
             {
                 if (Pocket == null || (grab.HeldValuable != null && grab.HeldTool == null))
                 {
-                    grab.AdjustHoldDistance(input.HoldDistance);
+                    grab.AdjustHoldDistance(input.Turn != 0 ? input.Turn : input.HoldDistance);
                 }
                 else
                 {
-                    Pocket.Scroll(input.HoldDistance > 0f ? -1 : 1);
+                    Pocket.Scroll(input.Turn != 0 ? input.Turn : input.HoldDistance > 0f ? -1 : 1);
                 }
             }
             if (input.Pocket > 0 && Pocket != null)

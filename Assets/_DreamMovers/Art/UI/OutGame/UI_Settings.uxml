@@ -6,14 +6,14 @@
             <ui:VisualElement class="settings-head">
                 <ui:Label text="설정" class="heading" />
                 <ui:VisualElement class="tabs">
-                    <ui:Label text="Q" class="dm-key" />
+                    <ui:Label text="{before}" class="dm-key" />
                     <ui:Button name="tab-graphics" text="그래픽" class="tab" />
                     <ui:Button name="tab-audio" text="오디오" class="tab" />
                     <ui:Button name="tab-controls" text="조작" class="tab" />
                     <ui:Button name="tab-voice" text="보이스챗" class="tab" />
                     <ui:Button name="tab-accessibility" text="접근성" class="tab" />
                     <ui:Button name="tab-language" text="언어" class="tab" />
-                    <ui:Label text="E" class="dm-key" />
+                    <ui:Label text="{next}" class="dm-key" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="settings-body">
@@ -34,17 +34,31 @@
                         <ui:SliderInt name="master-volume" label="전체" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="모든 소리의 크기." class="field" />
                         <ui:SliderInt name="music-volume" label="음악" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="배경 음악의 크기." class="field" />
                         <ui:SliderInt name="effects-volume" label="효과음" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="발소리, 물건 소리, 몬스터 소리의 크기. 몬스터는 소리로도 알아챌 수 있습니다." class="field" />
-                        <ui:SliderInt name="voice-volume" label="보이스챗" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="친구 목소리 전체의 크기. 한 명씩은 게임 중 Esc 화면에서 바꿉니다." class="field" />
+                        <ui:SliderInt name="voice-volume" label="보이스챗" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="친구 목소리 전체의 크기. 한 명씩은 게임 중 일시정지 화면에서 바꿉니다." class="field" />
                     </ui:ScrollView>
-                    <ui:VisualElement name="page-controls" class="tab-page">
-                        <ui:Slider name="sensitivity" label="마우스 감도" low-value="0.1" high-value="3" show-input-field="true" fill="true" tooltip="마우스를 움직일 때 시선이 도는 빠르기." class="field" />
-                        <ui:Toggle name="invert-y" label="마우스 Y축 반전" tooltip="켜면 마우스를 위로 밀 때 아래를 봅니다." class="field" />
+                    <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-controls" class="tab-page">
+                        <!-- 조작은 두 쪽: 키보드 · 마우스 / 게임패드. 버튼 목록은 DMKeyList가 채운다. -->
+                        <ui:VisualElement class="sides">
+                            <ui:Button name="controls-keys" text="키보드 · 마우스" class="tab" />
+                            <ui:Button name="controls-pad" text="게임패드" class="tab" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="keys-options">
+                            <ui:Slider name="sensitivity" label="마우스 감도" low-value="0.1" high-value="3" show-input-field="true" fill="true" tooltip="마우스를 움직일 때 시선이 도는 빠르기." class="field" />
+                            <ui:Toggle name="invert-y" label="마우스 Y축 반전" tooltip="켜면 마우스를 위로 밀 때 아래를 봅니다." class="field" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="pad-options">
+                            <ui:Slider name="pad-sensitivity" label="막대 감도" low-value="0.1" high-value="3" show-input-field="true" fill="true" tooltip="오른쪽 막대를 밀 때 시선이 도는 빠르기." class="field" />
+                            <ui:Toggle name="pad-invert-y" label="막대 Y축 반전" tooltip="켜면 막대를 위로 밀 때 아래를 봅니다." class="field" />
+                            <ui:SliderInt name="pad-dead-zone" label="막대 빈 구간 (%)" low-value="0" high-value="40" show-input-field="true" fill="true" tooltip="막대를 이만큼 밀 때까지는 움직이지 않습니다. 손을 뗐는데 저절로 움직이면 올리세요." class="field" />
+                            <ui:Toggle name="aim-help" label="조준 도움" tooltip="잡을 수 있는 물건이나 몬스터 위에서 시선이 조금 천천히 돕니다. 게임패드에서만 돕습니다." class="field" />
+                            <ui:DropdownField name="pad-look" label="버튼 모양" tooltip="안내에 나오는 버튼 그림. PlayStation 패드인데 Xbox 버튼이 나오면 바꾸세요." class="field" />
+                        </ui:VisualElement>
                         <ui:VisualElement class="settings-foot">
                             <ui:Label name="rebind-status" text="바꿀 키를 누르세요. Esc는 취소" class="hint" />
-                            <ui:Button name="reset-bindings" text="키 기본값" class="button--small" />
+                            <ui:Button name="reset-bindings" text="조작 기본값" class="button--small" />
                         </ui:VisualElement>
-                        <ui:ScrollView horizontal-scroller-visibility="Hidden" name="bindings" class="key-list" />
-                    </ui:VisualElement>
+                        <ui:VisualElement name="bindings" class="key-list" />
+                    </ui:ScrollView>
                     <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-voice" class="tab-page">
                         <ui:Label text="마이크" class="group group--first" />
                         <ui:DropdownField name="voice-mode" label="마이크 켜기" tooltip="말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다." class="field" />
@@ -76,7 +90,7 @@
             </ui:VisualElement>
             <ui:VisualElement class="settings-foot">
                 <ui:Button name="defaults" text="기본값으로" class="button--small" />
-                <ui:Button name="close" text="닫기 (Esc)" class="button--small dm-primary" />
+                <ui:Button name="close" text="닫기 ({back})" class="button--small dm-primary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

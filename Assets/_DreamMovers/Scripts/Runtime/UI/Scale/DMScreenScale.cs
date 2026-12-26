@@ -70,9 +70,14 @@ namespace DreamMovers
             }
             if (root.panel == null)
             {
-                root.RegisterCallbackOnce<AttachToPanelEvent>(_ => Apply(document));
+                root.RegisterCallbackOnce<AttachToPanelEvent>(_ =>
+                {
+                    Apply(document);
+                    DMKeyText.Add(root);
+                });
             }
             Apply(document);
+            DMKeyText.Add(root);
             return root;
         }
 

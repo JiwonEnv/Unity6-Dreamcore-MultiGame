@@ -245,7 +245,7 @@ namespace DreamMovers
             bool wanted = DMGameState.Instance.Wants(item);
             var tool = item as IDMHandTool;
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item)));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item), DMLastInput.IsPad));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -304,10 +304,10 @@ namespace DreamMovers
 
         static string HeldText(DMDoll doll, DMValuable item, bool ball)
         {
-            string text = "휠: 당기기 · 밀기";
+            string text = $"{DMControls.AlongName}: 당기기 · 밀기";
             if (doll.Grab.CanRotateHeld)
             {
-                text += $"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 마우스: 돌리기";
+                text += $"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 {DMControls.LookName}: 돌리기";
             }
             if (doll.Pocket != null && doll.Pocket.Settings.Fits(item))
             {

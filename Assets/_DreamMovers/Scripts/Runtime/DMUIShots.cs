@@ -13,7 +13,7 @@ namespace DreamMovers
     /// the waiting room, the wardrobe, loading, the workshop's screens, a dream with a tool in the hand, the pause menu and
     /// the result) and quits. For checking the layouts and the Korean font without clicking through by hand:
     /// <see cref="DMLayoutCheck"/> looks for texts that are cut off or lie over each other in each.
-    /// With -dmuisize=200 and -dmtextsize=150 the same at that size.
+    /// With -dmuisize=200 and -dmtextsize=150 the same at that size, with -dmpad as somebody with a gamepad sees it.
     /// </summary>
     public class DMUIShots : MonoBehaviour
     {
@@ -168,6 +168,10 @@ namespace DreamMovers
             }
             yield return Collection();
             yield return Notebook();
+            var pad = new DMPadCheck();
+            screens.Panel.Open(new DMQuestBoardPage(workshop));
+            yield return pad.Station();
+            problems += pad.Problems;
             // The dealer's carriage with all it can hold.
             DMCosmeticExchange.Luck = 100f;
             DMWorkshopSave save = workshop.DebugBook.Save;
@@ -282,6 +286,9 @@ namespace DreamMovers
             }
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10h_dream");
+            var pad = new DMPadCheck();
+            yield return pad.Play(DMOutGameUI.Instance);
+            problems += pad.Problems;
             DMEmoteWheel.Instance.Scripted = new Vector2(80f, 0f);
             yield return new WaitForSecondsRealtime(0.3f);
             yield return Capture("10o_emotes");

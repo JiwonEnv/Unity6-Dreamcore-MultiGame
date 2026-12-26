@@ -105,13 +105,8 @@ namespace DreamMovers
 
         void ReadKeys()
         {
-            // The doll switched all keys off when it went.
-            if (!DMControls.Move.enabled)
-            {
-                DMControls.Move.Enable();
-                DMControls.Jump.Enable();
-            }
-            float side = DMControls.Move.ReadValue<Vector2>().x;
+            DMControls.EnableForWaiting();
+            float side = DMControls.Move.ReadValue<Vector2>().x + DMControls.SlotNext.ReadValue<float>() - DMControls.SlotBack.ReadValue<float>();
             bool down = Mathf.Abs(side) > Pressed;
             if (down && !held)
             {

@@ -30,6 +30,10 @@
 .slot--spent > .slot-icon, .slot--spent > .slot--chosen > .slot-icon { -unity-background-image-tint-color: var(--dm-accent); }
 .slot-word { opacity: 0.35; }
 
+/* 게임패드: 주머니를 넘기는 버튼이 양 끝에 선다 */
+.hotbar-turn { align-self: center; margin: 0 6px; }
+.dm-pad .slot-key { background-color: rgba(0, 0, 0, 0); color: var(--dm-text); padding: 0; min-width: 0; }
+
 /* 키는 칸 아래 가운데에 걸친다. */
 .slot-key {
     position: absolute;

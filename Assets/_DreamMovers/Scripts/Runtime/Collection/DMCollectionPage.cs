@@ -30,6 +30,9 @@ namespace DreamMovers
 
         public bool IsShowing { get; private set; }
 
+        /// <summary>The tiles can be chosen with the arrow keys or a gamepad. Off where those keys mean something else.</summary>
+        public bool ChooseWithKeys { get; set; } = true;
+
         /// <summary>How many of all they have.</summary>
         public static string CountText => $"{DMCollection.Count} / {All.cosmetics.Count}";
 
@@ -41,6 +44,7 @@ namespace DreamMovers
             AddToClassList("collection-page");
             tabRow.AddToClassList("collection-tabs");
             list.AddToClassList("collection-list");
+            list.AddToClassList("dm-pad-first");
             Add(tabRow);
             Add(list);
         }
@@ -94,7 +98,7 @@ namespace DreamMovers
 
         void AddTab(string title, int index)
         {
-            // No focus, so the keys of the screen around it always mean the same thing.
+            // No focus: they have keys of their own (StepTab).
             var button = new Button(() => ShowTab(index)) { text = title, userData = index, focusable = false };
             button.AddToClassList("collection-tab");
             tabRow.Add(button);
@@ -118,8 +122,12 @@ namespace DreamMovers
 
         // ---- What is on the page ----
 
-        void Fill()
+        public void Fill()
         {
+            if (!IsShowing)
+            {
+                return;
+            }
             shown = DMMyLook.Worn;
             list.Clear();
             foreach (DMCosmetic cosmetic in All.cosmetics)
@@ -154,7 +162,7 @@ namespace DreamMovers
             holder.Q<Label>("tile-state").text = !has ? cosmetic.Hint() : worn ? "입고 있음" : "눌러서 입기";
             holder.Q("tile-new").style.display = has && DMCollection.IsFresh(cosmetic) ? DisplayStyle.Flex : DisplayStyle.None;
             var tile = holder.Q<Button>("tile");
-            tile.focusable = false;
+            tile.focusable = ChooseWithKeys;
             tile.EnableInClassList("tile--worn", worn);
             tile.SetEnabled(has);
             tile.clicked += () => Press(cosmetic);

@@ -20,6 +20,13 @@
 
 /* 키 하나: 하는 일 앞에 붙는 밝은 네모. 주머니 칸의 숫자도 같은 모양이다. */
 .dm-key { font-size: var(--dm-size-small); -unity-text-align: middle-center; color: var(--dm-on-accent); background-color: var(--dm-text); border-radius: 7px; min-width: 36px; margin: 0 10px 0 0; padding: 2px 10px; }
+/* 게임패드를 쓰는 동안(dm-pad): 버튼 그림이 스스로 모양을 가지므로 바탕을 지운다. */
+.dm-pad .dm-key { background-color: rgba(0, 0, 0, 0); color: var(--dm-text); padding: 0 0 0 6px; min-width: 0; font-size: var(--dm-size-title); }
+.dm-pad .dm-key--down { color: var(--dm-accent); }
+/* 한쪽 장치에서만 나오는 안내 */
+.dm-only-pad { display: none; }
+.dm-pad .dm-only-pad { display: flex; }
+.dm-pad .dm-only-keys { display: none; }
 
 /* ---- 단추 · 스위치 · 막대 · 고르는 칸: 회색 기본 모양 대신 모든 화면이 같은 모양을 쓴다 ---- */
 

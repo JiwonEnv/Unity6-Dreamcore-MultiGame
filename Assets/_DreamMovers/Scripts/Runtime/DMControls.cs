@@ -5,7 +5,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// The doll's input actions, shared by the local doll and the key settings, with the player's saved rebindings.
-    /// Esc is not here: it always opens the pause menu (and cancels a rebinding).
+    /// Every action has its key and its gamepad button side by side, told apart by their group; Pad/ has what a gamepad
+    /// does otherwise. Esc is not here: it always opens the pause menu (and cancels a rebinding).
     /// </summary>
     public static class DMControls
     {
@@ -15,7 +16,13 @@ namespace DreamMovers
             public InputAction Action;
             public int BindingIndex;
             public string Label;
+
+            /// <summary>A button of the gamepad.</summary>
+            public bool IsPad => Action.bindings[BindingIndex].groups == PadGroup;
         }
+
+        const string KeyGroup = "Keyboard";
+        const string PadGroup = "Gamepad";
 
         static readonly Dictionary<string, string> ActionLabels = new Dictionary<string, string>
         {
@@ -23,7 +30,7 @@ namespace DreamMovers
             { "Jump", "점프 · 잡혔을 때 내 자리로" },
             { "Sprint", "달리기" },
             { "Grab", "잡기 (누르고 있기) · 무기 쓰기" },
-            { "Rotate", "잡은 물건 돌리기 (누르고 마우스)" },
+            { "Rotate", "잡은 물건 돌리기 (누르고 있기)" },
             { "Talk", "말하기 (누르고 있기)" },
             { "Emote", "몸짓 바퀴 (누르고 있기)" },
             { "People", "참가자 목록 (Esc 화면)" },
@@ -32,6 +39,8 @@ namespace DreamMovers
             { "Pocket2", "주머니 2" },
             { "Pocket3", "주머니 3" },
             { "Pocket4", "주머니 4" },
+            { "SlotBack", "주머니 앞 칸 · 실 짧게" },
+            { "SlotNext", "주머니 다음 칸 · 실 길게" },
             { "Drop", "손에 든 것 바닥에 놓기" },
             { "UseFirst", "장비 1 쓰기" },
             { "UseSecond", "장비 2 쓰기" },
@@ -76,7 +85,9 @@ namespace DreamMovers
         }
 
         public static InputAction Move => Map["Move"];
+        /// <summary>The mouse, in pixels. The stick is an angle a second instead: <see cref="LookStick"/>.</summary>
         public static InputAction Look => Map["Look"];
+        public static InputAction LookStick => Map["LookStick"];
         public static InputAction Jump => Map["Jump"];
         public static InputAction Sprint => Map["Sprint"];
         public static InputAction Grab => Map["Grab"];
@@ -91,6 +102,25 @@ namespace DreamMovers
         public static InputAction UseSecond => Map["UseSecond"];
 
         public static InputAction Drop => Map["Drop"];
+
+        /// <summary>What the wheel does, on a gamepad: along the pocket, or the length of the thread.</summary>
+        public static InputAction SlotBack => Map["SlotBack"];
+        public static InputAction SlotNext => Map["SlotNext"];
+
+        /// <summary>For whoever waits, caught: the doll switched everything off when it went.</summary>
+        public static void EnableForWaiting()
+        {
+            if (Look.enabled)
+            {
+                return;
+            }
+            Look.Enable();
+            LookStick.Enable();
+            Move.Enable();
+            Jump.Enable();
+            SlotBack.Enable();
+            SlotNext.Enable();
+        }
 
         public const int PocketKeys = 4;
         static readonly string[] PocketNames = { "Pocket1", "Pocket2", "Pocket3", "Pocket4" };
@@ -109,31 +139,72 @@ namespace DreamMovers
 
         static void ForgetKeyNames(InputDevice device, InputDeviceChange change) => KeyNames.Clear();
 
-        static InputActionMap Build()
+        /// <summary>All actions with their first keys and buttons. Public so a test can build them as the next start of the game does.</summary>
+        public static InputActionMap Build()
         {
             var actions = new InputActionMap("DreamMovers");
             InputAction move = actions.AddAction("Move", InputActionType.Value);
-            move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s").With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
-            actions.AddAction("Look", InputActionType.Value, "<Mouse>/delta");
-            actions.AddAction("Jump", InputActionType.Button, "<Keyboard>/space");
-            actions.AddAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
-            actions.AddAction("Grab", InputActionType.Button, "<Mouse>/leftButton");
-            actions.AddAction("HoldDistance", InputActionType.Value, "<Mouse>/scroll/y");
-            actions.AddAction("Rotate", InputActionType.Button, "<Keyboard>/r");
-            actions.AddAction("Talk", InputActionType.Button, "<Keyboard>/v");
-            actions.AddAction("Emote", InputActionType.Button, "<Keyboard>/t");
+            move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w", KeyGroup).With("Down", "<Keyboard>/s", KeyGroup)
+                .With("Left", "<Keyboard>/a", KeyGroup).With("Right", "<Keyboard>/d", KeyGroup);
+            move.AddBinding("<Gamepad>/leftStick", groups: PadGroup);
+            actions.AddAction("Look", InputActionType.Value).AddBinding("<Mouse>/delta", groups: KeyGroup);
+            actions.AddAction("LookStick", InputActionType.Value).AddBinding("<Gamepad>/rightStick", groups: PadGroup);
+            actions.AddAction("HoldDistance", InputActionType.Value).AddBinding("<Mouse>/scroll/y", groups: KeyGroup);
+            Button(actions, "Jump", "<Keyboard>/space", "buttonSouth");
+            Button(actions, "Sprint", "<Keyboard>/leftShift", "leftStickPress");
+            Button(actions, "Grab", "<Mouse>/leftButton", "rightTrigger");
+            Button(actions, "Rotate", "<Keyboard>/r", "leftTrigger");
+            Button(actions, "Talk", "<Keyboard>/v", "rightStickPress");
+            Button(actions, "Emote", "<Keyboard>/t", "dpad/up");
             // No key at first: the list is on the pause screen. The empty binding is there for the settings screen to fill.
-            actions.AddAction("People", InputActionType.Button).AddBinding(string.Empty);
-            actions.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
-            actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/e");
-            actions.AddAction("UseFirst", InputActionType.Button, "<Keyboard>/q");
-            actions.AddAction("UseSecond", InputActionType.Button, "<Keyboard>/f");
+            Button(actions, "People", string.Empty, "select");
+            Button(actions, "Crouch", "<Keyboard>/leftCtrl", "buttonEast");
+            Button(actions, "Interact", "<Keyboard>/e", "buttonWest");
+            Button(actions, "UseFirst", "<Keyboard>/q", "dpad/left");
+            Button(actions, "UseSecond", "<Keyboard>/f", "dpad/right");
             for (int i = 0; i < PocketKeys; i++)
             {
-                actions.AddAction(PocketNames[i], InputActionType.Button, $"<Keyboard>/{i + 1}");
+                Button(actions, PocketNames[i], $"<Keyboard>/{i + 1}", null);
             }
-            actions.AddAction("Drop", InputActionType.Button, "<Keyboard>/g");
+            Button(actions, "SlotBack", null, "leftShoulder");
+            Button(actions, "SlotNext", null, "rightShoulder");
+            Button(actions, "Drop", "<Keyboard>/g", "buttonNorth");
+            NameBindings(actions);
             return actions;
+        }
+
+        /// <param name="key">Null: the keyboard does this another way. Empty: it can be given a key.</param>
+        /// <param name="button">Null: the gamepad does this another way.</param>
+        static void Button(InputActionMap actions, string name, string key, string button)
+        {
+            InputAction action = actions.AddAction(name, InputActionType.Button);
+            if (key != null)
+            {
+                action.AddBinding(key, groups: KeyGroup);
+            }
+            if (button != null)
+            {
+                action.AddBinding("<Gamepad>/" + button, groups: PadGroup);
+            }
+        }
+
+        /// <summary>
+        /// Saved changes find their binding by its id. One made in code gets another at every start, so each gets one here
+        /// that follows from what it is: the action, the device and the part.
+        /// </summary>
+        static void NameBindings(InputActionMap actions)
+        {
+            using var md5 = System.Security.Cryptography.MD5.Create();
+            foreach (InputAction action in actions.actions)
+            {
+                for (int i = 0; i < action.bindings.Count; i++)
+                {
+                    InputBinding binding = action.bindings[i];
+                    string what = $"{action.name}/{binding.groups}/{binding.name}";
+                    binding.id = new System.Guid(md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(what)));
+                    action.ChangeBinding(i).To(binding);
+                }
+            }
         }
 
         public static void LoadOverrides(string json)
@@ -160,8 +231,8 @@ namespace DreamMovers
 
         public static string SaveOverrides() => Map.SaveBindingOverridesAsJson();
 
-        /// <summary>Every key the settings screen lists, in order.</summary>
-        public static List<Rebindable> Rebindables()
+        /// <summary>Every key the settings screen lists, in order; with pad, every button. The sticks stay what they are.</summary>
+        public static List<Rebindable> Rebindables(bool pad = false)
         {
             var list = new List<Rebindable>();
             foreach (KeyValuePair<string, string> entry in ActionLabels)
@@ -170,14 +241,15 @@ namespace DreamMovers
                 for (int i = 0; i < action.bindings.Count; ++i)
                 {
                     InputBinding binding = action.bindings[i];
-                    if (binding.isComposite)
+                    if (binding.isComposite || (binding.groups == PadGroup) != pad || (pad && action == Move))
                     {
                         continue;
                     }
-                    string label = entry.Value;
+                    // A thumb cannot rest on that button, so there it is switched on and off (DMPadMoves).
+                    string label = pad && action == Crouch ? "웅크리기 (켜고 끄기)" : entry.Value;
                     if (binding.isPartOfComposite && PartLabels.TryGetValue(binding.name.ToLowerInvariant(), out string part))
                     {
-                        label = $"{entry.Value} {part}";
+                        label = $"{label} {part}";
                     }
                     list.Add(new Rebindable { Action = action, BindingIndex = i, Label = label });
                 }
@@ -185,15 +257,42 @@ namespace DreamMovers
             return list;
         }
 
+        /// <summary>The first keys again, or the first buttons; the other device keeps its own.</summary>
+        public static void ResetBindings(bool pad)
+        {
+            foreach (Rebindable key in Rebindables(pad))
+            {
+                key.Action.RemoveBindingOverride(key.BindingIndex);
+            }
+        }
+
         public static string KeyName(Rebindable key) => KeyName(key.Action, key.BindingIndex);
 
-        /// <summary>The key as players call it: mouse buttons in Korean instead of "LMB".</summary>
-        public static string KeyName(InputAction action, int binding = 0)
+        /// <summary>The key for this on the device in use, as players call it, or the picture of the button; empty when that device has none.</summary>
+        public static string KeyName(InputAction action)
+        {
+            string group = DMLastInput.IsPad ? PadGroup : KeyGroup;
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                if (action.bindings[i].groups == group && !action.bindings[i].isComposite)
+                {
+                    return KeyName(action, i);
+                }
+            }
+            return string.Empty;
+        }
+
+        /// <summary>Mouse buttons in Korean instead of "LMB", gamepad buttons as pictures.</summary>
+        static string KeyName(InputAction action, int binding)
         {
             string path = action.bindings[binding].effectivePath;
             if (string.IsNullOrEmpty(path))
             {
                 return "없음";
+            }
+            if (action.bindings[binding].groups == PadGroup)
+            {
+                return DMPadGlyphs.Of(path);
             }
             if (MouseNames.TryGetValue(path, out string name) || KeyNames.TryGetValue(path, out name))
             {
@@ -204,9 +303,19 @@ namespace DreamMovers
             return name;
         }
 
-        /// <summary>The walking key to a side, as players call it (-1 left, 1 right).</summary>
+        /// <summary>What turns the view: "마우스", or the picture of the stick.</summary>
+        public static string LookName => DMLastInput.IsPad ? KeyName(LookStick) : "마우스";
+
+        /// <summary>What goes along the pocket: "휠", or the two buttons.</summary>
+        public static string AlongName => DMLastInput.IsPad ? KeyName(SlotBack) + KeyName(SlotNext) : "휠";
+
+        /// <summary>The key to a side while watching friends, as players call it (-1 left, 1 right).</summary>
         public static string SideKeyName(int side)
         {
+            if (DMLastInput.IsPad)
+            {
+                return KeyName(side < 0 ? SlotBack : SlotNext);
+            }
             string part = side < 0 ? "left" : "right";
             for (int i = 0; i < Move.bindings.Count; i++)
             {
@@ -218,15 +327,19 @@ namespace DreamMovers
             return string.Empty;
         }
 
-        /// <summary>One line per key, for the pause menu's key list.</summary>
+        /// <summary>One line per key of the device in use, for the pause menu's key list.</summary>
         public static string Summary()
         {
             var lines = new List<string>();
-            foreach (Rebindable key in Rebindables())
+            if (DMLastInput.IsPad)
+            {
+                lines.Add($"이동: {KeyName(Move)}");
+            }
+            foreach (Rebindable key in Rebindables(DMLastInput.IsPad))
             {
                 lines.Add($"{key.Label}: {KeyName(key)}");
             }
-            lines.Add("시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc");
+            lines.Add(DMLastInput.IsPad ? $"시점: {LookName}  ·  일시정지: {DMMenuKeys.PauseName}" : "시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc");
             return string.Join("\n", lines);
         }
     }

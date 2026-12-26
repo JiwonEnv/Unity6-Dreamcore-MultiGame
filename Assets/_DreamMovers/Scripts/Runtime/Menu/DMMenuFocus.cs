@@ -6,16 +6,27 @@ namespace DreamMovers
 {
     /// <summary>
     /// Choosing in the menus with the arrow keys or a gamepad. UI Toolkit presses what has the focus and turns bars left and
-    /// right; up and down are done here, because it only goes to what lies straight above or below and else starts over at
-    /// the other end. Also gives the first press somewhere to start and keeps the focus on the screen on top.
-    /// With the mouse nothing is focused.
+    /// right; going from one to the next is done here, because it only goes to what lies straight in line and else starts
+    /// over at the other end. Also gives the first press somewhere to start, keeps the focus on the screen on top, and finds
+    /// its place again when a screen fills its list anew. With the mouse nothing is focused.
     /// </summary>
     public class DMMenuFocus
     {
+        /// <summary>After the first touch of the pad, before something is chosen by itself: that touch may have meant to choose.</summary>
+        const float SettleSeconds = 0.3f;
+        const float ScrollPerSecond = 1100f;
+        /// <summary>Neighbours may touch, and a rounding may lay them over each other a little (px).</summary>
+        const float Overlap = 1f;
+
         readonly List<VisualElement> layers = new List<VisualElement>();
         VisualElement panelRoot;
         VisualElement top;
         VisualElement first;
+        /// <summary>Where the last chosen one was; it may be gone since.</summary>
+        Rect? place;
+
+        /// <summary>A drop-down list is open: Esc and B close that, not the screen.</summary>
+        public bool IsListOpen { get; private set; }
 
         /// <summary>The panel outlives the scene, so <see cref="StopListening"/> goes with it.</summary>
         public void Listen(VisualElement root)
@@ -43,12 +54,83 @@ namespace DreamMovers
         /// <summary>Every frame: the layer on top (null when there is none, or it has keys of its own), and what to start from in it.</summary>
         public void SetTop(VisualElement topLayer, VisualElement startFrom)
         {
-            top = topLayer?.panel != null ? topLayer : null;
+            VisualElement next = topLayer?.panel != null ? topLayer : null;
+            if (next != top)
+            {
+                place = null;
+                top = next;
+                if (top != null && !layers.Contains(top))
+                {
+                    layers.Add(top);
+                }
+            }
             first = startFrom;
-            if (top?.focusController.focusedElement is VisualElement focused && !top.Contains(focused) && layers.Exists(layer => layer.Contains(focused)))
+            IsListOpen = top != null && top.panel.visualTree.Q(className: "unity-base-dropdown") != null;
+            if (top == null || IsListOpen)
+            {
+                return;
+            }
+            var focused = top.focusController.focusedElement as VisualElement;
+            if (focused != null && !top.Contains(focused) && layers.Exists(layer => layer.Contains(focused)))
             {
                 // On a button behind the pop-up.
                 focused.Blur();
+                focused = null;
+            }
+            if (focused != null)
+            {
+                place = focused.worldBound;
+                Scroll(focused);
+            }
+            else if (DMLastInput.IsPad && Time.unscaledTime - DMLastInput.Since > SettleSeconds)
+            {
+                // Someone with a gamepad sees at once what A would press.
+                (place.HasValue ? At(place.Value) : Start())?.Focus();
+            }
+        }
+
+        /// <summary>Playing goes on: a button that just disappeared must not be pressed by the next A or Enter.</summary>
+        public void LetGo()
+        {
+            place = null;
+            if (panelRoot?.focusController?.focusedElement is VisualElement focused && layers.Exists(layer => layer.Contains(focused)))
+            {
+                focused.Blur();
+            }
+        }
+
+        /// <summary>What the screen says, else the first in its list ("dm-pad-first"), else the first button.</summary>
+        VisualElement Start() => first ?? top.Q(className: "dm-pad-first")?.Query<Button>().Where(CanBeChosen).First() ?? top.Query<Button>().Where(CanBeChosen).First();
+
+        /// <summary>What lies nearest to where the last chosen one was. Null while the new list has no places yet.</summary>
+        VisualElement At(Rect where)
+        {
+            VisualElement best = null;
+            float least = float.MaxValue;
+            top.Query<VisualElement>().Where(CanBeChosen).ForEach(element =>
+            {
+                float away = (element.worldBound.center - where.center).sqrMagnitude;
+                if (away < least)
+                {
+                    least = away;
+                    best = element;
+                }
+            });
+            return best;
+        }
+
+        /// <summary>The right stick moves the long text of a screen ("dm-pad-scroll"), or else the list the focus is in.</summary>
+        void Scroll(VisualElement focused)
+        {
+            float push = DMMenuKeys.Scroll;
+            if (push == 0f)
+            {
+                return;
+            }
+            ScrollView view = top.Query<ScrollView>(className: "dm-pad-scroll").Where(v => v.worldBound.height > 0f).First() ?? focused.GetFirstAncestorOfType<ScrollView>();
+            if (view != null)
+            {
+                view.verticalScroller.value -= push * ScrollPerSecond * Time.unscaledDeltaTime;
             }
         }
 
@@ -60,17 +142,19 @@ namespace DreamMovers
             }
             var focused = top.focusController.focusedElement as VisualElement;
             VisualElement next;
+            bool upDown = move.direction == NavigationMoveEvent.Direction.Up || move.direction == NavigationMoveEvent.Direction.Down;
+            bool sideways = move.direction == NavigationMoveEvent.Direction.Left || move.direction == NavigationMoveEvent.Direction.Right;
             if (focused == null)
             {
-                next = first ?? top.Query<Button>().Where(CanBeChosen).First();
+                next = place.HasValue ? At(place.Value) : Start();
             }
-            else if (top.Contains(focused) && (move.direction == NavigationMoveEvent.Direction.Up || move.direction == NavigationMoveEvent.Direction.Down))
+            else if (top.Contains(focused) && (upDown || (sideways && focused is Button)))
             {
-                next = Nearest(top, focused, move.direction == NavigationMoveEvent.Direction.Up);
+                next = Nearest(top, focused, move.direction);
             }
             else
             {
-                // Left and right, or an open drop-down list, which lies outside every layer.
+                // A bar or a switch turned left and right, or an open drop-down list, which lies outside every layer.
                 return;
             }
             move.StopPropagation();
@@ -83,19 +167,34 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>The next one up or down; what is less far to the side when two are as near. Null at the end.</summary>
-        static VisualElement Nearest(VisualElement top, VisualElement from, bool up)
+        /// <summary>The next one that way; what is less far to the side when two are as near. Null at the end.</summary>
+        static VisualElement Nearest(VisualElement top, VisualElement from, NavigationMoveEvent.Direction way)
         {
-            const float sideways = 0.1f;
+            const float aside = 0.1f;
             Rect here = from.worldBound;
             VisualElement best = null;
             float least = float.MaxValue;
             top.Query<VisualElement>().Where(CanBeChosen).ForEach(element =>
             {
                 Rect there = element.worldBound;
-                float away = up ? here.yMin - there.yMax : there.yMin - here.yMax;
-                float score = away + sideways * Mathf.Abs(there.center.x - here.center.x);
-                if (away >= 0f && score < least)
+                float score;
+                float away;
+                if (way == NavigationMoveEvent.Direction.Up || way == NavigationMoveEvent.Direction.Down)
+                {
+                    away = way == NavigationMoveEvent.Direction.Up ? here.yMin - there.yMax : there.yMin - here.yMax;
+                    score = away + aside * Mathf.Abs(there.center.x - here.center.x);
+                }
+                else
+                {
+                    away = way == NavigationMoveEvent.Direction.Left ? here.xMin - there.xMax : there.xMin - here.xMax;
+                    score = away + Mathf.Abs(there.center.y - here.center.y);
+                    if (there.yMax <= here.yMin || there.yMin >= here.yMax)
+                    {
+                        // Only along the same row: another row is for up and down.
+                        return;
+                    }
+                }
+                if (away >= -Overlap && score < least && element != from)
                 {
                     least = score;
                     best = element;

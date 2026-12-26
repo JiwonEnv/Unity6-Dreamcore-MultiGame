@@ -27,6 +27,11 @@ namespace DreamMovers
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
+            if (Cursor.lockState != CursorLockMode.Locked && Cursor.visible == DMLastInput.IsPad)
+            {
+                // Playing with a gamepad nobody moves the pointer: out of the picture until the mouse is.
+                Cursor.visible = !DMLastInput.IsPad;
+            }
             if (asking)
             {
                 relockAfterLoading = false;

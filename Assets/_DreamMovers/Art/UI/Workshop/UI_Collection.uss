@@ -22,6 +22,8 @@
 .tile { flex-grow: 1; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 250px; margin: 0; padding: 10px 12px 12px 12px; }
 .tile:disabled { background-color: var(--dm-solid); }
 .tile--worn, .tile--worn:hover:enabled { border-color: var(--dm-accent); background-color: var(--dm-row-on); }
+/* 화살표나 게임패드로 고르고 있는 칸은 흰 테두리: 노란 테두리는 입고 있다는 뜻이다. */
+.tile:focus:enabled, .tile--worn:focus:enabled { border-color: var(--dm-text); }
 .tile-photo { width: 128px; height: 128px; flex-shrink: 0; background-size: contain; }
 .tile-photo--missing { -unity-background-image-tint-color: var(--dm-black); background-color: var(--dm-row-on); border-radius: 12px; }
 .tile-name { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin: 4px 0 0 0; padding: 0; }

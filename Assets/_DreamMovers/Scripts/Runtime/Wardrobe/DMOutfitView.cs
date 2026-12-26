@@ -91,6 +91,9 @@ namespace DreamMovers
             return button;
         }
 
+        /// <summary>Where a gamepad chooses among tiles; null while the keys below do everything.</summary>
+        public VisualElement FocusRoot => Page == DMOutfitPage.Cosmetics && DMLastInput.IsPad ? cosmetics : null;
+
         void Turn(Row row, int step)
         {
             picked = Array.IndexOf(rows, row);
@@ -178,7 +181,13 @@ namespace DreamMovers
                 fadeLeft = Mathf.Max(0f, fadeLeft - Time.unscaledDeltaTime);
                 fade.style.opacity = fadeLeft / FadeSeconds;
             }
-            bool close = acceptKeys && Keyboard.current != null && ReadKeys(Keyboard.current);
+            if (collection.ChooseWithKeys != DMLastInput.IsPad)
+            {
+                // A and D go from tab to tab here; a gamepad has the triggers for that.
+                collection.ChooseWithKeys = DMLastInput.IsPad;
+                collection.Fill();
+            }
+            bool close = acceptKeys && ReadKeys();
             collection.Tick();
             DMLook look = DMMyLook.Worn;
             if (!shown.HasValue || !shown.Value.Equals(look))
@@ -199,9 +208,9 @@ namespace DreamMovers
             return close;
         }
 
-        bool ReadKeys(Keyboard keyboard)
+        bool ReadKeys()
         {
-            bool enter = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
+            bool enter = DMMenuKeys.Enter;
             if (typing)
             {
                 // The letters belong to the name; Enter only finishes it.
@@ -212,44 +221,35 @@ namespace DreamMovers
                 }
                 return false;
             }
-            if (keyboard.tabKey.wasPressedThisFrame)
+            int page = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame ? 1 : DMMenuKeys.TabStep;
+            Vector2Int step = DMMenuKeys.Step;
+            if (page != 0)
             {
                 int pages = DMSession.IsSolo ? (int)DMOutfitPage.Lineup : (int)DMOutfitPage.Lineup + 1;
-                Show((DMOutfitPage)DMMyLook.Wrap((int)Page + 1, pages));
+                Show((DMOutfitPage)DMMyLook.Wrap((int)Page + page, pages));
             }
             else if (Page == DMOutfitPage.Lineup)
             {
-                bool left = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame;
-                bool right = keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
-                if (left != right)
+                if (step.x != 0)
                 {
-                    DMMyLook.Step(left ? -1 : 1, 0, 0);
+                    DMMyLook.Step(step.x, 0, 0);
                 }
             }
             else if (Page == DMOutfitPage.Cosmetics)
             {
-                bool left = keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame;
-                bool right = keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame;
-                if (left != right)
+                int tab = DMLastInput.IsPad ? DMMenuKeys.InnerTabStep : step.x;
+                if (tab != 0)
                 {
-                    collection.StepTab(left ? -1 : 1);
+                    collection.StepTab(tab);
                 }
             }
-            else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+            else if (step.x != 0)
             {
-                rows[picked].Step(-1);
+                rows[picked].Step(step.x);
             }
-            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
+            else if (step.y != 0)
             {
-                rows[picked].Step(1);
-            }
-            else if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
-            {
-                picked = DMMyLook.Wrap(picked - 1, rows.Length);
-            }
-            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
-            {
-                picked = DMMyLook.Wrap(picked + 1, rows.Length);
+                picked = DMMyLook.Wrap(picked - step.y, rows.Length);
             }
             return enter;
         }

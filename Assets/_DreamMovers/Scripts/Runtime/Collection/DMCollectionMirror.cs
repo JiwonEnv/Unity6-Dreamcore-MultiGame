@@ -19,6 +19,7 @@ namespace DreamMovers
 
         public DMInteractable Interactable => interactable;
         public override bool IsOpen => open;
+        public override VisualElement Root => root;
         public DMCollectionPage Page { get; private set; }
         public string Prompt => DMCollection.FreshCount == 0 ? "거울 보기 · 장식품 도감" : $"거울 보기 · 새 장식품 {DMCollection.FreshCount}개";
 
@@ -77,6 +78,8 @@ namespace DreamMovers
             }
             Page.Show();
         }
+
+        public override void StepTab(int step) => Page.StepTab(step);
 
         public override void Close()
         {

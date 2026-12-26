@@ -26,6 +26,7 @@ namespace DreamMovers
         VisualElement home;
         Label homeKey;
         float nextKeys;
+        bool padKeys;
 
         public static DMSpectateBar Instance { get; private set; }
 
@@ -74,10 +75,11 @@ namespace DreamMovers
             {
                 return;
             }
-            if (Time.unscaledTime >= nextKeys)
+            if (Time.unscaledTime >= nextKeys || padKeys != DMLastInput.IsPad)
             {
                 // The keys can be changed in the settings.
                 nextKeys = Time.unscaledTime + KeysSeconds;
+                padKeys = DMLastInput.IsPad;
                 Write(left, DMControls.SideKeyName(-1));
                 Write(right, DMControls.SideKeyName(1));
                 Write(homeKey, DMControls.KeyName(DMControls.Jump));

@@ -17,6 +17,8 @@ namespace DreamMovers
         /// <summary>Input stopped (a menu, another window) while the button may have been down: let go without using anything.</summary>
         public bool GrabCancelled;
         public float HoldDistance;
+        /// <summary>1 or -1 (gamepad): to the next pocket slot, or the thread longer; the wheel has this in <see cref="HoldDistance"/>.</summary>
+        public int Turn;
         public bool Interact;
         /// <summary>Held down: the look turns the held item instead of the view.</summary>
         public bool Rotate;

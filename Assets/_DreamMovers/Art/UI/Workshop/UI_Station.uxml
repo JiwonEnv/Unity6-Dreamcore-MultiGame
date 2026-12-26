@@ -11,7 +11,7 @@
                 <ui:ScrollView horizontal-scroller-visibility="Hidden" class="station-scroll">
                     <ui:VisualElement name="station-cards" class="station-cards" />
                 </ui:ScrollView>
-                <ui:Button name="station-close" text="닫기 (Esc)" class="station-button station-button--quiet" />
+                <ui:Button name="station-close" text="닫기 ({back})" class="station-button station-button--quiet" />
             </dm:DMStitchBorder>
         </ui:VisualElement>
     </ui:VisualElement>
