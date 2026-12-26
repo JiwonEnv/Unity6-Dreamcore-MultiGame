@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Emotes.uss" />
+    <!-- 몸짓 바퀴: 키를 누르고 있는 동안 화면 가운데에. 칸은 DMEmoteWheel이 채운다. -->
+    <ui:VisualElement name="emotes" class="emotes">
+        <ui:VisualElement class="emote-wheel">
+            <dm:DMWheelRing class="emote-ring" />
+            <ui:VisualElement name="emote-names" class="emote-ring" />
+            <ui:Label name="emote-chosen" text="마우스로 고르기" class="emote-chosen" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

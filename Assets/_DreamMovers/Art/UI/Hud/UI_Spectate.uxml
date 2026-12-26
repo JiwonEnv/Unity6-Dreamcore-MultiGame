@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_Spectate.uss" />
+    <!-- 잡혀서 기다리는 동안 화면 가운데 아래: 누구의 화면인지, 내 자리와 친구들, 옮기는 키. 칸은 DMSpectateBar가 채운다. -->
+    <ui:VisualElement class="dm-safe">
+        <ui:VisualElement name="spectate" class="spectate">
+            <ui:Label name="spectate-title" text="친구의 화면을 볼 수 있다" class="spectate-title" />
+            <ui:VisualElement class="spectate-line">
+                <ui:Label name="spectate-left" text="A" class="dm-key spectate-key" />
+                <ui:VisualElement name="spectate-row" class="spectate-row" />
+                <ui:Label name="spectate-right" text="D" class="dm-key spectate-key" />
+            </ui:VisualElement>
+            <ui:VisualElement name="spectate-home" class="spectate-home">
+                <ui:Label name="spectate-home-key" text="Space" class="dm-key" />
+                <ui:Label text="내 자리로 돌아가기" class="spectate-home-text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

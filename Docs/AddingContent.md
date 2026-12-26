@@ -169,13 +169,23 @@
 
 확인: `DMGrabFeelTests`, `DMRulesTests`.
 
+## 몸짓
+
+몸짓 하나는 `Data/Emotes`의 에셋 하나(`DMEmote`)이고, 바퀴에 놓이는 순서는 `DMEmoteSet_Default`에 있어요. 코드는 고치지 않아요.
+
+- 바꾸기: `DMEmote_1`부터 `DMEmote_8`까지 중 하나를 열어 이름, 그림, 길이, 되풀이, 움직임을 고쳐요. 움직임은 몸의 어느 곳을 어느 쪽으로 얼마나 움직일지 적은 줄과 곡선이에요.
+- 순서 바꾸기 · 빼기: `DMEmoteSet_Default`의 목록에서 옮기거나 빼요. 8칸보다 적어도 돼요.
+- 키 바꾸기: 처음 키는 T이고 `DMControls`의 `Emote`에 있어요. 플레이어는 설정에서 바꿔요.
+
+확인: `DMAbilityTests.EmotesArePickedOnTheWheel`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `10o_emotes`
+
 ## 그래픽 품질
 
 설정의 낮음 · 보통 · 높음은 프로젝트 설정의 Quality 단계(`Low`, `Medium`, `High`)이고, 그리는 숫자는 단계마다 `Settings`의 `PC_Low_RPAsset`, `PC_Medium_RPAsset`, `PC_RPAsset`에 있어요.
 
 - 숫자 바꾸기: 그 에셋의 그림자 거리, MSAA(가장자리 다듬기), Render Scale(그리는 크기)을 고쳐요.
 - 단계 더하기: Quality에 단계를 만들고 `DMGraphicsQuality`에 이름과 한글을 한 줄 더해요. 저장은 이름으로 해서 가운데에 끼워 넣어도 돼요.
-- 렌더러(`PC_Renderer`)는 셋이 같이 써요. 효과를 거기에 더하면 모든 단계에 들어가요. 하나라도 다르면 프로젝트 점검이 알려 줘요.
+- 렌더러는 보통과 높음이 `PC_Renderer`, 낮음이 `PC_Low_Renderer`를 써요. 둘의 차이는 구석 그늘(SSAO)을 끈 것 하나예요. **새 효과는 두 곳에 다 더해요.** 낮음에서 무거우면 더한 뒤 꺼 둬요.
 
 ## 저장 파일
 

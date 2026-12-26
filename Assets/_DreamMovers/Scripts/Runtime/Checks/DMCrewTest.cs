@@ -296,6 +296,7 @@ namespace DreamMovers
             yield return BringBack();
             yield return Expect(() => DMDoll.ForClient(victim) != null && DMCottonBall.Balls.Count == 0, 10f, "caught_friend_is_back");
 
+            yield return WatchFriends();
             yield return SendAwayHolding(friends[0], target);
             // Whoever was brought back still stands where they leave: with everyone there it would be over at once.
             StepAway();
@@ -314,6 +315,34 @@ namespace DreamMovers
 
             yield return Expect(() => InOpenWorkshop && DMWaitingRoom.Instance.CanStart && DMDoll.All.Count == crew - 1, 60f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             yield return new WaitForSeconds(3f);
+        }
+
+        /// <summary>The host does an emote, is caught, looks out of every friend's eyes in turn and goes home. The others check what they see of it (<see cref="PlayClient"/>).</summary>
+        IEnumerator WatchFriends()
+        {
+            StepAway();
+            yield return new WaitForSeconds(0.5f);
+            Check(DMDoll.Local.Emote.Play(DMDoll.Local.Emote.Set.emotes.FindIndex(e => e != null && e.loops)), "host_does_an_emote");
+            yield return new WaitForSeconds(2f);
+            DMSpectator spectator = DMViewCamera.Instance.Spectator;
+            DMDoll.Local.Down(new DMCaughtCause(DMMonster.All[0], DMDoll.Local));
+            yield return Expect(() => spectator.HasFriends, 5f, "caught_host_can_watch");
+            var seen = new HashSet<ulong>();
+            for (int i = 1; i < crew; i++)
+            {
+                spectator.Turn(1);
+                yield return new WaitForSeconds(0.7f);
+                DMDoll friend = spectator.Watched;
+                float away = friend != null ? Vector3.Distance(friend.EyePosition, DMViewCamera.Instance.transform.position) : -1f;
+                Check(friend != null && seen.Add(friend.OwnerClientId) && away < 0.1f, "looks_out_of_a_friends_eyes", $"{away:0.00} m off");
+                yield return Snap($"14_friends_screen_{i}");
+            }
+            spectator.GoHome();
+            yield return new WaitForSeconds(0.5f);
+            Check(DMViewCamera.Instance.FollowedBall != null, "back_at_the_own_ball");
+            yield return Snap("15_own_place");
+            yield return BringBack();
+            yield return Expect(() => DMDoll.Local != null && spectator.Watched == null, 10f, "host_is_back");
         }
 
         /// <summary>Every cotton ball onto the music box.</summary>
@@ -645,6 +674,24 @@ namespace DreamMovers
             doll.ScriptedInput = null;
         }
 
+        /// <summary>Caught: the first friend's screen, then home, before anyone comes to help.</summary>
+        IEnumerator WatchAndReturn()
+        {
+            DMSpectator spectator = DMViewCamera.Instance.Spectator;
+            spectator.Turn(1);
+            yield return new WaitForSeconds(0.6f);
+            if (spectator.Watched == null)
+            {
+                // Brought back, or that friend was caught meanwhile.
+                yield break;
+            }
+            float away = Vector3.Distance(spectator.Watched.EyePosition, DMViewCamera.Instance.transform.position);
+            Check(away < 0.3f, "looks_out_of_a_friends_eyes", $"{away:0.00} m off");
+            spectator.GoHome();
+            yield return new WaitForSeconds(0.2f);
+            Check(DMViewCamera.Instance.FollowedBall != null || DMDoll.Local != null, "back_at_the_own_ball");
+        }
+
         IEnumerator PlayClient()
         {
             // Sent away, or part of the crew to the end: each hears what fits.
@@ -658,6 +705,8 @@ namespace DreamMovers
             bool allCalm = true;
             bool askedToPurify = false;
             bool backAgain = false;
+            bool emoteSeen = false;
+            bool caughtOnce = false;
             float until = Time.realtimeSinceStartup + 180f;
             while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
             {
@@ -667,6 +716,13 @@ namespace DreamMovers
                 {
                     monstersAsked = line.Target;
                     monstersGone = DMMonster.All.Count(m => m.Health.IsDefeated);
+                }
+                DMDoll host = DMDoll.ForClient(NetworkManager.ServerClientId);
+                emoteSeen |= host != null && host.Emote.Current != null;
+                if (!caughtOnce && DMViewCamera.Instance != null && DMViewCamera.Instance.FollowedBall != null)
+                {
+                    caughtOnce = true;
+                    yield return WatchAndReturn();
                 }
                 fears = Mathf.Max(fears, DMFear.Scared.Count);
                 askedToPurify |= IsPlaying && State.TryGetObjective(DMObjectiveKind.Purify, out _);
@@ -694,6 +750,7 @@ namespace DreamMovers
                 Check(DMSession.LastLeaveReason == DMConnectionMessages.Kicked, "told_it_was_sent_away", DMSession.LastLeaveReason);
                 yield break;
             }
+            Check(emoteSeen, "saw_the_hosts_emote");
             Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
             // Only a quest with monsters to drive off shows it. The needle from the fight may be in there, too.
             Check(monstersAsked == 0 || (hidden >= 2 && backAgain), "saw_the_pocket", $"{hidden} hidden, back {backAgain}");

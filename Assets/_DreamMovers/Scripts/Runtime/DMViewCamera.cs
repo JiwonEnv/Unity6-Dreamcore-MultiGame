@@ -5,7 +5,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// Puts the scene camera where this player looks from: the own doll's eyes, or, while caught, behind the cotton
-    /// ball teammates are carrying (UE5: the ball's spring arm camera). Sits on the main camera.
+    /// ball teammates are carrying (UE5: the ball's spring arm camera) or a friend's eyes (<see cref="DMSpectator"/>).
+    /// Sits on the main camera.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class DMViewCamera : MonoBehaviour
@@ -34,7 +35,9 @@ namespace DreamMovers
 
         public static DMViewCamera Instance { get; private set; }
         public Camera Camera => view;
-        /// <summary>The cotton ball this camera follows (this player is caught), or null.</summary>
+        /// <summary>Whose eyes a caught player looks out of.</summary>
+        public DMSpectator Spectator { get; } = new DMSpectator();
+        /// <summary>The cotton ball this camera follows (this player is caught and watches nobody else), or null.</summary>
         public DMCottonBall FollowedBall { get; private set; }
 
         void Awake()
@@ -68,6 +71,7 @@ namespace DreamMovers
             DMDoll doll = DMDoll.Local;
             if (doll != null)
             {
+                Spectator.Stop();
                 lookSensitivity = doll.Settings.lookSensitivity;
                 transform.SetPositionAndRotation(doll.EyePosition + Vector3.down * dip.Step(doll, Time.deltaTime), doll.ViewRotation);
                 return true;
@@ -80,7 +84,15 @@ namespace DreamMovers
             DMCottonBall ball = DMCottonBall.ForClient(manager.LocalClientId);
             if (ball == null)
             {
+                Spectator.Stop();
                 return false;
+            }
+            Spectator.Step(AtControls);
+            if (Spectator.Watched != null)
+            {
+                Spectator.LookOut(Time.deltaTime, out Vector3 eye, out Quaternion through);
+                transform.SetPositionAndRotation(eye, through);
+                return true;
             }
             FollowedBall = ball;
             // Its own rotation, so the view does not tumble with the rolling ball; pulled in front of walls.
@@ -95,9 +107,11 @@ namespace DreamMovers
             return true;
         }
 
+        static bool AtControls => Cursor.lockState == CursorLockMode.Locked && Application.isFocused && !DMOutGameUI.BlocksGameInput;
+
         Vector2 BallLook()
         {
-            if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused || DMOutGameUI.BlocksGameInput)
+            if (!AtControls)
             {
                 return Vector2.zero;
             }

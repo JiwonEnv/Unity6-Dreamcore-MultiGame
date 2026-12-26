@@ -45,7 +45,8 @@ namespace DreamMovers
             return new DMDollInput
             {
                 Move = DMControls.Move.ReadValue<Vector2>(),
-                Look = DMLookInput.Read(settings.lookSensitivity),
+                // With the wheel open the mouse picks on it.
+                Look = DMEmoteWheel.IsOpen ? Vector2.zero : DMLookInput.Read(settings.lookSensitivity),
                 Jump = DMControls.Jump.WasPressedThisFrame(),
                 Sprint = DMControls.Sprint.IsPressed(),
                 Crouch = DMControls.Crouch.IsPressed(),

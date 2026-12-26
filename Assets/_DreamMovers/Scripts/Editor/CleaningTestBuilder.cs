@@ -246,7 +246,7 @@ namespace DreamMovers.Editor
         /// <summary>Adds the decal renderer feature only when it is missing.</summary>
         public static void EnsureDecalFeature()
         {
-            foreach (string path in new[] { "Assets/_DreamMovers/Settings/PC_Renderer.asset", "Assets/_DreamMovers/Settings/Mobile_Renderer.asset" })
+            foreach (string path in new[] { "Assets/_DreamMovers/Settings/PC_Renderer.asset", "Assets/_DreamMovers/Settings/PC_Low_Renderer.asset", "Assets/_DreamMovers/Settings/Mobile_Renderer.asset" })
             {
                 var data = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(path);
                 if (data == null) throw new InvalidOperationException("Missing renderer: " + path);

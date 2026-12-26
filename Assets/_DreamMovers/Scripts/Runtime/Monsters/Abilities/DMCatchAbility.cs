@@ -80,7 +80,7 @@ namespace DreamMovers
         /// </summary>
         public bool CanCatch(DMDoll doll)
         {
-            if (doll == null || doll.IsDowned || doll.IsHiding || DMSafeZone.Contains(doll.Center))
+            if (doll == null || doll.IsDowned || doll.IsHiding || doll.IsSpared || DMSafeZone.Contains(doll.Center))
             {
                 return false;
             }

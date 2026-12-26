@@ -39,7 +39,8 @@ namespace DreamMovers
 
         /// <param name="viewPitch">Where its player looks, down is positive.</param>
         /// <param name="loudness">How loud its player speaks, 0..1.</param>
-        public void Move(float viewPitch, float loudness, float deltaTime)
+        /// <param name="emote">On top of it, from what its player plays.</param>
+        public void Move(float viewPitch, float loudness, in DMDollPose emote, float deltaTime)
         {
             if (steps.Step(doll.position, deltaTime))
             {
@@ -53,7 +54,7 @@ namespace DreamMovers
             float step = Mathf.Sin(steps.Phase * Mathf.PI) * swing;
             HeadPitch = look - voice * settings.talkTip;
             Rock = (leftFoot ? step : -step) * settings.rock;
-            body.Pose(HeadPitch, Rock, step * settings.hop);
+            body.Pose(new DMDollPose { headPitch = HeadPitch, lean = Rock, lift = step * settings.hop } + emote);
         }
     }
 }

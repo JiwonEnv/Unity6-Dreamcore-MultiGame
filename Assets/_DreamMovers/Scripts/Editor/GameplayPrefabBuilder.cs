@@ -57,8 +57,8 @@ namespace DreamMovers.Editor
             var prefabs = new List<GameObject>
             {
                 WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic)),
-                WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
-                    e => Reference(e, "settings", GameDataBuilder.Exposure())),
+                WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
+                    e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
@@ -199,6 +199,14 @@ namespace DreamMovers.Editor
                 if (root.GetComponentInChildren<DMToolHud>(true) == null)
                 {
                     HudUIBuilder.AddToolTo(root.transform);
+                }
+                if (root.GetComponentInChildren<DMSpectateBar>(true) == null)
+                {
+                    HudUIBuilder.AddSpectateTo(root.transform);
+                }
+                if (root.GetComponentInChildren<DMEmoteWheel>(true) == null)
+                {
+                    HudUIBuilder.AddEmotesTo(root.transform);
                 }
                 if (root.GetComponentInChildren<DMPrompts>(true) == null)
                 {

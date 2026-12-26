@@ -72,6 +72,7 @@ namespace DreamMovers
             float until = Time.time + 5f;
             yield return new WaitUntil(() => DMGameState.Instance.CollectedValue > banked || Time.time > until);
             yield return Record("8_delivered", 1f);
+            DMGameMode.Instance.SoloGetUp.Left = 0;
             DMDoll.Local.Down();
             yield return new WaitUntil(() => DMResultView.IsShowing);
             yield return Record("9_result", 1.6f);

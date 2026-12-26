@@ -201,8 +201,8 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>The cotton ball this player has become: the line about being caught is written there.</summary>
-        static bool IsMyself(DMValuable item) => item is DMCottonBall ball && ball.IsSpawned && ball.DownedClient == ball.NetworkManager.LocalClientId;
+        /// <summary>The cotton ball this player has become and looks at: the line about being caught is written there. Out of a friend's eyes it has its tag.</summary>
+        static bool IsMyself(DMValuable item) => DMViewCamera.Instance != null && item == DMViewCamera.Instance.FollowedBall;
 
         /// <summary>Written over a friend's body, a price would read as theirs.</summary>
         static bool IsBehindFriend(Vector3 eye, Vector3 point)

@@ -16,7 +16,14 @@ namespace DreamMovers
             {
                 return;
             }
-            popup.Show("알림", DMSession.MenuMessage, "확인", null);
+            if (DMJoinRetry.Offers(DMSession.MenuMessage))
+            {
+                popup.Show("친구의 방", DMSession.MenuMessage, "다시 시도", DMJoinRetry.Go, "닫기");
+            }
+            else
+            {
+                popup.Show("알림", DMSession.MenuMessage, "확인", null);
+            }
             DMSession.MenuMessage = null;
         }
 

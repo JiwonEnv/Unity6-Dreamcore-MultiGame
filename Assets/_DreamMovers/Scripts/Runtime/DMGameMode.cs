@@ -75,11 +75,14 @@ namespace DreamMovers
         public PLGGenerator Generator => generator;
         /// <summary>Tests: the solo doll may be caught on purpose without the round failing at once.</summary>
         public bool IgnoreAllDown { get; set; }
+        /// <summary>Someone alone gets up by themselves a time or two.</summary>
+        public DMSoloGetUp SoloGetUp { get; private set; }
 
         void Awake()
         {
             Instance = this;
             dolls = new DMDollSpawner(dollPrefab, cottonBallPrefab, playerStarts);
+            SoloGetUp = new DMSoloGetUp(settings);
             navReadyTimeoutSeconds = settings.navReadyTimeoutSeconds;
             if (DMArgs.TryGet("dmnavtimeout=", out string timeout) && float.TryParse(timeout, out float seconds))
             {
@@ -280,6 +283,7 @@ namespace DreamMovers
             State.StartRound(quest != null && quest.shots > 0 ? quest.shots : settings.shots);
             // Friends may walk in during the dream only if the host said so when making the room.
             DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
+            SoloGetUp.Begin();
             MeasureObjectives();
             if (check != null)
             {
@@ -370,6 +374,7 @@ namespace DreamMovers
             {
                 MeasureObjectives();
                 MeasureEscape();
+                AreAllPlayersDown();
             }
         }
 
@@ -453,6 +458,7 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Nobody is left standing, and nobody gets up by themselves. Asked every frame: whoever does, does it in here.</summary>
         bool AreAllPlayersDown()
         {
             // Only once someone has actually been caught, so players still joining do not count as down.
@@ -460,7 +466,7 @@ namespace DreamMovers
             {
                 return false;
             }
-            return Net.ConnectedClientsIds.All(id => DMDoll.ForClient(id) == null);
+            return Net.ConnectedClientsIds.All(id => DMDoll.ForClient(id) == null) && !SoloGetUp.Takes(Net.ConnectedClientsIds);
         }
     }
 }

@@ -595,6 +595,7 @@ namespace DreamMovers.Tests
             yield return Until(() => DMGameState.Instance.CollectedValue > 0, 5f, "it is banked");
             workshop.DebugBook.Save.money = 5000;
             int before = 5000;
+            DMGameMode.Instance.SoloGetUp.Left = 0;
             DMDoll.Local.Down();
             yield return Until(() => workshop.LastRound.IsSet, 5f, "the round is settled");
             Assert.IsFalse(workshop.LastRound.Success);
@@ -620,6 +621,7 @@ namespace DreamMovers.Tests
             yield return null;
             Assert.IsTrue(workshop.Depart(0));
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the next dream starts");
+            DMGameMode.Instance.SoloGetUp.Left = 0;
             DMDoll.Local.Down();
             yield return Until(() => workshop.LastRound.IsSet, 5f, "settled again");
             Assert.AreEqual(DMGameOverReason.RepairFee, workshop.LastRound.GameOver);

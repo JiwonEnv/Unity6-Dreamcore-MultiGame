@@ -174,6 +174,7 @@ namespace DreamMovers
         static async Task JoinAsync(ulong lobbyId)
         {
             IsJoining = true;
+            DMJoinRetry.Remember(() => PendingJoin = lobbyId);
             try
             {
                 var lobby = new Lobby(lobbyId);

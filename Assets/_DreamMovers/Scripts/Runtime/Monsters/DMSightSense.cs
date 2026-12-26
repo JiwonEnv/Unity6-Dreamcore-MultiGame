@@ -54,9 +54,9 @@ namespace DreamMovers
         {
             var glimpse = new Glimpse();
             why = null;
-            if (doll == null || doll.IsDowned || doll.IsHiding || DMSafeZone.Contains(doll.Center))
+            if (doll == null || doll.IsDowned || doll.IsHiding || doll.IsSpared || DMSafeZone.Contains(doll.Center))
             {
-                why = explain ? "no doll, down, in a wardrobe or in a safe zone" : null;
+                why = explain ? "no doll, down, in a wardrobe, spared or in a safe zone" : null;
                 return glimpse;
             }
             Vector3 flat = doll.transform.position - transform.position;

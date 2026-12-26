@@ -42,10 +42,10 @@ namespace DreamMovers.Editor
             }
         }
 
-        /// <summary>Every level the player can pick is there, and draws with the same renderer: a feature added to it is in all of them.</summary>
+        /// <summary>Every level the player can pick is there, and its renderer has the same features as the others. A level may switch one off, not lack it.</summary>
         static void Qualities(ProjectCheckReport report)
         {
-            var renderers = new HashSet<ScriptableRendererData>();
+            string expected = null;
             foreach (string level in DMGraphicsQuality.Names)
             {
                 int index = System.Array.IndexOf(QualitySettings.names, level);
@@ -54,11 +54,13 @@ namespace DreamMovers.Editor
                     report.Fail($"설정에서 고르는 품질 단계 {level}이(가) 프로젝트 설정(Quality)에 없거나 URP 에셋이 비었어요");
                     continue;
                 }
-                renderers.Add(pipeline.rendererDataList[0]);
-            }
-            if (renderers.Count > 1)
-            {
-                report.Fail("품질 단계마다 렌더러가 달라요. 한 단계에만 빠진 효과가 생기니 같은 것을 써 주세요");
+                ScriptableRendererData renderer = pipeline.rendererDataList[0];
+                string features = string.Join(", ", renderer.rendererFeatures.Where(f => f != null).Select(f => f.GetType().Name));
+                expected ??= features;
+                if (features != expected)
+                {
+                    report.Fail($"품질 단계 {level}의 렌더러 {renderer.name}에 든 효과가 다른 단계와 달라요 ({features} / {expected}). 빼지 말고 넣은 뒤 꺼 주세요");
+                }
             }
         }
     }

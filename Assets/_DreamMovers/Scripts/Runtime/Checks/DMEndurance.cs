@@ -114,6 +114,7 @@ namespace DreamMovers
             yield return new DMMapCheck(what => Fail($"seed {seed}: {what}")).Run();
             if (seconds == 0)
             {
+                DMGameMode.Instance.SoloGetUp.Left = 0;
                 Doll.Down();
             }
             string tasks = string.Join(", ", State.Objectives.AsNativeArray().ToArray().Select(line => line.Label));
@@ -324,6 +325,7 @@ namespace DreamMovers
             if (!State.EscapeOpen)
             {
                 Fail($"seed {seed}: the tasks could not be finished: " + string.Join(", ", State.Objectives.AsNativeArray().ToArray().Select(l => l.Label)));
+                DMGameMode.Instance.SoloGetUp.Left = 0;
                 Doll.Down();
                 DMGameMode.Instance.IgnoreAllDown = false;
                 yield break;

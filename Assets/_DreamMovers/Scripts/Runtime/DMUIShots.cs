@@ -112,6 +112,8 @@ namespace DreamMovers
             DMDoll.Local.Down(new DMCaughtCause { Monster = "종 달린 말", Why = DMCaughtWhy.HeardBell });
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("11b_caught");
+            yield return FriendsToWatch();
+            DMGameMode.Instance.SoloGetUp.Left = 0;
             DMGameMode.Instance.IgnoreAllDown = false;
             yield return new WaitUntil(() => DMResultView.IsShowing);
             yield return new WaitForSecondsRealtime(1.5f);
@@ -248,6 +250,10 @@ namespace DreamMovers
             }
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10h_dream");
+            DMEmoteWheel.Instance.Scripted = new Vector2(80f, 0f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Capture("10o_emotes");
+            DMEmoteWheel.Instance.Scripted = null;
             DMDoll doll = DMDoll.Local;
             DMCosmeticPickup bundle = DMValuable.All.OfType<DMCosmeticPickup>().First();
             Vector3 home = bundle.transform.position;
@@ -278,6 +284,31 @@ namespace DreamMovers
             yield return Capture("10j_hide_with_tool");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>The row of friends with the longest names there are: one is up, one caught. The friend here is a doll of the host's with another number.</summary>
+        IEnumerator FriendsToWatch()
+        {
+            const ulong Standing = 901;
+            var players = DMGameState.Instance.Players;
+            players.Add(new DMPlayerEntry { ClientId = Standing, Name = "이름이열두글자나되는친구" });
+            players.Add(new DMPlayerEntry { ClientId = Standing + 1, Name = "이름이열두글자인둘째친구" });
+            players.Add(new DMPlayerEntry { ClientId = Standing + 2, Name = "셋째" });
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            var prefab = Unity.Netcode.NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.First(p => p.Prefab.GetComponent<DMDoll>() != null).Prefab;
+            var friend = Instantiate(prefab, hall.TransformPoint(new Vector3(0f, 0.05f, 0.5f)), hall.rotation).GetComponent<Unity.Netcode.NetworkObject>();
+            friend.SpawnWithOwnership(Standing, true);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("11c_friends_to_watch");
+            DMViewCamera.Instance.Spectator.Turn(1);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("11d_friends_screen");
+            DMViewCamera.Instance.Spectator.GoHome();
+            friend.Despawn(true);
+            while (players.Count > 1)
+            {
+                players.RemoveAt(players.Count - 1);
+            }
         }
 
         static IEnumerator Tap(DMDollInput input)

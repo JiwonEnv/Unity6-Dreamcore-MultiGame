@@ -98,7 +98,8 @@ namespace DreamMovers
             root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             // Behind a pop-up only what stands at the top: nothing to press, nothing to run from.
             bool inHand = visible && !DMOutGameUI.BlocksGameInput;
-            crosshair.style.display = inHand && DMDoll.Local != null ? DisplayStyle.Flex : DisplayStyle.None;
+            // The wheel of emotes stands in the middle, too.
+            crosshair.style.display = inHand && DMDoll.Local != null && !DMEmoteWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
             marks.style.display = inHand ? DisplayStyle.Flex : DisplayStyle.None;
             if (visible)
             {
@@ -111,10 +112,10 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>The key to press stands right over the pocket bar, however tall the player's text size makes that.</summary>
+        /// <summary>The key to press stands right over the pocket bar (or, while caught, the row of friends), however tall the player's text size makes that.</summary>
         void StandOnBar()
         {
-            float? bar = DMHotbar.Instance != null ? DMHotbar.Instance.Top : null;
+            float? bar = (DMHotbar.Instance != null ? DMHotbar.Instance.Top : null) ?? (DMSpectateBar.Instance != null ? DMSpectateBar.Instance.Top : null);
             overBar.style.bottom = bar.HasValue ? overBar.parent.worldBound.yMax - bar.Value + GapOverBar : new StyleLength(StyleKeyword.Null);
         }
 
@@ -138,7 +139,7 @@ namespace DreamMovers
                 monsters.Fill(view);
             }
             AimCrosshair();
-            if (DMHud.Message != null)
+            if (DMHud.Message != null && !DMEmoteWheel.IsOpen)
             {
                 Line("message").Say(DMHud.Message);
             }
