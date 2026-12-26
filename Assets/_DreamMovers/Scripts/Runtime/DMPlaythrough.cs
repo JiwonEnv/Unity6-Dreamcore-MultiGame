@@ -472,6 +472,7 @@ namespace DreamMovers
             Check(InState(DMRoundState.Success), "escape_wins", $"state {State.RoundState}");
             // Until every line has come in.
             yield return new WaitForSecondsRealtime(3f);
+            Check(DMAntiqueBook.FreshCount > 0, "antiques_in_the_book", $"{DMAntiqueBook.FreshCount} new kinds");
             yield return Capture("result_success");
         }
 

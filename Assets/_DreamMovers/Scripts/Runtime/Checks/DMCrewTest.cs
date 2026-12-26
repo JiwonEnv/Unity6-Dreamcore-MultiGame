@@ -777,6 +777,8 @@ namespace DreamMovers
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
             CheckTitles(crew - 1);
+            int known = DMAntiqueBook.CountKnown(DMAntiqueBook.All(DMWorkshop.Instance.Rules));
+            Check(DMWorkshop.Instance.LastRound.LootCount == 0 || known > 0, "wrote_in_the_antique_book", $"{known} kinds");
             Check(monstersAsked == 0 || DMMonsterBook.MetCount > 0, "wrote_in_the_monster_notebook", $"{DMMonsterBook.MetCount} met");
             yield return Expect(() => DMSession.LastLeaveReason != null, 30f, "told_the_room_closed", () => DMSession.LastLeaveReason);
         }

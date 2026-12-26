@@ -28,6 +28,7 @@
 | `Steam` | Steam 연결, 로비, 초대 | `DMSteam` |
 | `Voice` | 음성 채팅 | `DMVoiceChat` |
 | `Sound` | 소리 내기, 음악, 발소리 | `DMSounds` |
+| `Antiques` | 골동품 도감: 지금까지 가져온 골동품, 사진, 화면 | `DMAntiqueBook` |
 | `Collection` | 장식품 도감: 목록, 얻는 방법, 사람마다의 저장, 거울 화면 | `DMCollection` |
 | `Titles` | 결과 화면의 이름: 꿈에서 한 일 세기(`DMDeeds`), 한 사람에 하나씩 나누기(`DMTitlePicker`) | `DMTitles` |
 | `MonsterBook` | 몬스터 수첩: 만난 몬스터 적기, 사람마다의 저장, 공방의 수첩 화면 | `DMMonsterBook` |

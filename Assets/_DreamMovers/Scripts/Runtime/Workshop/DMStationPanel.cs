@@ -108,6 +108,10 @@ namespace DreamMovers
             VisualElement icon = element.Q("card-icon");
             icon.style.backgroundImage = new StyleBackground(card.Icon);
             icon.style.display = card.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+            VisualElement photo = element.Q("card-photo");
+            photo.style.backgroundImage = card.Photo != null ? Background.FromRenderTexture(card.Photo) : new StyleBackground(StyleKeyword.None);
+            photo.style.display = card.Photo != null ? DisplayStyle.Flex : DisplayStyle.None;
+            photo.EnableInClassList("station-card-photo--shadow", card.IsShadow);
             VisualElement notes = element.Q("card-notes");
             foreach (string note in card.Notes)
             {

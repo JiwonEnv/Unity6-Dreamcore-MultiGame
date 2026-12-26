@@ -8,16 +8,31 @@ namespace DreamMovers
     {
         readonly DMWorkshop workshop;
         readonly Action askStartOver;
+        readonly Action openAntiques;
 
         /// <param name="askStartOver">Asks the player first; the ledger itself never throws a run away.</param>
-        public DMLedgerPage(DMWorkshop workshop, Action askStartOver)
+        /// <param name="openAntiques">Turns to the book of antiques.</param>
+        public DMLedgerPage(DMWorkshop workshop, Action askStartOver, Action openAntiques)
         {
+            this.openAntiques = openAntiques;
             this.workshop = workshop;
             this.askStartOver = askStartOver;
         }
 
         public string Title => workshop.Rules.paymentsOn ? DMText.Of("장부와 납부함") : DMText.Of("장부");
         public string Body => DMText.With($"지금까지 {workshop.Status.RoundsPlayed}판 · 평판 {workshop.Reputation} · 가진 돈 {workshop.Rules.Money(workshop.Money)}");
+
+        public string Option
+        {
+            get
+            {
+                List<DMValuableData> all = DMAntiqueBook.All(workshop.Rules);
+                return DMText.With($"골동품 도감 보기 ({DMAntiqueBook.CountKnown(all)} / {all.Count})");
+            }
+        }
+
+        public bool CanPressOption => true;
+        public void PressOption() => openAntiques();
 
         public void GetCards(List<DMStationCard> cards)
         {

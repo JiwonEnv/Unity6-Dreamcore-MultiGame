@@ -1,5 +1,13 @@
 ﻿ko,en,where
 골동품,,Cart.prefab CosmeticPickup.prefab CottonBall.prefab …
+{0}개 가져왔다,,DMAntiquePage.cs
+가장 비쌌을 때 {0},,DMAntiquePage.cs
+골동품 도감,,DMAntiquePage.cs
+꿈에서 가져온 골동품 {0} / {1},,DMAntiquePage.cs
+무게 {0:0.#}kg,,DMAntiquePage.cs
+아직 못 가져왔다,,DMAntiquePage.cs
+장부 보기,,DMAntiquePage.cs DMWorkshopStation.cs
+처음 가져왔다!,,DMAntiquePage.cs
 종 달린 말,,DMBellHorse.cs
 촛대 집사,,DMButler.cs
 집사가 서랍장 문을 열었다!,,DMButlerWardrobe.cs
@@ -285,6 +293,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 키,,DMKeyList.cs
 키를 누르면 바꿀 수 있습니다,,DMKeyList.cs
 {0}을(를) 내야 다음 꿈으로 갈 수 있다.,,DMLedgerPage.cs
+골동품 도감 보기 ({0} / {1}),,DMLedgerPage.cs
 공방의 돈,,DMLedgerPage.cs
 내기,,DMLedgerPage.cs
 낼 돈 없음,,DMLedgerPage.cs
@@ -677,7 +686,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 돈 내기 ({0}),,DMWorkshopStation.cs
 의뢰 고르기,,DMWorkshopStation.cs
 의뢰 보기 (먼저 낼 돈이 있다),,DMWorkshopStation.cs
-장부 보기,,DMWorkshopStation.cs
+장부 보기 · 새 골동품 {0},,DMWorkshopStation.cs
 장비 보기 (먼저 낼 돈이 있다),,DMWorkshopStation.cs
 장비 사기,,DMWorkshopStation.cs
 창문 보기 (골동품상 도착까지 {0}),,DMWorkshopStation.cs
