@@ -391,7 +391,7 @@ namespace DreamMovers
             {
                 return;
             }
-            bool mine = IsOwner && DMViewCamera.Instance != null;
+            bool mine = IsOwner && DMViewCamera.Instance != null && DMViewCamera.Instance.InOwnEyes;
             Vector3 eye = mine ? DMViewCamera.Instance.transform.position : doll.EyePosition;
             Quaternion view = mine ? DMViewCamera.Instance.transform.rotation : doll.ViewRotation;
             shown.ShowInHand(eye + view * settings.handPosition, view);

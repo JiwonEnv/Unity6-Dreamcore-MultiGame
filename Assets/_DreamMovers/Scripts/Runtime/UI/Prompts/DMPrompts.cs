@@ -98,8 +98,9 @@ namespace DreamMovers
             root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             // Behind a pop-up only what stands at the top: nothing to press, nothing to run from.
             bool inHand = visible && !DMOutGameUI.BlocksGameInput;
-            // The wheel of emotes stands in the middle, too.
-            crosshair.style.display = inHand && DMDoll.Local != null && !DMEmoteWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            // The wheel of emotes stands in the middle, too, and from behind the own doll does.
+            bool ownEyes = DMViewCamera.Instance == null ? DMDoll.Local != null : DMViewCamera.Instance.InOwnEyes;
+            crosshair.style.display = inHand && ownEyes && !DMEmoteWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
             marks.style.display = inHand ? DisplayStyle.Flex : DisplayStyle.None;
             if (visible)
             {

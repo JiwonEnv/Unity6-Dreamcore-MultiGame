@@ -35,6 +35,22 @@ namespace DreamMovers
             return Cast(a, b, ignore, alsoIgnore, true, out _);
         }
 
+        /// <summary>How far a ball gets from here in this direction (normalized) before anything solid stops it, at most distance.</summary>
+        public static float RoomFor(float radius, Vector3 from, Vector3 direction, float distance, Transform ignore)
+        {
+            int count = Physics.SphereCastNonAlloc(from, radius, direction, Hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float room = distance;
+            for (int i = 0; i < count; ++i)
+            {
+                // One that touches from the start says 0 there, too: no room.
+                if (!Hits[i].collider.transform.IsChildOf(ignore))
+                {
+                    room = Mathf.Min(room, Hits[i].distance);
+                }
+            }
+            return room;
+        }
+
         static bool Cast(Vector3 a, Vector3 b, Transform ignore, Transform alsoIgnore, bool staticOnly, out RaycastHit best)
         {
             best = default;

@@ -282,8 +282,9 @@ namespace DreamMovers
                 // The mouse turns the held item; the view stays on it.
                 grab.RotateHeld(input.Look);
             }
-            else
+            else if (Emote == null || Emote.Current == null)
             {
+                // While it does an emote the mouse goes around the doll instead (DMEmoteView).
                 // Look works even while hiding (peeking through the gap).
                 transform.Rotate(0f, input.Look.x, 0f, Space.World);
                 pitch.Value = Mathf.Clamp(pitch.Value - input.Look.y, -85f, 85f);
@@ -380,6 +381,9 @@ namespace DreamMovers
 
         /// <summary>A friend looks out of its eyes on this machine (<see cref="DMSpectator"/>): its body out of the way, or back.</summary>
         public void LookOut(bool through) => body.OnlyShadow(through || IsOwner);
+
+        /// <summary>Owner: the camera stands outside its eyes (<see cref="DMEmoteView"/>), so its player sees its body; or not any more.</summary>
+        public void ShowToItself(bool visible) => body.OnlyShadow(!visible);
 
         /// <summary>Owner: move without interpolation (wardrobes, tests).</summary>
         public void OwnerTeleport(Vector3 position, float yaw)

@@ -457,6 +457,52 @@ namespace DreamMovers.Tests
             Doll.ScriptedInput = new DMDollInput();
         }
 
+        /// <summary>The own emote is seen from behind: the camera steps back, stays out of walls, goes around with the mouse and comes home.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheOwnEmoteIsSeenFromBehind()
+        {
+            yield return StartDream();
+            DMViewCamera view = DMViewCamera.Instance;
+            DMEmoteSet set = Doll.Emote.Set;
+            int looping = set.emotes.FindIndex(e => e.loops);
+            var torso = Doll.transform.Find("Body/Torso").GetComponent<Renderer>();
+            Doll.ScriptedInput = new DMDollInput();
+            view.ScriptedLook = Vector2.zero;
+            yield return null;
+            Assert.IsTrue(view.InOwnEyes);
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, torso.shadowCastingMode);
+            float yaw = Doll.Yaw;
+
+            Doll.Emote.Play(looping);
+            yield return new WaitForSeconds(set.view.outSeconds + 0.3f);
+            Assert.IsFalse(view.InOwnEyes);
+            // All the way round: wherever the walls are, it stays on the doll's side of them.
+            float furthest = 0f;
+            for (int i = 0; i < 24; i++)
+            {
+                view.ScriptedLook = new Vector2(15f, 0f);
+                yield return null;
+                view.ScriptedLook = Vector2.zero;
+                yield return null;
+                Vector3 at = view.transform.position;
+                float away = Vector3.Distance(Doll.EyePosition, at);
+                furthest = Mathf.Max(furthest, away);
+                Assert.IsFalse(DMPhysics.StaticLinecast(Doll.EyePosition, at, Doll.transform), "a wall between");
+                Assert.IsFalse(Physics.CheckSphere(at, view.Camera.nearClipPlane, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), "inside of something");
+                Assert.AreEqual(away >= set.view.showBodyFrom, torso.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On, $"the body, {away:0.00} m away");
+            }
+            Assert.AreEqual(set.view.distance, furthest, 0.05f, "somewhere there is room");
+            Assert.AreEqual(yaw, Doll.Yaw, 0.01f, "looking around does not turn the doll");
+
+            Doll.ScriptedInput = new DMDollInput { Move = Vector2.up };
+            yield return new WaitForSeconds(set.view.backSeconds + 0.2f);
+            Assert.IsTrue(view.InOwnEyes);
+            Assert.Less(Vector3.Distance(Doll.EyePosition, view.transform.position), 0.12f);
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, torso.shadowCastingMode);
+            Doll.ScriptedInput = new DMDollInput();
+            view.ScriptedLook = null;
+        }
+
         /// <summary>What friends see: the head follows the view and the voice, and the body rocks only while walking.</summary>
         [UnityTest, Timeout(180000)]
         public IEnumerator TheDollMovesForItsFriends()

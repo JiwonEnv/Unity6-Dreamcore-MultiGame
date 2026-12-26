@@ -27,16 +27,19 @@ namespace DreamMovers
         Camera view;
         DMViewDip dip;
         DMBallView ballView;
+        readonly DMEmoteView emoteView = new DMEmoteView();
         /// <summary>From the last doll: a caught player's mouse feels the same as before.</summary>
         float lookSensitivity = 0.1f;
 
-        /// <summary>Tests turn the view around the cotton ball through this instead of the mouse.</summary>
+        /// <summary>Tests turn the view around the cotton ball or the doll at its emote through this instead of the mouse.</summary>
         public Vector2? ScriptedLook { get; set; }
 
         public static DMViewCamera Instance { get; private set; }
         public Camera Camera => view;
         /// <summary>Whose eyes a caught player looks out of.</summary>
         public DMSpectator Spectator { get; } = new DMSpectator();
+        /// <summary>It stands where the own doll's eyes are: what the doll holds is drawn right in front of it, and aiming is along the view.</summary>
+        public bool InOwnEyes => DMDoll.Local != null && !emoteView.IsOut;
         /// <summary>The cotton ball this camera follows (this player is caught and watches nobody else), or null.</summary>
         public DMCottonBall FollowedBall { get; private set; }
 
@@ -73,7 +76,13 @@ namespace DreamMovers
             {
                 Spectator.Stop();
                 lookSensitivity = doll.Settings.lookSensitivity;
-                transform.SetPositionAndRotation(doll.EyePosition + Vector3.down * dip.Step(doll, Time.deltaTime), doll.ViewRotation);
+                float sunk = dip.Step(doll, Time.deltaTime);
+                if (emoteView.Step(doll, ScriptedLook ?? EmoteLook(), Time.deltaTime, out Vector3 position, out Quaternion around))
+                {
+                    transform.SetPositionAndRotation(position, around);
+                    return true;
+                }
+                transform.SetPositionAndRotation(doll.EyePosition + Vector3.down * sunk, doll.ViewRotation);
                 return true;
             }
             NetworkManager manager = NetworkManager.Singleton;
@@ -108,6 +117,8 @@ namespace DreamMovers
         }
 
         static bool AtControls => Cursor.lockState == CursorLockMode.Locked && Application.isFocused && !DMOutGameUI.BlocksGameInput;
+
+        Vector2 EmoteLook() => AtControls && !DMEmoteWheel.IsOpen ? DMLookInput.Read(lookSensitivity) : Vector2.zero;
 
         Vector2 BallLook()
         {

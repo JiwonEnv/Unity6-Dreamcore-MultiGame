@@ -287,6 +287,11 @@ namespace DreamMovers
             yield return Capture("10o_emotes");
             DMEmoteWheel.Instance.Scripted = null;
             DMDoll doll = DMDoll.Local;
+            doll.Emote.Play(doll.Emote.Set.emotes.FindIndex(e => e != null && e.loops));
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Capture("10r_own_emote");
+            doll.Emote.Stop();
+            yield return new WaitForSecondsRealtime(0.6f);
             DMCosmeticPickup bundle = DMValuable.All.OfType<DMCosmeticPickup>().First();
             Vector3 home = bundle.transform.position;
             bundle.Body.isKinematic = true;
