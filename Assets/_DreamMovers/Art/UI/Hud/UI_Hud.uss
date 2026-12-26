@@ -75,6 +75,17 @@
     border-radius: 2px;
 }
 
+/* 특별 부탁: 지키면 더 받는 것이라 할 일보다 조용하게. */
+.favor {
+    font-size: var(--dm-size-small);
+    color: var(--dm-text-soft);
+    -unity-text-align: middle-left;
+    white-space: normal;
+    margin-bottom: 4px;
+}
+.favor--kept { color: var(--dm-good); }
+.favor--missed { color: var(--dm-warn); }
+
 .broken-text {
     font-size: var(--dm-size-small);
     color: var(--dm-warn);

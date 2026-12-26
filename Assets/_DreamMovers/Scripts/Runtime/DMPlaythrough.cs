@@ -470,7 +470,8 @@ namespace DreamMovers
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -2f)), start.eulerAngles.y + 180f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 5f);
             Check(InState(DMRoundState.Success), "escape_wins", $"state {State.RoundState}");
-            yield return new WaitForSecondsRealtime(0.5f);
+            // Until every line has come in.
+            yield return new WaitForSecondsRealtime(3f);
             yield return Capture("result_success");
         }
 

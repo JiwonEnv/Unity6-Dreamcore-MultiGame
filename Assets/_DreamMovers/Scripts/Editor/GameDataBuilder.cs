@@ -68,8 +68,34 @@ namespace DreamMovers.Editor
                 round.weathers = Weathers();
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMFavorSet>(FavorSetPath) == null)
+            {
+                round.favors = Favors();
+                EditorUtility.SetDirty(round);
+            }
             return round;
         }
+
+        const string FavorData = Folder + "/Favors";
+        const string FavorSetPath = FavorData + "/DMFavorSet_Default.asset";
+
+        /// <summary>The special requests a quest can have. Numbers for trying it out.</summary>
+        static DMFavorSet Favors() => Get<DMFavorSet>(FavorSetPath, set =>
+        {
+            set.favors.Add(Favor("NothingBroken", "아무것도 깨뜨리지 않기", DMFavorRule.NothingBroken, 1, 20));
+            set.favors.Add(Favor("NobodyCaught", "아무도 잡히지 않기", DMFavorRule.NobodyCaught, 1, 20));
+            set.favors.Add(Favor("NobodyChased", "몬스터에게 쫓기지 않기", DMFavorRule.NobodyChased, 1, 40));
+            set.favors.Add(Favor("ExtraAntiques", "골동품 {0}개 더 가져오기", DMFavorRule.ExtraAntiques, 2, 30));
+        });
+
+        static DMFavor Favor(string file, string name, DMFavorRule rule, int amount, int extraReward) =>
+            Get<DMFavor>($"{FavorData}/DMFavor_{file}.asset", favor =>
+            {
+                favor.displayName = name;
+                favor.rule = rule;
+                favor.amount = amount;
+                favor.extraReward = extraReward;
+            });
 
         const string WeatherData = Folder + "/Weather";
         const string WeatherSetPath = WeatherData + "/DMWeatherSet_Default.asset";

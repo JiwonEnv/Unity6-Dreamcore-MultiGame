@@ -22,6 +22,7 @@ namespace DreamMovers
         readonly HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)> done = new HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)>();
         DMGameState watched;
         DMDreamWeather weather;
+        DMFavorState favor;
         /// <summary>The last page of the monster notebook that was told.</summary>
         DMMonsterPage met;
         int collected;
@@ -50,9 +51,11 @@ namespace DreamMovers
                 done.Clear();
                 met = DMMonsterBook.LatestMet;
                 weather = null;
+                favor = DMFavorState.Open;
                 WatchTasks(state, false);
             }
             WatchWeather(state);
+            WatchFavor();
             WatchNumbers(state);
             WatchTasks(state, true);
             WatchAntiques();
@@ -76,6 +79,24 @@ namespace DreamMovers
                 {
                     news.Add(weather.Line, false);
                 }
+            }
+        }
+
+        void WatchFavor()
+        {
+            DMFavors favors = DMFavors.Instance;
+            if (favors == null || favors.Current == null || favors.State == favor)
+            {
+                return;
+            }
+            favor = favors.State;
+            if (favor == DMFavorState.Kept)
+            {
+                news.Add(DMText.With($"특별 부탁을 지켰다  ·  {favors.Current.Title}"), false);
+            }
+            else if (favor == DMFavorState.Missed)
+            {
+                news.Add(DMText.With($"특별 부탁을 놓쳤다  ·  {favors.Current.Title}"), true);
             }
         }
 

@@ -38,6 +38,18 @@
 
 확인: `DMQuirkTests`.
 
+## 특별 부탁 (코드 없음)
+
+1. `Data/Favors`의 부탁 하나를 복제(Ctrl+D)하고 이름을 `DMFavor_영어이름`으로 바꿔요.
+2. 말, 무엇을 지키는지(`rule`), 개수, 얹어 주는 보수(%)를 적어요. 개수를 세는 부탁은 말에 `{0}`을 꼭 넣어요. 말은 열여섯 글자 안쪽이 좋아요.
+3. `DMFavorSet_Default`의 목록 **맨 뒤에** 넣어요.
+
+- 모두 끄려면 `DMFavorSet_Default`의 `chance`를 0으로 둬요. 의뢰 하나만 끄려면 그 의뢰의 `favors`를 꺼요(첫 의뢰는 꺼져 있어요).
+- 하나만 보고 싶으면 빌드를 `-dmfavor=DMFavor_NothingBroken`으로 켜요. 자동 점검은 따로 적지 않으면 부탁 없이 돌아요.
+- 새로운 것을 지키게 하려면 `DMFavorRule` 맨 뒤에 하나를 더하고 `DMFavors.IsSpoiled`에 한 줄을 적어요.
+
+확인: `DMFavorTests`.
+
 ## 꿈의 날씨 (코드 없음)
 
 1. `Data/Weather`의 날씨 하나를 복제(Ctrl+D)하고 이름을 `DMWeather_영어이름`으로 바꿔요.

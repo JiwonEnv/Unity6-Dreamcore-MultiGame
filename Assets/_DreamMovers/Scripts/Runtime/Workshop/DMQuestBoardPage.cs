@@ -41,6 +41,11 @@ namespace DreamMovers
                 {
                     notes.Add(weather.extraReward > 0 ? DMText.With($"{weather.Line} (보수 +{weather.extraReward}%)") : weather.Line);
                 }
+                DMFavor favor = DMFavors.Of(quest, workshop.Offers[i].Seed);
+                if (favor != null)
+                {
+                    notes.Add(DMText.With($"특별 부탁 +{favor.extraReward}%: {favor.Title}"));
+                }
                 notes.Add(DMText.With($"보수 {workshop.Rules.Money(reward)} · 평판 +{quest.reputationOnSuccess}"));
                 if (workshop.Status.Bill == 0)
                 {

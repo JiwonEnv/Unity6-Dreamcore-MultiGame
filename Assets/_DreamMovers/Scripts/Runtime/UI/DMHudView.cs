@@ -26,6 +26,7 @@ namespace DreamMovers
         Label brokenText;
         VisualElement news;
         Label weatherName;
+        DMFavorLine favorLine;
         VisualElement escapePanel;
         Label escapeText;
         VisualElement tagLayer;
@@ -63,6 +64,7 @@ namespace DreamMovers
             taskList = root.Q("tasks");
             brokenText = root.Q<Label>("broken-text");
             weatherName = root.Q<Label>("weather");
+            favorLine = new DMFavorLine(root.Q<Label>("favor"));
             escapePanel = root.Q("escape");
             escapeText = root.Q<Label>("escape-text");
             tagLayer = root.Q("tags");
@@ -90,11 +92,12 @@ namespace DreamMovers
         {
             DMGameState state = DMGameState.Instance;
             bool playing = state != null && state.RoundState == DMRoundState.Playing;
-            // The tasks stay up under the result, too.
+            // Also after the end where no result is written (a dream started by itself, for testing).
             bool inDream = playing || (state != null && (state.RoundState == DMRoundState.Success || state.RoundState == DMRoundState.Failed));
             // Behind a pop-up the HUD stays (it is drawn below it); behind a menu screen it does not.
             bool menu = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current != DMOutGameScreen.None;
-            bool visible = inDream && !menu && !DMOutGameUI.CoversScreen;
+            // The result needs the whole screen, and tells how many tasks were done.
+            bool visible = inDream && !menu && !DMOutGameUI.CoversScreen && !DMResultView.IsShowing;
             Show(root, visible);
             if (playing)
             {
@@ -105,13 +108,9 @@ namespace DreamMovers
                 wasEscapeOpen &= playing;
                 return;
             }
-            // The result is written across the middle: only the tasks stay beside it. What was broken is told there, too.
-            bool settled = DMResultView.IsShowing;
             // What happened to a caught player is written over the ball: no names of things lying around it.
-            Show(tagLayer, !settled && (DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null));
-            Show(news, !settled);
-            Show(brokenText, !settled && state.BrokenValue > 0);
-            Show(cardAnchor, !settled);
+            Show(tagLayer, DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null);
+            Show(brokenText, state.BrokenValue > 0);
             UpdateRound(state);
             UpdateEscape(state);
             UpdateTags();
@@ -126,6 +125,7 @@ namespace DreamMovers
             {
                 weatherName.text = DMText.Of(state.Weather.displayName);
             }
+            favorLine.Update();
             while (tasks.Count < state.Objectives.Count)
             {
                 var row = new DMTaskRow();

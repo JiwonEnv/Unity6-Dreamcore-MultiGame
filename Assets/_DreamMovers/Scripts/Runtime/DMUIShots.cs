@@ -127,6 +127,11 @@ namespace DreamMovers
             yield return new WaitUntil(() => DMResultView.IsShowing);
             yield return new WaitForSecondsRealtime(3f);
             yield return Capture("12_result");
+            // A win with every line there can be.
+            DMFavors.Instance.Begin(LongestFavor);
+            DMWorkshop.Instance.DebugShow(new DMRoundSettlement { Round = 12, Success = true, LootCount = 14, LootValue = 12400, Reward = 4400, FavorReward = 1200, ReputationChange = 30, Money = 23450 });
+            yield return new WaitForSecondsRealtime(3f);
+            yield return Capture("12b_result_won");
             while (DMGameState.Instance != null && DMGameState.Instance.Players.Count > 1)
             {
                 DMGameState.Instance.Players.RemoveAt(DMGameState.Instance.Players.Count - 1);
@@ -151,6 +156,7 @@ namespace DreamMovers
         }
 
         static List<DMDreamWeather> Weathers => DMGameState.Instance.Settings.weathers.weathers;
+        static DMFavor LongestFavor => DMGameState.Instance.Settings.favors.favors.OrderByDescending(f => f.Title.Length).First();
         static DMDreamWeather LongestWeather => Weathers.OrderByDescending(w => w.Line.Length).First();
 
         /// <summary>The same place in every weather there is.</summary>
@@ -172,6 +178,7 @@ namespace DreamMovers
             DMWorkshop workshop = DMWorkshop.Instance;
             DMStationScreens screens = DMStationScreens.Instance;
             DMDreamWeatherSet.Forced = LongestWeather.name;
+            DMFavorSet.Forced = LongestFavor.name;
             yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
             DMDreamWeatherSet.Forced = "none";
             yield return Page(new DMLedgerPage(workshop, () => { }), "10d_ledger");

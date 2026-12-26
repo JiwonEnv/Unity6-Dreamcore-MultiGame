@@ -20,33 +20,10 @@ namespace DreamMovers
             : DMArgs.IsAutomated && !DMArgs.TryGet("dmendure=", out _) ? "none" : null;
 
         /// <summary>The weather of the dream with this seed, or null: an ordinary one.</summary>
-        public DMDreamWeather Draw(int seed)
-        {
-            if (Forced != null)
-            {
-                return weathers.Find(w => w != null && w.name == Forced);
-            }
+        public DMDreamWeather Draw(int seed) => Forced != null
+            ? weathers.Find(w => w != null && w.name == Forced)
             // Its own numbers: the same seed also draws the map and the tasks.
-            var random = new System.Random(seed ^ 0x5EA5);
-            float total = 0f;
-            foreach (DMDreamWeather weather in weathers)
-            {
-                total += weather != null ? weather.weight : 0f;
-            }
-            if (random.NextDouble() >= chance || total <= 0f)
-            {
-                return null;
-            }
-            float at = (float)random.NextDouble() * total;
-            foreach (DMDreamWeather weather in weathers)
-            {
-                if (weather != null && weather.weight > 0f && (at -= weather.weight) < 0f)
-                {
-                    return weather;
-                }
-            }
-            return weathers.FindLast(w => w != null && w.weight > 0f);
-        }
+            : DMWeighted.Pick(weathers, w => w.weight, chance, new System.Random(seed ^ 0x5EA5));
 
         /// <summary>For the network: 0 is none.</summary>
         public byte NumberOf(DMDreamWeather weather) => (byte)(weathers.IndexOf(weather) + 1);
