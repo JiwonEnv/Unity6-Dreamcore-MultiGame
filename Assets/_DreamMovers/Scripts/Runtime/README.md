@@ -47,6 +47,7 @@
 | 몸짓이 언제 멈추는지 / 바퀴에서 고르기 (몸짓 자체는 `Data/Emotes`) | `Emotes/DMDollEmote` / `Emotes/DMEmoteWheel` |
 | 결과 화면의 이름: 무엇을 세는지 / 누가 받는지 (말은 `Data/Titles`) | `Titles/DMDeed`, `DMDeedWatch` / `DMTitlePicker` |
 | 언제 몬스터를 만난 것으로 치는지 / 수첩 화면 (글은 `Data/MonsterBook`) | `MonsterBook/DMMonsterSighting` / `DMMonsterStand` |
+| 내 몸짓을 볼 때 카메라가 서는 곳 (거리와 시간은 `DMEmoteSet_Default`) | `Emotes/DMEmoteView` |
 | 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |

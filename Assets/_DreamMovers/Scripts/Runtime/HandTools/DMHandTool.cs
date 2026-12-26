@@ -135,7 +135,7 @@ namespace DreamMovers
                 PoseLoose();
                 return;
             }
-            bool mine = by.IsOwner && DMViewCamera.Instance != null;
+            bool mine = by.IsOwner && DMViewCamera.Instance != null && DMViewCamera.Instance.InOwnEyes;
             Vector3 eye = mine ? DMViewCamera.Instance.transform.position : by.EyePosition;
             Quaternion view = mine ? DMViewCamera.Instance.transform.rotation : by.ViewRotation;
             if (IsServer)
