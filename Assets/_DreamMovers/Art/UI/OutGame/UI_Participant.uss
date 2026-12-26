@@ -13,8 +13,11 @@
 .participant-volume { width: 130px; margin: 0; }
 .participant-mute { font-size: var(--dm-size-small); margin: 0 0 0 8px; color: var(--dm-text); }
 .participant-kick { font-size: var(--dm-size-small); min-height: 48px; color: var(--dm-warn); background-color: var(--dm-solid); border-color: var(--dm-line); border-radius: 6px; }
+/* 내 줄에는 없는 것: 자리만 남겨 핑이 한 줄로 선다. 좁은 화면에서는 자리도 비운다. */
+.participant-away { visibility: hidden; }
 .participant-empty { min-height: 78px; margin: 0 0 8px 0; font-size: var(--dm-size-body); color: var(--dm-text-soft); background-color: rgba(0, 0, 0, 0); border-color: var(--dm-line); border-width: 3px; border-radius: 8px; }
 .participant-empty:hover:enabled { background-color: var(--dm-row); color: var(--dm-accent); }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 .dm-compact .participant { flex-wrap: wrap; }
+.dm-compact .participant-away { display: none; }

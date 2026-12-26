@@ -20,6 +20,8 @@ namespace DreamMovers
         }
 
         public DMTrick trick;
+        [Tooltip("누가 배우나. 일시정지 화면의 목록에 이 이름으로 나온다.")]
+        public string who;
         [Tooltip("끄면 이 수법은 배우지 않는다.")]
         public bool enabled = true;
         [Tooltip("한 번 센 뒤 이 시간(초) 동안은 다시 세지 않는다. 한 번 쓴 것을 여러 번 세지 않게.")]

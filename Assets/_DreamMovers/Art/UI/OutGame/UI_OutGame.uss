@@ -302,7 +302,10 @@
 .pause-scroll { width: 100%; }
 .pause-scroll .unity-scroll-view__content-container { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 6%; }
 .pause-menu { width: 480px; flex-shrink: 0; }
-.pause-people { width: 920px; max-width: 920px; min-width: 0; flex-shrink: 1; }
+.pause-side { width: 920px; min-width: 0; flex-shrink: 1; }
+.pause-people { max-width: 920px; min-width: 0; max-height: none; margin: 8px 0; flex-shrink: 0; }
+.learned-line { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 0 0 8px 0; }
+.learned-note { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; margin-top: 4px; }
 /* ---- 사진 찍기 ---- */
 
 .photo-screen { justify-content: flex-end; align-items: center; padding-bottom: 40px; }
@@ -372,7 +375,7 @@
 .dm-compact .outfit-field { margin: 4px 10px; }
 /* 메뉴와 방에 있는 사람이 위아래로 놓이고, 넘치면 휠로 내린다. */
 .dm-compact .pause-scroll .unity-scroll-view__content-container { flex-direction: column; align-items: flex-start; padding-right: 5%; }
-.dm-compact .pause-people { width: 100%; margin-top: 12px; }
+.dm-compact .pause-side { width: 100%; margin-top: 12px; }
 
 /* 로딩이 끝나면 장면이 천천히 드러난다. */
 #loading-holder.moves--to { transition-duration: var(--dm-time-reveal); }

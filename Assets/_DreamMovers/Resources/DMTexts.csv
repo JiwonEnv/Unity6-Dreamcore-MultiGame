@@ -8,7 +8,7 @@
 아직 못 가져왔다,,DMAntiquePage.cs
 장부 보기,,DMAntiquePage.cs DMWorkshopStation.cs
 처음 가져왔다!,,DMAntiquePage.cs
-종 달린 말,,DMBellHorse.cs
+종 달린 말,,DMBellHorse.cs DMLearning_Default.asset
 촛대 집사,,DMButler.cs
 집사가 서랍장 문을 열었다!,,DMButlerWardrobe.cs
 {0} {1}개,,DMCarryObjective.cs
@@ -296,16 +296,19 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 버튼을 고르면 바꿀 수 있습니다,,DMKeyList.cs
 키,,DMKeyList.cs
 키를 누르면 바꿀 수 있습니다,,DMKeyList.cs
+다른 방법을 쓰면 조금씩 잊는다,,DMLearnedList.cs UI_Pause.uxml
 "말이 더 배웠다
 미끼에 거의 안 속는다",,DMLearning_Default.asset
 "말이 배웠다
 미끼에 덜 속는다",,DMLearning_Default.asset
 "말이 잊었다
 미끼에 더 잘 속는다",,DMLearning_Default.asset
+몬스터,,DMLearning_Default.asset
 "몬스터가 배웠다
 맞아도 덜 비틀거린다",,DMLearning_Default.asset
 "몬스터가 잊었다
 다시 잘 비틀거린다",,DMLearning_Default.asset
+집사,,DMLearning_Default.asset
 "집사가 더 배웠다
 먼 서랍장까지 열어 본다",,DMLearning_Default.asset
 "집사가 더 배웠다
@@ -850,6 +853,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 음소거,,UI_Participant.uxml
 이름 (방장),,UI_Participant.uxml
 계속하기,,UI_Pause.uxml
+몬스터가 배운 것,,UI_Pause.uxml
 방에 있는 사람 2/4,,UI_Pause.uxml UI_People.uxml
 사진 찍기,,UI_Pause.uxml
 일시정지,,UI_Pause.uxml
