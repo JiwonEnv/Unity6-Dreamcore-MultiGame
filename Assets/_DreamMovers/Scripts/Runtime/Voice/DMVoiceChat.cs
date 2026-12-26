@@ -14,6 +14,8 @@ namespace DreamMovers
     {
         const string ToHost = "dm_voice_up";
         const string ToPlayers = "dm_voice";
+        /// <summary>A monster speaks with a player's voice.</summary>
+        const string FromMonster = "dm_voice_mimic";
         /// <summary>One piece must fit in a single unreliable packet.</summary>
         const int MaxPacked = 1000;
         const int HeaderBytes = 32;
@@ -27,6 +29,7 @@ namespace DreamMovers
         /// <summary>Host: pieces each player sent in the current second.</summary>
         readonly Dictionary<ulong, int> sentThisSecond = new Dictionary<ulong, int>();
         readonly byte[] packed = new byte[MaxPacked];
+        DMMonsterMouths monsterMouths;
         float[] samples;
         IDMVoiceBackend backend;
         ushort sequence;
@@ -48,8 +51,10 @@ namespace DreamMovers
             }
             // Room for a second of voice, far more than one piece holds.
             samples = new float[backend.SampleRate];
+            monsterMouths = new DMMonsterMouths(settings, backend.SampleRate, transform);
             CustomMessagingManager messages = NetworkManager.CustomMessagingManager;
             messages.RegisterNamedMessageHandler(ToPlayers, OnVoice);
+            messages.RegisterNamedMessageHandler(FromMonster, OnMonsterVoice);
             if (IsServer)
             {
                 messages.RegisterNamedMessageHandler(ToHost, OnVoiceToHost);
@@ -72,6 +77,7 @@ namespace DreamMovers
             if (messages != null)
             {
                 messages.UnregisterNamedMessageHandler(ToPlayers);
+                messages.UnregisterNamedMessageHandler(FromMonster);
                 messages.UnregisterNamedMessageHandler(ToHost);
             }
             backend.Dispose();
@@ -84,6 +90,7 @@ namespace DreamMovers
                 }
             }
             mouths.Clear();
+            monsterMouths.Clear();
         }
 
         static IDMVoiceBackend MakeBackend()
@@ -125,6 +132,7 @@ namespace DreamMovers
                 float volume = downed && !settings.downedCanTalk ? 0f : options.voiceVolume * options.VolumeOf(PersonOf(mouth.ClientId));
                 mouth.Follow(position, volume);
             }
+            monsterMouths.Follow();
         }
 
         bool WantsToTalk()
@@ -154,6 +162,9 @@ namespace DreamMovers
             }
             return mouths.TryGetValue(clientId, out DMVoiceMouth mouth) && mouth.IsSpeaking;
         }
+
+        /// <summary>A monster is speaking with somebody's voice, as heard here.</summary>
+        public bool IsSpeaking(DMMonster monster) => IsOn && monsterMouths.IsSpeaking(monster.NetworkObjectId);
 
         /// <summary>How loud another player speaks right now, 0..1. The own voice is not measured: nobody sees their own head.</summary>
         public float LoudnessOf(ulong clientId) => mouths.TryGetValue(clientId, out DMVoiceMouth mouth) ? mouth.Loudness : 0f;
@@ -189,6 +200,10 @@ namespace DreamMovers
             byte micVolume = (byte)Mathf.RoundToInt(Mathf.Clamp(DMSettings.Current.micVolume, 0f, 2f) * 100f);
             if (IsServer)
             {
+                if (DMVoiceKeeper.Instance != null && DMVoiceKeeper.Instance.Keeps(NetworkManager.LocalClientId))
+                {
+                    Keep(NetworkManager.LocalClientId, micVolume, length, Unpack(micVolume, length));
+                }
                 PassOn(NetworkManager.LocalClientId, sequence, micVolume, length);
                 return;
             }
@@ -242,7 +257,7 @@ namespace DreamMovers
             {
                 return;
             }
-            Hear(sender, number, micVolume, length);
+            Keep(sender, micVolume, length, Hear(sender, number, micVolume, length));
             PassOn(sender, number, micVolume, length);
         }
 
@@ -272,6 +287,73 @@ namespace DreamMovers
             }
         }
 
+        // ---- Monsters ----
+
+        /// <summary>Host: hands a piece just unpacked into <see cref="samples"/> to whoever keeps voices.</summary>
+        void Keep(ulong speaker, byte micVolume, int length, int count)
+        {
+            DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
+            if (count <= 0 || keeper == null || !keeper.Keeps(speaker))
+            {
+                return;
+            }
+            float sum = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                sum += samples[i] * samples[i];
+            }
+            keeper.Note(speaker, packed, length, micVolume, (float)count / backend.SampleRate, Mathf.Sqrt(sum / count));
+        }
+
+        /// <summary>Host: a piece of someone's voice comes out of a monster, for everyone near it, that player too.</summary>
+        public void SpeakAs(DMMonster monster, ulong speaker, ushort number, DMVoicePiece piece)
+        {
+            if (!IsOn || !IsServer)
+            {
+                return;
+            }
+            int length = piece.Packed.Length;
+            System.Array.Copy(piece.Packed, packed, length);
+            using (var writer = new FastBufferWriter(length + HeaderBytes, Allocator.Temp))
+            {
+                writer.WriteValueSafe(monster.NetworkObjectId);
+                writer.WriteValueSafe(speaker);
+                WritePiece(writer, number, piece.MicVolume, length);
+                foreach (ulong listener in NetworkManager.ConnectedClientsIds)
+                {
+                    Vector3? at = PositionOf(listener, out _);
+                    if (listener != NetworkManager.LocalClientId && at.HasValue && (at.Value - monster.transform.position).sqrMagnitude <= settings.maxDistance * settings.maxDistance)
+                    {
+                        NetworkManager.CustomMessagingManager.SendNamedMessage(FromMonster, listener, writer, NetworkDelivery.Unreliable);
+                    }
+                }
+            }
+            HearMonster(monster.NetworkObjectId, speaker, number, piece.MicVolume, length);
+        }
+
+        void OnMonsterVoice(ulong sender, FastBufferReader reader)
+        {
+            if (!reader.TryBeginRead(sizeof(ulong) * 2))
+            {
+                return;
+            }
+            reader.ReadValue(out ulong monster);
+            reader.ReadValue(out ulong speaker);
+            if (ReadPiece(reader, out ushort number, out byte micVolume, out int length))
+            {
+                HearMonster(monster, speaker, number, micVolume, length);
+            }
+        }
+
+        void HearMonster(ulong monster, ulong speaker, ushort number, byte micVolume, int length)
+        {
+            int count = Unpack(micVolume, length);
+            if (count > 0)
+            {
+                monsterMouths.Hear(monster, speaker, number, samples, count);
+            }
+        }
+
         // ---- Hearing ----
 
         void OnVoice(ulong sender, FastBufferReader reader)
@@ -287,17 +369,25 @@ namespace DreamMovers
             }
         }
 
-        void Hear(ulong speaker, ushort number, byte micVolume, int length)
+        /// <summary><see cref="packed"/> into <see cref="samples"/>, as loud as the speaker set it. How many there are, 0 for a broken piece.</summary>
+        int Unpack(byte micVolume, int length)
         {
             int count = backend.Unpack(packed, length, samples);
-            if (count <= 0)
-            {
-                return;
-            }
             float loud = Mathf.Min(micVolume, (byte)200) / 100f;
             for (int i = 0; i < count; i++)
             {
                 samples[i] *= loud;
+            }
+            return count;
+        }
+
+        /// <returns>How many samples it was.</returns>
+        int Hear(ulong speaker, ushort number, byte micVolume, int length)
+        {
+            int count = Unpack(micVolume, length);
+            if (count <= 0)
+            {
+                return 0;
             }
             if (!mouths.TryGetValue(speaker, out DMVoiceMouth mouth))
             {
@@ -305,6 +395,7 @@ namespace DreamMovers
                 mouths.Add(speaker, mouth);
             }
             mouth.Hear(number, samples, count);
+            return count;
         }
     }
 }

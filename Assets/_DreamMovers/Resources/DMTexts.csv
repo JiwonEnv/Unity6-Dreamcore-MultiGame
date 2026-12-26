@@ -296,14 +296,22 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 버튼을 고르면 바꿀 수 있습니다,,DMKeyList.cs
 키,,DMKeyList.cs
 키를 누르면 바꿀 수 있습니다,,DMKeyList.cs
-말이 더 배웠다: 미끼에 좀처럼 속지 않는다,,DMLearning_Default.asset
-말이 배웠다: 미끼에 덜 속는다,,DMLearning_Default.asset
-몬스터가 배웠다: 맞아도 덜 비틀거린다,,DMLearning_Default.asset
-집사가 더 배웠다: 놓치면 먼 서랍장까지 열어 본다,,DMLearning_Default.asset
-집사가 더 배웠다: 웅크려도 금방 알아챈다,,DMLearning_Default.asset
-집사가 배웠다: 놓치면 가까운 서랍장을 열어 본다,,DMLearning_Default.asset
-집사가 배웠다: 아래쪽도 살핀다,,DMLearning_Default.asset
-집사가 배웠다: 자주 놓친 곳을 다시 들여다본다,,DMLearning_Default.asset
+"말이 더 배웠다
+미끼에 거의 안 속는다",,DMLearning_Default.asset
+"말이 배웠다
+미끼에 덜 속는다",,DMLearning_Default.asset
+"몬스터가 배웠다
+맞아도 덜 비틀거린다",,DMLearning_Default.asset
+"집사가 더 배웠다
+먼 서랍장까지 열어 본다",,DMLearning_Default.asset
+"집사가 더 배웠다
+웅크려도 금방 알아챈다",,DMLearning_Default.asset
+"집사가 배웠다
+가까운 서랍장을 열어 본다",,DMLearning_Default.asset
+"집사가 배웠다
+아래쪽도 살핀다",,DMLearning_Default.asset
+"집사가 배웠다
+자주 놓친 곳에 또 간다",,DMLearning_Default.asset
 {0}을(를) 내야 다음 꿈으로 갈 수 있다.,,DMLedgerPage.cs
 골동품 도감 보기 ({0} / {1}),,DMLedgerPage.cs
 공방의 돈,,DMLedgerPage.cs
@@ -330,6 +338,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 말하지 않아도 가리킬 수 있다. 가리키면 친구 모두에게 표시가 보인다,,DMLoadingTips.cs
 무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
 버릇 있는 골동품은 까다로운 만큼 비싸다,,DMLoadingTips.cs
+솜에 눌린 듯한 목소리는 친구가 아닐 수도 있다,,DMLoadingTips.cs
 작은 물건과 도구는 주머니에 넣을 수 있다,,DMLoadingTips.cs
 잡은 물건은 돌려서 좁은 곳을 지날 수 있다,,DMLoadingTips.cs
 잡혀서 기다리는 동안 친구의 화면을 넘겨 볼 수 있다,,DMLoadingTips.cs
@@ -372,6 +381,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 집사의 종소리는 아주 멀리서도 듣고 온다.,,DMMonsterPage_BellHorse.asset
 "가까이는 옆까지 넓게, 멀리는 앞만 좁게 본다. 등 뒤는 못 본다.",,DMMonsterPage_CandleButler.asset
 눈으로 찾는다,,DMMonsterPage_CandleButler.asset
+먹먹한 목소리가 들리면 이름 옆에 말하는 표시가 있는지 본다.,,DMMonsterPage_CandleButler.asset
+"멀리서 누군가의 목소리를 흉내 낸다. 솜에 눌린 듯 먹먹하고, 때에 맞지 않는 말을 한다.",,DMMonsterPage_CandleButler.asset
 "밝은 곳에 있거나, 달리거나, 큰 물건을 들면 빨리 들킨다. 어두운 곳에서 웅크리면 늦게 들킨다.",,DMMonsterPage_CandleButler.asset
 "벽과 가구 뒤로 다니고, 등 뒤로 돌아간다.",,DMMonsterPage_CandleButler.asset
 서랍장에 숨는 모습을 봤으면 와서 문을 연다.,,DMMonsterPage_CandleButler.asset
@@ -532,17 +543,21 @@ Steam 필요,,DMRoomQuestions.cs
 {0} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.,,DMRoomQuestions.cs
 {0}. 친구와 하려면 Steam을 켜고 로그인해 주세요. 혼자 하기는 Steam 없이 할 수 있습니다.,,DMRoomQuestions.cs
 게임을 끌까요?,,DMRoomQuestions.cs
+꿈속 몬스터가 내 목소리를 흉내 내도 될까요? 꿈에서 한 말 몇 마디를 방장 컴퓨터가 잠깐 기억했다가 몬스터가 따라 합니다. 저장하지 않고 꿈이 끝나면 지웁니다. 설정의 보이스챗에서 언제든 바꿀 수 있습니다.,,DMRoomQuestions.cs
 끄기,,DMRoomQuestions.cs DMSettingsScreen.cs
 나가기,,DMRoomQuestions.cs
+내 목소리는 빼기,,DMRoomQuestions.cs
 내보내기,,DMRoomQuestions.cs UI_Participant.uxml
 다시 시도,,DMRoomQuestions.cs
 닫기,,DMRoomQuestions.cs
+목소리 흉내,,DMRoomQuestions.cs UI_Settings.uxml
 방 나가기,,DMRoomQuestions.cs UI_Pause.uxml
 방을 나갈까요?,,DMRoomQuestions.cs
 방을 닫을까요? 다른 사람도 모두 메뉴로 돌아갑니다.,,DMRoomQuestions.cs
 알림,,DMRoomQuestions.cs
 저장 파일,,DMRoomQuestions.cs
 종료,,DMRoomQuestions.cs UI_MainMenu.uxml
+좋아요,,DMRoomQuestions.cs
 지금 게임을 나가고 친구의 방에 참가할까요?,,DMRoomQuestions.cs
 참가,,DMRoomQuestions.cs
 취소,,DMRoomQuestions.cs DMStationScreens.cs DMWorkshopPicker.cs …
@@ -767,6 +782,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 누가 들어올 수 있나,,UI_CreateRoom.uxml
 뒤로,,UI_CreateRoom.uxml UI_Credits.uxml UI_JoinRoom.uxml …
 만들기,,UI_CreateRoom.uxml
+몬스터가 목소리 흉내,,UI_CreateRoom.uxml
 최대 인원,,UI_CreateRoom.uxml
 "친구만: Steam 친구 목록의 ""게임 참가""로 들어옵니다.
 초대만: 내가 초대한 친구만 들어옵니다.
@@ -845,6 +861,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 꿈에서 실패했을 때 그림이 스케치로 바래는 정도. 0이면 색이 그대로 남습니다.,,UI_Settings.uxml
 끄면 물건을 보거나 들 때 나오는 키 설명을 숨깁니다. 문이나 게시판 앞의 안내는 그대로 나옵니다.,,UI_Settings.uxml
 내 목소리 크기,,UI_Settings.uxml
+내 목소리 흉내 허용,,UI_Settings.uxml
 내가 잡혔을 때와 가까이에서 물건이 깨졌을 때 게임패드가 약하게 떱니다.,,UI_Settings.uxml
 누르고 있지 않기,,UI_Settings.uxml
 다른 창과 자주 오가면 '테두리 없는 전체 화면'이 편합니다.,,UI_Settings.uxml
@@ -896,6 +913,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 "창과 단추, 숫자가 움직이지 않고 바로 바뀝니다. 게임 속 움직임은 그대로입니다.",,UI_Settings.uxml
 친구 목소리 전체의 크기. 한 명씩은 게임 중 일시정지 화면에서 바꿉니다.,,UI_Settings.uxml
 친구에게 들리는 내 목소리의 크기.,,UI_Settings.uxml
+켜면 꿈에서 한 말 몇 마디를 방장 컴퓨터가 잠깐 기억했다가 몬스터가 따라 합니다. 저장하지 않고 꿈이 끝나면 지웁니다. 끄면 바로 지우고 더 모으지 않습니다.,,UI_Settings.uxml
 켜면 마우스를 위로 밀 때 아래를 봅니다.,,UI_Settings.uxml
 켜면 막대를 위로 밀 때 아래를 봅니다.,,UI_Settings.uxml
 "켜면 한 번 눌러 달리고, 멈추면 꺼집니다. 게임패드는 늘 이렇게 합니다.",,UI_Settings.uxml

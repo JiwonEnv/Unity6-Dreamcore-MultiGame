@@ -22,10 +22,12 @@ namespace DreamMovers.Editor
                     page.abilities.Add("이상하면 멈춰서 바라보다가 확인하러 온다. 같은 곳에서 또 보이면 금방 들킨다.");
                     page.abilities.Add("찾으면 손에 든 종을 울려 종 달린 말을 부르고 쫓아온다.");
                     page.abilities.Add("서랍장에 숨는 모습을 봤으면 와서 문을 연다.");
+                    page.abilities.Add("멀리서 누군가의 목소리를 흉내 낸다. 솜에 눌린 듯 먹먹하고, 때에 맞지 않는 말을 한다.");
                     page.answers.Add("벽과 가구 뒤로 다니고, 등 뒤로 돌아간다.");
                     page.answers.Add("숨으려면 눈에서 벗어난 다음에 숨는다.");
                     page.answers.Add("종을 들어 올릴 때 맞히면 종이 울리지 않는다.");
                     page.answers.Add("손을 뻗을 때 얼른 물러나면 잡히지 않는다.");
+                    page.answers.Add("먹먹한 목소리가 들리면 이름 옆에 말하는 표시가 있는지 본다.");
                 }));
                 book.pages.Add(Page("BellHorse", bellHorse, page =>
                 {

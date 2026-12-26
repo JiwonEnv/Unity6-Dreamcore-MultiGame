@@ -7,6 +7,7 @@
             <ui:DropdownField name="max-players" label="최대 인원" class="field" />
             <ui:DropdownField name="visibility" label="누가 들어올 수 있나" class="field" />
             <ui:Toggle name="join-during-round" label="꿈 도중에도 들어오기" class="field" />
+            <ui:Toggle name="voice-mimic" label="몬스터가 목소리 흉내" value="true" class="field" />
             <ui:Label text="친구만: Steam 친구 목록의 &quot;게임 참가&quot;로 들어옵니다.&#10;초대만: 내가 초대한 친구만 들어옵니다.&#10;초대는 방을 만든 뒤 Esc 화면이나 Shift+Tab에서 합니다." class="hint" />
             </ui:ScrollView>
             <ui:VisualElement class="row">

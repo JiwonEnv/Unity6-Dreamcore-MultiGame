@@ -34,6 +34,13 @@ namespace DreamMovers
             ui.ShowPopup(DMText.Of("종료"), DMText.Of("게임을 끌까요?"), DMText.Of("끄기"), null, DMText.Of("취소"), null);
             yield return Capture("07_popup");
             ui.ClosePopup(false);
+            bool may = DMSettings.Current.voiceMimic;
+            bool asked = DMSettings.Current.voiceMimicAsked;
+            DMRoomQuestions.TellVoiceMimic(ui);
+            yield return Capture("07c_voice_mimic");
+            ui.ClosePopup(false);
+            DMSettings.Current.voiceMimic = may;
+            DMSettings.Current.voiceMimicAsked = asked;
             var pad = new DMPadCheck { Picture = Capture("07b_settings_chosen") };
             yield return pad.Run(ui);
             Report(pad.Problems);

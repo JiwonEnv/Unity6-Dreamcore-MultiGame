@@ -440,6 +440,7 @@ GameObject:
   - component: {fileID: 605967688005281099}
   - component: {fileID: 7095712504933254307}
   - component: {fileID: 8515227745697167118}
+  - component: {fileID: 126670723173370093}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -763,6 +764,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMLearning
   ShowTopMostFoldoutHeaderGroup: 1
   settings: {fileID: 11400000, guid: 7c3261b72fb360f40805ba525c4717bc, type: 2}
+--- !u!114 &126670723173370093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35ddf815d3e7b4142946ebfdc79e75f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMVoiceKeeper
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 6af49619169ae5d4f99588ff0af97942, type: 2}
 --- !u!1 &5143414293024278147
 GameObject:
   m_ObjectHideFlags: 0

@@ -182,6 +182,8 @@
 
 **배우는 몬스터 (코드 없음)**: `Data/Monsters/DMLearning_Default`에 수법마다 한 칸이 있어요. 몇 번 통하면 배우는지(`times`), 얼마나 달라지는지(`amount`), 그때 화면에 나오는 말(`words`)을 단계마다 적어요. `enabled`를 끄면 모두 꺼지고, 수법 하나만 끌 수도 있어요. `keepsToNextDream`을 켜면 다음 꿈에서도 기억해요. 새 수법(코드)은 `DMTrick` 맨 끝에 더하고, 통한 순간에 `DMLearning.Saw`를, 달라질 곳에서 `DMLearning.Amount`를 불러요.
 
+**목소리 흉내 (코드 없음)**: 흉내 내는 몬스터는 프리팹에 `DMMimicAbility`가 붙은 몬스터예요. 지금은 촛대 집사만 있어요. 얼마나 자주, 얼마나 떨어져서 말하는지는 `Data/Monsters/Abilities/DMAbility_ButlerMimic`, 얼마나 모으는지와 전체 스위치는 `Data/Rules/DMVoiceMemory_Default`, 솜에 눌린 듯한 정도는 `DMVoiceSettings_Default`의 `cottonCutoff`예요. 다른 몬스터에게 주려면 부품을 붙이고 그 두뇌의 평온한 순간에 `TrySpeak`를 불러요. 허락하지 않은 사람의 목소리는 모으지 않아요. 파일로 저장하는 코드는 넣지 않아요.
+
 **능력 바꾸기 (코드 없음)**: `Data/Monsters/Abilities`의 `DMAbility_…` 하나에 예고 · 실행 · 빈틈 · 쉬는 시간, 소리, 몸짓이 다 있어요. 복제해서 다른 몬스터 프리팹의 능력 부품에 끼워도 돼요.
 
 **걸음새 바꾸기 (코드 없음)**: `Data/Monsters`의 `DMGait_…`에 한 걸음의 길이, 다리 벌림, 들썩임, 숙임, 숨이 있어요. 발소리도 한 걸음의 길이에 맞춰 나요. 말의 목이 돌아가는 각도와 빠르기는 `DMMonster_BellHorse`의 "목"이에요. 모두 보이는 모습이고, 몬스터의 빠르기와 감지는 바뀌지 않아요.

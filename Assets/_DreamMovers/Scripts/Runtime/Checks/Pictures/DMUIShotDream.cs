@@ -224,11 +224,9 @@ namespace DreamMovers
         /// <summary>The monsters catch on to a trick.</summary>
         IEnumerator Learned(DMDoll doll)
         {
-            for (int i = 0; i < 20 && DMLearning.Level(DMTrick.Hiding) == 0; i++)
+            for (int i = 0; i < 20 && DMLearning.Level(DMTrick.Striking) == 0; i++)
             {
-                DMLearning.Saw(DMTrick.Hiding, doll.transform.position);
-                // Tricks are counted once in a while only.
-                yield return new WaitForSeconds(1f);
+                DMLearning.Saw(DMTrick.Striking, doll.transform.position);
             }
             yield return Capture("10w_learned");
         }

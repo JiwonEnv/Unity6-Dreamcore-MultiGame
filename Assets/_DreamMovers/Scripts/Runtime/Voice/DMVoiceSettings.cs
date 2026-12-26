@@ -23,6 +23,11 @@ namespace DreamMovers
         [Tooltip("솜뭉치가 되어도 말소리가 들린다.")]
         public bool downedCanTalk = true;
 
+        [Header("몬스터가 흉내 낸 목소리")]
+        [Tooltip("솜에 눌린 듯 먹먹하게 들린다(Hz). 진짜와 구별하는 단서라 너무 높이지 않는다.")]
+        [Range(200f, 8000f)] public float cottonCutoff = 1100f;
+        [Range(0f, 2f)] public float cottonVolume = 1.1f;
+
         [Header("끊김 막기")]
         [Tooltip("재생하기 전에 모아 두는 시간(초). 길면 덜 끊기고 늦게 들린다.")]
         [Range(0.02f, 0.5f)] public float bufferSeconds = 0.1f;

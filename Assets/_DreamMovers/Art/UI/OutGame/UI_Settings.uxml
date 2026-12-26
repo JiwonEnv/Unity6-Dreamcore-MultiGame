@@ -67,6 +67,8 @@
                         <ui:Label text="마이크" class="group group--first" />
                         <ui:DropdownField name="voice-mode" label="마이크 켜기" tooltip="말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다." class="field" />
                         <ui:SliderInt name="mic-volume" label="내 목소리 크기" low-value="0" high-value="200" show-input-field="true" fill="true" tooltip="친구에게 들리는 내 목소리의 크기." class="field" />
+                        <ui:Label text="목소리 흉내" class="group" />
+                        <ui:Toggle name="voice-mimic" label="내 목소리 흉내 허용" tooltip="켜면 꿈에서 한 말 몇 마디를 방장 컴퓨터가 잠깐 기억했다가 몬스터가 따라 합니다. 저장하지 않고 꿈이 끝나면 지웁니다. 끄면 바로 지우고 더 모으지 않습니다." class="field" />
                     </ui:ScrollView>
                     <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-accessibility" class="tab-page">
                         <ui:Label text="크기" class="group group--first" />

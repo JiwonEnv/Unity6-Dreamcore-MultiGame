@@ -65,9 +65,9 @@ namespace DreamMovers.Editor
                 GetOrMake(CottonBallPath, MakeCottonBall),
                 GetOrMake(ToyPath, MakeToy),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
-                WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler())), GameDataBuilder.ButlerHealth()),
+                WithAbility<DMMimicAbility>(WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler())), GameDataBuilder.ButlerHealth()),
                     s => FillMonsterSounds(s, DMSoundCue.ButlerStep, (DMMonsterState.Chase, DMSoundCue.Spotted, null), (DMMonsterState.Suspicious, DMSoundCue.MonsterDoubt, null),
-                        (DMMonsterState.Patrol, DMSoundCue.MonsterGiveUp, new[] { DMMonsterState.Suspicious, DMMonsterState.Wary, DMMonsterState.Search }))), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()),
+                        (DMMonsterState.Patrol, DMSoundCue.MonsterGiveUp, new[] { DMMonsterState.Suspicious, DMMonsterState.Wary, DMMonsterState.Search }))), GameDataBuilder.ButlerCatch()), GameDataBuilder.ButlerBell()), GameDataBuilder.ButlerMimic()),
                 WithAbility<DMChargeAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse())), GameDataBuilder.BellHorseHealth()),
                     s => FillMonsterSounds(s, DMSoundCue.HorseStep, (DMMonsterState.Alert, DMSoundCue.HorseListen, null))), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
                 bucket,
@@ -163,6 +163,10 @@ namespace DreamMovers.Editor
                 if (root.GetComponent<DMVoiceChat>() == null)
                 {
                     Reference(root.AddComponent<DMVoiceChat>(), "settings", GameDataBuilder.Voice());
+                }
+                if (root.GetComponent<DMVoiceKeeper>() == null)
+                {
+                    Reference(root.AddComponent<DMVoiceKeeper>(), "settings", GameDataBuilder.VoiceMemory());
                 }
                 if (root.GetComponent<DMConnectionWatch>() == null)
                 {

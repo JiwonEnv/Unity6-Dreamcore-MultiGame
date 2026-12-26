@@ -48,6 +48,7 @@ namespace DreamMovers
         DropdownField padLook;
         readonly DMKeyList keys;
         DropdownField voiceMode;
+        Toggle voiceMimic;
         SliderInt micVolume;
         Toggle showRoomBar;
         Slider collapseIntensity;
@@ -122,6 +123,8 @@ namespace DreamMovers
 
             voiceMode = Bind<DropdownField, string>("voice-mode", _ => { Settings.voiceMode = (DMVoiceMode)Mathf.Max(0, voiceMode.index); Changed(); });
             micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
+
+            voiceMimic = Bind<Toggle, bool>("voice-mimic", v => { Settings.voiceMimic = v; Settings.voiceMimicAsked = true; Changed(); });
 
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
             fieldOfView = Bind<SliderInt, int>("field-of-view", v => { Settings.fieldOfView = v; Changed(); });
@@ -291,6 +294,7 @@ namespace DreamMovers
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
             fieldOfView?.SetValueWithoutNotify(Mathf.RoundToInt(settings.fieldOfView));
+            voiceMimic?.SetValueWithoutNotify(settings.LetsVoiceBeMimicked);
             muteInBackground?.SetValueWithoutNotify(settings.muteInBackground);
             sprintToggle?.SetValueWithoutNotify(settings.sprintToggle);
             crouchToggle?.SetValueWithoutNotify(settings.crouchToggle);

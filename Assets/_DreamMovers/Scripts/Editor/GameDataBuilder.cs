@@ -30,6 +30,7 @@ namespace DreamMovers.Editor
             Moments();
             Appraisal();
             Voice();
+            VoiceMemory();
             Connection();
             ChapterOne();
             Workshop();
@@ -229,6 +230,7 @@ namespace DreamMovers.Editor
 
         public static DMPocketSettings Pocket() => Get<DMPocketSettings>(Folder + "/Doll/DMPocket_Default.asset");
 
+        public static DMVoiceMemorySettings VoiceMemory() => Get<DMVoiceMemorySettings>(Rules + "/DMVoiceMemory_Default.asset");
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
 
@@ -327,6 +329,18 @@ namespace DreamMovers.Editor
             a.recoverySeconds = 0.4f;
             a.windupCue = DMSoundCue.Reach;
         }
+
+        /// <summary>First values for testing. Seldom, and never up close: heard twice in a row it is only a joke.</summary>
+        public static DMMimicSettings ButlerMimic() => Get<DMMimicSettings>(Abilities + "/DMAbility_ButlerMimic.asset", a =>
+        {
+            a.windupSeconds = 0.6f;
+            a.recoverySeconds = 0.5f;
+            a.cooldownSeconds = 50f;
+            a.standsInWindup = false;
+            a.standsInRecovery = false;
+            a.windupPose = new DMAbilityPose { lean = -8f };
+            a.activePose = new DMAbilityPose { lean = -8f };
+        });
 
         /// <summary>It walks on with the bell up, and rings every five seconds of a chase.</summary>
         public static DMBellSettings ButlerBell() => Get<DMBellSettings>(Abilities + "/DMAbility_ButlerBell.asset", a =>

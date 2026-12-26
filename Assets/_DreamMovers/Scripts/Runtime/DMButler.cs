@@ -45,6 +45,8 @@ namespace DreamMovers
         DMCaughtWhy spottedFor;
         /// <summary>Null for one without a bell.</summary>
         DMBellAbility bell;
+        /// <summary>Null for one that does not speak with their voices.</summary>
+        DMMimicAbility mimic;
         DMButlerBody body;
         DMButlerSpots spots;
         DMButlerSuspicion doubt;
@@ -93,6 +95,7 @@ namespace DreamMovers
             wardrobe = new DMButlerWardrobe(this);
             base.Awake();
             bell = GetComponent<DMBellAbility>();
+            mimic = GetComponent<DMMimicAbility>();
             sight.Eye = body.Eyes;
             // It turns its body itself, after its head.
             agent.updateRotation = false;
@@ -360,6 +363,7 @@ namespace DreamMovers
             switch (State)
             {
                 case DMMonsterState.Patrol:
+                    mimic?.TrySpeak();
                     if (Profile.awareness.investigates && Perception.Suspicion >= Profile.awareness.suspiciousAt)
                     {
                         doubt.Begin(Perception.MostNoticed);
