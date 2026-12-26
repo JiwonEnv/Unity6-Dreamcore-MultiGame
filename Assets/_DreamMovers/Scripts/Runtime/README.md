@@ -39,6 +39,7 @@
 | `Strength` | 방장이 고르는 꿈의 세기(몬스터의 빠르기, 알아채기, 보수) | `DMStrength` |
 | `Weather` | 꿈의 날씨: 뽑기, 모습, 바뀌는 숫자 | `DMDreamWeather` |
 | `Pointing` | 친구에게 가리키기: 누르기, 무엇인지 찾기, 화면의 표시 | `DMPointer` |
+| `Places` | 꿈속 방의 이름: 어느 방인지 찾기, 들어갔을 때 잠깐 보여 주기 | `DMPlaces` |
 | `Throwing` | 잡은 물건을 누른 만큼 세게 던지기 | `DMThrow` |
 | `Pocket` | 인형의 주머니: 도구와 작은 골동품을 넣고 꺼내기 | `DMPocket` |
 | `Environment` | 하늘과 시간대 | `DMSkyWorld` |
@@ -48,6 +49,7 @@
 | 고치고 싶은 것 | 파일 |
 |---|---|
 | 인형의 숨기, 잡히기, 순간 이동 | `DMDoll` |
+| 어느 단추가 무슨 일을 하는지 | `Doll/DMDollActions` |
 | 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
 | 키보드와 마우스 읽기 / 키와 버튼 목록 | `Doll/DMDollControls` / `DMControls` |
 | 한 번 눌러 켜고 끄기: 달리기 · 웅크리기 / 잡기 | `Doll/DMLatchedMoves` / `Doll/DMLatchedGrab` |
@@ -63,6 +65,7 @@
 | 내 몸짓을 볼 때 카메라가 서는 곳 (거리와 시간은 `DMEmoteSet_Default`) | `Emotes/DMEmoteView` |
 | 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
+| 든 물건을 돌려 둔 채로 유지하기 | `Doll/DMHeldTurn` |
 | 꿈의 날씨: 언제 무엇이 나오는지 / 빛 · 안개 · 중력을 바꾸고 되돌리기 / 규칙이 물어보는 곳 | `Weather/DMDreamWeatherSet` / `DMWeatherSky` / `DMWeather` |
 | 특별 부탁: 무엇을 지키는지 / 지켰는지 보기 / 화면의 한 줄 | `Favors/DMFavorRule` / `DMFavors` / `UI/DMFavorLine` |
 | 소리 자막 | 말은 소리 에셋의 `caption`, 화면은 `Sound/Captions/DMSoundCaptions` |

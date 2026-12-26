@@ -8,6 +8,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
@@ -34,15 +35,7 @@ namespace DreamMovers.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (NetworkManager.Singleton != null)
-            {
-                NetworkManager.Singleton.Shutdown();
-                Object.Destroy(NetworkManager.Singleton.gameObject);
-                yield return null;
-                Scene played = SceneManager.GetActiveScene();
-                SceneManager.SetActiveScene(SceneManager.CreateScene($"After {played.name}"));
-                yield return SceneManager.UnloadSceneAsync(played);
-            }
+            yield return LeaveRoom();
             foreach (string file in new[] { settingsPath, DMWorkshopSaveFile.FilePath, DMCollection.FilePath, DMSafeFile.PreviousOf(DMCollection.FilePath) })
             {
                 File.Delete(file);
@@ -50,16 +43,6 @@ namespace DreamMovers.Tests
             DMCosmeticExchange.Luck = 1f;
             DMSettings.PathOverride = null;
             DMSettings.Reload();
-        }
-
-        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (!done())
-            {
-                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
-                yield return null;
-            }
         }
 
         // ---- By itself ----

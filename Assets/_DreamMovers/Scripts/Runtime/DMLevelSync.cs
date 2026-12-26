@@ -22,6 +22,9 @@ namespace DreamMovers
         /// <summary>This machine has floors to stand on (a generated map built here, or a scene without a generator).</summary>
         public static bool Ready => instance == null || instance.IsReady;
 
+        /// <summary>The map this machine stands in, or null when there is none (yet).</summary>
+        public static PLGGenerator Map => instance != null && instance.generator.IsGenerated ? instance.generator : null;
+
         bool IsReady => serverReady || (builtBuild >= 0 && generator.IsGenerated);
 
         /// <summary>Client: this machine tried to build the server's seed and got no map (the build runs at once).</summary>

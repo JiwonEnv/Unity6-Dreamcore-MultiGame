@@ -36,9 +36,8 @@ namespace DreamMovers
         /// <summary>Owner: degrees turned but not sent yet.</summary>
         Vector2 pendingRotation;
         float lastRotateSent;
-        /// <summary>Server: the holder turned it, so it keeps this rotation against the holder's facing.</summary>
-        bool orienting;
-        Quaternion heldRotation;
+        /// <summary>Server.</summary>
+        readonly DMHeldTurn turn = new DMHeldTurn();
         float holdDistance = 2f;
         DMThread thread;
         DMValuable serverHeld;
@@ -362,7 +361,7 @@ namespace DreamMovers
             held.Value = target.NetworkObject;
             localGrabOffset.Value = target.transform.InverseTransformPoint(worldGrabPoint);
             holdDistance = Mathf.Clamp(Vector3.Distance(ViewLocation, worldGrabPoint), settings.minHoldDistance, settings.maxHoldDistance);
-            orienting = false;
+            turn.Stop();
             target.SetLastHolder(OwnerClientId);
             target.AddHolder();
         }
@@ -392,20 +391,18 @@ namespace DreamMovers
                 return;
             }
             degrees = Vector2.ClampMagnitude(degrees, MaxRotatePerMessage);
-            if (!orienting)
+            if (!turn.IsOn)
             {
                 foreach (DMDoll other in DMDoll.All)
                 {
                     if (other.Grab != this && other.Grab.serverHeld == serverHeld)
                     {
-                        other.Grab.orienting = false;
+                        other.Grab.turn.Stop();
                     }
                 }
-                heldRotation = Quaternion.Inverse(HolderFacing) * serverHeld.Body.rotation;
-                orienting = true;
+                turn.Start(HolderFacing, serverHeld.Body.rotation);
             }
-            // The side facing the holder follows the mouse: right turns it right, up rolls it up.
-            heldRotation = Quaternion.AngleAxis(-degrees.x, Vector3.up) * Quaternion.AngleAxis(degrees.y, Vector3.right) * heldRotation;
+            turn.By(degrees);
         }
 
         Quaternion HolderFacing => Quaternion.Euler(0f, doll.Yaw, 0f);
@@ -421,7 +418,7 @@ namespace DreamMovers
                 serverHeld.RemoveHolder();
             }
             serverHeld = null;
-            orienting = false;
+            turn.Stop();
             if (IsSpawned)
             {
                 held.Value = default;
@@ -441,7 +438,7 @@ namespace DreamMovers
             if (serverHeld == null || !serverHeld.IsSpawned || serverHeld.IsExtracted)
             {
                 serverHeld = null;
-                orienting = false;
+                turn.Stop();
                 held.Value = default;
                 strain.Value = 0;
                 return;
@@ -484,11 +481,11 @@ namespace DreamMovers
             // The cap is what makes heavy items a two-person job.
             float strength = settings.maxLiftKg * serverHeld.PullScale(settings.maxLiftKg);
             Vector3 force = serverHeld.LimitPull(Vector3.ClampMagnitude(accel * mass, strength * Physics.gravity.magnitude));
-            if (orienting)
+            if (turn.IsOn)
             {
                 // Pulled as a whole: a pull at the grab point would keep twisting it out of the rotation it is held at.
                 body.AddForce(force, ForceMode.Force);
-                ApplyTurn(body, mass, holders);
+                turn.Apply(body, serverHeld.Rotatable.Preset, HolderFacing, Mathf.Min(1f, strength * holders / mass));
             }
             else
             {
@@ -519,23 +516,6 @@ namespace DreamMovers
                 }
             }
             return false;
-        }
-
-        /// <summary>A capped, damped turn toward the rotation it is held at. Too heavy to lift alone also turns slowly alone.</summary>
-        void ApplyTurn(Rigidbody body, float mass, int holders)
-        {
-            DMRotatePreset preset = serverHeld.Rotatable.Preset;
-            Quaternion delta = HolderFacing * heldRotation * Quaternion.Inverse(body.rotation);
-            if (delta.w < 0f)
-            {
-                delta = new Quaternion(-delta.x, -delta.y, -delta.z, -delta.w);
-            }
-            delta.ToAngleAxis(out float degrees, out Vector3 axis);
-            Vector3 error = degrees < 0.01f ? Vector3.zero : axis * (degrees * Mathf.Deg2Rad);
-            float w = preset.frequency;
-            Vector3 accel = error * (w * w) - body.angularVelocity * (2f * preset.dampingRatio * w);
-            float strength = Mathf.Min(1f, settings.maxLiftKg * serverHeld.PullScale(settings.maxLiftKg) * holders / mass);
-            body.AddTorque(Vector3.ClampMagnitude(accel, preset.maxAcceleration * strength), ForceMode.Acceleration);
         }
 
         void LateUpdate()

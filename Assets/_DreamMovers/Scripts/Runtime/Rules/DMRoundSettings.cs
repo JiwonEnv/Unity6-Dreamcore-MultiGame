@@ -23,6 +23,10 @@ namespace DreamMovers
         [Tooltip("의뢰에 붙는 특별 부탁의 목록과 나올 확률. 비우면 부탁이 없다.")]
         public DMFavorSet favors;
 
+        [Header("맵")]
+        [Tooltip("꿈속 방들의 이름. 비우면 이름이 보이지 않는다.")]
+        public DMRoomNames roomNames;
+
         [Header("판의 시작과 끝")]
         [Tooltip("결과 화면을 보여 주고 공방으로 돌아가기까지의 시간(초).")]
         [Min(1f)] public float summarySeconds = 8f;

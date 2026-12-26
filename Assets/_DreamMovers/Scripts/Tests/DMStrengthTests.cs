@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
@@ -32,15 +33,7 @@ namespace DreamMovers.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (NetworkManager.Singleton != null)
-            {
-                NetworkManager.Singleton.Shutdown();
-                Object.Destroy(NetworkManager.Singleton.gameObject);
-                yield return null;
-                Scene played = SceneManager.GetActiveScene();
-                SceneManager.SetActiveScene(SceneManager.CreateScene($"After {played.name}"));
-                yield return SceneManager.UnloadSceneAsync(played);
-            }
+            yield return LeaveRoom();
             File.Delete(settingsPath);
             File.Delete(DMWorkshopSaveFile.FilePath);
             DMCosmeticExchange.Luck = 1f;
@@ -107,16 +100,6 @@ namespace DreamMovers.Tests
             var cards = new List<DMStationCard>();
             board.GetCards(cards);
             return cards;
-        }
-
-        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (!done())
-            {
-                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
-                yield return null;
-            }
         }
     }
 }

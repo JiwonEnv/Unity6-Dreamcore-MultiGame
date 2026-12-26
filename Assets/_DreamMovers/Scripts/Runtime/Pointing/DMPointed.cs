@@ -46,7 +46,7 @@ namespace DreamMovers
         {
             if (target == null)
             {
-                return DMEscapePoint.Instance != null && DMEscapePoint.Instance.Contains(at) ? DMText.Of("오르골") : DMText.Of("여기");
+                return DMEscapePoint.Instance != null && DMEscapePoint.Instance.Contains(at) ? DMText.Of("오르골") : Here(at);
             }
             if (target.TryGetComponent(out DMValuable item))
             {
@@ -56,7 +56,13 @@ namespace DreamMovers
             {
                 return friend.Name.ToString();
             }
-            return target.TryGetComponent<DMHidingSpot>(out _) ? DMText.Of("서랍장") : DMText.Of("여기");
+            return target.TryGetComponent<DMHidingSpot>(out _) ? DMText.Of("서랍장") : Here(at);
+        }
+
+        static string Here(Vector3 at)
+        {
+            string room = DMPlaces.NameAt(at);
+            return room != null ? DMText.With($"여기  ·  {room}") : DMText.Of("여기");
         }
 
         /// <summary>What someone who looks from there that way points at. False when there is nothing that far.</summary>

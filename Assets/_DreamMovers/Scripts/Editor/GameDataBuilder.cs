@@ -73,8 +73,28 @@ namespace DreamMovers.Editor
                 round.favors = Favors();
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMRoomNames>(RoomNamesPath) == null)
+            {
+                round.roomNames = RoomNames();
+                EditorUtility.SetDirty(round);
+            }
             return round;
         }
+
+        const string RoomNamesPath = Rules + "/DMRoomNames_Default.asset";
+
+        /// <summary>GDD 6.2 and 6.3. Corridors have no name.</summary>
+        static DMRoomNames RoomNames() => Get<DMRoomNames>(RoomNamesPath, names =>
+        {
+            void Name(string room, string displayName) => names.names.Add(new DMRoomNames.Entry { room = room, displayName = displayName });
+            Name("EntranceHall", "현관 홀");
+            Name("CarouselHall", "회전목마 홀");
+            Name("AtticBedroom", "다락 침실");
+            Name("TeacupParlor", "찻잔 응접실");
+            Name("GlassGallery", "유리 진열실");
+            Name("ClockStudy", "시계 서재");
+            Name("Chapel", "성물 예배실");
+        });
 
         const string FavorData = Folder + "/Favors";
         const string FavorSetPath = FavorData + "/DMFavorSet_Default.asset";

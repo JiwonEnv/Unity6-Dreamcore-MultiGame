@@ -10,6 +10,7 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
@@ -64,16 +65,6 @@ namespace DreamMovers.Tests
 
         static FieldInfo Field(System.Type type, string name) =>
             type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic) ?? (type.BaseType != null ? Field(type.BaseType, name) : null);
-
-        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (!done())
-            {
-                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
-                yield return null;
-            }
-        }
 
         /// <summary>A dream that asks for both monsters.</summary>
         static IEnumerator StartDream()

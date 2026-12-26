@@ -7,6 +7,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
@@ -73,16 +74,6 @@ namespace DreamMovers.Tests
             foreach (DMMonster monster in DMMonster.All)
             {
                 monster.ThinkPaused = true;
-            }
-        }
-
-        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (!done())
-            {
-                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
-                yield return null;
             }
         }
 
@@ -175,7 +166,7 @@ namespace DreamMovers.Tests
             Doll.OwnerSetPitch(60f);
             yield return Point();
             Assert.IsNotNull(Pointed);
-            Assert.AreEqual("여기", Pointed.Name, "a place has no name");
+            Assert.AreEqual("여기  ·  현관 홀", Pointed.Name, "a place is called by its room");
         }
     }
 }

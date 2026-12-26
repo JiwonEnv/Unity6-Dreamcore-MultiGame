@@ -27,6 +27,7 @@ namespace DreamMovers
         VisualElement news;
         Label weatherName;
         DMFavorLine favorLine;
+        DMPlaceLine placeLine;
         VisualElement escapePanel;
         Label escapeText;
         VisualElement tagLayer;
@@ -65,6 +66,7 @@ namespace DreamMovers
             brokenText = root.Q<Label>("broken-text");
             weatherName = root.Q<Label>("weather");
             favorLine = new DMFavorLine(root.Q<Label>("favor"));
+            placeLine = new DMPlaceLine(root.Q<Label>("place"));
             escapePanel = root.Q("escape");
             escapeText = root.Q<Label>("escape-text");
             tagLayer = root.Q("tags");
@@ -115,7 +117,12 @@ namespace DreamMovers
             UpdateEscape(state);
             UpdateTags();
             UpdateCard();
-            moments.Draw(DMViewCamera.Instance != null ? DMViewCamera.Instance.Camera : null);
+            Camera view = DMViewCamera.Instance != null ? DMViewCamera.Instance.Camera : null;
+            moments.Draw(view);
+            if (view != null)
+            {
+                placeLine.Update(view.transform.position);
+            }
         }
 
         void UpdateRound(DMGameState state)

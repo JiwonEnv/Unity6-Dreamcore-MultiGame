@@ -18,7 +18,7 @@ namespace DreamMovers
             if (role == DMSessionRole.Host)
             {
                 // Alone: listen on this PC only, so nobody on the network can even knock, and on any free port
-                // (port 0: the system picks one), so another program on 7777 cannot stop a solo game.
+                // (port 0: the system picks one), so another program on the usual port cannot stop a solo game.
                 transport.SetConnectionData("127.0.0.1", DMSession.IsSolo ? (ushort)0 : DMSession.Port, DMSession.IsSolo ? "127.0.0.1" : "0.0.0.0");
                 return net.StartHost();
             }
