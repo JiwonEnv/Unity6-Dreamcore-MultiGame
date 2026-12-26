@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Emotes.uss" />
-    <!-- 몸짓 바퀴: 키를 누르고 있는 동안 화면 가운데에. 칸은 DMEmoteWheel이 채운다. -->
+    <!-- 몸짓과 빠른 말의 바퀴: 키를 누르고 있는 동안 화면 가운데에. 칸은 DMWheel이 채운다. -->
     <ui:VisualElement name="emotes" class="emotes">
         <ui:VisualElement class="emote-wheel">
             <dm:DMWheelRing class="emote-ring" />

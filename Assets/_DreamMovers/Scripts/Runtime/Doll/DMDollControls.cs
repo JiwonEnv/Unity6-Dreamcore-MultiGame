@@ -69,7 +69,7 @@ namespace DreamMovers
             {
                 Move = DMControls.Move.ReadValue<Vector2>(),
                 // With the wheel open it picks on that.
-                Look = DMEmoteWheel.IsOpen ? Vector2.zero : DMLookInput.Mouse(settings.lookSensitivity) + DMAimHelp.Help(doll, DMLookInput.Stick(), Time.unscaledDeltaTime),
+                Look = DMWheel.IsOpen ? Vector2.zero : DMLookInput.Mouse(settings.lookSensitivity) + DMAimHelp.Help(doll, DMLookInput.Stick(), Time.unscaledDeltaTime),
                 Jump = DMControls.Jump.WasPressedThisFrame(),
                 Sprint = DMControls.Sprint.IsPressed(),
                 Crouch = DMControls.Crouch.IsPressed(),

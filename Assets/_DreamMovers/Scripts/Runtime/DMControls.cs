@@ -35,6 +35,7 @@ namespace DreamMovers
             { "Point", DMText.Of("친구에게 가리키기") },
             { "Talk", DMText.Of("말하기 (누르고 있기)") },
             { "Emote", DMText.Of("몸짓 바퀴 (누르고 있기)") },
+            { "Say", DMText.Of("빠른 말 바퀴 (누르고 있기)") },
             { "People", DMText.Of("참가자 목록 (Esc 화면)") },
             { "Crouch", DMText.Of("웅크리기 (누르고 있기)") },
             { "Pocket1", DMText.Of("주머니 1") },
@@ -99,6 +100,7 @@ namespace DreamMovers
         public static InputAction Point => Map["Point"];
         public static InputAction Talk => Map["Talk"];
         public static InputAction Emote => Map["Emote"];
+        public static InputAction Say => Map["Say"];
         public static InputAction People => Map["People"];
         public static InputAction Crouch => Map["Crouch"];
         public static InputAction Interact => Map["Interact"];
@@ -124,6 +126,9 @@ namespace DreamMovers
             Jump.Enable();
             SlotBack.Enable();
             SlotNext.Enable();
+            Say.Enable();
+            Emote.Enable();
+            Crouch.Enable();
         }
 
         public const int PocketKeys = 4;
@@ -163,6 +168,8 @@ namespace DreamMovers
             Button(actions, "Point", "<Mouse>/middleButton", null);
             Button(actions, "Talk", "<Keyboard>/v", "rightStickPress");
             Button(actions, "Emote", "<Keyboard>/t", "dpad/up");
+            // On a gamepad the shoulder buttons lead there from the wheel of emotes.
+            Button(actions, "Say", "<Keyboard>/c", null);
             // No key at first: the list is on the pause screen. The empty binding is there for the settings screen to fill.
             Button(actions, "People", string.Empty, "select");
             Button(actions, "Crouch", "<Keyboard>/leftCtrl", "buttonEast");
@@ -278,6 +285,10 @@ namespace DreamMovers
             if (action == Grab && player.grabToggle)
             {
                 return DMText.Of("잡기 (켜고 끄기) · 무기 쓰기");
+            }
+            if (pad && action == Emote)
+            {
+                return DMText.Of("몸짓 · 빠른 말 바퀴 (누르고 있기)");
             }
             return pad && action == Rotate ? DMText.Of("친구에게 가리키기 · 잡은 물건 돌리기") : null;
         }

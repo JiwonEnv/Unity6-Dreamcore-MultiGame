@@ -423,14 +423,14 @@ namespace DreamMovers.Tests
             Assert.Less(Quaternion.Angle(Quaternion.identity, body.localRotation), 0.5f, "straight again");
 
             // By the wheel: the third slot from the top, and the view stays while it is open.
-            DMEmoteWheel wheel = DMEmoteWheel.Instance;
+            DMWheel wheel = DMWheel.Instance;
             wheel.Scripted = Vector2.zero;
             yield return null;
             yield return null;
-            Assert.IsTrue(DMEmoteWheel.IsOpen);
+            Assert.IsTrue(DMWheel.IsOpen);
             wheel.Scripted = null;
             yield return null;
-            Assert.IsFalse(DMEmoteWheel.IsOpen);
+            Assert.IsFalse(DMWheel.IsOpen);
             Assert.IsNull(Doll.Emote.Current, "let go in the middle: nothing");
             wheel.Scripted = new Vector2(80f, 0f);
             yield return null;

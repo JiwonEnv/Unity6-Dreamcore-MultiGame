@@ -17,8 +17,9 @@ namespace DreamMovers
         /// <summary>Every frame while a gamepad is used.</summary>
         public void Step(ref DMDollInput input)
         {
-            latched.Step(ref input, DMControls.Sprint.WasPressedThisFrame(), DMControls.Crouch.WasPressedThisFrame() && !DMEmoteWheel.IsOpen, true, true);
-            input.Turn = Along();
+            latched.Step(ref input, DMControls.Sprint.WasPressedThisFrame(), DMControls.Crouch.WasPressedThisFrame() && !DMWheel.IsOpen, true, true);
+            // The same buttons turn the pages of an open wheel.
+            input.Turn = DMWheel.IsOpen ? 0 : Along();
         }
 
         /// <summary>1 or -1 when it goes on by one now.</summary>

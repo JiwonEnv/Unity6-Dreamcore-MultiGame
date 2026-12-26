@@ -340,6 +340,8 @@ namespace DreamMovers
             spectator.GoHome();
             yield return new WaitForSeconds(0.5f);
             Check(DMViewCamera.Instance.FollowedBall != null, "back_at_the_own_ball");
+            Check(DMQuickTalk.Instance.Say(0) && !DMQuickTalk.Instance.Say(1), "caught_host_says_something_once");
+            yield return Expect(() => DMQuickTalk.Instance.Said.Count == 1, 3f, "and_reads_it");
             yield return Snap("15_own_place");
             yield return BringBack();
             yield return Expect(() => DMDoll.Local != null && spectator.Watched == null, 10f, "host_is_back");
@@ -722,6 +724,7 @@ namespace DreamMovers
             bool askedToPurify = false;
             bool backAgain = false;
             bool emoteSeen = false;
+            bool heardHost = false;
             bool caughtOnce = false;
             float until = Time.realtimeSinceStartup + 180f;
             while (DMSession.LastLeaveReason == null && Time.realtimeSinceStartup < until)
@@ -734,6 +737,7 @@ namespace DreamMovers
                     monstersGone = DMMonster.All.Count(m => m.Health.IsDefeated);
                 }
                 DMDoll host = DMDoll.ForClient(NetworkManager.ServerClientId);
+                heardHost |= DMQuickTalk.Instance != null && DMQuickTalk.Instance.Said.Any(s => s.Who == NetworkManager.ServerClientId && s.Words == DMQuickTalk.Instance.Set.At(0));
                 emoteSeen |= host != null && host.Emote.Current != null;
                 if (!caughtOnce && DMViewCamera.Instance != null && DMViewCamera.Instance.FollowedBall != null)
                 {
@@ -767,6 +771,7 @@ namespace DreamMovers
                 yield break;
             }
             Check(emoteSeen, "saw_the_hosts_emote");
+            Check(heardHost, "read_what_the_caught_host_said");
             Check(DMHudMoments.SawDelivery, "read_about_the_deliveries");
             // Only a quest with monsters to drive off shows it. The needle from the fight may be in there, too.
             Check(monstersAsked == 0 || (hidden >= 2 && backAgain), "saw_the_pocket", $"{hidden} hidden, back {backAgain}");

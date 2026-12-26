@@ -36,6 +36,7 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMNameTags>();
             ui.AddComponent<DMPointMarks>();
             ui.AddComponent<DMSoundCaptions>();
+            ui.AddComponent<DMTalkView>();
         }
 
         /// <summary>The boxes at the bottom: the pocket and what this player took along.</summary>
@@ -80,8 +81,8 @@ namespace DreamMovers.Editor
         /// <summary>Whose screen a caught player watches, and the keys for it.</summary>
         public static void AddSpectateTo(Transform parent) => Add<DMSpectateBar>(parent, "SpectateUI", "UI_Spectate.uxml", -6f);
 
-        /// <summary>The wheel of emotes.</summary>
-        public static void AddEmotesTo(Transform parent) => Add<DMEmoteWheel>(parent, "EmoteUI", "UI_Emotes.uxml", -4f);
+        /// <summary>The wheel of emotes and of things to say.</summary>
+        public static void AddEmotesTo(Transform parent) => Add<DMWheel>(parent, "EmoteUI", "UI_Emotes.uxml", -4f);
 
         static void Add<T>(Transform parent, string name, string layout, float order) where T : Component
         {

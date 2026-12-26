@@ -90,7 +90,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 마우스 왼쪽,,DMControls.cs
 마우스 휠 단추,,DMControls.cs
 말하기 (누르고 있기),,DMControls.cs
+몸짓 · 빠른 말 바퀴 (누르고 있기),,DMControls.cs
 몸짓 바퀴 (누르고 있기),,DMControls.cs
+빠른 말 바퀴 (누르고 있기),,DMControls.cs
 손에 든 것 바닥에 놓기,,DMControls.cs
 시점: {0}  ·  일시정지: {1},,DMControls.cs
 시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc,,DMControls.cs
@@ -162,10 +164,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 잠시 후 공방으로 돌아갑니다,,DMDreamPrompts.cs DMResultView.cs UI_Result.uxml
 잠시 후 대기실로 돌아갑니다,,DMDreamPrompts.cs
 친구가 솜뭉치를 오르골에 놓으면 다시 일어난다,,DMDreamPrompts.cs
-"{0}로 고르기
-{1}: 그만두기",,DMEmoteWheel.cs
-마우스로 고르기,,DMEmoteWheel.cs UI_Emotes.uxml
-비어 있음,,DMEmoteWheel.cs
+몸짓,,DMEmotePage.cs
 몸짓 1,,DMEmote_1.asset
 몸짓 2,,DMEmote_2.asset
 몸짓 3,,DMEmote_3.asset
@@ -401,6 +400,14 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 혼자 하는 중이라 시간도 같이 멈춰 있습니다.,,DMPauseView.cs
 인원 명단 보기,,DMPeopleBoard.cs
 혼자 하는 중이라 명단에 다른 사람이 없다,,DMPeopleBoard.cs
+같이 들자,,DMPhraseSet_Default.asset
+고마워!,,DMPhraseSet_Default.asset
+기다려,,DMPhraseSet_Default.asset
+나가자,,DMPhraseSet_Default.asset
+도망쳐!,,DMPhraseSet_Default.asset
+도와줘!,,DMPhraseSet_Default.asset
+이쪽이야,,DMPhraseSet_Default.asset
+조용히,,DMPhraseSet_Default.asset
 {0} (지금 {1}명),,DMPlayerCountCondition.cs
 {0}~{1}명,,DMPlayerCountCondition.cs
 {0}명 이상,,DMPlayerCountCondition.cs
@@ -591,6 +598,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 사나운 꿈,,DMStrength_Fierce.asset
 몬스터가 평소 그대로다.,,DMStrength_Usual.asset
 보통 꿈,,DMStrength_Usual.asset
+빠른 말,,DMTalkPage.cs
 꿈 {0}번 성공하기,,DMTallyChallenge.cs
 아무것도 깨지 않고 {0}번 성공하기,,DMTallyChallenge.cs
 아무도 잡히지 않고 {0}번 성공하기,,DMTallyChallenge.cs
@@ -678,6 +686,10 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 유리 꿈,,DMWeather_Glass.asset
 아주 어둡다. 몬스터도 잘 못 본다.,,DMWeather_Night.asset
 한밤중 꿈,,DMWeather_Night.asset
+"{0}로 고르기
+{1}: 그만두기",,DMWheel.cs
+마우스로 고르기,,DMWheel.cs UI_Emotes.uxml
+비어 있음,,DMWheel.cs
 골동품상 {0}판 뒤,,DMWorkshopHud.cs
 골동품상 도착까지 {0},,DMWorkshopHud.cs
 골동품상이 떠났다,,DMWorkshopHud.cs

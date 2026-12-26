@@ -240,6 +240,14 @@
 
 확인: `DMAbilityTests.EmotesArePickedOnTheWheel`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `10o_emotes`
 
+## 빠른 말 (코드 없음)
+
+`Data/Talk/DMPhraseSet_Default`의 `phrases`에 적어요. 맨 위부터 시계 방향이고, 비워 둔 칸은 고를 수 없어요. 떠 있는 시간, 다시 말할 수 있을 때까지의 시간, 소리도 여기서 바꿔요. 모두 비우면 빠른 말이 없어져요. 말을 바꾼 뒤에는 메뉴 Dream Movers > 글 모으기를 눌러요.
+
+바퀴에 새로운 종류를 더하려면 `IDMWheelPage`를 만들어 `DMWheel.pages`에 넣어요.
+
+확인: `DMQuickTalkTests`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `10v_talk_wheel`, `10w_said`
+
 ## 조작과 게임패드
 
 동작 하나에 키보드 키와 게임패드 버튼이 하나씩 있고, 둘 다 `DMControls.Build` 한 곳에 적혀 있어요. 거기에 넣으면 설정의 키 바꾸기 목록과 화면의 키 안내에 저절로 나와요.
