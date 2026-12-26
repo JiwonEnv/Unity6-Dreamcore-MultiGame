@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace DreamMovers
 {
-    /// <summary>The quest board: what hangs there, what each asks for, and (host) leaving for one.</summary>
+    /// <summary>The quest board: what hangs there, what each asks for, and (host) how hard the dream is and leaving for one.</summary>
     public class DMQuestBoardPage : IDMStationPage
     {
         readonly DMWorkshop workshop;
@@ -20,7 +20,8 @@ namespace DreamMovers
                 {
                     return DMText.With($"먼저 장부에서 {workshop.Rules.Money(workshop.Status.Bill)}을(를) 내야 출발할 수 있다.");
                 }
-                return workshop.IsServer ? DMText.Of("하나를 고르면 모두 함께 꿈으로 출발한다.") : DMText.Of("방장이 고르면 모두 함께 꿈으로 출발한다.");
+                string leaving = workshop.IsServer ? DMText.Of("하나를 고르면 모두 함께 꿈으로 출발한다.") : DMText.Of("방장이 고르면 모두 함께 꿈으로 출발한다.");
+                return Strength != null ? $"{leaving} {DMText.Of(Strength.effect)}" : leaving;
             }
         }
 
@@ -36,7 +37,7 @@ namespace DreamMovers
                 var notes = new List<string>();
                 AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
                 DMDreamWeather weather = DMWeather.Of(quest, workshop.Offers[i].Seed);
-                int reward = quest.RewardIn(weather);
+                int reward = quest.RewardIn(weather, workshop.Strength);
                 if (weather != null)
                 {
                     notes.Add(weather.extraReward > 0 ? DMText.With($"{weather.Line} (보수 +{weather.extraReward}%)") : weather.Line);
@@ -68,6 +69,18 @@ namespace DreamMovers
                 });
             }
         }
+
+        DMDreamStrength Strength => workshop.HasStrengthChoice ? workshop.Strength : null;
+
+        /// <summary>How hard the monsters are, for whichever quest is taken.</summary>
+        public string Option => Strength is DMDreamStrength strength
+            ? DMText.With($"꿈의 세기: {DMText.Of(strength.displayName)} ({PayOf(strength)})") : null;
+
+        public bool CanPressOption => workshop.IsServer;
+
+        public void PressOption() => workshop.NextStrength();
+
+        static string PayOf(DMDreamStrength strength) => strength.extraReward == 0 ? DMText.Of("보수 그대로") : DMText.With($"보수 {strength.extraReward:+0;-0}%");
 
         /// <summary>What has to be done there, one line per kind, for as many as there are now.</summary>
         void AddTasks(List<string> notes, List<DMDreamTask> tasks)

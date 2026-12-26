@@ -45,6 +45,10 @@
 .station-note { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; margin: 2px 0; }
 .station-note--missing { color: var(--dm-warn); }
 .station-button { min-height: 66px; white-space: normal; margin-top: 14px; font-size: var(--dm-size-lead); }
+/* 아래 줄: 왼쪽에 화면 전체에 걸리는 선택 하나, 오른쪽에 닫기. */
+.station-foot { flex-direction: row; justify-content: flex-start; flex-shrink: 0; }
+.station-option { flex-shrink: 1; padding-left: 22px; padding-right: 22px; }
+.station-close { margin-left: auto; }
 .station-button--quiet { align-self: flex-end; min-width: 240px; flex-shrink: 0; }
 
 .workshop-corner { position: absolute; left: 48px; top: 40px; min-width: 320px; background-color: var(--dm-shade); }

@@ -31,6 +31,7 @@ namespace DreamMovers.Editor
             Quests(report);
             Weathers(report);
             Favors(report);
+            Strengths(report);
             HandTools(report);
             Weapons(report);
             Equipment(report);
@@ -182,6 +183,23 @@ namespace DreamMovers.Editor
                 {
                     report.Fail($"{weather.name}: 안개가 시작되는 거리({weather.fogMeters.x})는 다 가려지는 거리({weather.fogMeters.y})보다 가까워야 해요", weather);
                 }
+            }
+        }
+
+        static void Strengths(ProjectCheckReport report)
+        {
+            foreach (DMDreamStrengthSet set in All<DMDreamStrengthSet>())
+            {
+                NoGaps(report, set, "꿈의 세기", set.strengths);
+                if (!set.strengths.Contains(set.usual))
+                {
+                    report.Fail($"{set.name}: 고르지 않았을 때의 세기(usual)가 목록에 없어요", set);
+                }
+            }
+            foreach (DMDreamStrength strength in All<DMDreamStrength>())
+            {
+                Named(report, strength, strength.displayName);
+                Named(report, strength, strength.effect);
             }
         }
 

@@ -44,8 +44,12 @@ namespace DreamMovers
         /// <summary>This quest's task list for the map of that seed: the same on the board and in the dream.</summary>
         public List<DMDreamTask> DrawTasks(int seed) => objectives.Draw(seed, valuables);
 
-        /// <summary>What success pays in a dream with this weather (null: none).</summary>
-        public int RewardIn(DMDreamWeather dreamWeather) => dreamWeather == null ? reward : Mathf.RoundToInt(reward * (100 + dreamWeather.extraReward) / 1000f) * 10;
+        /// <summary>What success pays in a dream with this weather (null: none) and this strength (null: the usual).</summary>
+        public int RewardIn(DMDreamWeather dreamWeather, DMDreamStrength strength = null)
+        {
+            int extra = (dreamWeather != null ? dreamWeather.extraReward : 0) + (strength != null ? strength.extraReward : 0);
+            return extra == 0 ? reward : Mathf.RoundToInt(reward * Mathf.Max(0, 100 + extra) / 1000f) * 10;
+        }
 
         public bool IsOpenTo(IDMQuestContext context) => DMQuestCondition.AllMet(conditions, context);
     }

@@ -179,6 +179,7 @@ namespace DreamMovers
             DMStationScreens screens = DMStationScreens.Instance;
             DMDreamWeatherSet.Forced = LongestWeather.name;
             DMFavorSet.Forced = LongestFavor.name;
+            workshop.NextStrength();
             yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
             DMDreamWeatherSet.Forced = "none";
             // Not only zeros in the records.

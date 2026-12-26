@@ -23,6 +23,8 @@ namespace DreamMovers
         public bool merchantDay;
         /// <summary>How long this visit to the workshop has lasted: he comes and goes by it.</summary>
         public float workshopSeconds;
+        /// <summary>The chosen <see cref="DMDreamStrength"/>'s asset name; empty: the usual one.</summary>
+        public string strength = "";
         public int nextItemId = 1;
         public List<DMStoredItem> items = new List<DMStoredItem>();
         public List<DMSavedFacility> facilities = new List<DMSavedFacility>();

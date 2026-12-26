@@ -22,6 +22,8 @@ namespace DreamMovers
         /// <summary>0: there is nothing to pay, ever.</summary>
         public int RoundsToPayment;
         public int RoundsToMerchant;
+        /// <summary>Place of the chosen strength in the rules' list.</summary>
+        public byte Strength;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -37,11 +39,12 @@ namespace DreamMovers
             serializer.SerializeValue(ref NextPayment);
             serializer.SerializeValue(ref RoundsToPayment);
             serializer.SerializeValue(ref RoundsToMerchant);
+            serializer.SerializeValue(ref Strength);
         }
 
         public bool Equals(DMWorkshopStatus other) => Open == other.Open && Started == other.Started && Money == other.Money
             && Reputation == other.Reputation && RoundsPlayed == other.RoundsPlayed && Bill == other.Bill
             && PaymentDay == other.PaymentDay && MerchantHere == other.MerchantHere && MerchantOnHisWay == other.MerchantOnHisWay && NextPayment == other.NextPayment
-            && RoundsToPayment == other.RoundsToPayment && RoundsToMerchant == other.RoundsToMerchant;
+            && RoundsToPayment == other.RoundsToPayment && RoundsToMerchant == other.RoundsToMerchant && Strength == other.Strength;
     }
 }

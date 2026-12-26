@@ -348,7 +348,7 @@ namespace DreamMovers
         /// <summary>rightUpTo (chasing): all the way to the goal, not stopping short of it.</summary>
         protected internal void MoveTo(Vector3 goal, float speed, bool rightUpTo = false)
         {
-            agent.speed = speed;
+            agent.speed = speed * DMStrength.Speed;
             agent.stoppingDistance = rightUpTo ? 0.1f : 0.4f;
             lastMoveGoal = goal;
             lastMoveAccepted = agent.SetDestination(goal);

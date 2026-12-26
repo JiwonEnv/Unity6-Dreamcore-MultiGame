@@ -35,6 +35,7 @@
 | `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
 | `Quirks` | 골동품의 버릇: 뽑기, 들고 있을 때 하는 일, 모습 | `DMQuirky` |
 | `Favors` | 의뢰에 붙는 특별 부탁: 뽑기, 지켰는지 보기 | `DMFavors` |
+| `Strength` | 방장이 고르는 꿈의 세기(몬스터의 빠르기, 알아채기, 보수) | `DMStrength` |
 | `Weather` | 꿈의 날씨: 뽑기, 모습, 바뀌는 숫자 | `DMDreamWeather` |
 | `Pointing` | 친구에게 가리키기: 누르기, 무엇인지 찾기, 화면의 표시 | `DMPointer` |
 | `Throwing` | 잡은 물건을 누른 만큼 세게 던지기 | `DMThrow` |
