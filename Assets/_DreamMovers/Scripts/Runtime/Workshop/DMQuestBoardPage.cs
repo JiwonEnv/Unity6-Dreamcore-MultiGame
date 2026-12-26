@@ -24,7 +24,11 @@ namespace DreamMovers
                     return DMText.With($"먼저 장부에서 {workshop.Rules.Money(workshop.Status.Bill)}을(를) 내야 출발할 수 있다.");
                 }
                 string leaving = workshop.IsServer ? DMText.Of("하나를 고르면 모두 함께 꿈으로 출발한다.") : DMText.Of("방장이 고르면 모두 함께 꿈으로 출발한다.");
-                return Strength != null ? $"{leaving} {DMText.Of(Strength.effect)}" : leaving;
+                if (Strength != null)
+                {
+                    leaving = $"{leaving} {DMText.Of(Strength.effect)}";
+                }
+                return $"{leaving}\n{DMRunForecast.FailureNote(workshop.Rules)}.";
             }
         }
 
@@ -60,9 +64,10 @@ namespace DreamMovers
                     notes.Add(DMText.With($"특별 부탁 +{favor.extraReward}%: {favor.Title}"));
                 }
                 notes.Add(DMText.With($"보수 {workshop.Rules.Money(reward)} · 평판 +{quest.reputationOnSuccess}"));
-                if (workshop.Status.Bill == 0)
+                string risk = workshop.Status.Bill == 0 ? DMRunForecast.QuestNote(workshop, reward) : null;
+                if (risk != null)
                 {
-                    notes.Add(DMRunForecast.QuestNote(workshop, reward));
+                    notes.Add(risk);
                 }
                 foreach (DMQuestCondition condition in quest.conditions)
                 {

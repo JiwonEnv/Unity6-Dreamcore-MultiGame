@@ -108,7 +108,7 @@ namespace DreamMovers
             else if (!commandLineUsed && !DMSession.IsListening)
             {
                 commandLineUsed = true;
-                if (DMSession.AskFromCommandLine())
+                if (DMRoomFromCommandLine.Ask())
                 {
                     titleShown = true;
                     DMSession.EnterAskedRoom();

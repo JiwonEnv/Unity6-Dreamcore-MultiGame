@@ -15,6 +15,7 @@ MonoBehaviour:
   enabled: 1
   keepsToNextDream: 0
   forgetSeconds: 180
+  showsOnBody: 1
   sound: 94
   lessons:
   - trick: 0

@@ -377,8 +377,18 @@ namespace DreamMovers.Tests
             Place(wanted, home + Vector3.down * 40f);
             yield return Until(() => Vector3.Distance(wanted.transform.position, home) < 1f, 5f, "it is put back");
 
+            // Others of its kind may stand in view, too.
+            int Tags() => hud.Q("tags").Children().Count(tag => tag.resolvedStyle.display == DisplayStyle.Flex && tag.Q<Label>("tag-text").text.StartsWith($"★ {wanted.DisplayName}"));
+            wanted.Body.isKinematic = true;
             Place(wanted, Doll.EyePosition + Doll.ViewRotation * Vector3.forward * 1.5f);
-            yield return Until(() => hud.Q("tags").Query<Label>("tag-text").ToList().Any(tag => tag.text.StartsWith($"★ {wanted.DisplayName}")), 3f, "its tag says so");
+            yield return Until(() => Doll.Grab.TraceForValuable() == wanted, 3f, "looked at");
+            yield return null;
+            yield return null;
+            yield return null;
+            int others = Tags();
+            Place(wanted, Doll.EyePosition + Doll.ViewRotation * new Vector3(0.9f, 0f, 2f));
+            yield return Until(() => Tags() == others + 1, 3f, "its tag says so, where the card does not");
+            wanted.Body.isKinematic = false;
 
             // An antique nobody asked for is money, not progress.
             DMValuable other = Antique(v => !v.IsSturdy && v.MassKg < 10f);

@@ -121,7 +121,7 @@ namespace DreamMovers
         {
             if (rooms > 0)
             {
-                DMSession.AskFromCommandLine();
+                DMRoomFromCommandLine.Ask();
                 DMSession.EnterAskedRoom();
             }
             DMSession.AllowJoinDuringRound = true;

@@ -28,7 +28,7 @@ namespace DreamMovers
             BillMissingAfterSuccess = billNext && money + reward < status.NextPayment;
         }
 
-        /// <summary>For a card on the quest board; "!" marks a warning (<see cref="DMStationCard.Notes"/>).</summary>
+        /// <summary>A warning for a card on the quest board (the "!": <see cref="DMStationCard.Notes"/>), or null. What failing always costs stands once, over the cards.</summary>
         public static string QuestNote(DMWorkshop workshop, int reward)
         {
             DMWorkshopRules rules = workshop.Rules;
@@ -37,7 +37,7 @@ namespace DreamMovers
             return forecast.BillMissingAfterSuccess ? "!" + DMText.With($"성공해도 납부일 돈({bill})을 내지 못한다. 먼저 회수품을 팔아야 한다")
                 : forecast.FeeMissing ? "!" + DMText.With($"실패하면 끝: 수선비({rules.Money(rules.repairFee)})가 모자라다")
                 : forecast.BillMissingAfterFailure ? "!" + DMText.With($"실패하면 끝: 납부일 돈({bill})이 모자라다")
-                : FailureNote(rules);
+                : null;
         }
 
         /// <summary>What a failed dream costs, in one line.</summary>

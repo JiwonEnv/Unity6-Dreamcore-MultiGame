@@ -143,6 +143,11 @@ namespace DreamMovers.Tests
                 yield return null;
                 yield return null;
                 Assert.IsTrue(worn.All(w => w.IsShown == (DMLearning.Level(w.Trick) > 0)), "worn once known");
+                Settings.showsOnBody = false;
+                yield return null;
+                yield return null;
+                Assert.IsFalse(worn.Any(w => w.IsShown), "or not, as the asset says");
+                Settings.showsOnBody = true;
                 yield return new WaitForSeconds(1.2f);
                 Assert.AreEqual(2, DMLearning.Level(DMTrick.Hiding), "not so soon");
                 Settings.forgetSeconds = 2f;
@@ -157,6 +162,7 @@ namespace DreamMovers.Tests
             finally
             {
                 Settings.forgetSeconds = before;
+                Settings.showsOnBody = true;
             }
         }
 

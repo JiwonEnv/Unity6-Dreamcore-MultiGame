@@ -5,6 +5,7 @@ namespace DreamMovers
     /// <summary>
     /// Something a monster wears once it knows a trick, so that it can be seen as well as read (as the soldiers of Metal Gear
     /// Solid V put on helmets). On any object with renderers, a real model's too. Only for the eye.
+    /// Off for all of them: <see cref="DMLearningSettings.showsOnBody"/>.
     /// </summary>
     public class DMShowWhenLearned : MonoBehaviour
     {
@@ -33,7 +34,8 @@ namespace DreamMovers
 
         void Update()
         {
-            bool now = DMLearning.Level(trick) >= from;
+            DMLearning learning = DMLearning.Instance;
+            bool now = learning != null && learning.Settings.showsOnBody && DMLearning.Level(trick) >= from;
             if (now != IsShown)
             {
                 Show(now);
