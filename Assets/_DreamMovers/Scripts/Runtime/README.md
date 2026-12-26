@@ -33,6 +33,7 @@
 | `MonsterBook` | 몬스터 수첩: 만난 몬스터 적기, 사람마다의 저장, 공방의 수첩 화면 | `DMMonsterBook` |
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
 | `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
+| `Quirks` | 골동품의 버릇: 뽑기, 들고 있을 때 하는 일, 모습 | `DMQuirky` |
 | `Weather` | 꿈의 날씨: 뽑기, 모습, 바뀌는 숫자 | `DMDreamWeather` |
 | `Pointing` | 친구에게 가리키기: 누르기, 무엇인지 찾기, 화면의 표시 | `DMPointer` |
 | `Throwing` | 잡은 물건을 누른 만큼 세게 던지기 | `DMThrow` |

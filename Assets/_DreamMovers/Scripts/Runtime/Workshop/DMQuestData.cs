@@ -27,6 +27,8 @@ namespace DreamMovers
         public bool bellHorse = true;
         [Tooltip("안개나 밤 같은 꿈의 날씨가 나올 수 있다. 처음 하는 의뢰는 끈다.")]
         public bool weather = true;
+        [Tooltip("골동품에 버릇(우는, 고집 센, 빛나는)이 있을 수 있다. 처음 하는 의뢰는 끈다.")]
+        public bool quirks = true;
 
         [Header("보수")]
         [Tooltip("성공하면 회수품과 별도로 바로 받는 재화.")]
