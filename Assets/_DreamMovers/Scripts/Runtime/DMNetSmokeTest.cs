@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace DreamMovers
 {
@@ -11,7 +12,7 @@ namespace DreamMovers
     /// a client (-dmclient). The client joins in the waiting room; the host starts the dream once both dolls are there,
     /// freezes the monsters, puts both dolls next to a heavy antique and grabs it; the client's own script aims and grabs
     /// too. Two holders must lift what one cannot. Then both go back to the waiting room, the client drops out and comes
-    /// back (same clothes and name), and the host closes the room. With -dmkick on both the host sends the client
+    /// back (same clothes and name), and the host closes the room while the next dream loads; both can then play alone. With -dmkick on both the host sends the client
     /// away instead. With -dmfakevoice on both, each must hear the other's tone (needs a sound device: not -batchmode).
     /// Both sides log "[DMNetTest] PASS/FAIL" lines and their layout hash, then quit (exit code 1 on any failure).
     /// </summary>
@@ -300,10 +301,17 @@ namespace DreamMovers
                 yield return new WaitForSeconds(12f);
                 Check(net.ConnectedClientsIds.Count == 1, "kicked_client_stays_out");
             }
-            // Close the room as the pause menu does: players are told, then the network goes.
+            // The worst moment to close the room: the dream is loading on both sides. Players are told, then the network goes.
+            if (net.ConnectedClientsIds.Count == 2)
+            {
+                int quest = Enumerable.Range(0, workshop.Offers.Count).First(workshop.CanDepart);
+                Check(workshop.Depart(quest), "host_leaves_for_another_dream");
+                yield return null;
+            }
             DMSession.Leave();
             yield return WaitFor(() => !DMSession.IsClosing && NetworkManager.Singleton == null, 10f);
             Check(!DMSession.IsClosing && NetworkManager.Singleton == null, "host_closed_room", $"closing {DMSession.IsClosing}");
+            yield return PlayAloneAfterwards("host");
         }
 
         static DMEquipmentData Lamp(DMWorkshop workshop) => workshop.Rules.equipment.items.First(g => g.effect is DMLampEffect);
@@ -421,6 +429,18 @@ namespace DreamMovers
             // The host ends the test by closing the room; this side must say so, not "connection lost".
             yield return WaitFor(() => DMSession.LastLeaveReason != null, 30f);
             Check(DMSession.LastLeaveReason == "방장이 방을 닫았습니다", "client_told_host_closed_room", DMSession.LastLeaveReason ?? "no reason");
+            yield return PlayAloneAfterwards("client");
+        }
+
+        /// <summary>Nothing of the closed room is left in the menu, and a room of one's own opens as always.</summary>
+        IEnumerator PlayAloneAfterwards(string who)
+        {
+            yield return WaitFor(() => !DMSession.InRoom && SceneManager.GetActiveScene().name == DMSession.MenuScene, 20f);
+            yield return new WaitForSecondsRealtime(1f);
+            Check(NetworkManager.Singleton == null && DMGameState.Instance == null && DMDoll.All.Count == 0, who + "_menu_has_nothing_left", SceneManager.GetActiveScene().name);
+            DMSession.HostSolo();
+            yield return WaitFor(() => DMRoomFlow.InWaitingRoom && DMDoll.Local != null, 30f);
+            Check(DMRoomFlow.InWaitingRoom && DMDoll.Local != null, who + "_plays_alone_afterwards", SceneManager.GetActiveScene().name);
         }
 
         /// <summary>Out of the room (if still in it) and knock again.</summary>

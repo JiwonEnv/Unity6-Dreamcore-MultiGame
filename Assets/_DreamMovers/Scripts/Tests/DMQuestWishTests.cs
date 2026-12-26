@@ -46,7 +46,7 @@ namespace DreamMovers.Tests
         {
             yield return OpenWorkshop();
             DMDeparture departure = DMDeparture.Instance;
-            DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "토끼" });
+            DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "친구이름" });
             var board = new DMQuestBoardPage(Workshop);
             string go = Cards(board)[0].Button;
             board.Press(0);
@@ -125,16 +125,16 @@ namespace DreamMovers.Tests
             var board = new DMQuestBoardPage(Workshop);
             Assert.IsTrue(Cards(board).All(card => card.Second == null), "alone: nobody to tell");
 
-            DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "토끼" });
+            DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "친구이름" });
             int refreshed = 0;
             void Count() => refreshed++;
             board.Follow(Count);
             Wishes.ServerToggle(Friend, Workshop.Offers[0]);
-            Assert.IsTrue(Cards(board)[0].Notes.Any(note => note.Contains("토끼")), "the host reads it");
+            Assert.IsTrue(Cards(board)[0].Notes.Any(note => note.Contains("친구이름")), "the host reads it");
             Wishes.ServerToggle(Friend, Workshop.Offers[1]);
             Assert.AreEqual(1, Wishes.Count, "one each");
-            Assert.IsFalse(Cards(board)[0].Notes.Any(note => note.Contains("토끼")));
-            Assert.IsTrue(Cards(board)[1].Notes.Any(note => note.Contains("토끼")));
+            Assert.IsFalse(Cards(board)[0].Notes.Any(note => note.Contains("친구이름")));
+            Assert.IsTrue(Cards(board)[1].Notes.Any(note => note.Contains("친구이름")));
             board.PressSecond(1);
             yield return Until(() => Wishes.Count == 2, 5f, "the own wish");
             board.PressSecond(1);

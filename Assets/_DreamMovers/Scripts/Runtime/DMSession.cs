@@ -195,6 +195,11 @@ namespace DreamMovers
                 return false;
             }
             NetworkManager net = Net;
+            if (net == null && IsLoadingScene)
+            {
+                // Asked for before the menu was back: this is the menu coming up, and the room's scene is right behind it.
+                return false;
+            }
             if (net == null)
             {
                 Fail(DMConnectionMessages.NoNetworkInScene);

@@ -79,7 +79,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 친구의 방에 들어가지 못했습니다,,DMConnectionMessages.cs
 친구의 방에 들어가지 못했습니다. 방이 닫혔거나 판이 진행 중일 수 있습니다,,DMConnectionMessages.cs
 친구의 방이 가득 찼습니다,,DMConnectionMessages.cs
-판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요,,DMConnectionMessages.cs
+판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나면 다시 참가해 주세요,,DMConnectionMessages.cs
 방장과 연결이 불안정해요…,,DMConnectionSettings_Default.asset
 연결이 느려요,,DMConnectionSettings_Default.asset UI_Friends.uxml
 달리기,,DMControls.cs
