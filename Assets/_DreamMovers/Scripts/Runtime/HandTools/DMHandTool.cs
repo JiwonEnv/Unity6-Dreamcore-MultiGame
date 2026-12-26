@@ -23,6 +23,7 @@ namespace DreamMovers
         public DMHandToolData ToolData => data;
         public override string DisplayName => data.displayName;
         public override bool CanExtract => false;
+        public override bool CanThrow => false;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;
 

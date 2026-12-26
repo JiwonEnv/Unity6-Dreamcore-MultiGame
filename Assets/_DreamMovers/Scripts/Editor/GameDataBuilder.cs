@@ -84,6 +84,12 @@ namespace DreamMovers.Editor
             return grab;
         }
 
+        public static DMThrowSettings Throw() => Get<DMThrowSettings>(Folder + "/Doll/DMThrow_Default.asset", t =>
+        {
+            t.hud = ThrowHud();
+            t.pathMaterial = ShotPathMaterial();
+        });
+
         public static DMPocketSettings Pocket() => Get<DMPocketSettings>(Folder + "/Doll/DMPocket_Default.asset");
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
@@ -295,6 +301,12 @@ namespace DreamMovers.Editor
             h.emptyText = "단추 없음";
             h.showCharge = true;
             h.fullText = "꽉 당김!";
+        });
+
+        public static DMToolHudData ThrowHud() => Get<DMToolHudData>(ToolHuds + "/DMToolHud_Throw.asset", h =>
+        {
+            h.showCharge = true;
+            h.showCooldown = false;
         });
 
         public static DMToolHudData LullabyHud() => Get<DMToolHudData>(ToolHuds + "/DMToolHud_LullabyBox.asset", h =>

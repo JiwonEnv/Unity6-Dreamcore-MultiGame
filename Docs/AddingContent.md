@@ -162,6 +162,8 @@
 규칙(드는 힘, 끊어지는 거리)과 느낌(실 모양, 소리, 시야)은 따로 있어요. 느낌만 바꿀 때는 아래 숫자만 만져요.
 
 - 실 모양: `Data/Doll/DMGrab_Default`의 "모양". 색, 굵기, 처지는 정도, 떨리는 폭. 그리는 것은 `DMThread` 하나예요.
+- 들고 걷는 빠르기: `Data/Doll/DMGrab_Default`의 `walkByLoad` 곡선. 가로가 한 사람이 지는 무게, 세로가 빠르기. 늘 1로 두면 꺼진다. 화면의 "걸음 %"와 발소리도 이 값을 따라간다.
+- 던지기: `Data/Doll/DMThrow_Default`. 가장 빠른 속도, 온 힘(무게로 나눔), 가장 세질 때까지의 시간, 점선, 소리. `enabled`를 끄면 던지기가 없어진다. 못 던지는 물건은 `DMValuable.CanThrow`를 false로 한다(손수레, 도구). 하는 일은 `Throwing/DMThrow` 하나.
 - 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
 - 시야가 내려앉는 깊이: 카메라의 `DMViewCamera`. "화면 움직임 줄이기"를 켜면 언제나 0이에요.
 
@@ -170,7 +172,7 @@
 
 - 납품 · 잡힘 · 되살아남에 날리는 조각: `Data/Rules/DMMomentLooks_Default`. 모양은 깨진 조각(Shard), 솜(Puff), 빛나는 조각(Spark) 가운데 골라요. 새 순간은 `DMMoment`에 한 줄, 에셋에 한 칸, 그 일이 일어나는 곳에서 `DMRoundEffects.Moment` 한 줄이에요.
 
-확인: `DMGrabFeelTests`, `DMRulesTests`.
+확인: `DMGrabFeelTests`, `DMDollMoverTests`, `DMRulesTests`.
 
 ## 몸짓
 

@@ -245,8 +245,10 @@ namespace DreamMovers
             }
             bool wanted = DMGameState.Instance.Wants(item);
             var tool = item as IDMHandTool;
+            // Percent of the usual speed under it.
+            int pace = held ? Mathf.RoundToInt(doll.Grab.WalkScale * 100f) : 100;
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item), DMLastInput.IsPad));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item), DMLastInput.IsPad ? -pace : pace));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -266,11 +268,13 @@ namespace DreamMovers
             }
             // Tell players up front that one of them cannot lift it alone.
             int needed = item.PeopleNeeded(doll.Grab.MaxLiftKg);
-            Show(cardHeavy, needed > 1);
-            if (needed > 1)
+            string heavy = needed > 1 ? DMText.With($"무거움: {needed}명 필요 (지금 {item.NumHolders}명)") : "";
+            if (pace < 100)
             {
-                cardHeavy.text = DMText.With($"무거움: {needed}명 필요 (지금 {item.NumHolders}명)");
+                heavy += (heavy.Length > 0 ? "  ·  " : "") + DMText.With($"걸음 {pace}%");
             }
+            Show(cardHeavy, heavy.Length > 0);
+            cardHeavy.text = heavy;
             keysAt = Time.unscaledTime;
             bool letGo = held && IsOverMusicBox(item);
             bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
@@ -309,6 +313,10 @@ namespace DreamMovers
             if (doll.Grab.CanRotateHeld)
             {
                 text += DMText.With($"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 {DMControls.LookName}: 돌리기");
+            }
+            if (doll.Throw != null && doll.Throw.Throwable == item)
+            {
+                text += DMText.With($"  ·  {DMControls.KeyName(DMControls.Throw)}: 던지기");
             }
             if (doll.Pocket != null && doll.Pocket.Settings.Fits(item))
             {

@@ -31,6 +31,7 @@ namespace DreamMovers
             { "Sprint", DMText.Of("달리기") },
             { "Grab", DMText.Of("잡기 (누르고 있기) · 무기 쓰기") },
             { "Rotate", DMText.Of("잡은 물건 돌리기 (누르고 있기)") },
+            { "Throw", DMText.Of("잡은 물건 던지기 (누를수록 세게)") },
             { "Talk", DMText.Of("말하기 (누르고 있기)") },
             { "Emote", DMText.Of("몸짓 바퀴 (누르고 있기)") },
             { "People", DMText.Of("참가자 목록 (Esc 화면)") },
@@ -93,6 +94,7 @@ namespace DreamMovers
         public static InputAction Grab => Map["Grab"];
         public static InputAction HoldDistance => Map["HoldDistance"];
         public static InputAction Rotate => Map["Rotate"];
+        public static InputAction Throw => Map["Throw"];
         public static InputAction Talk => Map["Talk"];
         public static InputAction Emote => Map["Emote"];
         public static InputAction People => Map["People"];
@@ -154,6 +156,7 @@ namespace DreamMovers
             Button(actions, "Sprint", "<Keyboard>/leftShift", "leftStickPress");
             Button(actions, "Grab", "<Mouse>/leftButton", "rightTrigger");
             Button(actions, "Rotate", "<Keyboard>/r", "leftTrigger");
+            Button(actions, "Throw", "<Mouse>/rightButton", "dpad/down");
             Button(actions, "Talk", "<Keyboard>/v", "rightStickPress");
             Button(actions, "Emote", "<Keyboard>/t", "dpad/up");
             // No key at first: the list is on the pause screen. The empty binding is there for the settings screen to fill.

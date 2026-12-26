@@ -45,11 +45,16 @@ namespace DreamMovers
             DMDoll doll = DMDoll.Local;
             DMValuable held = doll != null ? doll.Grab.HeldValuable : null;
             bool menu = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current != DMOutGameScreen.None;
-            if (held == null || menu || DMOutGameUI.CoversScreen || !held.TryGetComponent(out IDMToolHudSource source) || source.HudData == null)
+            if (held == null || menu || DMOutGameUI.CoversScreen)
             {
                 return null;
             }
-            return source;
+            // A thing on the thread has nothing of its own to show, but it can be wound up to be thrown.
+            if (!held.TryGetComponent(out IDMToolHudSource source))
+            {
+                source = doll.Throw;
+            }
+            return source != null && source.HudData != null ? source : null;
         }
 
         void LateUpdate()

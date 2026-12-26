@@ -76,6 +76,8 @@ namespace DreamMovers
                 Rotate = DMControls.Rotate.IsPressed(),
                 UseSlot = DMControls.UseFirst.WasPressedThisFrame() ? 1 : DMControls.UseSecond.WasPressedThisFrame() ? 2 : 0,
                 Pocket = PocketKey(),
+                ThrowPressed = DMControls.Throw.WasPressedThisFrame(),
+                ThrowReleased = DMControls.Throw.WasReleasedThisFrame(),
                 Drop = DMControls.Drop.WasPressedThisFrame()
             };
             if (wasPad)

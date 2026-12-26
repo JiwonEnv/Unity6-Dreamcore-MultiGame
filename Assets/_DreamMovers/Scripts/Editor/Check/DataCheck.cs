@@ -233,6 +233,13 @@ namespace DreamMovers.Editor
                     report.Fail($"{weapon.name}: 휘두르는 시간({melee.TotalSeconds:0.##}초)이 다시 쓰기까지의 시간({melee.cooldown:0.##}초)보다 길어요", weapon);
                 }
             }
+            foreach (DMThrowSettings way in All<DMThrowSettings>())
+            {
+                if (way.hud == null || (way.showPath && way.pathMaterial == null))
+                {
+                    report.Fail($"{way.name}: 조준점 고리(hud)나 점선의 재질(pathMaterial)이 비어 있어요", way);
+                }
+            }
             foreach (DMToolHudData hud in All<DMToolHudData>())
             {
                 if (hud.showCount && (string.IsNullOrWhiteSpace(hud.countName) || string.IsNullOrWhiteSpace(hud.emptyText)))

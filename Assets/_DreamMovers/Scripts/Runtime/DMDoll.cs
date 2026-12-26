@@ -62,6 +62,8 @@ namespace DreamMovers
         public DMDollEquipment Equipment { get; private set; }
         /// <summary>Its slots for tools and small things, or null on a doll without that part.</summary>
         public DMPocket Pocket { get; private set; }
+        /// <summary>Throws what hangs on its thread, or null on a doll without that part.</summary>
+        public DMThrow Throw { get; private set; }
         /// <summary>What its player plays from the emote wheel, or null on a doll without that part.</summary>
         public DMDollEmote Emote { get; private set; }
 
@@ -164,6 +166,7 @@ namespace DreamMovers
             grab = GetComponent<DMGrab>();
             Equipment = GetComponent<DMDollEquipment>();
             Pocket = GetComponent<DMPocket>();
+            Throw = GetComponent<DMThrow>();
             Emote = GetComponent<DMDollEmote>();
             exposures = GetComponents<IDMExposure>();
             mover = new DMDollMover(controller, settings);
@@ -306,6 +309,10 @@ namespace DreamMovers
                     grab.TryGrab();
                 }
             }
+            if (Throw != null)
+            {
+                Throw.Step(input);
+            }
             if (input.GrabReleased)
             {
                 grab.Release(input.GrabCancelled);
@@ -373,7 +380,7 @@ namespace DreamMovers
                 mover.Fit(wantCrouch);
             }
 
-            bool settledOnGround = mover.Move(input, crouched.Value);
+            bool settledOnGround = mover.Move(input, crouched.Value, grab.WalkScale);
             if (grounded.Value != settledOnGround)
             {
                 grounded.Value = settledOnGround;

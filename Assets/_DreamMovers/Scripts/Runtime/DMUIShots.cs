@@ -306,6 +306,7 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("10n_bundle");
             bundle.ServerPlace(home, Quaternion.identity);
+            yield return WindUp(doll);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -328,6 +329,23 @@ namespace DreamMovers
             yield return Capture("10j_hide_with_tool");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>Something too heavy for one on the thread, about to be thrown: the longest card, the ring and the dotted path.</summary>
+        IEnumerator WindUp(DMDoll doll)
+        {
+            DMValuable heavy = DMValuable.All.First(v => v.CanThrow && v.CanExtract && v.MassKg > doll.Grab.MaxLiftKg);
+            Vector3 home = heavy.transform.position;
+            Quaternion turned = heavy.transform.rotation;
+            heavy.ServerPlace(doll.transform.position + doll.transform.forward * 1.8f + Vector3.up * (heavy.Size.y * 0.5f + 0.05f), doll.transform.rotation);
+            doll.Grab.ServerGrab(heavy, heavy.GetComponentInChildren<Collider>().ClosestPoint(doll.EyePosition));
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Tap(new DMDollInput { ThrowPressed = true });
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10s_throw");
+            doll.Grab.ServerDropHeld();
+            heavy.ServerPlace(home, turned);
+            yield return new WaitForSecondsRealtime(0.3f);
         }
 
         /// <summary>The row of friends with the longest names there are: one is up, one caught. The friend here is a doll of the host's with another number.</summary>

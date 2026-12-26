@@ -57,7 +57,7 @@ namespace DreamMovers.Editor
             var prefabs = new List<GameObject>
             {
                 WithNotes(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic))),
-                WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
+                WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithThrow(WithDollNumbers(GetOrMake(DollPath, MakeDoll))))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
                 GetOrMake(CottonBallPath, MakeCottonBall),
@@ -387,6 +387,9 @@ namespace DreamMovers.Editor
             PrefabUtility.SavePrefabAsset(prefab);
             return prefab;
         }
+
+        static GameObject WithThrow(GameObject prefab) =>
+            WithPart<DMThrow>(prefab, t => Reference(t, "settings", GameDataBuilder.Throw()));
 
         static GameObject WithPocket(GameObject prefab) =>
             WithPart<DMPocket>(prefab, pocket => Reference(pocket, "settings", GameDataBuilder.Pocket()));

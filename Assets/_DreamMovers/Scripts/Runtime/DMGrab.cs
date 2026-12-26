@@ -52,6 +52,21 @@ namespace DreamMovers
         /// <summary>The closest something can hang on the thread (m from the eye).</summary>
         public float NearestHold => settings.minHoldDistance;
 
+        /// <summary>How fast it walks under what it carries (1: as fast as with nothing), on every machine. Friends who hold it too carry their share.</summary>
+        public float WalkScale
+        {
+            get
+            {
+                DMValuable item = HeldValuable;
+                if (item == null || item is IDMHandTool)
+                {
+                    return 1f;
+                }
+                float share = item.MassKg / (settings.maxLiftKg * item.PullScale(settings.maxLiftKg) * Mathf.Max(1, item.NumHolders));
+                return Mathf.Clamp01(settings.walkByLoad.Evaluate(share));
+            }
+        }
+
         /// <summary>What this doll holds, on every machine.</summary>
         public DMValuable HeldValuable
         {
