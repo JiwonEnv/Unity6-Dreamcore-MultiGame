@@ -130,11 +130,13 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(0.3f);
         }
 
+        static IEnumerable<DMToy> Toys => DMValuable.All.OfType<DMToy>();
         static DMDoll RemoteDoll => DMDoll.All.FirstOrDefault(d => !d.IsOwner);
 
         static DMNameTags Tags => FindAnyObjectByType<DMNameTags>();
 
         const int WorkshopMoney = 5000;
+        const float TossMeters = 5f;
         static readonly DMLook FirstLook = new DMLook(1, 1, 0);
         static readonly DMLook ClientLook = new DMLook(2, 3, 1, default(DMWornCosmetics).With(0, 1));
         const string ClientName = "새 이름";
@@ -197,6 +199,8 @@ namespace DreamMovers
             int lampIndex = workshop.Rules.equipment.items.IndexOf(lamp);
             yield return WaitFor(() => DMLoadouts.Instance.TakenOf(lampIndex) == 1, 10f);
             Check(DMLoadouts.Instance.Carries(RemoteDoll.OwnerClientId, lampIndex), "client_takes_lamp_along");
+            // The client's throw, as the basket reports it.
+            DMTossBoard.Instance.ServerScore(RemoteDoll.OwnerClientId, TossMeters, Toys.First().Settings);
             var people = FindAnyObjectByType<DMPeopleBoard>();
             if (people != null)
             {
@@ -361,6 +365,8 @@ namespace DreamMovers
             DMLoadouts.Instance.ToggleRpc((byte)lamp);
             yield return WaitFor(() => DMLoadouts.Instance.Carries(net.LocalClientId, lamp), 10f);
             Check(DMLoadouts.Instance.Carries(net.LocalClientId, lamp), "client_has_lamp_along");
+            yield return WaitFor(() => DMTossBoard.Instance.Best.Meters > 0f, 10f);
+            Check(DMTossBoard.Instance.Best.Meters == TossMeters && DMCollection.Save.furthestToss == TossMeters && Toys.Any(), "client_sees_toys_and_its_record", $"{Toys.Count()} toys");
             yield return WaitFor(() => net.IsConnectedClient && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing
                 && DMDoll.Local != null && DMLevelSync.Ready, 90f);
             Check(net.IsConnectedClient, "client_connected");
@@ -370,6 +376,7 @@ namespace DreamMovers
             Check(generator.IsGenerated && generator.Seed == DMGameState.Instance.LevelSeed, "client_built_server_seed", $"seed {generator.Seed}");
             int antiques = DMValuable.All.Count(v => !(v is DMCottonBall) && (v.CanExtract || v.IsScared));
             Check(antiques == 15, "client_sees_antiques", $"{antiques}");
+            Check(!Toys.Any(), "toys_stay_in_the_workshop");
             Check(DMHidingSpot.All.Count > 0 && DMMonster.All.Count == 2, "client_sees_wardrobes_and_monsters", $"{DMHidingSpot.All.Count} wardrobes, {DMMonster.All.Count} monsters");
             if (DMDoll.Local == null)
             {
