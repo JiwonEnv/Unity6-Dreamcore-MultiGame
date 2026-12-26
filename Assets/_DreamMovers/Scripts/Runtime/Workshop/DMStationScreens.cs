@@ -79,7 +79,7 @@ namespace DreamMovers
                     panel.Open(new DMQuestBoardPage(current));
                     break;
                 case DMStationKind.Ledger:
-                    panel.Open(new DMLedgerPage(current, AskStartOver));
+                    OpenLedger();
                     break;
                 case DMStationKind.Equipment:
                     if (current.Rules.equipment != null)
@@ -95,6 +95,10 @@ namespace DreamMovers
                     break;
             }
         }
+
+        void OpenLedger() => panel.Open(new DMLedgerPage(workshop, AskStartOver, OpenAntiques));
+
+        void OpenAntiques() => panel.Open(new DMAntiquePage(workshop, OpenLedger));
 
         public void Open(DMWorkshopScreen screen)
         {

@@ -37,7 +37,8 @@ namespace DreamMovers
                     case DMStationKind.QuestBoard:
                         return status.Bill > 0 ? DMText.Of("의뢰 보기 (먼저 낼 돈이 있다)") : DMText.Of("의뢰 고르기");
                     case DMStationKind.Ledger:
-                        return status.Bill > 0 ? DMText.With($"돈 내기 ({workshop.Rules.Money(status.Bill)})") : DMText.Of("장부 보기");
+                        return status.Bill > 0 ? DMText.With($"돈 내기 ({workshop.Rules.Money(status.Bill)})") : DMAntiqueBook.FreshCount > 0
+                            ? DMText.With($"장부 보기 · 새 골동품 {DMAntiqueBook.FreshCount}") : DMText.Of("장부 보기");
                     case DMStationKind.Equipment:
                         return status.Bill > 0 ? DMText.Of("장비 보기 (먼저 낼 돈이 있다)") : DMText.Of("장비 사기");
                     default:

@@ -37,6 +37,8 @@
 }
 .station-card-head { flex-direction: row; align-items: center; }
 .station-card-icon { width: var(--dm-size-slot-icon-compact); height: var(--dm-size-slot-icon-compact); margin-right: 10px; flex-shrink: 0; -unity-background-image-tint-color: var(--dm-accent); }
+.station-card-photo { width: 128px; height: 128px; align-self: center; flex-shrink: 0; margin-top: 6px; background-size: contain; }
+.station-card-photo--shadow { -unity-background-image-tint-color: var(--dm-black); background-color: var(--dm-row-on); border-radius: 12px; }
 .station-card-title { flex-shrink: 1; font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; }
 .station-card-detail { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 8px 0 12px 0; }
 .station-card-notes { flex-grow: 1; }
@@ -96,6 +98,7 @@
 .dm-compact .station-cards { flex-wrap: wrap; justify-content: flex-start; }
 .dm-compact .station-card-holder, .dm-compact .station-cards--many > .station-card-holder { flex-grow: 0; flex-basis: auto; width: 48%; margin: 0 1% 8px 1%; }
 .dm-compact .station-card, .dm-compact .station-cards--many .station-card { min-height: 0; padding: 10px 14px; }
+.dm-compact .station-card-photo { width: 84px; height: 84px; }
 .dm-compact .station-button { min-height: 38px; margin-top: 6px; }
 .dm-compact .workshop-corner { left: 16px; top: 12px; min-width: 0; }
 .dm-compact .workshop-money { font-size: var(--dm-size-title); }

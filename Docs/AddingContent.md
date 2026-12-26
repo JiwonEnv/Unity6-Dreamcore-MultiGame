@@ -9,7 +9,7 @@
 
 1. `Data/Valuables`에서 우클릭 → Create → Dream Movers → **Valuable (골동품)**. 파일 이름은 `DMValuable_영어이름`.
 2. 이름(20자 안쪽), 가치, 무게, 크기를 적어요. 20kg이 넘으면 둘이 들어야 해요.
-3. `DMValuableSet_ChapterOne`의 목록에 끌어다 넣어요.
+3. `DMValuableSet_ChapterOne`의 목록에 끌어다 넣어요. 골동품 도감에는 저절로 자리가 생겨요. 이름은 서로 달라야 하고, 파일 이름은 도감이 기억하니까 나중에 바꾸지 마세요.
 
 확인: `DMGameplayTests` (모든 골동품이 놓일 자리가 있는지 봐요).
 

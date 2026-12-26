@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace DreamMovers
@@ -12,6 +13,8 @@ namespace DreamMovers
         readonly List<DMTally> done = new List<DMTally>();
         DMRoundState last;
         bool someoneCaught;
+        /// <summary>Won, but what came home is not on the shelf yet: it gets there with the settlement.</summary>
+        bool awaitsLoot;
 
         void Update()
         {
@@ -23,6 +26,7 @@ namespace DreamMovers
             DMRoundState now = state.RoundState;
             if (now == DMRoundState.Playing)
             {
+                awaitsLoot = false;
                 someoneCaught = (last == DMRoundState.Playing && someoneCaught) || DMCottonBall.Balls.Count > 0;
             }
             // Only for someone who was in it: not on joining a room that shows its result.
@@ -31,6 +35,7 @@ namespace DreamMovers
                 if (now == DMRoundState.Success)
                 {
                     Count(state);
+                    awaitsLoot = true;
                 }
                 else if (now == DMRoundState.Failed)
                 {
@@ -38,6 +43,13 @@ namespace DreamMovers
                 }
             }
             last = now;
+            if (awaitsLoot && DMWorkshop.Instance != null && DMWorkshop.Instance.LastRound is { Success: true } round)
+            {
+                awaitsLoot = false;
+                IReadOnlyList<DMMerchantItem> items = DMWorkshop.Instance.Items;
+                // The new ones are at the end.
+                DMAntiqueBook.Brought(DMWorkshop.Instance.Rules, items.Skip(items.Count - round.LootCount));
+            }
         }
 
         void Count(DMGameState state)

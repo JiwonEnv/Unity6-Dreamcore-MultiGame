@@ -189,7 +189,10 @@ namespace DreamMovers
             }
             DMCollection.Save.mostBrought = 12400;
             DMCollection.Save.longestStreak = 12;
-            yield return Page(new DMLedgerPage(workshop, () => { }), "10d_ledger");
+            yield return Page(new DMLedgerPage(workshop, () => { }, () => { }), "10d_ledger");
+            DMAntiqueBook.Brought(workshop.Rules, DMAntiqueBook.All(workshop.Rules).Where((_, i) => i % 3 != 2)
+                .Select(a => new DMMerchantItem(0, a.displayName, a.value, a.value, 0, 3)));
+            yield return Page(new DMAntiquePage(workshop, () => { }), "10d_antiques");
             if (workshop.Rules.equipment != null)
             {
                 yield return Page(new DMEquipmentPage(workshop), "10e_equipment");

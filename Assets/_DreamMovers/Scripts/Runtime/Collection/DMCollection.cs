@@ -122,6 +122,13 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Writes down what was changed in <see cref="Save"/> from outside.</summary>
+        public static void Keep()
+        {
+            Write();
+            Changed?.Invoke();
+        }
+
         static void Write() => DMSafeFile.Write(FilePath, Save, What);
 
         // ---- Wearing ----

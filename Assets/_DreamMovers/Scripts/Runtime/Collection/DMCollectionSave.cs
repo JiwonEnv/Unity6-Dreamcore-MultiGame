@@ -12,6 +12,9 @@ namespace DreamMovers
         public List<string> fresh = new List<string>();
         public List<DMTallyCount> tallies = new List<DMTallyCount>();
 
+        /// <summary>The antiques brought home (<see cref="DMAntiqueBook"/>).</summary>
+        public List<DMAntiqueRecord> antiques = new List<DMAntiqueRecord>();
+
         /// <summary>Most that was brought home from one won dream.</summary>
         public int mostBrought;
         /// <summary>Dreams won one after another: now, and the most there ever were.</summary>

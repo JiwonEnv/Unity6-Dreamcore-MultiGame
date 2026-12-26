@@ -6,6 +6,10 @@ namespace DreamMovers
         public string Title;
         /// <summary>Null: no picture.</summary>
         public UnityEngine.Texture2D Icon;
+        /// <summary>A bigger picture under the title; null: none.</summary>
+        public UnityEngine.RenderTexture Photo;
+        /// <summary>The photo only shows as a shadow: not found yet.</summary>
+        public bool IsShadow;
         public string Detail;
         /// <summary>One line each; a line starting with "!" is something still missing (shown in the warning color).</summary>
         public string[] Notes;

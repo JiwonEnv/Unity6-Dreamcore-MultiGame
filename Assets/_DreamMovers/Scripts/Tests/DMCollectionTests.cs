@@ -182,6 +182,27 @@ namespace DreamMovers.Tests
             Assert.AreEqual(900, DMCollection.Save.mostBrought);
         }
 
+        [Test]
+        public void AntiqueBookKnowsWhatCameHome()
+        {
+            var rules = UnityEditor.AssetDatabase.LoadAssetAtPath<DMWorkshopRules>("Assets/_DreamMovers/Data/Workshop/DMWorkshopRules_Default.asset");
+            List<DMValuableData> all = DMAntiqueBook.All(rules);
+            Assert.Greater(all.Count, 5);
+            CollectionAssert.AllItemsAreUnique(all.Select(antique => antique.displayName).ToList(), "the book finds them by their name");
+            DMValuableData first = all[0];
+            DMMerchantItem Item(string name, int worth) => new DMMerchantItem(1, name, worth, worth, 0, 3);
+            DMAntiqueBook.Brought(rules, new[] { Item(first.displayName, 90), Item(first.displayName, 120), Item("없는 골동품", 5) });
+            Assert.AreEqual(1, DMAntiqueBook.CountKnown(all));
+            Assert.AreEqual(1, DMAntiqueBook.FreshCount);
+            Assert.AreEqual(2, DMAntiqueBook.Of(first).brought);
+            Assert.AreEqual(120, DMAntiqueBook.Of(first).best);
+            Assert.IsNull(DMAntiqueBook.Of(all[1]));
+            DMAntiqueBook.MarkSeen();
+            DMSettings.Reload();
+            Assert.AreEqual(0, DMAntiqueBook.FreshCount);
+            Assert.AreEqual(2, DMAntiqueBook.Of(first).brought, "kept");
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator FindBuyAndWear()
         {
