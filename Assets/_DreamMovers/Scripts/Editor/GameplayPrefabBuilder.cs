@@ -267,9 +267,9 @@ namespace DreamMovers.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        /// <summary>What is written down about a dream: titles for its end, and the monsters met in it.</summary>
+        /// <summary>What is written down about a dream: titles for its end, the monsters met in it, and its log.</summary>
         static GameObject WithNotes(GameObject prefab) =>
-            WithPart<DMMonsterSighting>(WithPart<DMDeedWatch>(WithPart<DMTitles>(prefab, titles => Reference(titles, "set", TitleDataBuilder.Set()))));
+            WithPart<DMRunRecorder>(WithPart<DMMonsterSighting>(WithPart<DMDeedWatch>(WithPart<DMTitles>(prefab, titles => Reference(titles, "set", TitleDataBuilder.Set())))));
 
         /// <summary>Adds a part to a prefab made before the part existed. One that is there already stays as it is.</summary>
         static GameObject WithPart<T>(GameObject prefab, System.Action<T> fill = null) where T : Component

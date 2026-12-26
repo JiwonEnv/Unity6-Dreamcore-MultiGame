@@ -30,6 +30,10 @@ namespace DreamMovers
         [Tooltip("꿈속 방들의 이름. 비우면 이름이 보이지 않는다.")]
         public DMRoomNames roomNames;
 
+        [Header("판 기록")]
+        [Tooltip("몬스터를 숫자로 조절하려고 판마다 있었던 일을 적는 것.")]
+        public DMRunLogSettings runLog = new DMRunLogSettings();
+
         [Header("판의 시작과 끝")]
         [Tooltip("결과 화면을 보여 주고 공방으로 돌아가기까지의 시간(초).")]
         [Min(1f)] public float summarySeconds = 8f;
