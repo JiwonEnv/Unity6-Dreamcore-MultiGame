@@ -108,6 +108,38 @@ namespace DreamMovers
             Check(DMVoiceChat.Instance != null && DMVoiceChat.Instance.IsSpeaking(clientId), name);
         }
 
+        /// <summary>A monster says what the client just said; both have to hear it.</summary>
+        IEnumerator SpeakAsClient()
+        {
+            if (!DMArgs.Has("dmfakevoice"))
+            {
+                yield break;
+            }
+            ulong client = RemoteDoll.OwnerClientId;
+            DMVoiceMemory memory = DMVoiceKeeper.Instance.Memory;
+            yield return WaitFor(() => memory.CountOf(client) > 0, 10f);
+            Check(memory.CountOf(client) > 0, "host_kept_clients_words");
+            DMVoiceClip clip = memory.Take(client, 0f);
+            if (clip == null)
+            {
+                yield break;
+            }
+            DMMonster monster = DMMonster.All[0];
+            monster.ServerPlace(RemoteDoll.transform.position + RemoteDoll.transform.right * 3f, 0f);
+            bool heard = false;
+            float startedAt = Time.time;
+            for (int i = 0; i < clip.Pieces.Count; i++)
+            {
+                while (Time.time - startedAt < clip.Pieces[i].At)
+                {
+                    yield return null;
+                }
+                DMVoiceChat.Instance.SpeakAs(monster, client, (ushort)(i + 1), clip.Pieces[i]);
+                heard |= DMVoiceChat.Instance.IsSpeaking(monster);
+            }
+            Check(heard, "host_hears_monster_with_clients_voice", $"{clip.Seconds:0.0} s, {clip.Pieces.Count} pieces");
+        }
+
         /// <summary>-dmnetshots=FOLDER: what only shows with a second player (who is speaking, the people on the pause screen).</summary>
         static IEnumerator Shots()
         {
@@ -261,7 +293,12 @@ namespace DreamMovers
 
             yield return WaitFor(() => RemoteDoll.Pointer.Pointed != null, 10f);
             Check(RemoteDoll.Pointer.Pointed != null && RemoteDoll.Pointer.Pointed.Name == heavy.Title, "host_sees_what_client_points_at", RemoteDoll.Pointer.Pointed?.Name ?? "nothing");
+            for (int i = 0; i < 20 && DMLearning.Level(DMTrick.Striking) == 0; i++)
+            {
+                DMLearning.Saw(DMTrick.Striking, itemAt);
+            }
             yield return CheckHears(RemoteDoll.OwnerClientId, "host_hears_client");
+            yield return SpeakAsClient();
             yield return Shots();
             bool pinged = DMConnectionWatch.Instance.TryGetPing(RemoteDoll.OwnerClientId, out int ping);
             Check(pinged, "host_knows_client_ping", $"{ping} ms");
@@ -410,6 +447,13 @@ namespace DreamMovers
             yield return WaitFor(() => doll.Grab.HeldValuable == heavy, 5f);
             Check(doll.Grab.HeldValuable == heavy, "client_grab_accepted_by_server");
             yield return CheckHears(NetworkManager.ServerClientId, "client_hears_host");
+            if (DMArgs.Has("dmfakevoice"))
+            {
+                yield return WaitFor(() => DMMonster.All.Any(DMVoiceChat.Instance.IsSpeaking), 15f);
+                Check(DMMonster.All.Any(DMVoiceChat.Instance.IsSpeaking), "client_hears_monster_with_its_voice");
+            }
+            yield return WaitFor(() => DMLearning.Level(DMTrick.Striking) == 1, 5f);
+            Check(DMLearning.Level(DMTrick.Striking) == 1, "client_is_told_what_monsters_learned");
             Check(DMConnectionWatch.Instance.TryGetPing(net.LocalClientId, out int ping), "client_knows_its_ping", $"{ping} ms");
             doll.OwnerSetPitch(-25f);
             yield return WaitFor(() => heavy.NumHolders >= 2, 10f);

@@ -32,6 +32,15 @@ namespace DreamMovers
 
         public void Forget() => Suspect = null;
 
+        /// <summary>It found nothing: whoever kept low got away with it.</summary>
+        public void NoteSneaking()
+        {
+            if (Suspect != null && Suspect.IsSpawned && Suspect.IsCrouched)
+            {
+                DMLearning.Saw(DMTrick.Sneaking, point);
+            }
+        }
+
         /// <summary>Half noticed something: stop and stare at it first.</summary>
         public void Begin(DMDoll doll)
         {
@@ -121,6 +130,7 @@ namespace DreamMovers
             if (now - arrivedAt > butler.Own.investigateSeconds)
             {
                 Debug.Log($"[DreamMovers] {butler.name}: must have been nothing");
+                NoteSneaking();
                 butler.ResumePatrol();
             }
         }

@@ -120,6 +120,16 @@ namespace DreamMovers
             return best;
         }
 
+        /// <summary>Server: whoever is inside, or null.</summary>
+        public DMDoll AnyoneInside
+        {
+            get
+            {
+                PurgeOccupants();
+                return occupants.Count > 0 ? occupants[0] : null;
+            }
+        }
+
         void PurgeOccupants()
         {
             occupants.RemoveAll(d => d == null || !d.IsSpawned || d.IsDowned);
@@ -153,6 +163,10 @@ namespace DreamMovers
             occupants.Add(doll);
             numOccupants.Value = occupants.Count;
             OpenDoors();
+            if (DMMonster.IsAnyoneHunting)
+            {
+                DMLearning.Saw(DMTrick.Hiding, transform.position);
+            }
             // Facing out through the doors, the way you would peek through the gap.
             doll.EnterHiding(this, SlotLocation(slot), transform.eulerAngles.y);
             return true;

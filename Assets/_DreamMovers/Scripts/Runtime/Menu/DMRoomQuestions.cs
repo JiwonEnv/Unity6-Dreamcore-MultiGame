@@ -58,6 +58,36 @@ namespace DreamMovers
             popup.Show(DMText.Of("친구 방 참가"), message, DMText.Of("참가"), DMSteamLobby.AcceptAskedJoin, DMText.Of("취소"), DMSteamLobby.CancelAskedJoin);
         }
 
+        /// <summary>
+        /// Once per player, in the first room where it can happen and before any dream: whether monsters may speak with
+        /// their voice. Nothing of it is kept until they say yes; the settings can change it later.
+        /// </summary>
+        public static void AskVoiceMimic(DMOutGameUI ui)
+        {
+            DMSettings settings = DMSettings.Current;
+            if (settings.voiceMimicAsked || !(DMRoomFlow.InWaitingRoom || DMRoomFlow.InWorkshop) || DMVoiceKeeper.Instance == null || !DMVoiceKeeper.Instance.IsOn
+                || DMVoiceChat.Instance == null || !DMVoiceChat.Instance.IsOn)
+            {
+                return;
+            }
+            TellVoiceMimic(ui);
+        }
+
+        /// <summary>The question itself.</summary>
+        public static void TellVoiceMimic(DMOutGameUI ui) =>
+            ui.ShowPopup(DMText.Of("목소리 흉내"),
+                DMText.Of("꿈속 몬스터가 내 목소리를 흉내 내도 될까요? 꿈에서 한 말 몇 마디를 방장 컴퓨터가 잠깐 기억했다가 몬스터가 따라 합니다. 저장하지 않고 꿈이 끝나면 지웁니다. 설정의 보이스챗에서 언제든 바꿀 수 있습니다."),
+                DMText.Of("좋아요"), () => AnswerVoiceMimic(true), DMText.Of("내 목소리는 빼기"), () => AnswerVoiceMimic(false));
+
+        static void AnswerVoiceMimic(bool may)
+        {
+            DMSettings settings = DMSettings.Current;
+            settings.voiceMimic = may;
+            settings.voiceMimicAsked = true;
+            settings.Save();
+            settings.Apply();
+        }
+
         public static void AskKick(DMPopup popup, ulong clientId, string name)
         {
             popup.Show(DMText.Of("내보내기"), DMText.With($"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다."), DMText.Of("내보내기"), () => DMDoorkeeper.Kick(clientId), DMText.Of("취소"));

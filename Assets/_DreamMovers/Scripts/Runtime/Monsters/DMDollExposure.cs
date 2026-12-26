@@ -51,8 +51,11 @@ namespace DreamMovers
         /// <summary>Measure the light again at the next question (tests).</summary>
         public void ForgetLight() => measuredAt = float.NegativeInfinity;
 
+        /// <summary>Monsters that know the trick look lower, but keeping low never makes it worse.</summary>
+        float CrouchedSpot => Mathf.Max(settings.crouchedSpot, Mathf.Min(1f, settings.crouchedSpot * DMLearning.Amount(DMTrick.Sneaking, 1f)));
+
         public float SpotScale => (settings.useMotion ? settings.speedSpot.Evaluate(doll.ServerSpeed) : 1f)
-            * (settings.usePosture && doll.IsCrouched ? settings.crouchedSpot : 1f)
+            * (settings.usePosture && doll.IsCrouched ? CrouchedSpot : 1f)
             * (settings.usePosture && IsCarryingHeavy ? settings.heavySpot : 1f)
             * (settings.useLight ? settings.lightSpot.Evaluate(Brightness) : 1f);
 

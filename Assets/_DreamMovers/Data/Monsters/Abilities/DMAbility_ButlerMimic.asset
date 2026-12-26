@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20b72a80c0a33554f803f900576d512e, type: 3}
+  m_Name: DMAbility_ButlerMimic
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMimicSettings
+  windupSeconds: 0.6
+  activeSeconds: 0.1
+  recoverySeconds: 0.5
+  cooldownSeconds: 50
+  standsInWindup: 0
+  standsInRecovery: 0
+  windupCue: 0
+  activeCue: 0
+  recoveryCue: 0
+  windupPose:
+    lean: -8
+    lift: 0
+    shake: 0
+    shakesPerSecond: 0
+  activePose:
+    lean: -8
+    lift: 0
+    shake: 0
+    shakesPerSecond: 0
+  recoveryPose:
+    lean: 0
+    lift: 0
+    shake: 0
+    shakesPerSecond: 0
+  cooldownSpread: 60
+  timesPerDream: 5
+  nearest: 5
+  farthest: 16

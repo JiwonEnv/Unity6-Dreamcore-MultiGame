@@ -123,6 +123,22 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>One of them is after someone, or thinks someone is there.</summary>
+        internal static bool IsAnyoneHunting
+        {
+            get
+            {
+                foreach (DMMonster monster in All)
+                {
+                    if (monster.State != DMMonsterState.Idle && monster.State != DMMonsterState.Patrol && monster.State != DMMonsterState.Return)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
         /// <summary>Not in the seconds of the summary (success, failure): then nobody is chased or caught.</summary>
         internal static bool RoundIsOn => DMGameState.Instance == null || DMGameState.Instance.RoundState == DMRoundState.Playing;
 

@@ -318,7 +318,7 @@ namespace DreamMovers
             }
             forms.SaveNickname();
             Show(DMOutGameScreen.None);
-            DMSession.HostWithFriends(forms.Players, forms.InviteOnly, forms.JoinDuringRound);
+            DMSession.HostWithFriends(forms.Players, forms.InviteOnly, forms.JoinDuringRound, forms.VoiceMimic);
         }
 
         void OpenSteamFriends()
@@ -422,6 +422,11 @@ namespace DreamMovers
             if (!PopupOpen && !LoadingVisible)
             {
                 DMRoomQuestions.TellAboutFiles(popup);
+            }
+
+            if (current == DMOutGameScreen.None && !PopupOpen && !LoadingVisible)
+            {
+                DMRoomQuestions.AskVoiceMimic(this);
             }
 
             // Menus close once a room is asked for; the pause menu only exists in a room.

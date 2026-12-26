@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 6651221773235697884}
   - component: {fileID: 2163514397387930572}
   - component: {fileID: 4523069663238972617}
+  - component: {fileID: 5159352728609454306}
   m_Layer: 0
   m_Name: CandleButler
   m_TagString: Untagged
@@ -254,3 +255,17 @@ MonoBehaviour:
     cue: 91
   hurt: 36
   defeated: 37
+--- !u!114 &5159352728609454306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739563505209664886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d53479f3ae835044969b8b921abf6ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMimicAbility
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: 742c268cd4ccc6d4c898db474a0795b1, type: 2}

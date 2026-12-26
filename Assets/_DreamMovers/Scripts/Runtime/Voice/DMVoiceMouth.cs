@@ -19,6 +19,7 @@ namespace DreamMovers
         AudioSource source;
         AudioLowPassFilter lowPass;
         Transform listener;
+        float openCutoff;
         float nextWallCheck;
         bool behindWall;
 
@@ -39,16 +40,18 @@ namespace DreamMovers
         /// <summary>0..1, how loud the player speaks right now (as this listener set their volume; 0 when muted).</summary>
         public float Loudness => IsSpeaking ? Mathf.Clamp01(buffer.Level * Mathf.Min(gain, 1f) / settings.loudLevel) : 0f;
 
-        public static DMVoiceMouth Create(ulong clientId, DMVoiceSettings settings, int sampleRate, Transform parent)
+        /// <param name="cutoff">Nothing higher than this (Hz) is heard, also without a wall between.</param>
+        public static DMVoiceMouth Create(ulong clientId, DMVoiceSettings settings, int sampleRate, Transform parent, float cutoff = OpenCutoff)
         {
             var mouth = new GameObject($"Voice {clientId}", typeof(AudioSource), typeof(AudioLowPassFilter)).AddComponent<DMVoiceMouth>();
             mouth.transform.SetParent(parent, false);
-            mouth.Setup(clientId, settings, sampleRate);
+            mouth.Setup(clientId, settings, sampleRate, cutoff);
             return mouth;
         }
 
-        void Setup(ulong clientId, DMVoiceSettings voiceSettings, int sampleRate)
+        void Setup(ulong clientId, DMVoiceSettings voiceSettings, int sampleRate, float cutoff)
         {
+            openCutoff = cutoff;
             ClientId = clientId;
             settings = voiceSettings;
             int outputRate = AudioSettings.outputSampleRate;
@@ -71,7 +74,7 @@ namespace DreamMovers
             source.rolloffMode = AudioRolloffMode.Custom;
             source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, settings.falloff);
             lowPass = GetComponent<AudioLowPassFilter>();
-            lowPass.cutoffFrequency = OpenCutoff;
+            lowPass.cutoffFrequency = openCutoff;
             ready = true;
             source.Play();
         }
@@ -92,7 +95,7 @@ namespace DreamMovers
                 nextWallCheck = Time.unscaledTime + WallCheckSeconds;
                 behindWall = settings.muffleBehindWalls && position.HasValue && HasWallBetween(position.Value);
             }
-            float cutoff = behindWall ? settings.muffledCutoff : OpenCutoff;
+            float cutoff = behindWall ? Mathf.Min(settings.muffledCutoff, openCutoff) : openCutoff;
             lowPass.cutoffFrequency = Mathf.Lerp(lowPass.cutoffFrequency, cutoff, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
         }
 

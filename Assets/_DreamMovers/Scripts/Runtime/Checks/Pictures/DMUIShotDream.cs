@@ -60,6 +60,7 @@ namespace DreamMovers
             yield return Quirks(doll);
             yield return Views(doll);
             yield return Captions(doll);
+            yield return Learned(doll);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -218,6 +219,16 @@ namespace DreamMovers
             DMSounds.Play(DMSoundCue.MonsterDoubt, eye + doll.transform.forward * 5f);
             yield return Capture("10v_captions");
             DMSettings.Current.soundCaptions = was;
+        }
+
+        /// <summary>The monsters catch on to a trick.</summary>
+        IEnumerator Learned(DMDoll doll)
+        {
+            for (int i = 0; i < 20 && DMLearning.Level(DMTrick.Striking) == 0; i++)
+            {
+                DMLearning.Saw(DMTrick.Striking, doll.transform.position);
+            }
+            yield return Capture("10w_learned");
         }
     }
 }

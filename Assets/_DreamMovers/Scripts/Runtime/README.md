@@ -17,6 +17,7 @@
 | `Wheel` | 몸짓과 빠른 말을 고르는 바퀴. 새 바퀴는 `IDMWheelPage` 하나 | `DMWheel` |
 | `Spectate` | 잡힌 동안 친구 화면 보기와 그 아래 막대 | `DMSpectator` |
 | `Rules` | 탈출 지점, 안전한 방, 혼자 할 때 일시정지와 한 번 다시 일어나기 | `DMEscapePoint` |
+| `Learning` | 배우는 몬스터: 되풀이된 수법을 방장이 세고, 배우면 모두에게 알린다. 수법을 쓰는 곳이 `Saw`, 달라지는 곳이 `Amount`를 부른다 | `DMLearning` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
 | `HandTools` | 손에 남는 도구의 공통 부분: 집기, 들고 있는 모습, 바닥에 놓인 모습. 무기와 정화 도구가 물려받는다 | `DMHandTool` |

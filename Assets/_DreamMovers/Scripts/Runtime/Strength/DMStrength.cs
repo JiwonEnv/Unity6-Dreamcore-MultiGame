@@ -10,5 +10,7 @@ namespace DreamMovers
         public static float Speed => Now is DMDreamStrength now ? now.speed : 1f;
         /// <summary>How fast monsters notice a doll, as a share.</summary>
         public static float Notice => Now is DMDreamStrength now ? now.notice : 1f;
+        /// <summary>Whether they learn from what the players do.</summary>
+        public static bool Learns => !(Now is DMDreamStrength now) || now.learns;
     }
 }

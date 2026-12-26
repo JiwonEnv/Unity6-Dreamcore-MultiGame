@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: DMStrength_Calm
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDreamStrength
   displayName: "\uC794\uC794\uD55C \uAFC8"
-  effect: "\uBAAC\uC2A4\uD130\uAC00 \uB290\uB9AC\uACE0 \uB2A6\uAC8C \uC54C\uC544\uCC48\uB2E4."
+  effect: "\uBAAC\uC2A4\uD130\uAC00 \uB290\uB9AC\uACE0 \uC218\uBC95\uC744 \uBC30\uC6B0\uC9C0 \uC54A\uB294\uB2E4."
   extraReward: -20
   speed: 0.85
   notice: 0.7
+  learns: 0

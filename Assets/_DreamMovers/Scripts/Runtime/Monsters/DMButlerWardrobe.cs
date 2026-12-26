@@ -10,11 +10,15 @@ namespace DreamMovers
         Vector3 standAt;
         /// <summary>When it stood in front of the doors (0 = still walking).</summary>
         float arrivedAt;
+        float startedAt;
 
         /// <summary>The wardrobe it is going to (or standing at); null when it is after nothing of the kind.</summary>
         public DMHidingSpot Spot { get; private set; }
 
         public DMButlerWardrobe(DMButler butler) => this.butler = butler;
+
+        /// <summary>It only looks inside: nobody was seen climbing in.</summary>
+        bool guessing;
 
         public void Stop()
         {
@@ -26,14 +30,56 @@ namespace DreamMovers
         public void Begin(DMHidingSpot spot, DMDoll doll)
         {
             Debug.Log($"[DreamMovers] {butler.name}: saw {doll.name} climb into {spot.name}, going to open it");
-            Spot = spot;
+            guessing = false;
             inside = doll;
-            arrivedAt = 0f;
             butler.SetState(DMMonsterState.Search);
+            GoTo(spot, butler.Own.chaseSpeed);
+        }
+
+        /// <summary>
+        /// Lost someone, and the players hide in wardrobes a lot: go and look into the one near here they have used most.
+        /// It takes its time, and whoever is inside may slip out before. False when there is none.
+        /// </summary>
+        public bool TryGuess(Vector3 around, float within)
+        {
+            DMHidingSpot best = null;
+            float bestScore = float.MinValue;
+            foreach (DMHidingSpot spot in DMHidingSpot.All)
+            {
+                float distance = Vector3.Distance(spot.transform.position, around);
+                if (distance > within)
+                {
+                    continue;
+                }
+                // The favorite first; the nearest of those they like the same.
+                float score = DMLearning.TimesAt(DMTrick.Hiding, spot.transform.position, 0.5f) - distance / (within + 1f);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = spot;
+                }
+            }
+            if (best == null)
+            {
+                return false;
+            }
+            Debug.Log($"[DreamMovers] {butler.name}: knows about wardrobes, looking into {best.name}");
+            guessing = true;
+            butler.Gaze.Staring = null;
+            butler.SetState(DMMonsterState.Search);
+            GoTo(best, butler.Own.warySpeed);
+            return true;
+        }
+
+        void GoTo(DMHidingSpot spot, float speed)
+        {
+            Spot = spot;
+            arrivedAt = 0f;
+            startedAt = Time.time;
             // Far enough back that the doors' exit spots (up to 1 m out) are free for whoever it pulls out, and out of
             // its own reach of them: pulled out, a doll gets a head start, not a grab.
             standAt = butler.ReachablePoint(spot.transform.TransformPoint(new Vector3(0f, 0f, spot.Size.z * 0.5f + 2.2f)));
-            butler.Go(standAt, butler.Own.chaseSpeed, true);
+            butler.Go(standAt, speed, true);
         }
 
         /// <summary>
@@ -43,7 +89,7 @@ namespace DreamMovers
         /// </summary>
         public void Think(float now)
         {
-            if (Spot == null || !Spot.IsSpawned || butler.StateAge > butler.Profile.search.maxSeconds)
+            if (Spot == null || !Spot.IsSpawned || Time.time - startedAt > butler.Profile.search.maxSeconds)
             {
                 butler.ResumePatrol();
                 return;
@@ -70,8 +116,8 @@ namespace DreamMovers
             {
                 return;
             }
-            DMDoll doll = inside;
             DMHidingSpot spot = Spot;
+            DMDoll doll = guessing ? spot.AnyoneInside : inside;
             Stop();
             if (doll == null || !doll.IsSpawned || doll.HidingSpot != spot || !spot.Leave(doll))
             {

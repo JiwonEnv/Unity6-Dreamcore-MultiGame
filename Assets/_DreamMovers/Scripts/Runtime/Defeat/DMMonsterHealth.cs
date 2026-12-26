@@ -82,7 +82,8 @@ namespace DreamMovers
             if (hit.StaggerSeconds > 0f && Time.time >= nextStagger)
             {
                 staggerEnds = Time.time + hit.StaggerSeconds;
-                nextStagger = staggerEnds + settings.staggerRestSeconds;
+                nextStagger = staggerEnds + settings.staggerRestSeconds * DMLearning.Amount(DMTrick.Striking, 1f);
+                DMLearning.Saw(DMTrick.Striking, transform.position);
                 hitFrom = hit.From;
                 staggered.Value = true;
             }

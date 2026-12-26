@@ -62,6 +62,8 @@ namespace DreamMovers
         public const float SteamConnectTimeoutSeconds = 20f;
         /// <summary>The room also takes players outside the waiting room (during a dream). Off (the rule): waiting room only.</summary>
         public static bool AllowJoinDuringRound { get; set; }
+        /// <summary>Host: monsters of this room may speak with a player's voice (<see cref="DMVoiceKeeper"/>).</summary>
+        public static bool AllowVoiceMimic { get; set; } = true;
         /// <summary>This client got into the room at least once (decides what a drop means).</summary>
         public static bool WasConnected { get; private set; }
         /// <summary>A message for the menu to show once (why we left the room).</summary>
@@ -95,6 +97,7 @@ namespace DreamMovers
             MenuMessage = null;
             DMJoinRetry.Forget();
             AllowJoinDuringRound = false;
+            AllowVoiceMimic = true;
             MaxPlayers = MaxRoomSize;
             InviteOnly = false;
             IsSolo = false;
@@ -128,10 +131,11 @@ namespace DreamMovers
         }
 
         /// <summary>A room for friends over Steam; its Steam lobby is made once the room is up.</summary>
-        public static void HostWithFriends(int maxPlayers, bool inviteOnly, bool joinDuringRound = false)
+        public static void HostWithFriends(int maxPlayers, bool inviteOnly, bool joinDuringRound = false, bool voiceMimic = true)
         {
             DMJoinRetry.Forget();
             AllowJoinDuringRound = joinDuringRound;
+            AllowVoiceMimic = voiceMimic;
             MaxPlayers = Mathf.Clamp(maxPlayers, 2, MaxRoomSize);
             IsSolo = false;
             InviteOnly = inviteOnly;

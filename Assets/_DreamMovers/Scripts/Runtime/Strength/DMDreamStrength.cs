@@ -17,5 +17,7 @@ namespace DreamMovers
         [Range(0.5f, 1.5f)] public float speed = 1f;
         [Tooltip("인형을 알아채는 빠르기의 배수.")]
         [Range(0.3f, 3f)] public float notice = 1f;
+        [Tooltip("끄면 플레이어의 수법을 배우지 않는다.")]
+        public bool learns = true;
     }
 }

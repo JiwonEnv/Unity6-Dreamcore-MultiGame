@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2df9c04067e8104693afc199b9718c4, type: 3}
+  m_Name: DMVoiceMemory_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMVoiceMemorySettings
+  enabled: 1
+  pauseSeconds: 0.5
+  shortest: 0.7
+  longest: 3
+  eachPerson: 6
+  quietest: 0.015

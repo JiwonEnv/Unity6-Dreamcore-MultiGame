@@ -84,6 +84,8 @@ namespace DreamMovers
         MonsterGiveUp = 91,
         HorseListen = 92,
         HorseWinded = 93,
+        /// <summary>They caught on to a trick of the players.</summary>
+        MonsterLearned = 94,
 
         // Antiques with a quirk
         /// <summary>Just before it acts.</summary>
