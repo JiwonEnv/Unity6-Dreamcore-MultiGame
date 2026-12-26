@@ -29,11 +29,11 @@ namespace DreamMovers.Tests
         }
 
         /// <summary>Someone talks for that long, 20 ms a piece. Returns when they stop.</summary>
-        static float Say(DMVoiceMemory memory, ulong who, float from, float seconds, float level = 0.1f)
+        static float Say(DMVoiceMemory memory, ulong who, float from, float seconds, float level = 0.1f, DMVoiceMoment moment = DMVoiceMoment.None)
         {
             for (int i = 0; i < Mathf.RoundToInt(seconds / 0.02f); i++)
             {
-                memory.Add(who, new byte[] { 1, 2, 3 }, 2, 100, from + i * 0.02f, 0.02f, level);
+                memory.Add(who, new byte[] { 1, 2, 3 }, 2, 100, from + i * 0.02f, 0.02f, level, moment);
             }
             return from + seconds;
         }
@@ -71,6 +71,20 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, memory.CountOf(8));
             memory.Clear();
             Assert.IsTrue(memory.IsEmpty);
+        }
+
+        [Test]
+        public void SaysWhatFitsTheMoment()
+        {
+            var memory = new DMVoiceMemory(settings);
+            float now = Say(memory, 7, 10f, 1f, moment: DMVoiceMoment.Hunted);
+            now = Say(memory, 7, now + 5f, 1f, moment: DMVoiceMoment.Alone);
+            now = Say(memory, 7, now + 5f, 1f, moment: DMVoiceMoment.Carrying);
+            memory.Tick(now + 5f);
+            Assert.AreEqual(DMVoiceMoment.Carrying, memory.TakeFitting(7, DMVoiceMoment.Carrying, 0f).Moment, "said while carrying, to someone who carries");
+            Assert.AreEqual(DMVoiceMoment.Alone, memory.TakeFitting(7, DMVoiceMoment.Alone | DMVoiceMoment.Carrying, 0.9f).Moment, "the closest there is");
+            Assert.AreEqual(DMVoiceMoment.Hunted, memory.TakeFitting(7, DMVoiceMoment.Alone, 0.5f).Moment, "the last one left");
+            Assert.IsNull(memory.TakeFitting(7, DMVoiceMoment.None, 0f), "nothing is said twice");
         }
 
         [Test]

@@ -18,3 +18,4 @@ MonoBehaviour:
   longest: 3
   eachPerson: 6
   quietest: 0.015
+  closeMeters: 10

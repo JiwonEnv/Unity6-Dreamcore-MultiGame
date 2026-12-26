@@ -40,3 +40,4 @@ MonoBehaviour:
   timesPerDream: 5
   nearest: 5
   farthest: 16
+  fitting: 0.7

@@ -18,5 +18,7 @@ namespace DreamMovers
         [Range(1, 20)] public int eachPerson = 6;
         [Tooltip("이보다 작은 소리는 말이 아닌 것으로 보고 버린다.")]
         [Range(0f, 0.2f)] public float quietest = 0.015f;
+        [Tooltip("말한 때의 상황을 적을 때, 친구나 몬스터가 이 거리(m) 안에 있으면 곁에 있는 것으로 본다.")]
+        [Min(0f)] public float closeMeters = 10f;
     }
 }

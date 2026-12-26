@@ -12,14 +12,17 @@ namespace DreamMovers
         float spoken;
         float loudness;
 
-        public DMVoiceClip(ulong speaker, float startedAt)
+        public DMVoiceClip(ulong speaker, float startedAt, DMVoiceMoment moment = DMVoiceMoment.None)
         {
+            Moment = moment;
             Speaker = speaker;
             StartedAt = startedAt;
             EndedAt = startedAt;
         }
 
         public ulong Speaker { get; }
+        /// <summary>What was going on when they began.</summary>
+        public DMVoiceMoment Moment { get; }
         public float StartedAt { get; }
         public float EndedAt { get; private set; }
         public float Seconds => EndedAt - StartedAt;

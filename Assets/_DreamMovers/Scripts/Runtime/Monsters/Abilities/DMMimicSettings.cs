@@ -17,5 +17,9 @@ namespace DreamMovers
         [Min(0f)] public float nearest = 5f;
         [Tooltip("가장 가까운 인형이 이보다 멀면(m) 말하지 않는다. 들을 사람이 없다.")]
         [Min(0f)] public float farthest = 16f;
+
+        [Header("무슨 말을")]
+        [Tooltip("이 확률로, 듣는 사람과 비슷한 상황(혼자, 물건을 든 채, 쫓기는 중)에서 했던 말을 고른다. 나머지는 아무 말이나. 0이면 늘 아무 말, 1이면 늘 비슷한 말.")]
+        [Range(0f, 1f)] public float fitting = 0.7f;
     }
 }

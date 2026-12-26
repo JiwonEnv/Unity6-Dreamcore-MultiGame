@@ -97,7 +97,7 @@ namespace DreamMovers
         {
             if (Keeps(speaker))
             {
-                memory.Add(speaker, packed, length, micVolume, Time.time, seconds, level);
+                memory.Add(speaker, packed, length, micVolume, Time.time, seconds, level, DMVoiceMoments.Of(DMDoll.ForClient(speaker), settings.closeMeters));
             }
         }
 
