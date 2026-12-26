@@ -44,6 +44,7 @@
 | 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
 | 키보드와 마우스 읽기 / 키와 버튼 목록 | `Doll/DMDollControls` / `DMControls` |
 | 게임패드: 달리기 · 웅크리기 · 칸 옮기기 / 막대로 보기 / 조준 도움 (숫자는 `Resources/DMPad`) | `Pad/DMPadMoves` / `Doll/DMLookInput` / `Pad/DMAimHelp` |
+| 게임패드 진동: 잡혔을 때, 가까이에서 깨졌을 때 (숫자는 `Resources/DMPad`) | `Pad/DMPadRumble` |
 | 지금 쓰는 장치가 무엇인지 / 글 속의 키를 버튼 그림으로 | `Pad/DMLastInput` / `Pad/DMKeyText`, `DMPadGlyphs` |
 | 메뉴에서 화살표와 게임패드로 고르기 / 키 바꾸기 목록 | `Menu/DMMenuFocus`, `DMMenuKeys` / `Menu/DMKeyList` |
 | 잡힌 동안 누구의 화면을 보는지 / 아래 막대의 모양 | `Spectate/DMSpectator` / `Spectate/DMSpectateBar` |

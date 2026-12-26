@@ -51,6 +51,8 @@
                             <ui:Toggle name="pad-invert-y" label="막대 Y축 반전" tooltip="켜면 막대를 위로 밀 때 아래를 봅니다." class="field" />
                             <ui:SliderInt name="pad-dead-zone" label="막대 빈 구간 (%)" low-value="0" high-value="40" show-input-field="true" fill="true" tooltip="막대를 이만큼 밀 때까지는 움직이지 않습니다. 손을 뗐는데 저절로 움직이면 올리세요." class="field" />
                             <ui:Toggle name="aim-help" label="조준 도움" tooltip="잡을 수 있는 물건이나 몬스터 위에서 시선이 조금 천천히 돕니다. 게임패드에서만 돕습니다." class="field" />
+                            <ui:Toggle name="pad-rumble" label="진동" tooltip="내가 잡혔을 때와 가까이에서 물건이 깨졌을 때 게임패드가 약하게 떱니다." class="field" />
+                            <ui:SliderInt name="pad-rumble-strength" label="진동 세기 (%)" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="바꾸면 바로 한 번 떨어서 세기를 알려 줍니다." class="field" />
                             <ui:DropdownField name="pad-look" label="버튼 모양" tooltip="안내에 나오는 버튼 그림. PlayStation 패드인데 Xbox 버튼이 나오면 바꾸세요." class="field" />
                         </ui:VisualElement>
                         <ui:VisualElement class="settings-foot">

@@ -334,7 +334,6 @@ namespace DreamMovers.Tests
             Assert.IsTrue(box == null || Vector3.Distance(stood, box.transform.position) > 0.15f, "swept aside");
         }
 
-        /// <summary>How far a shot from the eye gets before it has dropped a metre.</summary>
         /// <summary>The help for a stick: slower over a monster and toward it, nothing beside it, and off when the player says so.</summary>
         [UnityTest, Timeout(180000)]
         public IEnumerator AStickIsHelpedALittleOverAMonster()
@@ -367,6 +366,70 @@ namespace DreamMovers.Tests
             Assert.AreEqual(push, DMAimHelp.Help(Doll, push, frame), "nothing there");
         }
 
+        /// <summary>The gamepad shakes for a break nearby and for being caught, and for nothing when the player says so.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheGamepadShakesForABreakNearbyAndWhenCaught()
+        {
+            yield return StartDream();
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.transform.position += Vector3.down * 50f;
+            }
+            var pad = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+            DMPadSettings feel = DMPadSettings.Current;
+            float most = 0f;
+            IEnumerator Feel(float seconds)
+            {
+                most = 0f;
+                for (float until = Time.unscaledTime + seconds; Time.unscaledTime < until;)
+                {
+                    most = Mathf.Max(most, DMPadRumble.Strength);
+                    yield return null;
+                }
+            }
+            IEnumerator Break(float away)
+            {
+                DMValuable cup = DMValuable.All.First(v => v.CanExtract && !(v is DMWeapon) && !v.IsSturdy && v.GetComponent<DMBreakable>() != null);
+                DMBreakable breakable = cup.GetComponent<DMBreakable>();
+                cup.Body.isKinematic = true;
+                cup.transform.position = Doll.transform.position + Vector3.up * away;
+                for (int i = cup.MaxCracks; i > 0 && breakable != null; i--)
+                {
+                    breakable.ServerCrack(20f);
+                }
+                yield return Feel(0.6f);
+            }
+            try
+            {
+                pad.MakeCurrent();
+                DMLastInput.Use(true);
+                yield return Break(1f);
+                Assert.Greater(most, 0f, "a break nearby");
+                Assert.LessOrEqual(most, feel.broke.high);
+                Assert.AreEqual(0f, DMPadRumble.Strength, "and it stops");
+                yield return Break(feel.brokeRange + 2f);
+                Assert.AreEqual(0f, most, "too far away");
+                DMSettings.Current.padRumble = false;
+                yield return Break(1f);
+                Assert.AreEqual(0f, most, "turned off");
+                DMSettings.Current.padRumble = true;
+                DMLastInput.Use(false);
+                yield return Break(1f);
+                Assert.AreEqual(0f, most, "played with the keyboard");
+                DMLastInput.Use(true);
+                Doll.Down();
+                yield return Feel(0.8f);
+                Assert.Greater(most, feel.broke.high, "caught is the strongest");
+                Assert.AreEqual(0f, DMPadRumble.Strength, "and it stops");
+            }
+            finally
+            {
+                DMLastInput.Use(false);
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(pad);
+            }
+        }
+
+        /// <summary>How far a shot from the eye gets before it has dropped a metre.</summary>
         static float Flight(DMRangedWeaponData data, float power) => data.SpeedAt(power) * Mathf.Sqrt(2f / (9.81f * data.drop));
 
         /// <summary>The thing on the floor of the hall, this far in front of the doll.</summary>

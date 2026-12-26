@@ -118,6 +118,7 @@ namespace DreamMovers
                 return;
             }
             DMNoise.Report(transform.position, Preset.breakNoiseRadius, gameObject, DMNoiseKind.Break);
+            DMRoundEffects.Broke(transform.position);
             Broke?.Invoke();
             NetworkObject.Despawn(true);
         }

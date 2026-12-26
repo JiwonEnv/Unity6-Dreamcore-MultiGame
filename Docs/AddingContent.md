@@ -191,6 +191,7 @@
 - 새 동작: `Build`에서 만들고 `Rebindables`에 이름을 넣어요. 패드 버튼 하나에 동작 둘을 넣지 않아요(`DMPadTests`가 봐요).
 - 화면에 키 적기: UXML의 글에 `{back}`, `{before}`, `{next}`나 `{Interact}` 같은 동작 이름을 적어요. 코드에서는 `DMControls.KeyName(동작)`이에요.
 - 막대의 빠르기 · 휘는 정도, 조준 도움의 세기: `Resources/DMPad` 에셋이에요.
+- 진동의 세기 · 길이 · 닿는 거리: 역시 `Resources/DMPad`예요. 잡혔을 때와 가까이에서 깨졌을 때만 떨어요(🙋 12/26). 떨 일을 더하려면 `DMPadRumble`에 함수 하나를 더하고 그 일이 화면에 보이는 곳에서 불러요.
 - 버튼 그림: `Art/UI/UI_PadGlyphs.png`를 고치고(흰 곳이 칠해지고 검은 곳은 뚫려요) 메뉴 **Dream Movers > 게임패드 버튼 그림 다시 만들기**를 눌러요. 차례를 바꾸면 `DMPadGlyphs.Names`도 맞춰요. 글 안에 `<sprite>`는 쓰지 않아요: Unity 6000.3에서는 그 뒤로 다른 글자들이 색 바뀜을 따라가지 못해요. 지금 그림은 `ArtSource/UI/draw_pad_glyphs.py`가 그렸어요.
 
 확인: `DMPadTests`, 빌드를 `-dmuishot=폴더`로 켜면 가짜 게임패드로 메뉴 · 공방 · 꿈을 한 번씩 해 봐요(`DMPadCheck`).
