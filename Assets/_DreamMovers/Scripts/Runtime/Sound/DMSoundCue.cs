@@ -24,6 +24,8 @@ namespace DreamMovers
         /// <summary>The thread creaks before it snaps.</summary>
         ThreadStrain = 17,
         ThreadSnap = 18,
+        /// <summary>Someone points something out.</summary>
+        Point = 19,
 
         // Things
         Bump = 20,

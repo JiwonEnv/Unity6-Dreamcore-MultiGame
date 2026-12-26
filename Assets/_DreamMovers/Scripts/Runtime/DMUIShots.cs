@@ -326,6 +326,7 @@ namespace DreamMovers
             yield return Capture("10n_bundle");
             bundle.ServerPlace(home, Quaternion.identity);
             yield return WindUp(doll);
+            yield return PointOut(doll);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -348,6 +349,21 @@ namespace DreamMovers
             yield return Capture("10j_hide_with_tool");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>The longest name there is among the antiques, pointed at.</summary>
+        IEnumerator PointOut(DMDoll doll)
+        {
+            DMValuable item = DMValuable.All.Where(v => v.CanExtract).OrderByDescending(v => v.Title.Length).First();
+            Vector3 home = item.transform.position;
+            Quaternion turned = item.transform.rotation;
+            item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.8f, doll.transform.rotation);
+            item.Body.isKinematic = true;
+            Physics.SyncTransforms();
+            yield return Tap(new DMDollInput { Point = true });
+            yield return Capture("10u_point");
+            item.Body.isKinematic = false;
+            item.ServerPlace(home, turned);
         }
 
         /// <summary>Something too heavy for one on the thread, about to be thrown: the longest card, the ring and the dotted path.</summary>

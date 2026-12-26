@@ -139,6 +139,8 @@ namespace DreamMovers.Editor
             t.pathMaterial = ShotPathMaterial();
         });
 
+        public static DMPointSettings Point() => Get<DMPointSettings>(Folder + "/Doll/DMPoint_Default.asset");
+
         public static DMPocketSettings Pocket() => Get<DMPocketSettings>(Folder + "/Doll/DMPocket_Default.asset");
 
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
@@ -528,6 +530,7 @@ namespace DreamMovers.Editor
                 DMSoundCue.Mop => 8f,
                 DMSoundCue.CartRoll => 10f,
                 DMSoundCue.Decoy => 25f,
+                DMSoundCue.Point => 60f,
                 DMSoundCue.Break => 30f,
                 DMSoundCue.ButlerBell => 45f,
                 DMSoundCue.HorseStep => 25f,

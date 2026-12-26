@@ -34,6 +34,7 @@ namespace DreamMovers.Editor
             document.sortingOrder = -12f;
             ui.AddComponent<DMFriendsHud>();
             ui.AddComponent<DMNameTags>();
+            ui.AddComponent<DMPointMarks>();
         }
 
         /// <summary>The boxes at the bottom: the pocket and what this player took along.</summary>

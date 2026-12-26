@@ -32,6 +32,7 @@ namespace DreamMovers
             { "Grab", DMText.Of("잡기 (누르고 있기) · 무기 쓰기") },
             { "Rotate", DMText.Of("잡은 물건 돌리기 (누르고 있기)") },
             { "Throw", DMText.Of("잡은 물건 던지기 (누를수록 세게)") },
+            { "Point", DMText.Of("친구에게 가리키기") },
             { "Talk", DMText.Of("말하기 (누르고 있기)") },
             { "Emote", DMText.Of("몸짓 바퀴 (누르고 있기)") },
             { "People", DMText.Of("참가자 목록 (Esc 화면)") },
@@ -95,6 +96,7 @@ namespace DreamMovers
         public static InputAction HoldDistance => Map["HoldDistance"];
         public static InputAction Rotate => Map["Rotate"];
         public static InputAction Throw => Map["Throw"];
+        public static InputAction Point => Map["Point"];
         public static InputAction Talk => Map["Talk"];
         public static InputAction Emote => Map["Emote"];
         public static InputAction People => Map["People"];
@@ -157,6 +159,8 @@ namespace DreamMovers
             Button(actions, "Grab", "<Mouse>/leftButton", "rightTrigger");
             Button(actions, "Rotate", "<Keyboard>/r", "leftTrigger");
             Button(actions, "Throw", "<Mouse>/rightButton", "dpad/down");
+            // A gamepad has no button left: the one that turns things, while there is nothing to turn (DMDollControls).
+            Button(actions, "Point", "<Mouse>/middleButton", null);
             Button(actions, "Talk", "<Keyboard>/v", "rightStickPress");
             Button(actions, "Emote", "<Keyboard>/t", "dpad/up");
             // No key at first: the list is on the pause screen. The empty binding is there for the settings screen to fill.
@@ -249,7 +253,8 @@ namespace DreamMovers
                         continue;
                     }
                     // A thumb cannot rest on that button, so there it is switched on and off (DMPadMoves).
-                    string label = pad && action == Crouch ? DMText.Of("웅크리기 (켜고 끄기)") : entry.Value;
+                    string label = !pad ? entry.Value : action == Crouch ? DMText.Of("웅크리기 (켜고 끄기)")
+                        : action == Rotate ? DMText.Of("친구에게 가리키기 · 잡은 물건 돌리기") : entry.Value;
                     if (binding.isPartOfComposite && PartLabels.TryGetValue(binding.name.ToLowerInvariant(), out string part))
                     {
                         label = $"{label} {part}";

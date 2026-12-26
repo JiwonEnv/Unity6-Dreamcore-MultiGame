@@ -64,6 +64,8 @@ namespace DreamMovers
         public DMPocket Pocket { get; private set; }
         /// <summary>Throws what hangs on its thread, or null on a doll without that part.</summary>
         public DMThrow Throw { get; private set; }
+        /// <summary>Shows the friends what it looks at, or null on a doll without that part.</summary>
+        public DMPointer Pointer { get; private set; }
         /// <summary>What its player plays from the emote wheel, or null on a doll without that part.</summary>
         public DMDollEmote Emote { get; private set; }
 
@@ -167,6 +169,7 @@ namespace DreamMovers
             Equipment = GetComponent<DMDollEquipment>();
             Pocket = GetComponent<DMPocket>();
             Throw = GetComponent<DMThrow>();
+            Pointer = GetComponent<DMPointer>();
             Emote = GetComponent<DMDollEmote>();
             exposures = GetComponents<IDMExposure>();
             mover = new DMDollMover(controller, settings);
@@ -312,6 +315,10 @@ namespace DreamMovers
             if (Throw != null)
             {
                 Throw.Step(input);
+            }
+            if (Pointer != null)
+            {
+                Pointer.Step(input);
             }
             if (input.GrabReleased)
             {

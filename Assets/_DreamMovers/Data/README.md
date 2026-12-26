@@ -4,7 +4,7 @@
 
 | 폴더 | 바꿀 수 있는 것 |
 |---|---|
-| `Doll` | `DMDoll_Default`: 걷기·달리기·점프, 발소리가 들리는 거리 / `DMGrab_Default`: 잡는 거리, 혼자 드는 무게, 줄이 끊어지는 거리, 무거울 때의 걸음 / `DMThrow_Default`: 던지는 세기 |
+| `Doll` | `DMDoll_Default`: 걷기·달리기·점프, 발소리가 들리는 거리 / `DMGrab_Default`: 잡는 거리, 혼자 드는 무게, 줄이 끊어지는 거리, 무거울 때의 걸음 / `DMThrow_Default`: 던지는 세기 / `DMPoint_Default`: 가리키기 |
 | `Emotes` | 몸짓 하나하나(`DMEmote_1`~`8`: 이름, 그림, 길이, 움직임)와 바퀴의 순서(`DMEmoteSet_Default`) |
 | `Monsters` | 몬스터의 속도, 눈, 귀, 기억, 수색, 인형이 들키기 쉬운 정도. `DMHealth_…`: 체력, 비틀거림, 다시 나오는지 |
 | `MonsterBook` | 몬스터 수첩의 글(`DMMonsterPage_…`: 어떻게 알아채는지, 무엇을 하는지, 어떻게 하면 되는지). 순서는 `Resources/DMMonsterPages` |
