@@ -26,6 +26,18 @@
 
 확인: `DMTaskDrawTests`(씨앗 300개로 뽑아 봐요. 의뢰 수를 세는 줄은 늘린 만큼 고쳐요), `DMWorkshopTests`.
 
+## 골동품의 버릇 (코드 없음)
+
+1. `Data/Quirks`의 버릇 하나를 복제(Ctrl+D)하고 이름을 `DMQuirk_영어이름`으로 바꿔요.
+2. 이름 앞에 붙는 말, 카드에 나오는 한 줄, 값에 곱하는 수, 조각의 색을 적어요. 빛(`glow`), 하는 간격(`every`), 소리(`noise`), 튀는 빠르기(`kick`)는 0이면 하지 않아요. 섞어도 돼요.
+   - 카드의 한 줄은 스물다섯 글자 안쪽으로, 어떻게 다루면 되는지까지 적어요.
+3. `DMQuirkSet_Default`의 목록 **맨 뒤에** 넣어요.
+
+- 모두 끄려면 `DMQuirkSet_Default`의 `chance`를 0으로 둬요. 의뢰 하나만 끄려면 그 의뢰의 `quirks`를 꺼요(첫 의뢰는 꺼져 있어요).
+- 하나만 보고 싶으면 빌드를 `-dmquirk=DMQuirk_Crying`으로 켜요. 모든 골동품에 붙어요. 자동 점검은 따로 적지 않으면 버릇 없이 돌아요.
+
+확인: `DMQuirkTests`.
+
 ## 꿈의 날씨 (코드 없음)
 
 1. `Data/Weather`의 날씨 하나를 복제(Ctrl+D)하고 이름을 `DMWeather_영어이름`으로 바꿔요.

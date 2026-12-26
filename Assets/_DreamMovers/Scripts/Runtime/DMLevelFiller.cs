@@ -39,6 +39,8 @@ namespace DreamMovers
         readonly List<(DMValuable Item, Vector3 Home)> placed = new List<(DMValuable, Vector3)>();
         readonly DMFearReturn returning;
         List<PLGSpawnSlot> itemSlots = new List<PLGSpawnSlot>();
+        /// <summary>Which antiques have a quirk. Its own numbers: the seed also draws the map. Null: none do.</summary>
+        System.Random quirkDice;
 
         public DMLevelFiller(PLGGenerator generator, DMQuestData quest, DMDreamTasks tasks, Prefabs prefabs)
         {
@@ -60,6 +62,7 @@ namespace DreamMovers
         public void PlaceThings(DMValuableSet set)
         {
             PLGRandomStream rng = generator.MakeContentStream();
+            quirkDice = quest != null && quest.quirks ? new System.Random(generator.Seed ^ 0x9111) : null;
 
             // Wardrobes on every hiding spot: narrow ones for one doll, wide ones for two. Size is (width, height, depth) in m.
             Wardrobes = 0;
@@ -145,6 +148,10 @@ namespace DreamMovers
             {
                 valuable.Fear.MakeScared();
                 returning.Watch(valuable.Fear, antique);
+            }
+            if (!sturdy && !scared && quirkDice != null && valuable.TryGetComponent(out DMQuirky quirky))
+            {
+                quirky.Give(quirky.Set.Draw(quirkDice));
             }
             item.Spawn(true);
             placed.Add((valuable, position));

@@ -327,6 +327,8 @@ namespace DreamMovers
             bundle.ServerPlace(home, Quaternion.identity);
             yield return WindUp(doll);
             yield return PointOut(doll);
+            yield return Quirks(doll);
+            yield return Views(doll);
             yield return Captions(doll);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
@@ -379,6 +381,40 @@ namespace DreamMovers
             yield return Capture("10u_point");
             item.Body.isKinematic = false;
             item.ServerPlace(home, turned);
+        }
+
+        /// <summary>The widest and the narrowest view there is to choose.</summary>
+        IEnumerator Views(DMDoll doll)
+        {
+            float was = DMSettings.Current.fieldOfView;
+            foreach (float degrees in new[] { DMScreenSettings.Current.widestView, DMScreenSettings.Current.narrowestView })
+            {
+                DMSettings.Current.fieldOfView = degrees;
+                yield return null;
+                yield return Capture($"10x_view_{degrees:0}");
+            }
+            DMSettings.Current.fieldOfView = was;
+        }
+
+        /// <summary>One that shines in the hand (the longest card there is without a weight), another on the floor.</summary>
+        IEnumerator Quirks(DMDoll doll)
+        {
+            DMValuable held = DMValuable.All.First(v => v.CanThrow && v.CanExtract && !v.IsScared && v.MassKg < doll.Grab.MaxLiftKg && v.GetComponent<DMQuirky>() != null);
+            var quirky = held.GetComponent<DMQuirky>();
+            Vector3 home = held.transform.position;
+            Quaternion turned = held.transform.rotation;
+            held.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.4f, doll.transform.rotation);
+            doll.Grab.ServerGrab(held, held.transform.position);
+            foreach (DMQuirk quirk in quirky.Set.quirks)
+            {
+                quirky.ServerChange(quirk);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Capture($"10w_{quirk.name.ToLowerInvariant()}");
+            }
+            quirky.ServerChange(null);
+            doll.Grab.ServerDropHeld();
+            held.ServerPlace(home, turned);
+            yield return new WaitForSecondsRealtime(0.3f);
         }
 
         /// <summary>Something too heavy for one on the thread, about to be thrown: the longest card, the ring and the dotted path.</summary>

@@ -296,6 +296,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 초대 대기,,DMLineupView.cs UI_LineupPlace.uxml UI_Participant.uxml
 말하지 않아도 가리킬 수 있다. 가리키면 친구 모두에게 표시가 보인다,,DMLoadingTips.cs
 무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
+버릇 있는 골동품은 까다로운 만큼 비싸다,,DMLoadingTips.cs
 작은 물건과 도구는 주머니에 넣을 수 있다,,DMLoadingTips.cs
 잡은 물건은 돌려서 좁은 곳을 지날 수 있다,,DMLoadingTips.cs
 잡혀서 기다리는 동안 친구의 화면을 넘겨 볼 수 있다,,DMLoadingTips.cs
@@ -414,6 +415,12 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 얕은 잠 저택,,DMQuest_ShallowSleep.asset
 나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.,,DMQuest_StainedManor.asset
 얼룩진 저택,,DMQuest_StainedManor.asset
+빨리 옮기면 운다. 웅크려 걸으면 조용하다,,DMQuirk_Crying.asset
+우는,,DMQuirk_Crying.asset
+늘 빛난다. 들고 있으면 눈에 잘 띈다,,DMQuirk_Glowing.asset
+빛나는,,DMQuirk_Glowing.asset
+가끔 몸부림친다. 들썩일 때 놓으면 잠잠해진다,,DMQuirk_Stubborn.asset
+고집 센,,DMQuirk_Stubborn.asset
 평판 {0} 이상 (지금 {1}),,DMReputationCondition.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
@@ -506,6 +513,9 @@ Steam 필요,,DMRoomQuestions.cs
 찾기를 그만둔다,,DMSound_MonsterGiveUp.asset
 몬스터가 맞았다,,DMSound_MonsterHurt.asset
 물건이 편안해지는 소리,,DMSound_Purified.asset
+골동품이 우는 소리,,DMSound_QuirkCry.asset
+골동품이 들썩이는 소리,,DMSound_QuirkStir.asset
+골동품이 몸부림치는 소리,,DMSound_QuirkTug.asset
 손이 뻗어 온다,,DMSound_Reach.asset
 다시 일어나는 소리,,DMSound_Revived.asset
 들켰다!,,DMSound_Spotted.asset

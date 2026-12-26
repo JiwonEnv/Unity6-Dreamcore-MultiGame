@@ -110,6 +110,38 @@ namespace DreamMovers.Editor
                 fill(weather);
             });
 
+        const string QuirkData = Folder + "/Quirks";
+
+        /// <summary>First values for testing: about one antique in four.</summary>
+        public static DMQuirkSet Quirks() => Get<DMQuirkSet>(QuirkData + "/DMQuirkSet_Default.asset", set =>
+        {
+            set.quirks.Add(Quirk("Crying", "우는", "빨리 옮기면 운다. 웅크려 걸으면 조용하다", 1.3f, 0x7FC8FF, q =>
+            {
+                q.every = new Vector2(3f, 5f);
+                q.calmBelow = 1.9f;
+                q.sound = DMSoundCue.QuirkCry;
+                q.noise = 9f;
+            }));
+            set.quirks.Add(Quirk("Stubborn", "고집 센", "가끔 몸부림친다. 들썩일 때 놓으면 잠잠해진다", 1.4f, 0xFF7F6E, q =>
+            {
+                q.every = new Vector2(6f, 11f);
+                q.warnSeconds = 0.9f;
+                q.sound = DMSoundCue.QuirkTug;
+                q.kick = 4f;
+            }));
+            set.quirks.Add(Quirk("Glowing", "빛나는", "늘 빛난다. 들고 있으면 눈에 잘 띈다", 1.2f, 0xFFD977, q => q.glow = 1.5f));
+        });
+
+        static DMQuirk Quirk(string file, string name, string effect, float value, int color, System.Action<DMQuirk> fill) =>
+            Get<DMQuirk>($"{QuirkData}/DMQuirk_{file}.asset", quirk =>
+            {
+                quirk.displayName = name;
+                quirk.effect = effect;
+                quirk.value = value;
+                quirk.color = Hex(color);
+                fill(quirk);
+            });
+
         /// <summary>The cleaning test scenes: ten minutes.</summary>
         public static DMRoundSettings CleaningTestRound() => Get<DMRoundSettings>(Folder + "/Cleaning/DMRoundSettings_CleaningTest.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");

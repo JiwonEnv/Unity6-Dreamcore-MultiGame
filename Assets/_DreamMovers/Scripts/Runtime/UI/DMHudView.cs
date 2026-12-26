@@ -255,7 +255,7 @@ namespace DreamMovers
             // Percent of the usual speed under it.
             int pace = held ? Mathf.RoundToInt(doll.Grab.WalkScale * 100f) : 100;
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item), DMLastInput.IsPad ? -pace : pace));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, held && IsOverMusicBox(item), DMLastInput.IsPad ? -pace : pace, item.Quirk));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shownCard && Time.unscaledTime - keysAt < 1f)
             {
@@ -279,6 +279,10 @@ namespace DreamMovers
             if (pace < 100)
             {
                 heavy += (heavy.Length > 0 ? "  ·  " : "") + DMText.With($"걸음 {pace}%");
+            }
+            if (item.Quirk != null)
+            {
+                heavy = DMText.Of(item.Quirk.effect) + (heavy.Length > 0 ? "\n" + heavy : "");
             }
             Show(cardHeavy, heavy.Length > 0);
             cardHeavy.text = heavy;

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d611ece07ceaef2419f572bb639aa60a, type: 3}
+  m_Name: DMQuirk_Glowing
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuirk
+  displayName: "\uBE5B\uB098\uB294"
+  effect: "\uB298 \uBE5B\uB09C\uB2E4. \uB4E4\uACE0 \uC788\uC73C\uBA74 \uB208\uC5D0
+    \uC798 \uB748\uB2E4"
+  weight: 1
+  value: 1.2
+  color: {r: 1, g: 0.8509804, b: 0.46666667, a: 1}
+  glow: 1.5
+  glowRange: 5
+  every: {x: 0, y: 0}
+  calmBelow: 0
+  warnSeconds: 0
+  warnSound: 100
+  sound: 0
+  noise: 0
+  kick: 0

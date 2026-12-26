@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b8a4948eb15ea14ba2516c54797f5a8, type: 3}
+  m_Name: DMQuirkSet_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuirkSet
+  chance: 0.25
+  quirks:
+  - {fileID: 11400000, guid: 65c436c7238bc2642a6e54a2f2dc9acf, type: 2}
+  - {fileID: 11400000, guid: 8abf4b322afee5d46bf78a84ea2a08f9, type: 2}
+  - {fileID: 11400000, guid: 9f785170094c05040a040884dd492e41, type: 2}

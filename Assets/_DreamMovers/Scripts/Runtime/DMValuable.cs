@@ -51,6 +51,7 @@ namespace DreamMovers
         DMBreakable breakable;
         DMDeliverable deliverable;
         DMPriceTag priceTag;
+        DMQuirky quirky;
         Renderer[] looks = System.Array.Empty<Renderer>();
         /// <summary>What was switched off when it went into a pocket, to be switched on again.</summary>
         readonly List<Renderer> hidden = new List<Renderer>();
@@ -63,7 +64,10 @@ namespace DreamMovers
         /// <summary>Frightened: it has to be calmed before anything else can be done with it (<see cref="DMFear"/>).</summary>
         public bool IsScared => Fear != null && Fear.IsScared;
         /// <summary>Its name as the screen shows it.</summary>
-        public string Title => IsScared ? DMText.With($"겁먹은 {DisplayName}") : DMText.Of(DisplayName);
+        public string Title => IsScared ? DMText.With($"겁먹은 {DisplayName}")
+            : Quirk != null ? DMText.With($"{Quirk.displayName} {DisplayName}") : DMText.Of(DisplayName);
+        /// <summary>What makes it harder to carry, or null.</summary>
+        public DMQuirk Quirk => quirky != null ? quirky.Quirk : null;
         public virtual bool CanExtract => deliverable != null && deliverable.enabled && !IsScared;
         /// <summary>Can be thrown off the thread (<see cref="DMThrow"/>).</summary>
         public virtual bool CanThrow => true;
@@ -129,6 +133,7 @@ namespace DreamMovers
             priceTag = GetComponent<DMPriceTag>();
             Rotatable = GetComponent<DMRotatable>();
             Fear = GetComponent<DMFear>();
+            quirky = GetComponent<DMQuirky>();
             if (breakable != null)
             {
                 breakable.Cracked += OnCracked;
@@ -150,7 +155,7 @@ namespace DreamMovers
             }
             if (DMWeather.Now is DMDreamWeather weather)
             {
-                startSpec.Value = Mathf.RoundToInt(startSpec.Value * weather.value / 10f) * 10;
+                MakeWorth(weather.value);
                 if (breakable != null)
                 {
                     breakable.Configure(null, breakable.CrackSpeed * weather.sturdiness);
@@ -166,6 +171,9 @@ namespace DreamMovers
             }
             ApplySpec(startSpec);
         }
+
+        /// <summary>Server, before Spawn: worth this many times as much, in tens.</summary>
+        public void MakeWorth(float times) => startSpec.Value = Mathf.RoundToInt(startSpec.Value * times / 10f) * 10;
 
         /// <summary>Server, before Spawn: nothing will crack this one.</summary>
         public void MakeSturdy()

@@ -84,5 +84,11 @@ namespace DreamMovers
         MonsterGiveUp = 91,
         HorseListen = 92,
         HorseWinded = 93,
+
+        // Antiques with a quirk
+        /// <summary>Just before it acts.</summary>
+        QuirkStir = 100,
+        QuirkCry = 101,
+        QuirkTug = 102,
     }
 }
