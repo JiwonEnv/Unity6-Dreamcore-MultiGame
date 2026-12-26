@@ -216,6 +216,7 @@
 - 소리 자막: 소리 에셋(`Data/Sounds/DMSound_…`)의 `caption`에 말을 적으면 나온다. 비우면 안 나온다. `captionDanger`는 붉은 글자. 남아 있는 시간과 줄 수는 `GameState` 프리팹의 `DMSoundCaptions`. 플레이어가 설정 > 접근성에서 켠다(처음엔 꺼짐).
 - 누르고 있지 않기: 달리기와 웅크리기는 `Doll/DMLatchedMoves`(게임패드도 같은 것), 잡기는 `Doll/DMLatchedGrab`. 시야각의 끝 값은 `Resources/DMScreen`.
 - 가리키기: `Data/Doll/DMPoint_Default`. 거리, 떠 있는 시간, 다시 할 수 있을 때까지, 소리. `enabled`를 끄면 없어진다. 표시에 나오는 이름은 `Pointing/DMPointed.NameOf`, 모양은 `UI_Friends.uss`의 `.point`.
+- 방 이름: `Data/Rules/DMRoomNames_Default`. `room`에는 맵 생성기에 적힌 테마 이름(테마가 없는 방은 방 이름)을, `displayName`에는 화면에 보일 이름을 적는다. 목록에 없는 곳은 이름이 없다. `seconds`가 0이면 화면에 뜨지 않는다. 확인: `DMPlacesTests`.
 - 던지기: `Data/Doll/DMThrow_Default`. 가장 빠른 속도, 온 힘(무게로 나눔), 가장 세질 때까지의 시간, 점선, 소리. `enabled`를 끄면 던지기가 없어진다. 못 던지는 물건은 `DMValuable.CanThrow`를 false로 한다(손수레, 도구). 하는 일은 `Throwing/DMThrow` 하나.
 - 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
 - 시야가 내려앉는 깊이: 카메라의 `DMViewCamera`. "화면 움직임 줄이기"를 켜면 언제나 0이에요.

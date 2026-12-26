@@ -9,6 +9,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
@@ -54,16 +55,7 @@ namespace DreamMovers.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (NetworkManager.Singleton != null)
-            {
-                NetworkManager.Singleton.Shutdown();
-                Object.Destroy(NetworkManager.Singleton.gameObject);
-                yield return null;
-                // Leave no room behind for the tests that build in the open scene.
-                Scene played = SceneManager.GetActiveScene();
-                SceneManager.SetActiveScene(SceneManager.CreateScene($"After {played.name}"));
-                yield return SceneManager.UnloadSceneAsync(played);
-            }
+            yield return LeaveRoom();
             if (paid != null)
             {
                 paid.repairFee = 0;
@@ -398,16 +390,6 @@ namespace DreamMovers.Tests
             Assert.IsFalse(deepest.IsOpenTo(standing), "reputation is still missing");
             standing.Reputation = 20;
             Assert.IsTrue(deepest.IsOpenTo(standing));
-        }
-
-        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (!done())
-            {
-                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
-                yield return null;
-            }
         }
 
         static IEnumerator Use(DMStationKind kind, DMFacilityData facility = null)

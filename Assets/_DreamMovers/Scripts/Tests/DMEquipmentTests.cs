@@ -10,6 +10,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
@@ -79,16 +80,6 @@ namespace DreamMovers.Tests
             }
             DMSettings.PathOverride = null;
             DMSettings.Reload();
-        }
-
-        static IEnumerator Until(System.Func<bool> done, float seconds, string what)
-        {
-            float until = Time.realtimeSinceStartup + seconds;
-            while (!done())
-            {
-                Assert.Less(Time.realtimeSinceStartup, until, $"timed out: {what}");
-                yield return null;
-            }
         }
 
         static void Place(DMValuable item, Vector3 position)

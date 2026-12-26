@@ -45,6 +45,8 @@ namespace DreamMovers
 
         /// <summary>Owner: the keys and the mouse.</summary>
         DMDollControls controls;
+        /// <summary>Owner: what the buttons do.</summary>
+        DMDollActions actions;
         DMDollSilhouette silhouette;
         DMDollMover mover;
         DMDollBody body;
@@ -172,6 +174,7 @@ namespace DreamMovers
             Pointer = GetComponent<DMPointer>();
             Emote = GetComponent<DMDollEmote>();
             exposures = GetComponents<IDMExposure>();
+            actions = new DMDollActions(this, () => InteractRpc());
             mover = new DMDollMover(controller, settings);
             body = new DMDollBody(transform);
             motion = new DMDollMotion(transform, body, settings);
@@ -297,77 +300,7 @@ namespace DreamMovers
                 pitch.Value = Mathf.Clamp(pitch.Value - input.Look.y, -85f, 85f);
             }
 
-            if (input.GrabPressed && !IsHiding)
-            {
-                if (grab.HeldTool != null)
-                {
-                    grab.UseTool();
-                }
-                else if (Pocket != null && Pocket.InHand != null)
-                {
-                    Pocket.TakeOutRpc();
-                }
-                else
-                {
-                    grab.TryGrab();
-                }
-            }
-            if (Throw != null)
-            {
-                Throw.Step(input);
-            }
-            if (Pointer != null)
-            {
-                Pointer.Step(input);
-            }
-            if (input.GrabReleased)
-            {
-                grab.Release(input.GrabCancelled);
-            }
-            if (input.Turn != 0 || Mathf.Abs(input.HoldDistance) > 0.01f)
-            {
-                if (Pocket == null || (grab.HeldValuable != null && grab.HeldTool == null))
-                {
-                    grab.AdjustHoldDistance(input.Turn != 0 ? input.Turn : input.HoldDistance);
-                }
-                else
-                {
-                    Pocket.Scroll(input.Turn != 0 ? input.Turn : input.HoldDistance > 0f ? -1 : 1);
-                }
-            }
-            if (input.Pocket > 0 && Pocket != null)
-            {
-                Pocket.Choose(input.Pocket - 1);
-            }
-            if (input.Drop && Pocket != null)
-            {
-                Pocket.DropRpc();
-            }
-            if (input.UseSlot > 0 && Equipment != null)
-            {
-                Equipment.UseRpc((byte)(input.UseSlot - 1));
-            }
-            if (input.Interact && !DMOutGameUI.BlocksGameInput)
-            {
-                // In front of the waiting room's wardrobe the key changes clothes (this machine only); otherwise the
-                // server decides (wardrobes in the dream, the host's "into the dream" in the waiting room).
-                if (grab.HeldTool != null && Pocket == null)
-                {
-                    grab.PutDown();
-                }
-                else if (DMOutfitWardrobe.InReach(this) != null && DMMyLook.CanChange && DMOutGameUI.Instance != null)
-                {
-                    DMOutGameUI.Instance.OpenOutfit();
-                }
-                else if (DMInteractable.InReach(this) is DMInteractable usable)
-                {
-                    usable.Use();
-                }
-                else if (IsHiding || Pocket == null || DMWaitingRoom.Instance != null || (grab.HeldValuable == null && DMHidingSpot.FindReachable(this) != null) || !Pocket.TryStore())
-                {
-                    InteractRpc();
-                }
-            }
+            actions.Do(input);
 
             // No floor yet (the client is still building the map) or inside a wardrobe: stay put.
             if (IsHiding || !DMLevelSync.Ready || !controller.enabled)
@@ -448,7 +381,7 @@ namespace DreamMovers
         }
 
         /// <summary>Server: a line on this doll's owner's screen.</summary>
-        /// <summary>text: from DMText.Key or DMText.Pack, turned into the owner's language over there.</summary>
+        /// <param name="text">From DMText.Key or DMText.Pack, turned into the owner's language over there.</param>
         public void ServerTellOwner(string text) => MessageOwnerRpc(text);
 
         [Rpc(SendTo.Owner)]
@@ -478,7 +411,7 @@ namespace DreamMovers
             if (DMWaitingRoom.Instance != null)
             {
                 // No hiding in the waiting room: here the key is the host's "to the workshop" (its clothes wardrobe is
-                // handled on the player's own machine before anything is sent, see OwnerUpdate).
+                // handled on the player's own machine before anything is sent, see DMDollActions).
                 if (IsOwnedByServer)
                 {
                     DMWaitingRoom.Instance.TryStart();

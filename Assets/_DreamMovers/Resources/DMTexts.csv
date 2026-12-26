@@ -411,6 +411,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 주머니에 넣기에는 너무 크다,,DMPocket.cs
 서랍장,,DMPointed.cs
 여기,,DMPointed.cs
+여기  ·  {0},,DMPointed.cs
 오르골,,DMPointed.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
@@ -479,6 +480,13 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0}명,,DMRoomForms.cs
 초대만,,DMRoomForms.cs
 친구만,,DMRoomForms.cs
+다락 침실,,DMRoomNames_Default.asset
+성물 예배실,,DMRoomNames_Default.asset
+시계 서재,,DMRoomNames_Default.asset
+유리 진열실,,DMRoomNames_Default.asset
+찻잔 응접실,,DMRoomNames_Default.asset UI_Hud.uxml
+현관 홀,,DMRoomNames_Default.asset
+회전목마 홀,,DMRoomNames_Default.asset
 {0} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다,,DMRoomPrompts.cs
 공방으로 가기,,DMRoomPrompts.cs
 방에 있는 사람 {0}명,,DMRoomPrompts.cs

@@ -23,6 +23,9 @@
             </ui:VisualElement>
             <ui:VisualElement name="news" class="news" />
         </ui:VisualElement>
+        <ui:VisualElement class="place-anchor">
+            <ui:Label name="place" text="찻잔 응접실" class="place" />
+        </ui:VisualElement>
         <ui:VisualElement class="card-anchor">
             <ui:VisualElement name="card" class="dm-label">
                 <dm:DMStitchBorder class="dm-stitch">

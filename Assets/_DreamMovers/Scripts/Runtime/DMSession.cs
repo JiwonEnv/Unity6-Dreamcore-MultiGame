@@ -19,7 +19,9 @@ namespace DreamMovers
         public const string GameScene = "ProcGen";
         /// <summary>Where every room starts and comes back to between dreams.</summary>
         public const string RoomScene = DMRoomFlow.WaitingRoomScene;
-        public const ushort Port = 7777;
+        const ushort UsualPort = 7777;
+        /// <summary>-dmport=N (dev builds and the editor): another one, so that several checks can run on one PC at once.</summary>
+        public static ushort Port => DMArgs.TryGet("dmport=", out string text) && ushort.TryParse(text, out ushort asked) && asked > 0 ? asked : UsualPort;
         public const int MaxRoomSize = 4;
         /// <summary>A player who has not connected after this long gives up (the transport alone would try for a minute).</summary>
         public const float MenuConnectTimeoutSeconds = 12f;
