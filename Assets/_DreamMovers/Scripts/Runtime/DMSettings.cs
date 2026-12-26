@@ -32,6 +32,10 @@ namespace DreamMovers
 
         /// <summary>How wide the view is, in degrees from left to right.</summary>
         public float fieldOfView = 90f;
+        /// <summary>1 = as made (<see cref="DMPictureBrightness"/>).</summary>
+        public float brightness = 1f;
+        /// <summary>Fewer frames while another window is in front (<see cref="DMFramePace"/>).</summary>
+        public bool slowInBackground = true;
 
         // Audio, 0..1.
         public float masterVolume = 1f;
@@ -219,6 +223,7 @@ namespace DreamMovers
             collapseIntensity = Mathf.Clamp01(collapseIntensity);
             frameLimit = Mathf.Max(0, frameLimit);
             fieldOfView = DMScreenSettings.Current.FitView(fieldOfView);
+            brightness = DMScreenSettings.Current.FitBrightness(brightness);
             uiSize = DMScreenSettings.Current.Fit(uiSize);
             textSize = DMScreenSettings.Current.Fit(textSize);
             screenMargin = DMScreenSettings.Current.FitMargin(screenMargin);
@@ -317,6 +322,7 @@ namespace DreamMovers
         public void Apply()
         {
             ApplyVolume(Application.isFocused);
+            DMPictureBrightness.Apply(brightness);
             DMControls.LoadOverrides(bindingOverrides);
             // The sticks themselves go by this, so the menus do, too.
             UnityEngine.InputSystem.InputSystem.settings.defaultDeadzoneMin = padDeadZone;
@@ -325,8 +331,7 @@ namespace DreamMovers
             {
                 // The level first: it brings its own vertical sync.
                 DMGraphicsQuality.Apply(quality);
-                QualitySettings.vSyncCount = vSync ? 1 : 0;
-                Application.targetFrameRate = frameLimit > 0 ? frameLimit : -1;
+                DMFramePace.Apply(this, Application.isFocused);
                 if (displaySaved && resolutionWidth > 0 && resolutionHeight > 0)
                 {
                     (int, int, FullScreenMode) wanted = (resolutionWidth, resolutionHeight, windowMode);
@@ -344,14 +349,20 @@ namespace DreamMovers
             Changed?.Invoke();
         }
 
+        static void OnFocus(bool focused)
+        {
+            ApplyVolume(focused);
+            DMFramePace.Apply(Current, focused);
+        }
+
         static void ApplyVolume(bool focused) =>
             AudioListener.volume = focused || !Current.muteInBackground || DMArgs.IsAutomated ? Current.masterVolume : 0f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void ApplyAtStartup()
         {
-            Application.focusChanged -= ApplyVolume;
-            Application.focusChanged += ApplyVolume;
+            Application.focusChanged -= OnFocus;
+            Application.focusChanged += OnFocus;
             current = null;
             appliedDisplay = null;
             Current.Apply();

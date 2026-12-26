@@ -128,3 +128,10 @@ MonoBehaviour:
     riseSeconds: 0.8
     fallSeconds: 5
     duck: 0.6
+  behindWalls:
+    enabled: 1
+    walls:
+      serializedVersion: 2
+      m_Bits: 1
+    cutoff: 1500
+    volume: 0.7

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>The limits of the size options (settings, accessibility). One asset: Resources/DMScreen.</summary>
+    /// <summary>The limits of the picture and size options (settings). One asset: Resources/DMScreen.</summary>
     [CreateAssetMenu(menuName = "Dream Movers/UI/Screen Sizes (화면 크기 설정)", fileName = "DMScreen")]
     public class DMScreenSettings : ScriptableObject
     {
@@ -27,6 +27,13 @@ namespace DreamMovers
         [Tooltip("시야각에서 가장 넓게 고를 수 있는 값(가로, 도). 처음 값은 90이다.")]
         [Range(90f, 120f)] public float widestView = 110f;
 
+        [Tooltip("밝기에서 가장 어둡게 고를 수 있는 값. 1 = 만든 그대로.")]
+        [Range(0.5f, 1f)] public float darkest = 0.8f;
+        [Tooltip("밝기에서 가장 밝게 고를 수 있는 값. 너무 올리면 어둠이 어둡지 않다.")]
+        [Range(1f, 2f)] public float brightest = 1.5f;
+        [Tooltip("다른 창을 볼 때 1초에 그리는 장면 수. 방장이 뒤에 두어도 방은 그대로 돈다.")]
+        [Range(15, 60)] public int framesInBackground = 30;
+
         public static DMScreenSettings Current
         {
             get
@@ -48,6 +55,8 @@ namespace DreamMovers
         public float Fit(float size) => Mathf.Clamp(1f + Mathf.Round((size - 1f) / step) * step, 1f, largest);
 
         public float FitView(float degrees) => Mathf.Clamp(degrees, narrowestView, widestView);
+
+        public float FitBrightness(float brightness) => Mathf.Clamp(brightness, darkest, brightest);
 
         public float FitMargin(float margin) => Mathf.Clamp(margin, 0f, largestMargin);
     }

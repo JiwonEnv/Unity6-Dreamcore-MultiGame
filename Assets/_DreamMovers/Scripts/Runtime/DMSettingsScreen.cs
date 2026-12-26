@@ -58,6 +58,8 @@ namespace DreamMovers
         Toggle grabToggle;
         Toggle muteInBackground;
         SliderInt fieldOfView;
+        SliderInt brightness;
+        Toggle slowInBackground;
         DropdownField uiSize;
         DropdownField textSize;
         Label sizeNote;
@@ -133,6 +135,13 @@ namespace DreamMovers
                 fieldOfView.lowValue = Mathf.RoundToInt(DMScreenSettings.Current.narrowestView);
                 fieldOfView.highValue = Mathf.RoundToInt(DMScreenSettings.Current.widestView);
             }
+            brightness = Bind<SliderInt, int>("brightness", v => { Settings.brightness = v / 100f; Changed(); });
+            if (brightness != null)
+            {
+                brightness.lowValue = Mathf.RoundToInt(DMScreenSettings.Current.darkest * 100f);
+                brightness.highValue = Mathf.RoundToInt(DMScreenSettings.Current.brightest * 100f);
+            }
+            slowInBackground = Bind<Toggle, bool>("slow-in-background", v => { Settings.slowInBackground = v; Changed(); });
             muteInBackground = Bind<Toggle, bool>("mute-in-background", v => { Settings.muteInBackground = v; Changed(); });
             // The list of keys says how each is used.
             sprintToggle = Bind<Toggle, bool>("sprint-toggle", v => { Settings.sprintToggle = v; Changed(); keys.Fill(); });
@@ -295,6 +304,8 @@ namespace DreamMovers
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
             fieldOfView?.SetValueWithoutNotify(Mathf.RoundToInt(settings.fieldOfView));
             voiceMimic?.SetValueWithoutNotify(settings.LetsVoiceBeMimicked);
+            brightness?.SetValueWithoutNotify(Mathf.RoundToInt(settings.brightness * 100f));
+            slowInBackground?.SetValueWithoutNotify(settings.slowInBackground);
             muteInBackground?.SetValueWithoutNotify(settings.muteInBackground);
             sprintToggle?.SetValueWithoutNotify(settings.sprintToggle);
             crouchToggle?.SetValueWithoutNotify(settings.crouchToggle);

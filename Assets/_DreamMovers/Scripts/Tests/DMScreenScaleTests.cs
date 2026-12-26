@@ -35,6 +35,36 @@ namespace DreamMovers.Tests
         }
 
         [Test]
+        public void SlowsDownInTheBackground()
+        {
+            DMSettings settings = DMSettings.Current;
+            int away = DMScreenSettings.Current.framesInBackground;
+            Assert.AreEqual((1, -1), DMFramePace.Wanted(settings, true), "in front: as set");
+            Assert.AreEqual((0, away), DMFramePace.Wanted(settings, false), "behind: few, and no vertical sync to overrule it");
+            settings.vSync = false;
+            settings.frameLimit = away - 5;
+            Assert.AreEqual((0, away - 5), DMFramePace.Wanted(settings, false), "never more than the player's own limit");
+            settings.frameLimit = 120;
+            settings.slowInBackground = false;
+            Assert.AreEqual((0, 120), DMFramePace.Wanted(settings, false), "turned off");
+        }
+
+        [Test]
+        public void BrightnessOnlyActsWhenChanged()
+        {
+            DMSettings settings = DMSettings.Current;
+            settings.Apply();
+            Assert.IsFalse(DMPictureBrightness.IsActing, "nothing in the picture at 100%");
+            settings.brightness = 1.3f;
+            settings.Apply();
+            Assert.IsTrue(DMPictureBrightness.IsActing);
+            Assert.AreEqual(1.3f, DMPictureBrightness.Shown, 1e-4f);
+            settings.brightness = 1f;
+            settings.Apply();
+            Assert.IsFalse(DMPictureBrightness.IsActing, "and nothing left of it");
+        }
+
+        [Test]
         public void SizesStayInsideTheirLimits()
         {
             DMSettings settings = DMSettings.Current;
@@ -46,9 +76,12 @@ namespace DreamMovers.Tests
             settings.screenMargin = 0.5f;
             Assert.AreEqual(90f, settings.fieldOfView);
             settings.fieldOfView = 170f;
+            Assert.AreEqual(1f, settings.brightness);
+            settings.brightness = 9f;
             settings.Save();
             DMSettings.Reload();
             Assert.AreEqual(DMScreenSettings.Current.widestView, DMSettings.Current.fieldOfView, 1e-4f);
+            Assert.AreEqual(DMScreenSettings.Current.brightest, DMSettings.Current.brightness, 1e-4f);
             Assert.AreEqual(DMScreenSettings.Current.largest, DMSettings.Current.uiSize, 1e-4f);
             Assert.AreEqual(1.5f, DMSettings.Current.textSize, 1e-4f, "on a 10% step");
             Assert.AreEqual(DMScreenSettings.Current.largestMargin, DMSettings.Current.screenMargin, 1e-4f);

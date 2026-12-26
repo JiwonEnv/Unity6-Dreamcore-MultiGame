@@ -218,6 +218,7 @@
 - 실 모양: `Data/Doll/DMGrab_Default`의 "모양". 색, 굵기, 처지는 정도, 떨리는 폭. 그리는 것은 `DMThread` 하나예요.
 - 들고 걷는 빠르기: `Data/Doll/DMGrab_Default`의 `walkByLoad` 곡선. 가로가 한 사람이 지는 무게, 세로가 빠르기. 늘 1로 두면 꺼진다. 화면의 "걸음 %"와 발소리도 이 값을 따라간다.
 - 소리 자막: 소리 에셋(`Data/Sounds/DMSound_…`)의 `caption`에 말을 적으면 나온다. 비우면 안 나온다. `captionDanger`는 붉은 글자. 남아 있는 시간과 줄 수는 `GameState` 프리팹의 `DMSoundCaptions`. 플레이어가 설정 > 접근성에서 켠다(처음엔 꺼짐).
+- 벽 너머의 소리: `Resources/DMSoundList`의 `behindWalls`. 먹먹한 정도(`cutoff`)와 크기(`volume`), `enabled`를 끄면 벽이 없는 것처럼 들린다. 목소리는 `DMVoiceSettings_Default`의 "벽"에 따로 있다. 벽인지 보는 곳은 `Sound/DMEars` 하나. 몬스터가 듣는 것(`DMHearingSettings`)과는 상관없다.
 - 누르고 있지 않기: 달리기와 웅크리기는 `Doll/DMLatchedMoves`(게임패드도 같은 것), 잡기는 `Doll/DMLatchedGrab`. 시야각의 끝 값은 `Resources/DMScreen`.
 - 가리키기: `Data/Doll/DMPoint_Default`. 거리, 떠 있는 시간, 다시 할 수 있을 때까지, 소리. `enabled`를 끄면 없어진다. 표시에 나오는 이름은 `Pointing/DMPointed.NameOf`, 모양은 `UI_Friends.uss`의 `.point`.
 - 친구 구하기: `Data/Rules/DMRescue_Default`. 잡힌 친구의 솜뭉치 표시, 솜뭉치를 들었을 때의 오르골 표시를 따로 끌 수 있다. 가까우면 숨기는 거리와 "혼자 남았다!"가 떠 있는 시간(0이면 끔)도 여기서 바꾼다.
@@ -290,6 +291,7 @@
 - 숫자 바꾸기: 그 에셋의 그림자 거리, MSAA(가장자리 다듬기), Render Scale(그리는 크기)을 고쳐요.
 - 단계 더하기: Quality에 단계를 만들고 `DMGraphicsQuality`에 이름과 한글을 한 줄 더해요. 저장은 이름으로 해서 가운데에 끼워 넣어도 돼요.
 - 렌더러는 보통과 높음이 `PC_Renderer`, 낮음이 `PC_Low_Renderer`를 써요. 둘의 차이는 구석 그늘(SSAO)을 끈 것 하나예요. **새 효과는 두 곳에 다 더해요.** 낮음에서 무거우면 더한 뒤 꺼 둬요.
+- 밝기와 뒤에 있을 때의 프레임: 끝 값은 `Resources/DMScreen`의 `darkest`, `brightest`, `framesInBackground`예요. 하는 일은 `Display/DMPictureBrightness`와 `Display/DMFramePace`에 하나씩 있어요. 밝기가 100%면 화면에 아무것도 더하지 않아요.
 
 ## 글과 언어
 

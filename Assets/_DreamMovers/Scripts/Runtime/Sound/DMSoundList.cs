@@ -27,7 +27,11 @@ namespace DreamMovers
         [Tooltip("몬스터가 가까이서 쫓을 때 나오는 음악")]
         [SerializeField] DMTension.Settings tension = new DMTension.Settings();
 
+        [Tooltip("벽 너머에서 나는 소리")]
+        [SerializeField] DMWallSound behindWalls = new DMWallSound();
+
         public DMTension.Settings Tension => tension;
+        public DMWallSound BehindWalls => behindWalls;
 
         Dictionary<DMSoundCue, DMSound> byCue;
 

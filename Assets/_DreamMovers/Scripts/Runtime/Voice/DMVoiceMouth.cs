@@ -18,7 +18,6 @@ namespace DreamMovers
         DMVoiceJitterBuffer buffer;
         AudioSource source;
         AudioLowPassFilter lowPass;
-        Transform listener;
         float openCutoff;
         float nextWallCheck;
         bool behindWall;
@@ -93,22 +92,10 @@ namespace DreamMovers
             if (Time.unscaledTime >= nextWallCheck)
             {
                 nextWallCheck = Time.unscaledTime + WallCheckSeconds;
-                behindWall = settings.muffleBehindWalls && position.HasValue && HasWallBetween(position.Value);
+                behindWall = settings.muffleBehindWalls && position.HasValue && DMEars.IsBehindWall(position.Value, settings.wallMask);
             }
             float cutoff = behindWall ? Mathf.Min(settings.muffledCutoff, openCutoff) : openCutoff;
             lowPass.cutoffFrequency = Mathf.Lerp(lowPass.cutoffFrequency, cutoff, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
-        }
-
-        bool HasWallBetween(Vector3 from)
-        {
-            if (listener == null || !listener.gameObject.activeInHierarchy)
-            {
-                var found = FindFirstObjectByType<AudioListener>();
-                listener = found != null ? found.transform : null;
-            }
-            // Items and dolls do not muffle, only what never moves.
-            return listener != null && Physics.Linecast(from, listener.position, out RaycastHit hit, settings.wallMask, QueryTriggerInteraction.Ignore)
-                && hit.rigidbody == null && !(hit.collider is CharacterController);
         }
 
         void OnAudioFilterRead(float[] data, int channels)
