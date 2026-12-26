@@ -35,10 +35,16 @@ namespace DreamMovers
                 }
                 var notes = new List<string>();
                 AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
-                notes.Add(DMText.With($"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}"));
+                DMDreamWeather weather = DMWeather.Of(quest, workshop.Offers[i].Seed);
+                int reward = quest.RewardIn(weather);
+                if (weather != null)
+                {
+                    notes.Add(weather.extraReward > 0 ? DMText.With($"{weather.Line} (보수 +{weather.extraReward}%)") : weather.Line);
+                }
+                notes.Add(DMText.With($"보수 {workshop.Rules.Money(reward)} · 평판 +{quest.reputationOnSuccess}"));
                 if (workshop.Status.Bill == 0)
                 {
-                    notes.Add(DMRunForecast.QuestNote(workshop, quest.reward));
+                    notes.Add(DMRunForecast.QuestNote(workshop, reward));
                 }
                 foreach (DMQuestCondition condition in quest.conditions)
                 {

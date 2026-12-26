@@ -24,6 +24,7 @@ namespace DreamMovers
             {
                 return;
             }
+            radius *= DMWeather.Noise;
             if (ShowNoise)
             {
                 DrawSphere(location, radius);

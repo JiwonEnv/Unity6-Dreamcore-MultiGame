@@ -191,7 +191,7 @@ namespace DreamMovers
                 return;
             }
             built.GetComponent<DMLevelSync>()?.MarkServerBuilt(succeeded);
-            State.Prepare(succeeded ? built.Seed : 0);
+            State.Prepare(succeeded ? built.Seed : 0, quest != null ? DMWeather.Of(quest, DMWorkshop.Instance.ActiveSeed) : null);
             if (!succeeded)
             {
                 AbortRound($"level generation failed (seed {built.Seed})");

@@ -310,6 +310,7 @@ GameObject:
   - component: {fileID: 1999766971684181237}
   - component: {fileID: 2125967777903645546}
   - component: {fileID: 1768206204803203206}
+  - component: {fileID: 1608419276828731919}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -540,6 +541,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSighting
   seconds: 0.8
   farthest: 18
+--- !u!114 &1608419276828731919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84e7314700b3049459f99d23b4d3bb0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMWeatherSky
 --- !u!1 &5143414293024278147
 GameObject:
   m_ObjectHideFlags: 0

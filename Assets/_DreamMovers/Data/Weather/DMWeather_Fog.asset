@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8235d34852682e24ca3202b8268c757d, type: 3}
+  m_Name: DMWeather_Fog
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDreamWeather
+  displayName: "\uC548\uAC1C \uB080 \uAFC8"
+  effect: "\uba40\ub9ac \uc548 \ubcf4\uc778\ub2e4. \ubaac\uc2a4\ud130\ub3c4 \uadf8\ub807\ub2e4."
+  weight: 1
+  extraReward: 10
+  light: {r: 1, g: 1, b: 1, a: 1}
+  sun: 0.7
+  ambient: 1.3
+  plainSky: 1
+  skyColor: {r: 0.8, g: 0.78, b: 0.86, a: 1}
+  fog: 1
+  fogMeters: {x: 2, y: 16}
+  sight: 0.6
+  noise: 1
+  gravity: 1
+  value: 1
+  sturdiness: 1

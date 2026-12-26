@@ -150,12 +150,30 @@ namespace DreamMovers
             Application.Quit(problems == 0 ? 0 : 1);
         }
 
+        static List<DMDreamWeather> Weathers => DMGameState.Instance.Settings.weathers.weathers;
+        static DMDreamWeather LongestWeather => Weathers.OrderByDescending(w => w.Line.Length).First();
+
+        /// <summary>The same place in every weather there is.</summary>
+        IEnumerator WeatherLooks()
+        {
+            foreach (DMDreamWeather weather in Weathers)
+            {
+                DMGameState.Instance.SetWeather(weather);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Capture($"10t_{weather.name}");
+                yield return new WaitForSecondsRealtime(5.2f);
+            }
+            DMGameState.Instance.SetWeather(null);
+        }
+
         /// <summary>The workshop's screens, with everything on them the first days bring.</summary>
         IEnumerator Stations()
         {
             DMWorkshop workshop = DMWorkshop.Instance;
             DMStationScreens screens = DMStationScreens.Instance;
+            DMDreamWeatherSet.Forced = LongestWeather.name;
             yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
+            DMDreamWeatherSet.Forced = "none";
             yield return Page(new DMLedgerPage(workshop, () => { }), "10d_ledger");
             if (workshop.Rules.equipment != null)
             {
@@ -286,6 +304,7 @@ namespace DreamMovers
             }
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10h_dream");
+            yield return WeatherLooks();
             var pad = new DMPadCheck();
             yield return pad.Play(DMOutGameUI.Instance);
             problems += pad.Problems;

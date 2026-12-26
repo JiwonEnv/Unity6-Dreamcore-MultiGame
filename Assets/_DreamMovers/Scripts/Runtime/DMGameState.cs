@@ -41,6 +41,9 @@ namespace DreamMovers
         readonly NetworkVariable<byte> shotsLeft = new NetworkVariable<byte>();
         readonly NetworkVariable<byte> shotsTotal = new NetworkVariable<byte>();
 
+        /// <summary>Its number in the settings' list of weathers, 0 none.</summary>
+        readonly NetworkVariable<byte> weather = new NetworkVariable<byte>();
+
         public int CollectedValue => collectedValue.Value;
         /// <summary>How many people fit in this room (chosen when it was made).</summary>
         public int RoomSize => roomSize.Value;
@@ -80,6 +83,8 @@ namespace DreamMovers
         }
 
         public DMRoundSettings Settings => settings;
+        /// <summary>What is different about this dream, or null (for its numbers: <see cref="DMWeather"/>).</summary>
+        public DMDreamWeather Weather => settings.weathers != null ? settings.weathers.Numbered(weather.Value) : null;
         public int LevelSeed => levelSeed.Value;
         /// <summary>Changes whenever the server builds a new map; clients rebuild when it differs from what they built.</summary>
         public int LevelBuild => levelBuild.Value;
@@ -264,8 +269,9 @@ namespace DreamMovers
         // ---- Server ----
 
         /// <summary>Server: a new map is being prepared (restart): scores reset, timer stopped.</summary>
-        public void Prepare(int seed)
+        public void Prepare(int seed, DMDreamWeather dreamWeather = null)
         {
+            SetWeather(dreamWeather);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             objectives.Clear();
@@ -276,10 +282,14 @@ namespace DreamMovers
             levelBuild.Value++;
         }
 
+        /// <summary>Server: from now on this weather, null for none.</summary>
+        public void SetWeather(DMDreamWeather next) => weather.Value = settings.weathers != null ? settings.weathers.NumberOf(next) : (byte)0;
+
         /// <summary>Server: back in the waiting room. No map, so no seed: a dream scene opened next waits for its new one.</summary>
         public void EnterWaiting()
         {
             DMDoorkeeper.Memory.RoundEnded();
+            SetWeather(null);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
             objectives.Clear();

@@ -219,7 +219,7 @@ namespace DreamMovers
                 return;
             }
             SettleEquipment(new DMDreamSettling { Finished = true, Lost = !success });
-            DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest);
+            DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest, DMWeather.Of(ActiveQuest, ActiveSeed));
             loot.Clear();
             ActiveQuest = null;
             if (result.GameOver != DMGameOverReason.None)

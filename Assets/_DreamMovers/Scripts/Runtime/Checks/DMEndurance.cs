@@ -119,13 +119,15 @@ namespace DreamMovers
             }
             string tasks = string.Join(", ", State.Objectives.AsNativeArray().ToArray().Select(line => line.Label));
             float began = Time.time;
-            while (IsPlaying && Doll != null && Time.time - began < seconds)
+            while (IsPlaying && Time.time - began < seconds)
             {
-                yield return DoSomething();
+                // Caught alone it gets up again by itself.
+                yield return Doll != null ? DoSomething() : null;
                 CheckPlaces(seed);
             }
-            bool caught = Doll == null || !IsPlaying;
-            if (!caught)
+            // Not any more from here on: one who lies there now ends the dream.
+            DMGameMode.Instance.SoloGetUp.Left = 0;
+            if (IsPlaying && Doll != null)
             {
                 yield return Finish(seed);
             }

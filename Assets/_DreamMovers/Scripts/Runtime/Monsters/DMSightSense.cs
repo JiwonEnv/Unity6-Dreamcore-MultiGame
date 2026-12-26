@@ -36,6 +36,11 @@ namespace DreamMovers
         public DMSightSettings Settings { get => settings; set => settings = value; }
         public Transform Eye { get => eye; set => eye = value; }
 
+        /// <summary>How far it sees now: less in a dream with fog.</summary>
+        float Range => settings.range * DMWeather.Sight;
+        /// <summary>As far as this looks to it: in fog everything seems further off.</summary>
+        static float Seems(float distance) => distance / DMWeather.Sight;
+
         public Vector3 EyePosition(Vector3 look) => eye != null ? eye.position
             : transform.position + Vector3.up * settings.eyeHeight + look * settings.eyeForward;
 
@@ -63,7 +68,7 @@ namespace DreamMovers
             flat.y = 0f;
             glimpse.Distance = flat.magnitude;
             // Cheap first: a doll well beyond its sight needs no body parts or rays.
-            if (glimpse.Distance > settings.range + 0.5f)
+            if (glimpse.Distance > Range + 0.5f)
             {
                 why = explain ? $"out of range {glimpse.Distance:0.0}" : null;
                 return glimpse;
@@ -98,7 +103,7 @@ namespace DreamMovers
             glimpse.AnyPart = glimpse.Visible > 0f;
             if (glimpse.AnyPart && (!settings.partialBody || glimpse.Visible >= settings.minVisible))
             {
-                glimpse.Rate = settings.distanceRate.Evaluate(glimpse.Distance) * bestEdge
+                glimpse.Rate = settings.distanceRate.Evaluate(Seems(glimpse.Distance)) * bestEdge
                     * (settings.partialBody ? settings.visibleRate.Evaluate(glimpse.Visible) : 1f);
             }
             if (explain)
@@ -117,7 +122,7 @@ namespace DreamMovers
             Vector3 fromFeet = point - transform.position;
             fromFeet.y = 0f;
             float distance = fromFeet.magnitude;
-            if (distance > settings.range)
+            if (distance > Range)
             {
                 return false;
             }
@@ -134,7 +139,7 @@ namespace DreamMovers
             {
                 return true;
             }
-            float wide = settings.halfAngle.Evaluate(distance);
+            float wide = settings.halfAngle.Evaluate(Seems(distance));
             float aside = Vector3.Angle(fromFeet, look);
             edge = wide > 0f ? aside / wide : 1f;
             return aside <= wide;
@@ -150,12 +155,12 @@ namespace DreamMovers
                 Vector3 previous = center;
                 for (int i = 1; i <= Steps; i++)
                 {
-                    float distance = settings.range * i / Steps;
-                    Vector3 edge = center + Quaternion.Euler(0f, side * settings.halfAngle.Evaluate(distance), 0f) * look * distance;
+                    float distance = Range * i / Steps;
+                    Vector3 edge = center + Quaternion.Euler(0f, side * settings.halfAngle.Evaluate(Seems(distance)), 0f) * look * distance;
                     line(previous, edge);
                     previous = edge;
                 }
-                line(previous, center + look * settings.range);
+                line(previous, center + look * Range);
             }
         }
 

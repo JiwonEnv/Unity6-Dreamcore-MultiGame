@@ -60,7 +60,56 @@ namespace DreamMovers.Editor
         public static DMNoisePreset Noise() => Get<DMNoisePreset>(Presets + "/DMNoise_Antique.asset");
         public static DMShardPreset Shards() => Get<DMShardPreset>(Presets + "/DMShard_Antique.asset");
         public static DMRotatePreset Rotate() => Get<DMRotatePreset>(Presets + "/DMRotate_Default.asset");
-        public static DMRoundSettings Round() => Get<DMRoundSettings>(Rules + "/DMRoundSettings_Default.asset");
+        public static DMRoundSettings Round()
+        {
+            DMRoundSettings round = Get<DMRoundSettings>(Rules + "/DMRoundSettings_Default.asset");
+            if (AssetDatabase.LoadAssetAtPath<DMDreamWeatherSet>(WeatherSetPath) == null)
+            {
+                round.weathers = Weathers();
+                EditorUtility.SetDirty(round);
+            }
+            return round;
+        }
+
+        const string WeatherData = Folder + "/Weather";
+        const string WeatherSetPath = WeatherData + "/DMWeatherSet_Default.asset";
+
+        /// <summary>First values for testing. An ordinary dream is as likely as all of these together.</summary>
+        static DMDreamWeatherSet Weathers() => Get<DMDreamWeatherSet>(WeatherSetPath, set =>
+        {
+            set.weathers.Add(Weather("Fog", "안개 낀 꿈", "멀리 안 보인다. 몬스터도 그렇다.", 10, w =>
+            {
+                w.plainSky = w.fog = true;
+                w.sun = 0.7f;
+                w.ambient = 1.3f;
+                w.sight = 0.6f;
+            }));
+            set.weathers.Add(Weather("Night", "한밤중 꿈", "아주 어둡다. 몬스터도 잘 못 본다.", 20, w =>
+            {
+                w.plainSky = true;
+                w.skyColor = Hex(0x141830);
+                w.light = Hex(0x9FB2FF);
+                w.sun = 0.15f;
+                w.ambient = 0.8f;
+            }));
+            set.weathers.Add(Weather("Echo", "메아리 꿈", "모든 소리가 더 멀리까지 들린다.", 25, w => w.noise = 1.5f));
+            set.weathers.Add(Weather("Feather", "깃털 꿈", "천천히 떨어지고, 더 높이 뛴다.", 0, w => w.gravity = 0.7f));
+            set.weathers.Add(Weather("Glass", "유리 꿈", "골동품이 더 비싸지만 더 잘 깨진다.", 0, w =>
+            {
+                w.value = 1.4f;
+                w.sturdiness = 0.75f;
+            }));
+        });
+
+        static DMDreamWeather Weather(string file, string name, string effect, int extraReward, System.Action<DMDreamWeather> fill) =>
+            Get<DMDreamWeather>($"{WeatherData}/DMWeather_{file}.asset", weather =>
+            {
+                weather.displayName = name;
+                weather.effect = effect;
+                weather.extraReward = extraReward;
+                fill(weather);
+            });
+
         /// <summary>The cleaning test scenes: ten minutes.</summary>
         public static DMRoundSettings CleaningTestRound() => Get<DMRoundSettings>(Folder + "/Cleaning/DMRoundSettings_CleaningTest.asset");
         public static DMEscapeSettings Escape() => Get<DMEscapeSettings>(Rules + "/DMEscapeSettings_MusicBox.asset");
@@ -666,6 +715,8 @@ namespace DreamMovers.Editor
             quest.reward = reward;
             quest.reputationOnSuccess = reputation;
             quest.valuables = ChapterOne();
+            // The first one anybody plays is an ordinary dream.
+            quest.weather = file != "QuietManor";
             quest.conditions.AddRange(conditions);
             Set(quest, ("objectives.carry.kinds", carryKinds), ("objectives.carry.pieces", carryPieces), ("objectives.carry.piecesPerExtraPlayer", perExtraPlayer),
                 ("objectives.carry.massKg", carryKg), ("objectives.clean.percent", cleanPercent), ("objectives.kindCount", mix.Kinds),

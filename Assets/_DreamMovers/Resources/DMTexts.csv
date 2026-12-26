@@ -386,6 +386,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
 자장가 태엽통,,DMPurifier_LullabyBox.asset
 정화: 겁먹은 물건 {0}개,,DMPurifyObjective.cs
+{0} (보수 +{1}%),,DMQuestBoardPage.cs
 먼저 장부에서 {0}을(를) 내야 출발할 수 있다.,,DMQuestBoardPage.cs
 방장이 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 보수 {0} · 평판 +{1},,DMQuestBoardPage.cs
@@ -570,6 +571,16 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 들고 있는 것을 먼저 놓아야 한다,,DMWeaponEffect.cs
 당겼다 놓아 쏘기,,DMWeapon_ButtonSlingshot.asset
 휘두르기,,DMWeapon_KnittingNeedle.asset
+메아리 꿈,,DMWeather_Echo.asset
+모든 소리가 더 멀리까지 들린다.,,DMWeather_Echo.asset
+깃털 꿈,,DMWeather_Feather.asset
+"천천히 떨어지고, 더 높이 뛴다.",,DMWeather_Feather.asset
+멀리 안 보인다. 몬스터도 그렇다.,,DMWeather_Fog.asset
+안개 낀 꿈,,DMWeather_Fog.asset
+골동품이 더 비싸지만 더 잘 깨진다.,,DMWeather_Glass.asset
+유리 꿈,,DMWeather_Glass.asset
+아주 어둡다. 몬스터도 잘 못 본다.,,DMWeather_Night.asset
+한밤중 꿈,,DMWeather_Night.asset
 골동품상 {0}판 뒤,,DMWorkshopHud.cs
 골동품상 도착까지 {0},,DMWorkshopHud.cs
 골동품상이 떠났다,,DMWorkshopHud.cs

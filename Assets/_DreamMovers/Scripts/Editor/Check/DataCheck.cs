@@ -29,6 +29,7 @@ namespace DreamMovers.Editor
             Monsters(report);
             Antiques(report);
             Quests(report);
+            Weathers(report);
             HandTools(report);
             Weapons(report);
             Equipment(report);
@@ -162,6 +163,23 @@ namespace DreamMovers.Editor
                 if (set.Items.Count == 0)
                 {
                     report.Fail($"{set.name}: 골동품이 하나도 없어요", set);
+                }
+            }
+        }
+
+        static void Weathers(ProjectCheckReport report)
+        {
+            foreach (DMDreamWeatherSet set in All<DMDreamWeatherSet>())
+            {
+                NoGaps(report, set, "날씨", set.weathers);
+            }
+            foreach (DMDreamWeather weather in All<DMDreamWeather>())
+            {
+                Named(report, weather, weather.displayName);
+                Named(report, weather, weather.effect);
+                if (weather.fog && weather.fogMeters.x >= weather.fogMeters.y)
+                {
+                    report.Fail($"{weather.name}: 안개가 시작되는 거리({weather.fogMeters.x})는 다 가려지는 거리({weather.fogMeters.y})보다 가까워야 해요", weather);
                 }
             }
         }
