@@ -43,6 +43,7 @@ MonoBehaviour:
   bellHorse: 1
   weather: 0
   quirks: 0
+  favors: 0
   reward: 500
   reputationOnSuccess: 10
   reputationLossOnFailure: 4

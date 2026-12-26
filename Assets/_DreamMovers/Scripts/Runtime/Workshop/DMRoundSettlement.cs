@@ -14,6 +14,8 @@ namespace DreamMovers
         public int LootCount;
         public int LootValue;
         public int Reward;
+        /// <summary>For keeping the special request, on top of the reward.</summary>
+        public int FavorReward;
         public int RepairFee;
         public int ReputationChange;
         public int Money;
@@ -33,6 +35,7 @@ namespace DreamMovers
             serializer.SerializeValue(ref LootCount);
             serializer.SerializeValue(ref LootValue);
             serializer.SerializeValue(ref Reward);
+            serializer.SerializeValue(ref FavorReward);
             serializer.SerializeValue(ref RepairFee);
             serializer.SerializeValue(ref ReputationChange);
             serializer.SerializeValue(ref Money);
@@ -42,7 +45,7 @@ namespace DreamMovers
         }
 
         public bool Equals(DMRoundSettlement other) => Round == other.Round && Success == other.Success && GameOver == other.GameOver
-            && LootCount == other.LootCount && LootValue == other.LootValue && Reward == other.Reward && RepairFee == other.RepairFee
+            && LootCount == other.LootCount && LootValue == other.LootValue && Reward == other.Reward && FavorReward == other.FavorReward && RepairFee == other.RepairFee
             && ReputationChange == other.ReputationChange && Money == other.Money && Bill == other.Bill
             && PaymentDay == other.PaymentDay && MerchantDay == other.MerchantDay;
     }

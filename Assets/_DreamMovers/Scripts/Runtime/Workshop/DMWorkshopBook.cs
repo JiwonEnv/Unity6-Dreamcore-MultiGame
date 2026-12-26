@@ -52,7 +52,8 @@ namespace DreamMovers
         /// payment may be due. What cannot be paid right then ends the run, and the caller starts it over. The merchant only
         /// buys: unsold stock never counts.
         /// </summary>
-        public DMRoundSettlement FinishRound(bool success, IReadOnlyList<DMStoredItem> loot, DMQuestData quest, DMDreamWeather weather = null)
+        public DMRoundSettlement FinishRound(bool success, IReadOnlyList<DMStoredItem> loot, DMQuestData quest, DMDreamWeather weather = null,
+            DMFavor keptFavor = null)
         {
             Save.roundsPlayed++;
             Save.merchantDay = Save.roundsPlayed % rules.merchantEveryRounds == 0;
@@ -80,7 +81,8 @@ namespace DreamMovers
                 if (quest != null)
                 {
                     result.Reward = quest.RewardIn(weather);
-                    Save.money += result.Reward;
+                    result.FavorReward = keptFavor != null ? keptFavor.RewardOn(quest.reward) : 0;
+                    Save.money += result.Reward + result.FavorReward;
                     Save.reputation += quest.reputationOnSuccess;
                 }
             }

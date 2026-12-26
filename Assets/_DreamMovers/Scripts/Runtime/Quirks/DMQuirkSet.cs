@@ -21,31 +21,9 @@ namespace DreamMovers
             : DMArgs.IsAutomated && !DMArgs.TryGet("dmendure=", out _) ? "none" : null;
 
         /// <summary>For the next antique, or null: an ordinary one.</summary>
-        public DMQuirk Draw(System.Random random)
-        {
-            if (Forced != null)
-            {
-                return quirks.Find(q => q != null && q.name == Forced);
-            }
-            float total = 0f;
-            foreach (DMQuirk quirk in quirks)
-            {
-                total += quirk != null ? quirk.weight : 0f;
-            }
-            if (random.NextDouble() >= chance || total <= 0f)
-            {
-                return null;
-            }
-            float at = (float)random.NextDouble() * total;
-            foreach (DMQuirk quirk in quirks)
-            {
-                if (quirk != null && quirk.weight > 0f && (at -= quirk.weight) < 0f)
-                {
-                    return quirk;
-                }
-            }
-            return quirks.FindLast(q => q != null && q.weight > 0f);
-        }
+        public DMQuirk Draw(System.Random random) => Forced != null
+            ? quirks.Find(q => q != null && q.name == Forced)
+            : DMWeighted.Pick(quirks, q => q.weight, chance, random);
 
         /// <summary>For the network: 0 is none.</summary>
         public byte NumberOf(DMQuirk quirk) => (byte)(quirks.IndexOf(quirk) + 1);

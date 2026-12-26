@@ -20,6 +20,8 @@ namespace DreamMovers
         [Header("판마다 다르게")]
         [Tooltip("꿈의 날씨 목록과 나올 확률. 비우면 날씨가 없다.")]
         public DMDreamWeatherSet weathers;
+        [Tooltip("의뢰에 붙는 특별 부탁의 목록과 나올 확률. 비우면 부탁이 없다.")]
+        public DMFavorSet favors;
 
         [Header("판의 시작과 끝")]
         [Tooltip("결과 화면을 보여 주고 공방으로 돌아가기까지의 시간(초).")]

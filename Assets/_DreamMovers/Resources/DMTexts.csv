@@ -221,6 +221,14 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 작업장,,DMFacility_Workbench.asset Workshop.unity
 장비 1단계,,DMFacility_Workbench.asset
 장비 2단계,,DMFacility_Workbench.asset
+부탁 놓침: {0},,DMFavorLine.cs
+부탁 지킴: {0},,DMFavorLine.cs
+부탁: {0},,DMFavorLine.cs
+부탁: {0} {1}/{2},,DMFavorLine.cs
+골동품 {0}개 더 가져오기,,DMFavor_ExtraAntiques.asset
+아무도 잡히지 않기,,DMFavor_NobodyCaught.asset
+몬스터에게 쫓기지 않기,,DMFavor_NobodyChased.asset
+아무것도 깨뜨리지 않기,,DMFavor_NothingBroken.asset
 겁이 터졌다! 얼룩이 번지고 몬스터가 온다,,DMFearBurst.cs
 " (나)",,DMFriendsHud.cs DMParticipantList.cs
 인원 {0}/{1},,DMFriendsHud.cs
@@ -238,6 +246,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 납품 +{0:N0},,DMHudMoments.cs
 다시 일어났다!,,DMHudMoments.cs
 몬스터 수첩에 적었다  ·  {0},,DMHudMoments.cs
+특별 부탁을 놓쳤다  ·  {0},,DMHudMoments.cs
+특별 부탁을 지켰다  ·  {0},,DMHudMoments.cs
 할 일을 마쳤다  ·  {0},,DMHudMoments.cs
 "  ·  {0} 누르고 {1}: 돌리기",,DMHudView.cs
 "  ·  {0}: 던지기",,DMHudView.cs
@@ -301,6 +311,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 잡은 물건은 돌려서 좁은 곳을 지날 수 있다,,DMLoadingTips.cs
 잡혀서 기다리는 동안 친구의 화면을 넘겨 볼 수 있다,,DMLoadingTips.cs
 잡힌 친구는 솜뭉치가 된다. 오르골에 놓으면 다시 일어난다,,DMLoadingTips.cs
+특별 부탁은 지키면 더 받는다. 놓쳐도 잃는 것은 없다,,DMLoadingTips.cs
 할 일에 있는 물건은 깨지지 않는다. 다른 골동품은 조심히 옮기자,,DMLoadingTips.cs
 할 일을 다 하면 오르골이 열린다. 모두 모여야 꿈에서 나간다,,DMLoadingTips.cs
 현관 홀에는 몬스터가 들어오지 못한다,,DMLoadingTips.cs
@@ -402,6 +413,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 보수 {0} · 평판 +{1},,DMQuestBoardPage.cs
 의뢰 게시판,,DMQuestBoardPage.cs UI_Station.uxml Workshop.unity
 이 의뢰로 출발,,DMQuestBoardPage.cs
+특별 부탁 +{0}%: {1},,DMQuestBoardPage.cs
 하나를 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 깊은 저택,,DMQuest_DeepManor.asset
 더 깊은 곳의 저택. 가져와야 할 것이 많다.,,DMQuest_DeepManor.asset
@@ -432,11 +444,14 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 깨뜨린 금액,,DMResultView.cs
 납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 납품한 회수품,,DMResultView.cs
+놓침,,DMResultView.cs
+마친 할 일,,DMResultView.cs
 받지 못함,,DMResultView.cs
 수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 의뢰 보수,,DMResultView.cs
 인형 수선비,,DMResultView.cs
 잃은 회수품 {0}개,,DMResultView.cs
+특별 부탁: {0},,DMResultView.cs
 평판,,DMResultView.cs
 다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs
 {0}명,,DMRoomForms.cs

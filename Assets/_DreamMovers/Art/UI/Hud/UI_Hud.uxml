@@ -12,6 +12,7 @@
                         <ui:Label name="weather" class="round-weather" />
                     </ui:VisualElement>
                     <ui:VisualElement name="tasks" />
+                    <ui:Label name="favor" class="favor" />
                     <ui:Label name="broken-text" text="깨뜨린 금액 0" class="broken-text" />
                 </dm:DMStitchBorder>
             </ui:VisualElement>

@@ -219,7 +219,7 @@ namespace DreamMovers
                 return;
             }
             SettleEquipment(new DMDreamSettling { Finished = true, Lost = !success });
-            DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest, DMWeather.Of(ActiveQuest, ActiveSeed));
+            DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest, DMWeather.Of(ActiveQuest, ActiveSeed), KeptFavor);
             loot.Clear();
             ActiveQuest = null;
             if (result.GameOver != DMGameOverReason.None)
@@ -236,6 +236,8 @@ namespace DreamMovers
             RollOffers();
             Commit();
         }
+
+        static DMFavor KeptFavor => DMFavors.Instance != null && DMFavors.Instance.State == DMFavorState.Kept ? DMFavors.Instance.Current : null;
 
         void SettleEquipment(DMDreamSettling dream)
         {
@@ -430,6 +432,9 @@ namespace DreamMovers
 
         /// <summary>Tests and automatic play only: shows and saves what was changed in <see cref="DebugBook"/>.</summary>
         public void DebugCommit() => Commit();
+
+        /// <summary>Automatic play only: the result screen with these numbers.</summary>
+        public void DebugShow(DMRoundSettlement result) => lastRound.Value = result;
 
         /// <summary>Automatic play only: off to this quest, whatever it asks for.</summary>
         public bool DebugDepart(string quest, int seed)

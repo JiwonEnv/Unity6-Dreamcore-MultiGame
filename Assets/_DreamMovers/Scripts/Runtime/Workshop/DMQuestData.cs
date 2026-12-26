@@ -29,6 +29,8 @@ namespace DreamMovers
         public bool weather = true;
         [Tooltip("골동품에 버릇(우는, 고집 센, 빛나는)이 있을 수 있다. 처음 하는 의뢰는 끈다.")]
         public bool quirks = true;
+        [Tooltip("지키면 보수를 더 받는 특별 부탁이 붙을 수 있다. 처음 하는 의뢰는 끈다.")]
+        public bool favors = true;
 
         [Header("보수")]
         [Tooltip("성공하면 회수품과 별도로 바로 받는 재화.")]

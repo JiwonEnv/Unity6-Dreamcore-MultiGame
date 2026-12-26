@@ -17,5 +17,6 @@ MonoBehaviour:
   soloGetUpSeconds: 5
   soloSpareSeconds: 5
   weathers: {fileID: 11400000, guid: 1cb7743e8d1f8fa4699b6affde1a3b82, type: 2}
+  favors: {fileID: 11400000, guid: e8441f18b0ac2c343ab091c0042ea76e, type: 2}
   summarySeconds: 8
   navReadyTimeoutSeconds: 30

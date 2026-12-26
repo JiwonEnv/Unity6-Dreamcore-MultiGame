@@ -67,7 +67,7 @@ namespace DreamMovers
             if (IsShowing && !shown.Equals(workshop.LastRound))
             {
                 shown = workshop.LastRound;
-                Fill(workshop.Rules, state.BrokenValue);
+                Fill(workshop.Rules, state);
                 TakePhoto(state);
                 namesShown = -1;
             }
@@ -78,8 +78,9 @@ namespace DreamMovers
             }
         }
 
-        void Fill(DMWorkshopRules rules, int broken)
+        void Fill(DMWorkshopRules rules, DMGameState state)
         {
+            int broken = state.BrokenValue;
             bool over = shown.GameOver != DMGameOverReason.None;
             title.text = over ? DMText.Of("공방이 문을 닫았다") : shown.Success ? DMText.Of("수거 성공!") : DMText.Of("수거 실패...");
             title.EnableInClassList("result-title--bad", over || !shown.Success);
@@ -88,12 +89,18 @@ namespace DreamMovers
             why.style.display = tell ? DisplayStyle.Flex : DisplayStyle.None;
             why.text = tell ? $"{DMCaughtWords.Line(ownBall.Cause)}\n{DMCaughtWords.Tip(ownBall.Cause.Why)}" : string.Empty;
             rows.Clear();
+            TasksRow(state);
             if (shown.Success)
             {
                 Row(DMText.With($"공방으로 가져온 회수품 {shown.LootCount}개"), $"{shown.LootValue:N0}", Good);
                 if (shown.Reward > 0)
                 {
                     Row(DMText.Of("의뢰 보수"), $"+{rules.Money(shown.Reward)}", Good);
+                }
+                if (DMFavors.Instance != null && DMFavors.Instance.Current != null)
+                {
+                    bool kept = shown.FavorReward > 0;
+                    Row(DMText.With($"특별 부탁: {DMFavors.Instance.Current.Title}"), kept ? $"+{rules.Money(shown.FavorReward)}" : DMText.Of("놓침"), kept ? Good : null);
                 }
             }
             else
@@ -133,6 +140,19 @@ namespace DreamMovers
             footer.text = shown.GameOver == DMGameOverReason.Payment ? DMText.Of("납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다")
                 : over ? DMText.Of("수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다")
                 : shown.MerchantDay ? DMText.Of("골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다") : DMText.Of("잠시 후 공방으로 돌아갑니다");
+        }
+
+        void TasksRow(DMGameState state)
+        {
+            int done = 0;
+            for (int i = 0; i < state.Objectives.Count; i++)
+            {
+                done += state.Objectives[i].IsComplete ? 1 : 0;
+            }
+            if (state.Objectives.Count > 0)
+            {
+                Row(DMText.Of("마친 할 일"), $"{done} / {state.Objectives.Count}", done == state.Objectives.Count ? Good : Bad);
+            }
         }
 
         /// <summary>The verdict first, then line by line, the photo last.</summary>

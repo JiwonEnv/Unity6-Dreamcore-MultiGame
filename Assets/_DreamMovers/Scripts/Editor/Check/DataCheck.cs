@@ -30,6 +30,7 @@ namespace DreamMovers.Editor
             Antiques(report);
             Quests(report);
             Weathers(report);
+            Favors(report);
             HandTools(report);
             Weapons(report);
             Equipment(report);
@@ -180,6 +181,22 @@ namespace DreamMovers.Editor
                 if (weather.fog && weather.fogMeters.x >= weather.fogMeters.y)
                 {
                     report.Fail($"{weather.name}: 안개가 시작되는 거리({weather.fogMeters.x})는 다 가려지는 거리({weather.fogMeters.y})보다 가까워야 해요", weather);
+                }
+            }
+        }
+
+        static void Favors(ProjectCheckReport report)
+        {
+            foreach (DMFavorSet set in All<DMFavorSet>())
+            {
+                NoGaps(report, set, "특별 부탁", set.favors);
+            }
+            foreach (DMFavor favor in All<DMFavor>())
+            {
+                Named(report, favor, favor.displayName);
+                if (favor.IsGoal != favor.displayName.Contains("{0}"))
+                {
+                    report.Fail($"{favor.name}: 개수({{0}})는 개수를 세는 부탁에만, 그리고 꼭 적어야 해요", favor);
                 }
             }
         }
