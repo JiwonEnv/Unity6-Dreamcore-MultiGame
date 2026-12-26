@@ -27,6 +27,8 @@ namespace DreamMovers
         [Tooltip("이 거리(m) 안에서 되풀이된 것만 센다. 0이면 어디서든.")]
         [Min(0f)] public float samePlace;
         public List<Step> steps = new List<Step>();
+        [Tooltip("이 수법을 오래 안 써서 한 단계 잊을 때 모두의 화면에 나오는 말. 두 줄로 짧게. 비우면 조용히 잊는다.")]
+        public string forgotten;
 
         /// <summary>0 before the first step.</summary>
         public int LevelAt(int times)
