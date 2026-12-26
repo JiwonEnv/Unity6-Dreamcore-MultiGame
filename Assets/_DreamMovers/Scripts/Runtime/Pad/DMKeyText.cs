@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine.UIElements;
 
 namespace DreamMovers
@@ -13,14 +14,17 @@ namespace DreamMovers
     {
         const string PadClass = "dm-pad";
 
-        static readonly Dictionary<TextElement, string> written = new Dictionary<TextElement, string>();
+        /// <summary>
+        /// What each text said before its keys were filled in. Weak: every dream and workshop brings new screens, and this
+        /// must not be what keeps the old ones.
+        /// </summary>
+        static ConditionalWeakTable<TextElement, string> written = new ConditionalWeakTable<TextElement, string>();
         static readonly HashSet<VisualElement> panels = new HashSet<VisualElement>();
-        static readonly List<TextElement> gone = new List<TextElement>();
 
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         static void Listen()
         {
-            written.Clear();
+            written = new ConditionalWeakTable<TextElement, string>();
             panels.Clear();
             DMLastInput.Changed -= Refresh;
             DMLastInput.Changed += Refresh;
@@ -32,10 +36,11 @@ namespace DreamMovers
         /// <summary>Every text under this one that names a key.</summary>
         public static void Add(VisualElement root)
         {
-            root.Query<TextElement>().Where(e => e.text != null && e.text.Contains("{") && !written.ContainsKey(e)).ForEach(e =>
+            root.Query<TextElement>().Where(e => e.text != null && e.text.Contains("{") && !written.TryGetValue(e, out _)).ForEach(e =>
             {
-                written[e] = e.text;
-                Write(e);
+                string template = e.text;
+                written.Add(e, template);
+                Write(e, template);
             });
             if (root.panel != null)
             {
@@ -47,28 +52,23 @@ namespace DreamMovers
         /// <summary>Another device, or another key for something.</summary>
         public static void Refresh()
         {
+            panels.RemoveWhere(panel => panel.panel == null);
             foreach (VisualElement panel in panels)
             {
                 panel.EnableInClassList(PadClass, DMLastInput.IsPad);
-            }
-            gone.Clear();
-            foreach (TextElement element in written.Keys)
-            {
-                if (element.panel == null)
+                panel.Query<TextElement>().ForEach(element =>
                 {
-                    gone.Add(element);
-                }
-                else
-                {
-                    Write(element);
-                }
+                    if (written.TryGetValue(element, out string template))
+                    {
+                        Write(element, template);
+                    }
+                });
             }
-            gone.ForEach(element => written.Remove(element));
         }
 
-        static void Write(TextElement element)
+        static void Write(TextElement element, string template)
         {
-            string text = Fill(written[element]);
+            string text = Fill(template);
             if (element.text != text)
             {
                 element.text = text;

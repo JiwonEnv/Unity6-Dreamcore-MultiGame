@@ -24,6 +24,8 @@ namespace DreamMovers
         int rounds;
         int seconds;
         int failures;
+        /// <summary>Managed memory left over after each dream (MB).</summary>
+        readonly List<long> leftOver = new List<long>();
         System.Random dice;
         string doing = "";
         /// <summary>Where the doll last stood on something, and what it was doing.</summary>
@@ -89,6 +91,7 @@ namespace DreamMovers
             {
                 yield return PlayRound(firstSeed + i);
             }
+            CheckMemory();
             foreach (KeyValuePair<string, int> problem in DMProblemLog.Kinds)
             {
                 Fail($"in the log {problem.Value} times: {problem.Key}");
@@ -100,6 +103,9 @@ namespace DreamMovers
         IEnumerator PlayRound(int seed)
         {
             dice = new System.Random(seed);
+            // The host's choice stays, so three dreams in a row have every strength.
+            DMWorkshop.Instance.NextStrength();
+            string strength = DMWorkshop.Instance.Strength != null ? DMWorkshop.Instance.Strength.name : "no strength";
             if (!DMWorkshop.Instance.DebugDepart(quest, seed))
             {
                 Fail($"seed {seed}: could not leave for {quest}");
@@ -132,16 +138,31 @@ namespace DreamMovers
                 yield return Finish(seed);
             }
             yield return WaitFor(() => !IsPlaying, 10f, $"the end of seed {seed}");
-            Debug.Log($"[DMEndure] seed {seed}: {(State != null ? State.RoundState.ToString() : "no state")} after {Time.time - began:0} s ({tasks})");
+            Debug.Log($"[DMEndure] seed {seed}: {(State != null ? State.RoundState.ToString() : "no state")} after {Time.time - began:0} s ({strength}; {tasks})");
             yield return WaitFor(() => InOpenWorkshop, 40f, $"the workshop after seed {seed}");
             yield return Resources.UnloadUnusedAssets();
             System.GC.Collect();
+            leftOver.Add(System.GC.GetTotalMemory(true) >> 20);
             Debug.Log($"[DMEndure] left over: {FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length} objects, " +
                 $"{Resources.FindObjectsOfTypeAll<Mesh>().Length} meshes, {Resources.FindObjectsOfTypeAll<Material>().Length} materials, " +
                 $"{Resources.FindObjectsOfTypeAll<Texture>().Length} textures, {Profiler.GetTotalAllocatedMemoryLong() >> 20} MB, managed {System.GC.GetTotalMemory(false) >> 20} MB");
         }
 
         // ---- What has to hold ----
+
+        /// <summary>Something that holds on to the dreams it was in shows only after many of them. The first two still load things.</summary>
+        void CheckMemory()
+        {
+            const float most = 2f;
+            if (leftOver.Count >= 5)
+            {
+                float each = (leftOver[leftOver.Count - 1] - leftOver[1]) / (float)(leftOver.Count - 2);
+                if (each > most)
+                {
+                    Fail($"every dream leaves {each:0.0} MB behind: {string.Join(", ", leftOver)}");
+                }
+            }
+        }
 
         void CheckPlaces(int seed)
         {
@@ -188,7 +209,7 @@ namespace DreamMovers
                 yield return Press(new DMDollInput { Interact = true });
                 yield break;
             }
-            switch (dice.Next(10))
+            switch (dice.Next(12))
             {
                 case 0 when DMHidingSpot.All.Count > 0:
                     DMHidingSpot spot = DMHidingSpot.All[dice.Next(DMHidingSpot.All.Count)];
@@ -207,6 +228,22 @@ namespace DreamMovers
                     break;
                 case 9:
                     yield return Press(new DMDollInput { Point = true });
+                    break;
+                case 10:
+                    doing = "talking or an emote";
+                    if (Chance(0.5))
+                    {
+                        DMQuickTalk.Instance.Say(dice.Next(DMQuickTalk.Instance.Set.phrases.Count));
+                    }
+                    else if (Doll.Emote.Set != null && Doll.Emote.Set.emotes.Count > 0)
+                    {
+                        Doll.Emote.Play(dice.Next(Doll.Emote.Set.emotes.Count));
+                    }
+                    yield return new WaitForSeconds(Between(0.1f, 1f));
+                    break;
+                case 11:
+                    doing = "flying the camera for a picture";
+                    yield return FlyCamera();
                     break;
                 case 4 when Doll.Grab.HeldValuable != null:
                     doing = "throwing";
@@ -235,6 +272,25 @@ namespace DreamMovers
                         yield return Press(Chance(0.5) ? new DMDollInput { GrabPressed = true } : new DMDollInput { GrabReleased = true });
                     }
                     break;
+            }
+        }
+
+        /// <summary>From the pause screen and back into play, which stands still meanwhile.</summary>
+        IEnumerator FlyCamera()
+        {
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            DMPhotoCamera camera = DMViewCamera.Instance.Photo;
+            ui.OpenPause();
+            ui.Show(DMOutGameScreen.Photo);
+            camera.Scripted = new DMPhotoInput { Move = new Vector2(Between(-1f, 1f), Between(-1f, 1f)), Rise = Between(-1f, 1f), Look = new Vector2(Between(-3f, 3f), 0f), Fast = Chance(0.5) };
+            yield return new WaitForSecondsRealtime(Between(0.2f, 1f));
+            camera.Scripted = null;
+            ui.Resume();
+            yield return null;
+            yield return null;
+            if (Time.timeScale != 1f || camera.IsOpen)
+            {
+                Fail($"play did not go on after a picture: time {Time.timeScale}, camera {(camera.IsOpen ? "still away" : "back")}");
             }
         }
 
