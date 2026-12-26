@@ -8,9 +8,13 @@ namespace DreamMovers
         /// <summary>A gap shorter than this between floor contacts (stairs, slopes) is not a jump or a fall.</summary>
         const float AirborneAfterSeconds = 0.15f;
 
+        /// <summary>A load is felt over a moment, not from one frame to the next (share of the speed per second).</summary>
+        const float LoadPerSecond = 1.5f;
+
         readonly CharacterController controller;
         readonly DMDollSettings settings;
         Vector3 velocity;
+        float loaded = 1f;
         /// <summary>When it last stood on something (brief step-down gaps are not a fall).</summary>
         float lastOnGroundTime;
         float jumpAskedAt = float.NegativeInfinity;
@@ -44,9 +48,11 @@ namespace DreamMovers
         }
 
         /// <summary>One frame of moving. True while it stands on something.</summary>
-        public bool Move(DMDollInput input, bool crouched)
+        /// <param name="load">How fast it still is under what it carries (1: carries nothing). Crouching is slow enough already.</param>
+        public bool Move(DMDollInput input, bool crouched, float load = 1f)
         {
-            float speed = crouched ? settings.crouchSpeed : input.Sprint ? settings.sprintSpeed : settings.walkSpeed;
+            loaded = Mathf.MoveTowards(loaded, load, LoadPerSecond * Time.deltaTime);
+            float speed = crouched ? settings.crouchSpeed : (input.Sprint ? settings.sprintSpeed : settings.walkSpeed) * loaded;
             Vector3 wish = controller.transform.TransformDirection(new Vector3(input.Move.x, 0f, input.Move.y));
             wish = Vector3.ClampMagnitude(wish, 1f) * speed;
             if (input.Jump)

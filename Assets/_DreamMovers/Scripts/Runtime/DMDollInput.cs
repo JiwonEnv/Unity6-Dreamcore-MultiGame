@@ -26,6 +26,9 @@ namespace DreamMovers
         public int UseSlot;
         /// <summary>The key of this pocket slot: 1 to 4, 0 for none.</summary>
         public int Pocket;
+        /// <summary>Winds up to throw what hangs on the thread, and throws it.</summary>
+        public bool ThrowPressed;
+        public bool ThrowReleased;
         /// <summary>Lay what is in the hand on the floor.</summary>
         public bool Drop;
     }

@@ -40,9 +40,11 @@ namespace DreamMovers
             // Smoothed: owner updates arrive in steps, not every frame.
             Speed = Mathf.Lerp(Speed, measured, 1f - Mathf.Exp(-deltaTime * 8f));
             bool onFeet = !doll.IsCrouched && doll.IsGrounded && !doll.IsHiding;
-            bool sprinting = onFeet && Speed > settings.walkSpeed + 0.3f;
+            // Slower under a load, but a run is still a run.
+            float load = doll.Grab.WalkScale;
+            bool sprinting = onFeet && Speed > (settings.walkSpeed + 0.3f) * load;
             // Faster than a crouch: a crouched doll (1.5 m/s) never gets here, a walking one (3.3 m/s) does.
-            bool walking = onFeet && Speed > settings.crouchSpeed + 0.5f;
+            bool walking = onFeet && Speed > (settings.crouchSpeed + 0.5f) * load;
             nextStepIn -= deltaTime;
             if ((sprinting || walking) && nextStepIn <= 0f)
             {

@@ -65,6 +65,8 @@ namespace DreamMovers
         /// <summary>Its name as the screen shows it.</summary>
         public string Title => IsScared ? DMText.With($"겁먹은 {DisplayName}") : DMText.Of(DisplayName);
         public virtual bool CanExtract => deliverable != null && deliverable.enabled && !IsScared;
+        /// <summary>Can be thrown off the thread (<see cref="DMThrow"/>).</summary>
+        public virtual bool CanThrow => true;
         public virtual bool ShowsPrice => priceTag != null && priceTag.enabled;
         protected virtual int InitialValue => baseValue;
         public int CurrentValue => currentValue.Value;

@@ -102,5 +102,40 @@ namespace DreamMovers.Tests
             Assert.Less(highest, 1.2f, "one jump high, not two");
             Assert.Less(Height, 0f, "and fell");
         }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ALoadSlowsTheWalkButNotTheCrouch()
+        {
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+            {
+                mover.Move(default, false);
+                yield return null;
+            }
+            float free = 0f, loaded = 0f, crouched = 0f;
+            var forward = new DMDollInput { Move = Vector2.up };
+            yield return Walk(forward, false, 1f, speed => free = speed);
+            yield return Walk(forward, false, 0.75f, speed => loaded = speed);
+            yield return Walk(forward, true, 0.75f, speed => crouched = speed);
+            Assert.AreEqual(settings.walkSpeed, free, 0.15f);
+            Assert.AreEqual(settings.walkSpeed * 0.75f, loaded, 0.15f);
+            Assert.AreEqual(settings.crouchSpeed, crouched, 0.15f, "slow enough already");
+        }
+
+        /// <summary>Half a second to get going, then how fast it is.</summary>
+        IEnumerator Walk(DMDollInput input, bool low, float load, System.Action<float> speed)
+        {
+            float from = 0f, since = 0f;
+            for (float t = 0f; t < 1f; t += Time.deltaTime)
+            {
+                if (since == 0f && t >= 0.5f)
+                {
+                    from = body.transform.position.z;
+                    since = Time.time;
+                }
+                mover.Move(input, low, load);
+                yield return null;
+            }
+            speed((body.transform.position.z - from) / (Time.time - since));
+        }
     }
 }

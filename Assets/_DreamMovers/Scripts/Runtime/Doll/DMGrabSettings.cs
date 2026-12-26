@@ -24,6 +24,10 @@ namespace DreamMovers
         [Tooltip("물건이 벽에 걸려 이만큼 뒤처지면 줄이 끊어진다.")]
         [Min(0f)] public float breakDistance = 2.5f;
 
+        [Header("무거운 것을 들고 걷기")]
+        [Tooltip("가로: 한 사람이 지는 무게(혼자 들 수 있는 무게에 견준 비율. 둘이 들면 반이 된다). 세로: 걷고 달리는 빠르기의 비율. 늘 1이면 느려지지 않는다.")]
+        public AnimationCurve walkByLoad = AnimationCurve.Linear(0.2f, 1f, 1f, 0.75f);
+
         [Header("모양")]
         [Tooltip("빛을 받지 않는 재질. 어두운 방에서도 색이 보여야 한다.")]
         public Material threadMaterial;

@@ -186,7 +186,7 @@ namespace DreamMovers
                 yield return Press(new DMDollInput { Interact = true });
                 yield break;
             }
-            switch (dice.Next(8))
+            switch (dice.Next(9))
             {
                 case 0 when DMHidingSpot.All.Count > 0:
                     DMHidingSpot spot = DMHidingSpot.All[dice.Next(DMHidingSpot.All.Count)];
@@ -202,6 +202,12 @@ namespace DreamMovers
                     break;
                 case 3:
                     yield return Press(new DMDollInput { Drop = true });
+                    break;
+                case 4 when Doll.Grab.HeldValuable != null:
+                    doing = "throwing";
+                    yield return Press(new DMDollInput { ThrowPressed = true });
+                    yield return new WaitForSeconds(Between(0f, 1f));
+                    yield return Press(new DMDollInput { ThrowReleased = true });
                     break;
                 default:
                     if (Doll.Grab.HeldValuable == null && DMValuable.All.Count > 0)

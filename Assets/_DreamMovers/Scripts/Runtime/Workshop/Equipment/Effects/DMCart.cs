@@ -29,6 +29,7 @@ namespace DreamMovers
 
         public override string DisplayName => DMText.Key("손수레");
         public override bool CanExtract => false;
+        public override bool CanThrow => false;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;
         public override int PeopleNeeded(float maxLiftKg) => 1;

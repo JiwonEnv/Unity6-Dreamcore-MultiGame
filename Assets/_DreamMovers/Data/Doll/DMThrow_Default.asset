@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc257282c0eaa7f459855d7c71f16c4f, type: 3}
+  m_Name: DMThrow_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMThrowSettings
+  enabled: 1
+  fastest: 9
+  push: 45
+  least: 0.2
+  windUpSeconds: 0.8
+  carriedOver: 4
+  hud: {fileID: 11400000, guid: 504fae43e95cca14b8a1d0bd7d9947f3, type: 2}
+  showPath: 1
+  pathMaterial: {fileID: 2100000, guid: 8967bcb044854144b997265f440b095c, type: 2}
+  sound: 70

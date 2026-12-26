@@ -167,5 +167,81 @@ namespace DreamMovers.Tests
             yield return Lift(heavy, deepest => dip = deepest);
             Assert.Less(dip, 0.001f, "no dip with less motion");
         }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator HeavyThingsSlowTheDollAndFriendsShareThem()
+        {
+            yield return StartDream();
+            yield return Stand();
+            DMValuable small = Antique(v => v.MassKg < 1f);
+            DMValuable large = Antique(v => v.MassKg > Grab.MaxLiftKg);
+            Assert.AreEqual(1f, Grab.WalkScale, "empty hands");
+            yield return Lift(small, _ => { });
+            Assert.AreEqual(1f, Grab.WalkScale, 0.001f, "nothing to speak of");
+            Grab.ServerDropHeld();
+            yield return Lift(large, _ => { });
+            float alone = Grab.WalkScale;
+            Assert.Less(alone, 0.8f, "dragged alone");
+            Assert.Greater(alone, 0.6f, "never stuck");
+            large.AddHolder();
+            yield return null;
+            Assert.Greater(Grab.WalkScale, alone + 0.03f, "a friend carries half");
+            large.RemoveHolder();
+            Grab.ServerDropHeld();
+            Assert.AreEqual(1f, Grab.WalkScale);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TheLongerItIsHeldTheFurtherItFlies()
+        {
+            yield return StartDream();
+            yield return Stand();
+            DMThrowSettings way = Doll.Throw.Settings;
+            Assert.Greater(way.SpeedFor(1f, 1f), way.SpeedFor(1f, 0f) * 2f, "wound up");
+            Assert.Greater(way.SpeedFor(1f, 1f), way.SpeedFor(30f, 1f) * 2f, "heavy things do not fly");
+
+            DMValuable item = Antique(v => v.MassKg < 1f);
+            Assert.IsFalse(Doll.Throw.ServerThrow(Vector3.forward, 1f), "nothing to throw");
+            float tapped = 0f, full = 0f;
+            yield return Throw(item, 0f, speed => tapped = speed);
+            Assert.IsNull(Grab.HeldValuable, "gone");
+            yield return Throw(item, way.windUpSeconds + 0.2f, speed => full = speed);
+            Assert.Greater(full, way.fastest * 0.8f);
+            Assert.Less(tapped, full * 0.6f);
+
+            // Let go of the thread first: it only falls.
+            yield return Stand();
+            yield return Lift(item, _ => { });
+            Doll.ScriptedInput = new DMDollInput { ThrowPressed = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput();
+            yield return new WaitForSeconds(0.5f);
+            Assert.Greater(Doll.Throw.Power, 0.3f);
+            Assert.IsNotNull(Doll.Throw.HudData, "the ring is there");
+            Doll.ScriptedInput = new DMDollInput { GrabReleased = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput { ThrowReleased = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput();
+            Assert.IsNull(Doll.Throw.HudData);
+            Assert.IsNull(Grab.HeldValuable);
+            Vector3 flat = Vector3.ProjectOnPlane(item.Body.linearVelocity, Vector3.up);
+            Assert.Less(flat.magnitude, 2f, "not thrown");
+        }
+
+        /// <summary>Takes it, holds the button this long and lets go; how fast it left.</summary>
+        static IEnumerator Throw(DMValuable item, float seconds, System.Action<float> speed)
+        {
+            yield return Stand();
+            yield return Lift(item, _ => { });
+            Doll.ScriptedInput = new DMDollInput { ThrowPressed = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput();
+            yield return new WaitForSeconds(seconds);
+            Doll.ScriptedInput = new DMDollInput { ThrowReleased = true };
+            yield return null;
+            Doll.ScriptedInput = new DMDollInput();
+            speed(item.Body.linearVelocity.magnitude);
+        }
     }
 }
