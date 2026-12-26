@@ -41,6 +41,7 @@ MonoBehaviour:
   valuables: {fileID: 11400000, guid: 50cabe5a390eb5241b299e09e920c9b1, type: 2}
   butler: 1
   bellHorse: 1
+  weather: 0
   reward: 500
   reputationOnSuccess: 10
   reputationLossOnFailure: 4

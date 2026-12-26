@@ -17,6 +17,10 @@ namespace DreamMovers
         [Tooltip("일어난 뒤 몬스터가 알아채지도 잡지도 못하는 시간(초).")]
         [Range(0f, 20f)] public float soloSpareSeconds = 5f;
 
+        [Header("판마다 다르게")]
+        [Tooltip("꿈의 날씨 목록과 나올 확률. 비우면 날씨가 없다.")]
+        public DMDreamWeatherSet weathers;
+
         [Header("판의 시작과 끝")]
         [Tooltip("결과 화면을 보여 주고 공방으로 돌아가기까지의 시간(초).")]
         [Min(1f)] public float summarySeconds = 8f;

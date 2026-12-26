@@ -25,6 +25,8 @@ namespace DreamMovers
         [Range(0, 200)] public int shots;
         public bool butler = true;
         public bool bellHorse = true;
+        [Tooltip("안개나 밤 같은 꿈의 날씨가 나올 수 있다. 처음 하는 의뢰는 끈다.")]
+        public bool weather = true;
 
         [Header("보수")]
         [Tooltip("성공하면 회수품과 별도로 바로 받는 재화.")]
@@ -37,6 +39,9 @@ namespace DreamMovers
 
         /// <summary>This quest's task list for the map of that seed: the same on the board and in the dream.</summary>
         public List<DMDreamTask> DrawTasks(int seed) => objectives.Draw(seed, valuables);
+
+        /// <summary>What success pays in a dream with this weather (null: none).</summary>
+        public int RewardIn(DMDreamWeather dreamWeather) => dreamWeather == null ? reward : Mathf.RoundToInt(reward * (100 + dreamWeather.extraReward) / 1000f) * 10;
 
         public bool IsOpenTo(IDMQuestContext context) => DMQuestCondition.AllMet(conditions, context);
     }

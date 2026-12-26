@@ -288,7 +288,11 @@ namespace DreamMovers.Tests
             DMViewCamera view = DMViewCamera.Instance;
             Assert.AreEqual(0f, Mathf.DeltaAngle(ball.FacingYaw, view.transform.eulerAngles.y), 1f);
             view.ScriptedLook = new Vector2(5f, 0f);
-            yield return new WaitForSeconds(0.2f);
+            // That much every frame: counted, or a fast machine comes all the way around.
+            for (int i = 0; i < 10; i++)
+            {
+                yield return null;
+            }
             Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(ball.FacingYaw, view.transform.eulerAngles.y)), 4f);
             view.ScriptedLook = new Vector2(0f, -30f);
             yield return new WaitForSeconds(0.3f);

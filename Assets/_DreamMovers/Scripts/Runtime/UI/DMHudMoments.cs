@@ -21,6 +21,7 @@ namespace DreamMovers
         /// <summary>Tasks already done, by kind and name.</summary>
         readonly HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)> done = new HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)>();
         DMGameState watched;
+        DMDreamWeather weather;
         /// <summary>The last page of the monster notebook that was told.</summary>
         DMMonsterPage met;
         int collected;
@@ -48,8 +49,10 @@ namespace DreamMovers
                 caught.Clear();
                 done.Clear();
                 met = DMMonsterBook.LatestMet;
+                weather = null;
                 WatchTasks(state, false);
             }
+            WatchWeather(state);
             WatchNumbers(state);
             WatchTasks(state, true);
             WatchAntiques();
@@ -61,6 +64,19 @@ namespace DreamMovers
         {
             news.Update();
             notes.Update(view);
+        }
+
+        /// <summary>The first thing in a dream: what is different about this one.</summary>
+        void WatchWeather(DMGameState state)
+        {
+            if (state.Weather != weather)
+            {
+                weather = state.Weather;
+                if (weather != null)
+                {
+                    news.Add(weather.Line, false);
+                }
+            }
         }
 
         void WatchNumbers(DMGameState state)

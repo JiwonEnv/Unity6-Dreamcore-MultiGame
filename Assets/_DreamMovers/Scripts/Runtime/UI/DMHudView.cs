@@ -25,6 +25,7 @@ namespace DreamMovers
         VisualElement taskList;
         Label brokenText;
         VisualElement news;
+        Label weatherName;
         VisualElement escapePanel;
         Label escapeText;
         VisualElement tagLayer;
@@ -61,6 +62,7 @@ namespace DreamMovers
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
             taskList = root.Q("tasks");
             brokenText = root.Q<Label>("broken-text");
+            weatherName = root.Q<Label>("weather");
             escapePanel = root.Q("escape");
             escapeText = root.Q<Label>("escape-text");
             tagLayer = root.Q("tags");
@@ -119,6 +121,11 @@ namespace DreamMovers
 
         void UpdateRound(DMGameState state)
         {
+            Show(weatherName, state.Weather != null);
+            if (state.Weather != null)
+            {
+                weatherName.text = DMText.Of(state.Weather.displayName);
+            }
             while (tasks.Count < state.Objectives.Count)
             {
                 var row = new DMTaskRow();

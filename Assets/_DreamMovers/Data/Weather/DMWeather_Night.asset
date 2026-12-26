@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8235d34852682e24ca3202b8268c757d, type: 3}
+  m_Name: DMWeather_Night
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDreamWeather
+  displayName: "\uD55C\uBC24\uC911 \uAFC8"
+  effect: "\uc544\uc8fc \uc5b4\ub461\ub2e4. \ubaac\uc2a4\ud130\ub3c4 \uc798 \ubabb \ubcf8\ub2e4."
+  weight: 1
+  extraReward: 20
+  light: {r: 0.62352943, g: 0.69803923, b: 1, a: 1}
+  sun: 0.15
+  ambient: 0.8
+  plainSky: 1
+  skyColor: {r: 0.078431375, g: 0.09411765, b: 0.1882353, a: 1}
+  fog: 0
+  fogMeters: {x: 2, y: 16}
+  sight: 1
+  noise: 1
+  gravity: 1
+  value: 1
+  sturdiness: 1

@@ -148,6 +148,14 @@ namespace DreamMovers
             {
                 breakable.Configure(data.breakPreset, data.crackSpeed);
             }
+            if (DMWeather.Now is DMDreamWeather weather)
+            {
+                startSpec.Value = Mathf.RoundToInt(startSpec.Value * weather.value / 10f) * 10;
+                if (breakable != null)
+                {
+                    breakable.Configure(null, breakable.CrackSpeed * weather.sturdiness);
+                }
+            }
             if (data.noisePreset != null && TryGetComponent(out DMBumpNoise bumpNoise))
             {
                 bumpNoise.Preset = data.noisePreset;
