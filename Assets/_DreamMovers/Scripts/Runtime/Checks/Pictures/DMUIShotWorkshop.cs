@@ -1,0 +1,123 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>Pictures of the workshop's screens.</summary>
+    public class DMUIShotWorkshop : DMUIShotPart
+    {
+        public DMUIShotWorkshop(DMUIShots uishots) : base(uishots)
+        {
+        }
+
+        /// <summary>The workshop's screens, with everything on them the first days bring.</summary>
+        public IEnumerator Stations()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            DMStationScreens screens = DMStationScreens.Instance;
+            DMDreamWeatherSet.Forced = LongestWeather.name;
+            DMFavorSet.Forced = LongestFavor.name;
+            workshop.NextStrength();
+            yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
+            DMDreamWeatherSet.Forced = "none";
+            // Not only zeros in the records.
+            foreach (DMTally tally in System.Enum.GetValues(typeof(DMTally)))
+            {
+                DMCollection.Save.Count(tally, 128);
+            }
+            DMCollection.Save.mostBrought = 12400;
+            DMCollection.Save.longestStreak = 12;
+            yield return Page(new DMLedgerPage(workshop, () => { }, () => { }), "10d_ledger");
+            DMAntiqueBook.Brought(workshop.Rules, DMAntiqueBook.All(workshop.Rules).Where((_, i) => i % 3 != 2)
+                .Select(a => new DMMerchantItem(0, a.displayName, a.value, a.value, 0, 3)));
+            yield return Page(new DMAntiquePage(workshop, () => { }), "10d_antiques");
+            if (workshop.Rules.equipment != null)
+            {
+                yield return Page(new DMEquipmentPage(workshop), "10e_equipment");
+            }
+            DMWorkshopStation facility = Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).FirstOrDefault(s => s.Facility != null);
+            if (facility != null)
+            {
+                yield return Page(new DMFacilityPage(workshop, facility.Facility), "10f_facility");
+            }
+            yield return Collection();
+            yield return Notebook();
+            var pad = new DMPadCheck();
+            screens.Panel.Open(new DMQuestBoardPage(workshop));
+            yield return pad.Station();
+            Report(pad.Problems);
+            // The dealer's carriage with all it can hold.
+            DMCosmeticExchange.Luck = 100f;
+            DMWorkshopSave save = workshop.DebugBook.Save;
+            save.money = 1000;
+            save.merchantDay = true;
+            for (int i = 0; i < 9; i++)
+            {
+                save.items.Add(new DMStoredItem { id = save.nextItemId++, name = i % 2 == 0 ? "크리스탈 쿠페 잔" : "도자기 광대 인형", size = Vector3.one * 0.3f, massKg = 1f, fullValue = 1200, remaining = i % 3 == 0 ? 1200 : 780, cracks = i % 3, maxCracks = 3 });
+            }
+            workshop.DebugCommit();
+            yield return new WaitForSecondsRealtime(0.5f);
+            screens.Merchant.Open(workshop, workshop);
+            yield return Capture("10g_merchant");
+            screens.Merchant.Close();
+            DMCosmeticExchange.Luck = 0f;
+            save.items.Clear();
+            save.merchantDay = false;
+            workshop.DebugCommit();
+        }
+
+        /// <summary>The mirror with some things owned and worn, the challenges, and the note for a new one.</summary>
+        IEnumerator Collection()
+        {
+            var mirror = Object.FindAnyObjectByType<DMCollectionMirror>();
+            var note = Object.FindAnyObjectByType<DMCollectionNote>();
+            DMCosmeticDatabase all = DMCosmeticDatabase.Current;
+            DMCollection.Add(all.cosmetics[0], DMCosmeticWay.Dream);
+            yield return new WaitUntil(() => note.IsShowing);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return Capture("10k_new_cosmetic");
+            // The others quietly, without a note for each.
+            for (int i = 2; i < all.cosmetics.Count; i += 2)
+            {
+                DMCollection.Save.owned.Add(all.cosmetics[i].name);
+            }
+            yield return new WaitUntil(() => !note.IsShowing);
+            DMStationScreens.Instance.Open(mirror);
+            foreach (DMCosmetic cosmetic in all.cosmetics.Where(DMCollection.Has))
+            {
+                mirror.Page.Press(cosmetic);
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10l_collection");
+            mirror.Page.ShowTab(all.slots.Count);
+            yield return Capture("10m_challenges");
+            DMStationScreens.Instance.Close();
+        }
+
+        /// <summary>The monster notebook: nothing met, then everything it can hold on one page and a shadow beside it.</summary>
+        IEnumerator Notebook()
+        {
+            var stand = Object.FindAnyObjectByType<DMMonsterStand>();
+            DMStationScreens.Instance.Open(stand);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Capture("10p_notebook_empty");
+            DMStationScreens.Instance.Close();
+            DMMonsterPage page = DMMonsterPages.Current.pages[0];
+            DMMonsterBook.CaughtBy(page, DMCaughtWhy.SeenCarrying);
+            DMMonsterBook.CaughtBy(page, DMCaughtWhy.TooClose);
+            DMMonsterBook.DroveOff(page);
+            DMStationScreens.Instance.Open(stand);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Capture("10q_notebook");
+            DMStationScreens.Instance.Close();
+        }
+
+        IEnumerator Page(IDMStationPage page, string name)
+        {
+            DMStationScreens.Instance.Panel.Open(page);
+            yield return Capture(name);
+            DMStationScreens.Instance.Panel.Close();
+        }
+    }
+}
