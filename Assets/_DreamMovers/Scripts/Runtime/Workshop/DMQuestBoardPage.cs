@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Netcode;
 
 namespace DreamMovers
 {
@@ -7,6 +8,8 @@ namespace DreamMovers
     public class DMQuestBoardPage : IDMStationPage
     {
         readonly DMWorkshop workshop;
+        /// <summary>The offers behind the cards on screen: one whose quest is unknown (another version of the game) gets no card.</summary>
+        readonly List<int> shown = new List<int>();
 
         public DMQuestBoardPage(DMWorkshop workshop) => this.workshop = workshop;
 
@@ -27,6 +30,7 @@ namespace DreamMovers
 
         public void GetCards(List<DMStationCard> cards)
         {
+            shown.Clear();
             for (int i = 0; i < workshop.Offers.Count; i++)
             {
                 DMQuestData quest = workshop.QuestOf(workshop.Offers[i]);
@@ -34,7 +38,15 @@ namespace DreamMovers
                 {
                     continue;
                 }
+                shown.Add(i);
                 var notes = new List<string>();
+                bool open = quest.IsOpenTo(workshop);
+                bool wished = Wishes != null && Wishes.Has(Me, workshop.Offers[i]);
+                List<string> wishing = Wishes != null ? Wishes.NamesFor(workshop.Offers[i]) : null;
+                if (wishing != null && wishing.Count > 0)
+                {
+                    notes.Add(DMText.With($"가고 싶은 사람: {string.Join(", ", wishing)}"));
+                }
                 AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
                 DMDreamWeather weather = DMWeather.Of(quest, workshop.Offers[i].Seed);
                 int reward = quest.RewardIn(weather, workshop.Strength);
@@ -64,11 +76,20 @@ namespace DreamMovers
                     Title = $"{DMText.Of(quest.displayName)}  {new string('★', quest.difficulty)}",
                     Detail = DMText.Of(quest.description),
                     Notes = notes.ToArray(),
-                    Button = workshop.IsServer ? DMText.Of("이 의뢰로 출발") : null,
-                    Enabled = workshop.Status.Bill == 0 && quest.IsOpenTo(workshop)
+                    Button = !workshop.IsServer ? null : IsLeavingFor(i) ? DMText.Of("출발 취소") : DMText.Of("출발"),
+                    Enabled = workshop.Status.Bill == 0 && open,
+                    Second = Wishes == null ? null : wished ? DMText.Of("고른 것 취소") : DMText.Of("가고 싶어요"),
+                    SecondEnabled = open || wished
                 });
             }
         }
+
+        /// <summary>Null when there is nobody to tell.</summary>
+        static DMQuestWishes Wishes => DMQuestWishes.Instance != null && DMQuestWishes.Instance.IsUseful ? DMQuestWishes.Instance : null;
+
+        bool IsLeavingFor(int offer) => DMDeparture.Instance != null && offer < workshop.Offers.Count && DMDeparture.Instance.IsLeavingFor(workshop.Offers[offer]);
+
+        static ulong Me => NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
         DMDreamStrength Strength => workshop.HasStrengthChoice ? workshop.Strength : null;
 
@@ -93,14 +114,53 @@ namespace DreamMovers
 
         public void Press(int card)
         {
-            // Offers whose quest is unknown get no card (another version of the game), so count past them.
-            for (int i = 0, shown = 0; i < workshop.Offers.Count; i++)
+            if (card >= shown.Count)
             {
-                if (workshop.QuestOf(workshop.Offers[i]) != null && shown++ == card)
-                {
-                    workshop.Depart(i);
-                    return;
-                }
+                return;
+            }
+            if (DMDeparture.Instance == null)
+            {
+                workshop.Depart(shown[card]);
+            }
+            else if (IsLeavingFor(shown[card]))
+            {
+                DMDeparture.Instance.Cancel();
+            }
+            else
+            {
+                DMDeparture.Instance.Begin(shown[card]);
+            }
+        }
+
+        public void PressSecond(int card)
+        {
+            if (Wishes != null && card < shown.Count && shown[card] < workshop.Offers.Count)
+            {
+                Wishes.ToggleRpc(workshop.Offers[shown[card]]);
+            }
+        }
+
+        public void Follow(System.Action changed)
+        {
+            if (DMQuestWishes.Instance != null)
+            {
+                DMQuestWishes.Instance.Changed += changed;
+            }
+            if (DMDeparture.Instance != null)
+            {
+                DMDeparture.Instance.Changed += changed;
+            }
+        }
+
+        public void StopFollowing(System.Action changed)
+        {
+            if (DMQuestWishes.Instance != null)
+            {
+                DMQuestWishes.Instance.Changed -= changed;
+            }
+            if (DMDeparture.Instance != null)
+            {
+                DMDeparture.Instance.Changed -= changed;
             }
         }
     }

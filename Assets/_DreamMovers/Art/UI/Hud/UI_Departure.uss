@@ -1,0 +1,7 @@
+/* 출발까지 남은 시간 (DMDepartureView): 화면 위 가운데. */
+.departure-place { align-items: center; justify-content: flex-start; }
+.departure { margin-top: 0; max-width: 60%; background-color: var(--dm-solid); }
+.departure-line { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
+.departure-time { margin: 0 14px; font-size: var(--dm-size-title); color: var(--dm-accent); -unity-text-align: middle-center; }
+.departure-quest { margin: 0 14px; font-size: var(--dm-size-body); color: var(--dm-text); -unity-text-align: middle-center; white-space: normal; }
+.departure-cancel { font-size: var(--dm-size-small); color: var(--dm-text-soft); -unity-text-align: middle-center; white-space: normal; }

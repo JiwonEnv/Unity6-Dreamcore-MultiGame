@@ -41,11 +41,20 @@ namespace DreamMovers
                 Check(DMRoomFlow.EnterWorkshop(), "host_opens_workshop");
             }
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == Crew, 60f, "everyone_in_workshop", () => $"{DMDoll.All.Count} dolls");
+            if (!host)
+            {
+                DMQuestWishes.Instance.ToggleRpc(DMWorkshop.Instance.Offers[(int)Net.LocalClientId % DMWorkshop.Instance.Offers.Count]);
+            }
             if (host)
             {
                 yield return Expect(() => DMWaitingRoom.Instance.CanStart, 20f, "host_can_depart");
+                yield return Expect(() => DMQuestWishes.Instance.Count == Crew - 1, 10f, "sees_what_the_friends_wish", () => $"{DMQuestWishes.Instance.Count} wishes");
                 yield return new WaitForSeconds(2f);
                 yield return Shoot("02_workshop");
+                DMStationScreens.Instance.Panel.Open(new DMQuestBoardPage(DMWorkshop.Instance));
+                yield return new WaitForSeconds(0.5f);
+                yield return Snap("02b_wishes");
+                DMStationScreens.Instance.Panel.Close();
                 if (!DMArgs.TryGet("dmcrewquest=", out string quest))
                 {
                     quest = "DMQuest_QuietManor";
@@ -64,8 +73,10 @@ namespace DreamMovers
                     save.offers[0].seed = DMTaskSeed.With(chosen, DMObjectiveKind.Defeat, DMObjectiveKind.Purify);
                 }
                 DMWorkshop.Instance.DebugCommit();
-                Check(DMWorkshop.Instance.Depart(0), "host_departs", quest);
+                Check(DMDeparture.Instance.Begin(0) && DMRoomFlow.InWorkshop, "host_departs_in_a_moment", quest);
             }
+            yield return Expect(() => DMDeparture.Instance != null && DMDeparture.Instance.SecondsLeft > 1f, 40f, "told_they_are_leaving");
+            yield return Snap("02c_leaving");
             yield return Expect(() => IsPlaying && DMLevelSync.Ready && DMDoll.Local != null && DMDoll.All.Count == Crew, 120f, "everyone_in_dream", () => $"{DMDoll.All.Count} dolls");
             if (!host || Test.Failures > 0)
             {

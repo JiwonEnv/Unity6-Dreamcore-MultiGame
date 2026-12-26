@@ -85,6 +85,9 @@ namespace DreamMovers.Editor
         /// <summary>The wheel of emotes and of things to say.</summary>
         public static void AddEmotesTo(Transform parent) => Add<DMWheel>(parent, "EmoteUI", "UI_Emotes.uxml", -4f);
 
+        /// <summary>The seconds until everyone leaves, over the screens of the workshop.</summary>
+        public static void AddDepartureTo(Transform parent) => Add<DMDepartureView>(parent, "DepartureUI", "UI_Departure.uxml", 20f);
+
         static void Add<T>(Transform parent, string name, string layout, float order) where T : Component
         {
             var ui = new GameObject(name);

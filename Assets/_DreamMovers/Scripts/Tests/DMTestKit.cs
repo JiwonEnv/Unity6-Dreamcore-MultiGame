@@ -30,6 +30,7 @@ namespace DreamMovers.Tests
             {
                 yield break;
             }
+            DMRoomFlow.Unhook();
             NetworkManager.Singleton.Shutdown();
             Object.Destroy(NetworkManager.Singleton.gameObject);
             yield return null;

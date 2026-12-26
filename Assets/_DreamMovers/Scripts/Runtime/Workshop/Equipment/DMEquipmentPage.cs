@@ -104,5 +104,21 @@ namespace DreamMovers
                 DMLoadouts.Instance.ToggleRpc((byte)shown[card]);
             }
         }
+
+        public void Follow(System.Action changed)
+        {
+            if (DMLoadouts.Instance != null)
+            {
+                DMLoadouts.Instance.Changed += changed;
+            }
+        }
+
+        public void StopFollowing(System.Action changed)
+        {
+            if (DMLoadouts.Instance != null)
+            {
+                DMLoadouts.Instance.Changed -= changed;
+            }
+        }
     }
 }

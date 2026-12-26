@@ -87,6 +87,10 @@ namespace DreamMovers
             {
                 yield return null;
             }
+            if (!DMRoomFlow.IsRoomOpen)
+            {
+                yield break;
+            }
             if (DMGameState.Instance == null)
             {
                 // The first scene of the room: the state is made here and stays for the whole session.

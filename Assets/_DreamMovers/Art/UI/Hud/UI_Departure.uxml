@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
+    <Style src="UI_Departure.uss" />
+    <!-- 방장이 의뢰를 고른 뒤 떠나기까지. 다른 화면 위에도 보인다. -->
+    <ui:VisualElement picking-mode="Ignore" class="dm-safe departure-place">
+        <ui:VisualElement picking-mode="Ignore" class="dm-label departure">
+            <dm:DMStitchBorder picking-mode="Ignore" class="dm-stitch">
+                <ui:VisualElement picking-mode="Ignore" class="departure-line">
+                    <ui:Label name="departure-time" picking-mode="Ignore" text="5초 뒤 출발" class="departure-time" />
+                    <ui:Label name="departure-quest" picking-mode="Ignore" text="의뢰" class="departure-quest" />
+                </ui:VisualElement>
+                <ui:Label name="departure-cancel" picking-mode="Ignore" text="의뢰 게시판에서 취소할 수 있다" class="departure-cancel" />
+            </dm:DMStitchBorder>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

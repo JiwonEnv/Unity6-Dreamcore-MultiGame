@@ -15,7 +15,11 @@ namespace DreamMovers
             if (DMRoomFlow.InWorkshop)
             {
                 // Its numbers are on their own panel (DMWorkshopHud).
-                prompts.Line("room-title").Say(DMText.Of("공방"));
+                // Unless the seconds until they leave stand there (DMDepartureView).
+                if (DMDeparture.Instance == null || !DMDeparture.Instance.IsCounting)
+                {
+                    prompts.Line("room-title").Say(DMText.Of("공방"));
+                }
                 if (withActions)
                 {
                     SayUsable();

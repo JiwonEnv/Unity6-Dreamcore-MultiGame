@@ -41,6 +41,10 @@ namespace DreamMovers
         [Tooltip("켜면 실패했을 때 챙겨 간 장비를 잃는다 (장비마다 '실패해도 잃지 않는다'가 켜진 것은 빼고).")]
         public bool losesEquipmentOnFailure = true;
 
+        [Header("출발")]
+        [Tooltip("둘 이상일 때, 방장이 의뢰를 고르고 몇 초를 센 뒤 떠나는지. 모두의 화면에 보이고 방장이 취소할 수 있다. 0이면 바로 떠난다. 혼자면 늘 바로 떠난다.")]
+        [Range(0f, 15f)] public float departSeconds = 5f;
+
         [Header("꿈의 세기")]
         [Tooltip("방장이 의뢰 게시판에서 고르는 몬스터의 세기. 비우면 고르는 단추가 없고 늘 보통이다.")]
         public DMDreamStrengthSet strengths;

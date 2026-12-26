@@ -38,6 +38,12 @@ namespace DreamMovers
         /// <summary>This machine is in the workshop and staying there.</summary>
         public static bool InWorkshop => !changing && SceneManager.GetActiveScene().name == WorkshopScene;
 
+        /// <summary>
+        /// The room is still there. Ask after waiting for a scene change: when the room closes on the way (someone leaves,
+        /// the connection breaks) the change is called off, too, and nothing must be set up any more.
+        /// </summary>
+        public static bool IsRoomOpen => NetworkManager.Singleton is NetworkManager net && net != null && net.IsListening && !net.ShutdownInProgress;
+
         static bool IsBetweenDreams(string scene) => scene == WaitingRoomScene || scene == WorkshopScene;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

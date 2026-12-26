@@ -322,6 +322,8 @@
 
 공방은 세 곳까지 따로 저장된다. 몇 곳인지와 파일 이름은 `Workshop/DMWorkshopSlots`, 고르는 화면은 `UI_Workshops.uxml`과 `Menu/DMWorkshopPicker`에 있다. 첫 번째 공방은 예전부터 쓰던 파일 이름 그대로라 하던 공방이 이어진다. "비우기"는 파일을 지우지 않고 `.날짜.bak`으로 치워 둔다. 공방마다 달라야 하는 것은 `DMWorkshopSave`에, 플레이어의 것은 `DMCollectionSave`에 넣는다.
 
+떠나기 전에 세는 초는 `DMWorkshopRules_Default`의 `departSeconds`다(0이면 바로 떠난다). 세는 규칙은 `Workshop/DMDeparture`, 보이는 것은 `DMDepartureView`와 `UI_Departure.uxml`, 친구들이 가고 싶은 의뢰는 `DMQuestWishes`에 있다.
+
 ## 불러오는 화면의 도움말
 
 `Scripts/Runtime/Menu/DMLoadingTips.cs`의 `HowTo`에 한 줄을 더한다. 규칙을 없애거나 바꾸면 여기 말도 함께 고친다. 몬스터 이야기는 `DMCaughtWords`의 도움말을 그대로 쓴다.
