@@ -10,7 +10,7 @@ namespace DreamMovers
     /// loading screen and pop-ups. One per scene (the menu scene and the game scene each have one); what to show
     /// follows <see cref="DMSession"/>. The look is in the UI_*.uxml and UI_OutGame.uss files; this only finds
     /// elements by name, so the layout can change in UI Builder as long as the names stay. This class decides which
-    /// screen is up and what the keys do; the parts of a screen and what the pop-ups say are in the Menu folder.
+    /// screen is up; what the keys do is in <see cref="DMOutGameKeys"/>, the parts of a screen and what the pop-ups say are in the Menu folder.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class DMOutGameUI : MonoBehaviour
@@ -34,8 +34,7 @@ namespace DreamMovers
         readonly Dictionary<DMOutGameScreen, VisualElement> screens = new Dictionary<DMOutGameScreen, VisualElement>();
         readonly DMPopup popup = new DMPopup();
         readonly DMMenuFocus focus = new DMMenuFocus();
-        /// <summary>The frame a drop-down list was last seen open: the key that closes it is not for the screen.</summary>
-        int listWasOpen = -10;
+        DMOutGameKeys keys;
         readonly DMLoadingView loading = new DMLoadingView();
         DMRoomForms forms;
         DMPauseView pause;
@@ -155,6 +154,7 @@ namespace DreamMovers
             }
             focus.Add(popup.Root);
             focus.Listen(root);
+            keys = new DMOutGameKeys(this, focus);
 
             // Now that every screen is in.
             DMScreenScale.Attach(document);
@@ -366,6 +366,23 @@ namespace DreamMovers
             Resume();
         }
 
+        /// <summary>What the arrow keys and the gamepad choose in: the pop-up, the screen on show or the workshop's own.</summary>
+        public VisualElement TopLayer
+        {
+            get
+            {
+                if (LoadingVisible)
+                {
+                    return null;
+                }
+                // The wardrobe has keys of its own.
+                return PopupOpen ? popup.Root : current == DMOutGameScreen.Outfit ? outfitView.FocusRoot
+                    : screens.TryGetValue(current, out VisualElement shown) ? shown : DMStationScreens.TopRoot;
+            }
+        }
+
+        public VisualElement PopupFirstChoice => PopupOpen ? popup.FirstChoice : null;
+
         // ---- Every frame ----
 
         void Update()
@@ -409,7 +426,7 @@ namespace DreamMovers
             {
                 pause?.SaveChanges();
             }
-            HandleKeys();
+            keys.Tick();
 
             DMMenuCursor.Tick(Blocking && current != DMOutGameScreen.Photo, LoadingVisible, current != DMOutGameScreen.None || PopupOpen);
         }
@@ -436,95 +453,6 @@ namespace DreamMovers
                 return;
             }
             photo.Tick();
-        }
-
-        void HandleKeys()
-        {
-            // The wardrobe has keys of its own.
-            VisualElement top = PopupOpen ? popup.Root : current == DMOutGameScreen.Outfit ? outfitView.FocusRoot
-                : screens.TryGetValue(current, out VisualElement shown) ? shown : DMStationScreens.TopRoot;
-            focus.SetTop(LoadingVisible ? null : top, PopupOpen ? popup.FirstChoice : null);
-            if (!Blocking)
-            {
-                focus.LetGo();
-            }
-            if (current == DMOutGameScreen.Title && !PopupOpen)
-            {
-                if (DMMenuKeys.Any)
-                {
-                    Show(DMOutGameScreen.Menu);
-                }
-                return;
-            }
-            // The people in the room are on the pause screen; a key of their own is there for who sets one.
-            if (DMControls.People.WasPressedThisFrame() && !PopupOpen)
-            {
-                if (current == DMOutGameScreen.None && DMSession.IsListening && !LoadingVisible && !DMStationScreens.IsAnyOpen)
-                {
-                    OpenPause();
-                    return;
-                }
-                if (current == DMOutGameScreen.Pause)
-                {
-                    Resume();
-                    return;
-                }
-            }
-            if (focus.IsListOpen)
-            {
-                listWasOpen = Time.frameCount;
-                return;
-            }
-            if (!PopupOpen && DMMenuKeys.TabStep != 0)
-            {
-                if (current == DMOutGameScreen.Settings)
-                {
-                    settingsView?.StepTab(DMMenuKeys.TabStep);
-                }
-                else if (current == DMOutGameScreen.None && DMStationScreens.IsAnyOpen)
-                {
-                    DMStationScreens.Instance.StepTab(DMMenuKeys.TabStep);
-                }
-            }
-            bool nothingOpen = current == DMOutGameScreen.None && !PopupOpen && !DMStationScreens.IsAnyOpen;
-            if (!(nothingOpen ? DMMenuKeys.Pause : DMMenuKeys.Back) || (settingsView != null && settingsView.EatsEscape) || Time.frameCount - listWasOpen <= 1)
-            {
-                return;
-            }
-            if (PopupOpen)
-            {
-                ClosePopup(false);
-                return;
-            }
-            switch (current)
-            {
-                case DMOutGameScreen.Settings:
-                    CloseSettings();
-                    break;
-                case DMOutGameScreen.CreateRoom:
-                case DMOutGameScreen.JoinRoom:
-                case DMOutGameScreen.Credits:
-                    Show(DMOutGameScreen.Menu);
-                    break;
-                case DMOutGameScreen.Pause:
-                    Resume();
-                    break;
-                case DMOutGameScreen.Photo:
-                    OpenPause();
-                    break;
-                case DMOutGameScreen.Outfit:
-                    CloseOutfit();
-                    break;
-                case DMOutGameScreen.None when DMStationScreens.IsAnyOpen:
-                    DMStationScreens.Instance.Close();
-                    break;
-                case DMOutGameScreen.None:
-                    if (DMSession.IsListening && !LoadingVisible)
-                    {
-                        OpenPause();
-                    }
-                    break;
-            }
         }
     }
 }
