@@ -17,6 +17,9 @@ namespace DreamMovers
         [Tooltip("일어난 뒤 몬스터가 알아채지도 잡지도 못하는 시간(초).")]
         [Range(0f, 20f)] public float soloSpareSeconds = 5f;
 
+        [Tooltip("잡힌 친구를 구할 때 화면이 돕는 것. 비우면 표시도 안내도 없다.")]
+        public DMRescueSettings rescue;
+
         [Header("판마다 다르게")]
         [Tooltip("꿈의 날씨 목록과 나올 확률. 비우면 날씨가 없다.")]
         public DMDreamWeatherSet weathers;

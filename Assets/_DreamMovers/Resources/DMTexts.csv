@@ -153,6 +153,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0}초 뒤 스스로 다시 일어난다 (남은 횟수 {1}),,DMDreamPrompts.cs
 꿈을 만들지 못했습니다,,DMDreamPrompts.cs
 꿈을 준비하는 중...,,DMDreamPrompts.cs
+나까지 잡히면 꿈이 끝난다,,DMDreamPrompts.cs
 물건을 놓아야 숨을 수 있다,,DMDreamPrompts.cs
 서랍장에 숨기 ({0}/{1}),,DMDreamPrompts.cs
 서랍장에서 나오기,,DMDreamPrompts.cs
@@ -164,6 +165,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 잠시 후 공방으로 돌아갑니다,,DMDreamPrompts.cs DMResultView.cs UI_Result.uxml
 잠시 후 대기실로 돌아갑니다,,DMDreamPrompts.cs
 친구가 솜뭉치를 오르골에 놓으면 다시 일어난다,,DMDreamPrompts.cs
+"친구의 솜뭉치를 오르골에 놓아 살리거나, 혼자 오르골로 나가면 된다",,DMDreamPrompts.cs
+친구의 솜뭉치를 오르골에 놓으면 다시 일어난다,,DMDreamPrompts.cs
+혼자 남았다!,,DMDreamPrompts.cs
 몸짓,,DMEmotePage.cs
 몸짓 1,,DMEmote_1.asset
 몸짓 2,,DMEmote_2.asset
@@ -260,7 +264,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 "  ·  {0}: 던지기",,DMHudView.cs
 "  ·  끈",,DMHudView.cs
 "  ·  포장 {0}",,DMHudView.cs
-{0}  ·  탈출 지점에 놓으면 부활,,DMHudView.cs
+{0}  ·  오르골에 놓으면 다시 일어난다,,DMHudView.cs
 {0} 납품된다,,DMHudView.cs
 {0} 누르고 있기: 달래기,,DMHudView.cs
 {0} 누르고 있기: 잡기,,DMHudView.cs
@@ -424,7 +428,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 서랍장,,DMPointed.cs
 여기,,DMPointed.cs
 여기  ·  {0},,DMPointed.cs
-오르골,,DMPointed.cs
+오르골,,DMPointed.cs DMRescueMarks.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
 자장가 태엽통,,DMPurifier_LullabyBox.asset
@@ -468,6 +472,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 지킨 특별 부탁 {0}번,,DMRecordsCard.cs
 한 꿈에서 가장 많이 가져온 값 {0:N0},,DMRecordsCard.cs
 평판 {0} 이상 (지금 {1}),,DMReputationCondition.cs
+나르는 중,,DMRescueMarks.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
 가져온 회수품 {0}개 · 새 기록!,,DMResultView.cs

@@ -193,7 +193,7 @@ namespace DreamMovers
                     Vector3 to = at - eye;
                     // A weapon in a friend's hand needs no name either.
                     bool inAnyHand = item == inHand || (item is IDMHandTool && item.NumHolders > 0);
-                    if (inAnyHand || item.IsPocketed || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
+                    if (inAnyHand || item.IsPocketed || DMRescueMarks.IsMarked(item) || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
                         || IsBehindFriend(eye, at))
                     {
                         continue;
@@ -270,7 +270,7 @@ namespace DreamMovers
             }
             shownCard = now;
             bool ball = item is DMCottonBall;
-            cardName.text = ball ? DMText.With($"{item.DisplayName}  ·  탈출 지점에 놓으면 부활") : wanted ? DMText.With($"★ {item.Title}  ·  이 꿈의 할 일") : item.Title;
+            cardName.text = ball ? DMText.With($"{item.DisplayName}  ·  오르골에 놓으면 다시 일어난다") : wanted ? DMText.With($"★ {item.Title}  ·  이 꿈의 할 일") : item.Title;
             bool priced = !ball && item.ShowsPrice;
             Show(cardValue, priced);
             Show(cardCracks, priced && item.MaxCracks > 0);

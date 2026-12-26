@@ -293,6 +293,21 @@ namespace DreamMovers
             yield return Snap("07_friend_caught");
             yield return new WaitForSeconds(2f);
             Check(IsPlaying && Target == target, "caught_friend_still_counts", $"target {Target}");
+            // Where they stand they would lie on the music box and be up again at once.
+            DMExtractionZone.Instance.enabled = false;
+            foreach (DMDoll friend in DMDoll.All.Where(d => !d.IsOwner).ToList())
+            {
+                friend.Down();
+            }
+            yield return Expect(() => DMCottonBall.Balls.Count == crew - 1, 5f, "every_friend_is_caught");
+            for (int i = 0; i < DMCottonBall.Balls.Count; i++)
+            {
+                Put(DMCottonBall.Balls[i], DMDoll.Local.EyePosition + DMDoll.Local.transform.forward * (4f + i) + DMDoll.Local.transform.right * (i - 1f));
+            }
+            yield return Expect(() => DMRescueMarks.Instance.ShownCount == crew - 1 && DMPrompts.Instance.WordsAt("headline") == "혼자 남았다!", 3f, "last_one_standing_is_told", () => $"{DMRescueMarks.Instance.ShownCount} marks");
+            yield return new WaitForSeconds(0.5f);
+            yield return Snap("07b_last_one_standing");
+            DMExtractionZone.Instance.enabled = true;
             yield return BringBack();
             yield return Expect(() => DMDoll.ForClient(victim) != null && DMCottonBall.Balls.Count == 0, 10f, "caught_friend_is_back");
 

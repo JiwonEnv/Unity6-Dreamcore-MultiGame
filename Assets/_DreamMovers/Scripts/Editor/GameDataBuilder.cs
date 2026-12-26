@@ -80,9 +80,15 @@ namespace DreamMovers.Editor
                 round.roomNames = RoomNames();
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMRescueSettings>(RescuePath) == null)
+            {
+                round.rescue = Get<DMRescueSettings>(RescuePath);
+                EditorUtility.SetDirty(round);
+            }
             return round;
         }
 
+        const string RescuePath = Rules + "/DMRescue_Default.asset";
         const string RoomNamesPath = Rules + "/DMRoomNames_Default.asset";
 
         /// <summary>GDD 6.2 and 6.3. Corridors have no name.</summary>

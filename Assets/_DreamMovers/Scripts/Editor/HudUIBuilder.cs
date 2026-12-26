@@ -35,6 +35,7 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMFriendsHud>();
             ui.AddComponent<DMNameTags>();
             ui.AddComponent<DMPointMarks>();
+            ui.AddComponent<DMRescueMarks>();
             ui.AddComponent<DMSoundCaptions>();
             ui.AddComponent<DMTalkView>();
         }

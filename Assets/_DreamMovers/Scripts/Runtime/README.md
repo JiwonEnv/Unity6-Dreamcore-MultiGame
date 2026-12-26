@@ -41,6 +41,7 @@
 | `Strength` | 방장이 고르는 꿈의 세기(몬스터의 빠르기, 알아채기, 보수) | `DMStrength` |
 | `Weather` | 꿈의 날씨: 뽑기, 모습, 바뀌는 숫자 | `DMDreamWeather` |
 | `Pointing` | 친구에게 가리키기: 누르기, 무엇인지 찾기, 화면의 표시 | `DMPointer` |
+| `Rescue` | 잡힌 친구 구하기: 솜뭉치와 오르골의 표시, 혼자 남았을 때의 안내 | `DMRescueMarks` |
 | `Places` | 꿈속 방의 이름: 어느 방인지 찾기, 들어갔을 때 잠깐 보여 주기 | `DMPlaces` |
 | `Photo` | 사진 찍기: 멈춤 화면에서 카메라를 움직이고 UI 없이 저장 | `DMPhotoView` |
 | `Throwing` | 잡은 물건을 누른 만큼 세게 던지기 | `DMThrow` |
@@ -73,6 +74,7 @@
 | 특별 부탁: 무엇을 지키는지 / 지켰는지 보기 / 화면의 한 줄 | `Favors/DMFavorRule` / `DMFavors` / `UI/DMFavorLine` |
 | 소리 자막 | 말은 소리 에셋의 `caption`, 화면은 `Sound/Captions/DMSoundCaptions` |
 | 가리키기 표시 | `Pointing/DMPointer`(누르기), `DMPointed`(이름), `DMPointMark`(화면), 숫자는 `DMPointSettings` |
+| 잡힌 친구 · 오르골의 표시, "혼자 남았다!" | `Rescue/DMRescueMarks`(표시), `DMLastStanding`(혼자인지), 켜고 끄기와 숫자는 `DMRescueSettings`. 표시의 모양과 자리는 `UI/DMSpotMark` |
 | 잡은 물건 던지기 | `Throwing/DMThrow`, 숫자는 `DMThrowSettings` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |

@@ -356,6 +356,7 @@ namespace DreamMovers
             bundle.ServerPlace(home, Quaternion.identity);
             yield return WindUp(doll);
             yield return PointOut(doll);
+            yield return LastStanding(doll);
             yield return Quirks(doll);
             yield return Views(doll);
             yield return Captions(doll);
@@ -429,6 +430,30 @@ namespace DreamMovers
             yield return Capture("10u_point");
             item.Body.isKinematic = false;
             item.ServerPlace(home, turned);
+        }
+
+        /// <summary>The last one up: the notice, a caught friend's place, and with the friend in the arms the way to the music box.</summary>
+        IEnumerator LastStanding(DMDoll doll)
+        {
+            DMGameMode.Instance.Dolls.SpawnCottonBall(ulong.MaxValue - 1, doll.EyePosition + doll.transform.forward * 5f + doll.transform.right * 3.5f, 0f, default);
+            DMLastStanding.Forced = true;
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Capture("10y_last_standing");
+            DMLastStanding.Forced = false;
+            DMCottonBall ball = DMCottonBall.Balls[0];
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            doll.OwnerTeleport(DMExtractionZone.Instance.transform.position + doll.transform.forward * 4f, facing);
+            yield return new WaitForSecondsRealtime(0.3f);
+            ball.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.4f, Quaternion.identity);
+            Physics.SyncTransforms();
+            doll.Grab.ServerGrab(ball, ball.transform.position);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("10z_carry_friend");
+            doll.Grab.ServerDropHeld();
+            ball.NetworkObject.Despawn(true);
+            doll.OwnerTeleport(before, facing);
+            yield return new WaitForSecondsRealtime(0.5f);
         }
 
         /// <summary>The widest and the narrowest view there is to choose.</summary>

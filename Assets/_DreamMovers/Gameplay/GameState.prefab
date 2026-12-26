@@ -151,6 +151,7 @@ GameObject:
   - component: {fileID: 8920834136625452000}
   - component: {fileID: 3137225514067785837}
   - component: {fileID: 6214630314954486451}
+  - component: {fileID: 228759722241451347}
   m_Layer: 0
   m_Name: FriendsUI
   m_TagString: Untagged
@@ -261,6 +262,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba14a2d6372cdfb49bea2b2b1dd2774b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTalkView
+--- !u!114 &228759722241451347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177224861374828824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e7d24f0ca158cf43bbcce0ac18c0d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRescueMarks
 --- !u!1 &3665755436572415610
 GameObject:
   m_ObjectHideFlags: 0
