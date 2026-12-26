@@ -43,6 +43,8 @@ namespace DreamMovers
         Toggle padInvertY;
         SliderInt padDeadZone;
         Toggle aimHelp;
+        Toggle padRumble;
+        SliderInt padRumbleStrength;
         DropdownField padLook;
         readonly DMKeyList keys;
         DropdownField voiceMode;
@@ -107,6 +109,9 @@ namespace DreamMovers
                 padDeadZone.highValue = Mathf.RoundToInt(DMPadSettings.Current.largestDeadZone * 100f);
             }
             aimHelp = Bind<Toggle, bool>("aim-help", v => { Settings.aimHelp = v; Changed(); });
+            // Felt at once, so nobody has to be caught to try it.
+            padRumble = Bind<Toggle, bool>("pad-rumble", v => { Settings.padRumble = v; Changed(); DMPadRumble.Caught(); });
+            padRumbleStrength = Bind<SliderInt, int>("pad-rumble-strength", v => { Settings.padRumbleStrength = v / 100f; Changed(); DMPadRumble.Caught(); });
             padLook = Bind<DropdownField, string>("pad-look", _ => { Settings.padLook = (DMPadLook)Mathf.Max(0, padLook.index); Changed(); keys.Fill(); });
 
             voiceMode = Bind<DropdownField, string>("voice-mode", _ => { Settings.voiceMode = (DMVoiceMode)Mathf.Max(0, voiceMode.index); Changed(); });
@@ -252,6 +257,8 @@ namespace DreamMovers
             padInvertY?.SetValueWithoutNotify(settings.padInvertY);
             padDeadZone?.SetValueWithoutNotify(Mathf.RoundToInt(settings.padDeadZone * 100f));
             aimHelp?.SetValueWithoutNotify(settings.aimHelp);
+            padRumble?.SetValueWithoutNotify(settings.padRumble);
+            padRumbleStrength?.SetValueWithoutNotify(Mathf.RoundToInt(settings.padRumbleStrength * 100f));
             // In the order of DMPadLook.
             SetChoices(padLook, new List<string> { "자동", "Xbox", "PlayStation" }, (int)settings.padLook);
             ShowControls(DMLastInput.IsPad);

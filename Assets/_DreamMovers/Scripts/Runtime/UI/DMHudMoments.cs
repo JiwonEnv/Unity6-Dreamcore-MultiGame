@@ -144,7 +144,11 @@ namespace DreamMovers
                 }
                 caught.Add(id, entry.Name.ToString());
                 // The caught player reads it large in the middle of the screen.
-                if (!IsMe(id))
+                if (IsMe(id))
+                {
+                    DMPadRumble.Caught();
+                }
+                else
                 {
                     news.Add(ball.Cause.IsKnown
                         ? $"{entry.Name}의 솜이 터졌다!  {DMCaughtWords.Line(ball.Cause)}"

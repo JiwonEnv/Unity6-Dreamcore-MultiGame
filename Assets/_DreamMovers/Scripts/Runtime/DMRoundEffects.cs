@@ -65,9 +65,21 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: something broke here; the gamepads near it shake.</summary>
+        public static void Broke(Vector3 at)
+        {
+            if (instance != null && instance.IsServer)
+            {
+                instance.BrokeRpc(at);
+            }
+        }
+
         // A late or lost bump is worth nothing: no resending.
         [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
         void SoundRpc(DMSoundCue cue, Vector3 position, byte loudness) => DMSounds.Play(cue, position, loudness / 255f);
+
+        [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
+        void BrokeRpc(Vector3 at) => DMPadRumble.Broke(at);
 
         [Rpc(SendTo.ClientsAndHost)]
         void ShatterRpc(DMShardBurstData burst) => shards.Emit(burst);

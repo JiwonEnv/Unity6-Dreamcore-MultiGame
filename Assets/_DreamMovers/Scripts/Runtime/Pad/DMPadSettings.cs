@@ -33,6 +33,14 @@ namespace DreamMovers
         [Tooltip("되풀이하는 간격(초). 실의 길이도 이 빠르기로 바뀐다.")]
         [Range(0.03f, 0.5f)] public float repeatEvery = 0.1f;
 
+        [Header("진동 (설정에서 끄거나 줄일 수 있다)")]
+        [Tooltip("내가 몬스터에게 잡혔을 때.")]
+        public DMRumble caught = new DMRumble { low = 0.4f, high = 0.2f, seconds = 0.4f };
+        [Tooltip("가까이에서 물건이 깨졌을 때.")]
+        public DMRumble broke = new DMRumble { low = 0.1f, high = 0.3f, seconds = 0.2f };
+        [Tooltip("이보다 먼(m) 곳에서 깨지면 떨지 않는다. 가까울수록 세다.")]
+        [Range(1f, 40f)] public float brokeRange = 10f;
+
         public static DMPadSettings Current
         {
             get

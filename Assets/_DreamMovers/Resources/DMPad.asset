@@ -21,3 +21,12 @@ MonoBehaviour:
   range: 16
   repeatAfter: 0.35
   repeatEvery: 0.1
+  caught:
+    low: 0.4
+    high: 0.2
+    seconds: 0.4
+  broke:
+    low: 0.1
+    high: 0.3
+    seconds: 0.2
+  brokeRange: 10

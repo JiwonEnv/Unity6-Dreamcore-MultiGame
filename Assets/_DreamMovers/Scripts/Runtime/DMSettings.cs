@@ -47,6 +47,10 @@ namespace DreamMovers
         public float padDeadZone = 0.12f;
         /// <summary>The view goes a little slower over what can be taken or hit (<see cref="DMAimHelp"/>).</summary>
         public bool aimHelp = true;
+        /// <summary>The gamepad shakes (<see cref="DMPadRumble"/>).</summary>
+        public bool padRumble = true;
+        /// <summary>How much of that shaking, 0..1.</summary>
+        public float padRumbleStrength = 1f;
         public DMPadLook padLook = DMPadLook.Auto;
         /// <summary>Input System binding overrides (JSON), empty = default keys.</summary>
         public string bindingOverrides = string.Empty;
@@ -191,6 +195,7 @@ namespace DreamMovers
             mouseSensitivity = Mathf.Clamp(mouseSensitivity, 0.1f, 3f);
             padSensitivity = Mathf.Clamp(padSensitivity, 0.1f, 3f);
             padDeadZone = Mathf.Clamp(padDeadZone, 0f, DMPadSettings.Current.largestDeadZone);
+            padRumbleStrength = Mathf.Clamp01(padRumbleStrength);
             collapseIntensity = Mathf.Clamp01(collapseIntensity);
             frameLimit = Mathf.Max(0, frameLimit);
             uiSize = DMScreenSettings.Current.Fit(uiSize);
