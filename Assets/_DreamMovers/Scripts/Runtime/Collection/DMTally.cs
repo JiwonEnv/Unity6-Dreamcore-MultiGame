@@ -14,6 +14,8 @@ namespace DreamMovers
         CarryTasks,
         CleanTasks,
         PurifyTasks,
-        DefeatTasks
+        DefeatTasks,
+        /// <summary>Special requests kept in won dreams.</summary>
+        FavorsKept
     }
 }

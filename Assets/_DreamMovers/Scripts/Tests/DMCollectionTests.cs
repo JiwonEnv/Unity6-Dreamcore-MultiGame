@@ -161,6 +161,27 @@ namespace DreamMovers.Tests
 
         // ---- In a run ----
 
+        [Test]
+        public void RecordsKeepTheBest()
+        {
+            DMCollectionSave save = DMCollection.Save;
+            DMCollection.Tally(new[] { DMTally.DreamsWon, DMTally.FavorsKept }, 900);
+            DMCollection.Tally(new[] { DMTally.DreamsWon }, 400);
+            DMCollection.EndStreak();
+            DMCollection.Tally(new[] { DMTally.DreamsWon }, 700);
+            Assert.AreEqual(900, save.mostBrought);
+            Assert.IsTrue(DMCollection.IsRecord(900));
+            Assert.IsFalse(DMCollection.IsRecord(899));
+            Assert.AreEqual(1, save.streak);
+            Assert.AreEqual(2, save.longestStreak);
+            Assert.AreEqual(1, save.CountOf(DMTally.FavorsKept));
+            string all = string.Join("\n", DMRecordsCard.Make().Notes);
+            StringAssert.Contains("3번", all);
+            StringAssert.Contains("900", all);
+            DMSettings.Reload();
+            Assert.AreEqual(900, DMCollection.Save.mostBrought);
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator FindBuyAndWear()
         {

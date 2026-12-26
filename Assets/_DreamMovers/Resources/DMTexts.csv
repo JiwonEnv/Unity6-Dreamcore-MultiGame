@@ -433,9 +433,19 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 빛나는,,DMQuirk_Glowing.asset
 가끔 몸부림친다. 들썩일 때 놓으면 잠잠해진다,,DMQuirk_Stubborn.asset
 고집 센,,DMQuirk_Stubborn.asset
+내 기록,,DMRecordsCard.cs
+마친 할 일: 나르기 {0} · 청소 {1},,DMRecordsCard.cs
+성공한 꿈 {0}번 · 이어서 성공 최고 {1}번,,DMRecordsCard.cs
+아무것도 안 깨뜨린 꿈 {0}번,,DMRecordsCard.cs
+아무도 안 잡힌 꿈 {0}번,,DMRecordsCard.cs
+이 PC에서 지금까지 한 일. 공방을 새로 시작해도 남는다.,,DMRecordsCard.cs
+정화 {0} · 퇴치 {1},,DMRecordsCard.cs
+지킨 특별 부탁 {0}번,,DMRecordsCard.cs
+한 꿈에서 가장 많이 가져온 값 {0:N0},,DMRecordsCard.cs
 평판 {0} 이상 (지금 {1}),,DMReputationCondition.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
+가져온 회수품 {0}개 · 새 기록!,,DMResultView.cs
 가진 돈,,DMResultView.cs
 골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다,,DMResultView.cs
 공방에 남은 회수품 {0}개,,DMResultView.cs

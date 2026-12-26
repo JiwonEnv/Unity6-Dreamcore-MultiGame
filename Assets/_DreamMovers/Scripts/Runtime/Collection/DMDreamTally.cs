@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Counts this player's won dreams toward the challenges, on the room's state. Every machine reads it from the synced round, so
+    /// Counts this player's dreams toward the challenges and records, on the room's state. Every machine reads it from the synced round, so
     /// nothing extra is sent. Only dreams of a run count.
     /// </summary>
     public class DMDreamTally : MonoBehaviour
@@ -26,9 +26,16 @@ namespace DreamMovers
                 someoneCaught = (last == DMRoundState.Playing && someoneCaught) || DMCottonBall.Balls.Count > 0;
             }
             // Only for someone who was in it: not on joining a room that shows its result.
-            else if (now == DMRoundState.Success && last == DMRoundState.Playing && DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen)
+            else if (last == DMRoundState.Playing && DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen)
             {
-                Count(state);
+                if (now == DMRoundState.Success)
+                {
+                    Count(state);
+                }
+                else if (now == DMRoundState.Failed)
+                {
+                    DMCollection.EndStreak();
+                }
             }
             last = now;
         }
@@ -54,7 +61,11 @@ namespace DreamMovers
                     done.Add(tally);
                 }
             }
-            DMCollection.Tally(done);
+            if (DMFavors.Instance != null && DMFavors.Instance.Current != null && DMFavors.Instance.State == DMFavorState.Kept)
+            {
+                done.Add(DMTally.FavorsKept);
+            }
+            DMCollection.Tally(done, state.CollectedValue);
         }
 
         static DMTally Of(DMObjectiveKind kind) => kind switch

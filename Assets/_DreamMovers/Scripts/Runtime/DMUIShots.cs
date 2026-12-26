@@ -181,6 +181,13 @@ namespace DreamMovers
             DMFavorSet.Forced = LongestFavor.name;
             yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
             DMDreamWeatherSet.Forced = "none";
+            // Not only zeros in the records.
+            foreach (DMTally tally in System.Enum.GetValues(typeof(DMTally)))
+            {
+                DMCollection.Save.Count(tally, 128);
+            }
+            DMCollection.Save.mostBrought = 12400;
+            DMCollection.Save.longestStreak = 12;
             yield return Page(new DMLedgerPage(workshop, () => { }), "10d_ledger");
             if (workshop.Rules.equipment != null)
             {

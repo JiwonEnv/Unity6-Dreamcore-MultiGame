@@ -81,16 +81,33 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Counts toward the challenges, and hands out what they give.</summary>
-        public static void Tally(IEnumerable<DMTally> done)
+        /// <summary>A won dream: counts toward the challenges and records, and hands out what the challenges give.</summary>
+        public static void Tally(IEnumerable<DMTally> done, int brought = 0)
         {
             foreach (DMTally tally in done)
             {
                 Save.Count(tally, 1);
             }
+            Save.mostBrought = Mathf.Max(Save.mostBrought, brought);
+            Save.streak++;
+            Save.longestStreak = Mathf.Max(Save.longestStreak, Save.streak);
             Write();
             GiveForChallenges();
             Changed?.Invoke();
+        }
+
+        /// <summary>As much as never before, whether this dream is counted already or not. The very first is no record.</summary>
+        public static bool IsRecord(int brought) => brought > 0 && brought >= Save.mostBrought && Save.CountOf(DMTally.DreamsWon) > 1;
+
+        /// <summary>A lost dream ends the streak.</summary>
+        public static void EndStreak()
+        {
+            if (Save.streak > 0)
+            {
+                Save.streak = 0;
+                Write();
+                Changed?.Invoke();
+            }
         }
 
         /// <summary>Also for challenges that were added to the game, or made easier, after they were met.</summary>
