@@ -140,7 +140,7 @@ namespace DreamMovers
                 }
                 else if (item.TryGetComponent(out IDMToolHudSource tool) && tool.HudData != null)
                 {
-                    pocket[i].ShowTool(tool.HudData, item.DisplayName, tool.HudState);
+                    pocket[i].ShowTool(tool.HudData, DMText.Of(item.DisplayName), tool.HudState);
                 }
                 else
                 {
@@ -180,10 +180,10 @@ namespace DreamMovers
         static string Describe(DMValuable item)
         {
             string use = DMControls.KeyName(DMControls.Grab);
-            string drop = $"{DMControls.KeyName(DMControls.Drop)}: 바닥에 놓기";
+            string drop = DMText.With($"{DMControls.KeyName(DMControls.Drop)}: 바닥에 놓기");
             return item is IDMHandTool tool
-                ? $"{item.DisplayName}  ·  {use}: {tool.UseLabel}  ·  {drop}"
-                : $"{item.DisplayName}  ·  {use}: 꺼내기  ·  {drop}";
+                ? $"{DMText.Of(item.DisplayName)}  ·  {use}: {DMText.Of(tool.UseLabel)}  ·  {drop}"
+                : DMText.With($"{item.DisplayName}  ·  {use}: 꺼내기  ·  {drop}");
         }
 
         void UpdateEquipment(DMDollEquipment gear, in DMLoadout loadout, bool keysToo)
@@ -197,7 +197,7 @@ namespace DreamMovers
                     continue;
                 }
                 bool worn = item.effect == null || item.effect.IsWorn;
-                equipment[i].ShowEquipment(item.icon, item.displayName, loadout.DreamsLeft(i), loadout.IsUsed(i), !worn && item.effect.IsOn(gear));
+                equipment[i].ShowEquipment(item.icon, DMText.Of(item.displayName), loadout.DreamsLeft(i), loadout.IsUsed(i), !worn && item.effect.IsOn(gear));
                 if (keysToo)
                 {
                     equipment[i].SetKey(worn ? "" : DMControls.KeyName(i == 0 ? DMControls.UseFirst : DMControls.UseSecond));

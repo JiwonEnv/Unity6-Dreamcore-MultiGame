@@ -10,7 +10,7 @@ namespace DreamMovers
     /// </summary>
     public static class DMMonsterBook
     {
-        const string What = "몬스터 수첩";
+        static readonly string What = DMText.Key("몬스터 수첩");
 
         static DMMonsterBookSave save;
         static string loadedFrom;

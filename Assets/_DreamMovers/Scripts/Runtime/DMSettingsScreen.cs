@@ -12,14 +12,14 @@ namespace DreamMovers
     /// </summary>
     public class DMSettingsScreen : IDisposable
     {
-        static readonly string[] TabNames = { "graphics", "audio", "controls", "voice", "accessibility", "language" };
+        const string LanguageTab = "language";
+        static readonly string[] AllTabs = { "graphics", "audio", "controls", "voice", "accessibility", LanguageTab };
         static readonly (string Label, FullScreenMode Mode)[] WindowModes =
         {
-            ("전체 화면", FullScreenMode.ExclusiveFullScreen),
-            ("테두리 없는 전체 화면", FullScreenMode.FullScreenWindow),
-            ("창 모드", FullScreenMode.Windowed),
+            (DMText.Of("전체 화면"), FullScreenMode.ExclusiveFullScreen),
+            (DMText.Of("테두리 없는 전체 화면"), FullScreenMode.FullScreenWindow),
+            (DMText.Of("창 모드"), FullScreenMode.Windowed),
         };
-        static readonly string[] LanguageLabels = { "한국어", "English" };
 
         readonly VisualElement root;
         readonly DMOptionNote note;
@@ -74,7 +74,8 @@ namespace DreamMovers
         public DMSettingsScreen(VisualElement root)
         {
             this.root = root;
-            foreach (string tab in TabNames)
+            DMScreenKit.SetVisible(root.Q($"tab-{LanguageTab}"), Tabs.Contains(LanguageTab));
+            foreach (string tab in AllTabs)
             {
                 Button button = root.Q<Button>($"tab-{tab}");
                 if (button != null)
@@ -137,7 +138,7 @@ namespace DreamMovers
             highContrast = Bind<Toggle, bool>("high-contrast", v => { Settings.highContrast = v; Changed(); });
             reduceMotion = Bind<Toggle, bool>("reduce-motion", v => { Settings.reduceMotion = v; Changed(); });
 
-            language = Bind<DropdownField, string>("language", _ => { Settings.language = DMSettings.Languages[Mathf.Max(0, language.index)]; Changed(); });
+            language = Bind<DropdownField, string>("language", _ => { Settings.language = DMLanguages.Current.Ready[Mathf.Max(0, language.index)].code; Changed(); });
 
             Button defaults = root.Q<Button>("defaults");
             if (defaults != null)
@@ -145,7 +146,7 @@ namespace DreamMovers
                 defaults.clicked += ResetAll;
             }
             note = new DMOptionNote(root);
-            ShowTab(TabNames[0]);
+            ShowTab(AllTabs[0]);
         }
 
         TField Bind<TField, TValue>(string name, Action<TValue> onChange) where TField : BaseField<TValue>
@@ -166,6 +167,9 @@ namespace DreamMovers
             Settings.Apply();
         }
 
+        /// <summary>The pages there are. Without a second language there is nothing to choose, so no page for it.</summary>
+        public static List<string> Tabs => AllTabs.Where(tab => tab != LanguageTab || DMLanguages.Current.Ready.Count > 1).ToList();
+
         /// <summary>Which page is up (tests).</summary>
         public string ShownTab => shownTab;
 
@@ -174,14 +178,15 @@ namespace DreamMovers
         {
             if (!IsRebinding && !(root.focusController?.focusedElement is VisualElement focused && (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null)))
             {
-                ShowTab(TabNames[DMMyLook.Wrap(Array.IndexOf(TabNames, shownTab) + step, TabNames.Length)]);
+                List<string> tabs = Tabs;
+                ShowTab(tabs[DMMyLook.Wrap(tabs.IndexOf(shownTab) + step, tabs.Count)]);
             }
         }
 
         public void ShowTab(string name)
         {
             shownTab = name;
-            foreach (string tab in TabNames)
+            foreach (string tab in AllTabs)
             {
                 VisualElement page = root.Q<VisualElement>($"page-{tab}");
                 if (page != null)
@@ -244,7 +249,7 @@ namespace DreamMovers
             SetChoices(quality, DMGraphicsQuality.Labels, DMGraphicsQuality.IndexOf(settings.quality));
             vSync?.SetValueWithoutNotify(settings.vSync);
             int limitIndex = Array.IndexOf(DMSettings.FrameLimits, settings.frameLimit);
-            SetChoices(frameLimit, DMSettings.FrameLimits.Select(f => f == 0 ? "제한 없음" : $"{f} fps").ToList(), limitIndex < 0 ? 0 : limitIndex);
+            SetChoices(frameLimit, DMSettings.FrameLimits.Select(f => f == 0 ? DMText.Of("제한 없음") : $"{f} fps").ToList(), limitIndex < 0 ? 0 : limitIndex);
 
             masterVolume?.SetValueWithoutNotify(Mathf.RoundToInt(settings.masterVolume * 100f));
             musicVolume?.SetValueWithoutNotify(Mathf.RoundToInt(settings.musicVolume * 100f));
@@ -260,11 +265,11 @@ namespace DreamMovers
             padRumble?.SetValueWithoutNotify(settings.padRumble);
             padRumbleStrength?.SetValueWithoutNotify(Mathf.RoundToInt(settings.padRumbleStrength * 100f));
             // In the order of DMPadLook.
-            SetChoices(padLook, new List<string> { "자동", "Xbox", "PlayStation" }, (int)settings.padLook);
+            SetChoices(padLook, new List<string> { DMText.Of("자동"), "Xbox", "PlayStation" }, (int)settings.padLook);
             ShowControls(DMLastInput.IsPad);
 
             // In the order of DMVoiceMode.
-            SetChoices(voiceMode, new List<string> { "누르고 말하기", "항상 켜기", "끄기" }, (int)settings.voiceMode);
+            SetChoices(voiceMode, new List<string> { DMText.Of("누르고 말하기"), DMText.Of("항상 켜기"), DMText.Of("끄기") }, (int)settings.voiceMode);
             micVolume?.SetValueWithoutNotify(Mathf.RoundToInt(settings.micVolume * 100f));
 
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
@@ -279,8 +284,8 @@ namespace DreamMovers
             highContrast?.SetValueWithoutNotify(settings.highContrast);
             reduceMotion?.SetValueWithoutNotify(settings.reduceMotion);
 
-            int languageIndex = Array.IndexOf(DMSettings.Languages, settings.language);
-            SetChoices(language, LanguageLabels.ToList(), languageIndex < 0 ? 0 : languageIndex);
+            List<DMLanguage> languages = DMLanguages.Current.Ready;
+            SetChoices(language, languages.ConvertAll(l => l.label), Mathf.Max(0, languages.FindIndex(l => l.code == settings.language)));
         }
 
         int Nearest(float size) => Mathf.Max(0, sizes.FindIndex(s => Mathf.Abs(s - size) < DMScreenSettings.Current.step * 0.5f));
@@ -292,9 +297,9 @@ namespace DreamMovers
             {
                 return;
             }
-            string most = $"둘을 합쳐 {DMScreenSettings.Current.largestTogether * 100f:0}%까지 커집니다.";
+            string most = DMText.With($"둘을 합쳐 {DMScreenSettings.Current.largestTogether * 100f:0}%까지 커집니다.");
             bool held = DMScreenScale.Text < Settings.textSize - 0.001f;
-            sizeNote.text = held ? $"{most} 지금 화면 크기에서는 글자를 {DMScreenScale.Text * 100f:0}%로 보여 줍니다." : most;
+            sizeNote.text = held ? DMText.With($"{most} 지금 화면 크기에서는 글자를 {DMScreenScale.Text * 100f:0}%로 보여 줍니다.") : most;
         }
 
         static void SetChoices(DropdownField field, List<string> choices, int index)

@@ -15,15 +15,15 @@ namespace DreamMovers
             if (DMRoomFlow.InWorkshop)
             {
                 // Its numbers are on their own panel (DMWorkshopHud).
-                prompts.Line("room-title").Say("공방");
+                prompts.Line("room-title").Say(DMText.Of("공방"));
                 if (withActions)
                 {
                     SayUsable();
                 }
                 return;
             }
-            prompts.Line("room-title").Say("대기실");
-            prompts.Line("room-people").Say($"방에 있는 사람 {state.Players.Count}명");
+            prompts.Line("room-title").Say(DMText.Of("대기실"));
+            prompts.Line("room-people").Say(DMText.With($"방에 있는 사람 {state.Players.Count}명"));
             if (!withActions)
             {
                 return;
@@ -31,7 +31,7 @@ namespace DreamMovers
             DMWorkshop workshop = DMWorkshop.Instance;
             if (workshop != null && workshop.Status.Started && workshop.Status.RoundsPlayed > 0)
             {
-                prompts.Line("room-save").Say($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}");
+                prompts.Line("room-save").Say(DMText.With($"이어 하는 공방: {workshop.Status.RoundsPlayed}판 · {workshop.Rules.Money(workshop.Money)}"));
             }
             if (IsAtWardrobe)
             {
@@ -43,7 +43,7 @@ namespace DreamMovers
             }
         }
 
-        const string ChangeClothes = "옷 갈아입기";
+        static readonly string ChangeClothes = DMText.Of("옷 갈아입기");
 
         static bool IsAtWardrobe => DMOutfitWardrobe.InReach(DMDoll.Local) != null && DMMyLook.CanChange;
 
@@ -52,20 +52,20 @@ namespace DreamMovers
             DMPromptLine action = prompts.Line("action");
             if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             {
-                action.Say("방장이 공방으로 가기를 기다리는 중");
+                action.Say(DMText.Of("방장이 공방으로 가기를 기다리는 중"));
                 return;
             }
             if (DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart)
             {
-                prompts.SayAction("공방으로 가기");
+                prompts.SayAction(DMText.Of("공방으로 가기"));
             }
             else
             {
-                action.Say(DMDoorkeeper.HasPendingJoins ? "친구가 들어오는 중..." : "준비하는 중...");
+                action.Say(DMDoorkeeper.HasPendingJoins ? DMText.Of("친구가 들어오는 중...") : DMText.Of("준비하는 중..."));
             }
             if (DMSteamLobby.CanInvite)
             {
-                prompts.Line("tip").Say($"{DMMenuKeys.PauseName} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다");
+                prompts.Line("tip").Say(DMText.With($"{DMMenuKeys.PauseName} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다"));
             }
         }
 
@@ -79,7 +79,7 @@ namespace DreamMovers
             DMInteractable usable = DMInteractable.InReach(DMDoll.Local);
             if (usable != null && usable.Prompt != null)
             {
-                prompts.SayAction(usable.Prompt);
+                prompts.SayAction(DMText.Of(usable.Prompt));
             }
         }
     }

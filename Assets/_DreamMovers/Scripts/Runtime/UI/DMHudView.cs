@@ -139,7 +139,7 @@ namespace DreamMovers
             if (state.BrokenValue != shownBroken)
             {
                 shownBroken = state.BrokenValue;
-                brokenText.text = $"깨뜨린 금액 {shownBroken:N0}";
+                brokenText.text = DMText.With($"깨뜨린 금액 {shownBroken:N0}");
             }
         }
 
@@ -150,7 +150,7 @@ namespace DreamMovers
             DMMotion.Show(escapePanel, open);
             if (open && !wasEscapeOpen)
             {
-                DMHud.ShowMessage(point.Settings.openedText);
+                DMHud.ShowMessage(DMText.Of(point.Settings.openedText));
                 shownEscape = -1;
             }
             wasEscapeOpen = open;
@@ -158,7 +158,7 @@ namespace DreamMovers
             if (open && counts != shownEscape)
             {
                 shownEscape = counts;
-                escapeText.text = $"{point.Settings.gatherText}  {state.EscapeInside}/{state.EscapeNeeded}";
+                escapeText.text = $"{DMText.Of(point.Settings.gatherText)}  {state.EscapeInside}/{state.EscapeNeeded}";
             }
         }
 
@@ -254,14 +254,14 @@ namespace DreamMovers
             }
             shownCard = now;
             bool ball = item is DMCottonBall;
-            cardName.text = ball ? $"{item.DisplayName}  ·  탈출 지점에 놓으면 부활" : wanted ? $"★ {item.Title}  ·  이 꿈의 할 일" : item.Title;
+            cardName.text = ball ? DMText.With($"{item.DisplayName}  ·  탈출 지점에 놓으면 부활") : wanted ? DMText.With($"★ {item.Title}  ·  이 꿈의 할 일") : item.Title;
             bool priced = !ball && item.ShowsPrice;
             Show(cardValue, priced);
             Show(cardCracks, priced && item.MaxCracks > 0);
             if (priced)
             {
                 cardValue.text = item.CurrentValue.ToString("N0");
-                cardCracks.text = (item.IsScared ? $"달램 {item.Fear.Calm * 100f:0}%  ·  " : "") + (item.IsSturdy ? "깨지지 않는다" : $"금 {item.Cracks}/{item.MaxCracks}") + (item.Padding > 0 ? $"  ·  포장 {item.Padding}" : "") + (item.IsStrapped ? "  ·  끈" : "");
+                cardCracks.text = (item.IsScared ? DMText.With($"달램 {item.Fear.Calm * 100f:0}%  ·  ") : "") + (item.IsSturdy ? DMText.Of("깨지지 않는다") : DMText.With($"금 {item.Cracks}/{item.MaxCracks}")) + (item.Padding > 0 ? DMText.With($"  ·  포장 {item.Padding}") : "") + (item.IsStrapped ? DMText.Of("  ·  끈") : "");
                 cardCracks.EnableInClassList("card-cracks--hurt", item.Cracks > 0);
             }
             // Tell players up front that one of them cannot lift it alone.
@@ -269,18 +269,18 @@ namespace DreamMovers
             Show(cardHeavy, needed > 1);
             if (needed > 1)
             {
-                cardHeavy.text = $"무거움: {needed}명 필요 (지금 {item.NumHolders}명)";
+                cardHeavy.text = DMText.With($"무거움: {needed}명 필요 (지금 {item.NumHolders}명)");
             }
             keysAt = Time.unscaledTime;
             bool letGo = held && IsOverMusicBox(item);
             bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
             // With something in the hand the grab button is for that.
-            string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기" : fits ? StoreText : null : tool != null ? $"{DMControls.KeyName(DMControls.Grab)}: 집기" : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
-                : fits ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기  ·  {StoreText}"
-                : grabs < GrabsToLearn ? $"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기" : null;
+            string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기") : fits ? StoreText : null : tool != null ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 집기") : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
+                : fits ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기  ·  {StoreText}")
+                : grabs < GrabsToLearn ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기") : null;
             if (item.IsScared && !armed)
             {
-                keys = "자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다" + (keys != null ? "\n" + keys : "");
+                keys = DMText.Of("자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다") + (keys != null ? "\n" + keys : "");
             }
             if (!DMSettings.Current.showKeyHints && !letGo && !item.IsScared)
             {
@@ -297,25 +297,25 @@ namespace DreamMovers
 
         static string LetGoText(DMValuable item, bool ball)
         {
-            string who = item.NumHolders > 1 ? "모두 손을 놓으면" : "손을 놓으면";
-            return ball ? $"{who} 다시 일어난다" : $"{who} 납품된다";
+            string who = item.NumHolders > 1 ? DMText.Of("모두 손을 놓으면") : DMText.Of("손을 놓으면");
+            return ball ? DMText.With($"{who} 다시 일어난다") : DMText.With($"{who} 납품된다");
         }
 
-        static string StoreText => $"{DMControls.KeyName(DMControls.Interact)}: 주머니에 넣기";
+        static string StoreText => DMText.With($"{DMControls.KeyName(DMControls.Interact)}: 주머니에 넣기");
 
         static string HeldText(DMDoll doll, DMValuable item, bool ball)
         {
-            string text = $"{DMControls.AlongName}: 당기기 · 밀기";
+            string text = DMText.With($"{DMControls.AlongName}: 당기기 · 밀기");
             if (doll.Grab.CanRotateHeld)
             {
-                text += $"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 {DMControls.LookName}: 돌리기";
+                text += DMText.With($"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 {DMControls.LookName}: 돌리기");
             }
             if (doll.Pocket != null && doll.Pocket.Settings.Fits(item))
             {
                 text += $"  ·  {StoreText}";
             }
             // Until the first delivery: where it goes.
-            return !ball && item.CanExtract && !DMHudMoments.SawDelivery ? $"현관 홀의 오르골 위에 놓으면 납품\n{text}" : text;
+            return !ball && item.CanExtract && !DMHudMoments.SawDelivery ? DMText.With($"현관 홀의 오르골 위에 놓으면 납품\n{text}") : text;
         }
     }
 }

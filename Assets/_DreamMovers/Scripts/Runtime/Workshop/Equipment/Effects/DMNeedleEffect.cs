@@ -23,7 +23,7 @@ namespace DreamMovers
             }
             if (nearest == null)
             {
-                return "가까이에 꿰맬 솜뭉치가 없다";
+                return DMText.Key("가까이에 꿰맬 솜뭉치가 없다");
             }
             // Where the ball lies, or where the helper stands when that is under a table or against a wall.
             Vector3 feet = nearest.transform.position + Vector3.down * (nearest.Size.y * 0.5f - 0.05f);
@@ -33,7 +33,7 @@ namespace DreamMovers
             }
             if (!nearest.ServerReviveAt(feet))
             {
-                return "지금은 살릴 수 없다";
+                return DMText.Key("지금은 살릴 수 없다");
             }
             DMDeeds.Add(by.Doll.OwnerClientId, DMDeed.Revived);
             return null;

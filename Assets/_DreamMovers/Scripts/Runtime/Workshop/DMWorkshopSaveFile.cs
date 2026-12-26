@@ -8,7 +8,7 @@ namespace DreamMovers
     /// </summary>
     public static class DMWorkshopSaveFile
     {
-        const string What = "공방 저장";
+        static readonly string What = DMText.Key("공방 저장");
 
         public static string FilePath => Path.ChangeExtension(DMSettings.FilePath, null) + "_workshop.json";
 

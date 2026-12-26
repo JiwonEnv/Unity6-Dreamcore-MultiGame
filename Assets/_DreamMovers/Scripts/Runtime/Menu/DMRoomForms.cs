@@ -28,13 +28,13 @@ namespace DreamMovers
             if (maxPlayers != null)
             {
                 // Two or more: playing alone is its own button.
-                maxPlayers.choices = Enumerable.Range(2, DMSession.MaxRoomSize - 1).Select(n => $"{n}명").ToList();
+                maxPlayers.choices = Enumerable.Range(2, DMSession.MaxRoomSize - 1).Select(n => DMText.With($"{n}명")).ToList();
                 maxPlayers.index = maxPlayers.choices.Count - 1;
             }
             visibility = createRoom?.Q<DropdownField>("visibility");
             if (visibility != null)
             {
-                visibility.choices = new List<string> { "친구만", "초대만" };
+                visibility.choices = new List<string> { DMText.Of("친구만"), DMText.Of("초대만") };
                 visibility.index = 0;
             }
             joinDuringRound = createRoom?.Q<Toggle>("join-during-round");

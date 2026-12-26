@@ -44,9 +44,9 @@ namespace DreamMovers
             DMWardrobeData all = DMWardrobeData.Current;
             rows = new[]
             {
-                Hook(screen, "costume", step => DMMyLook.Step(step, 0, 0), look => all.costumes[look.costume].displayName),
-                Hook(screen, "color", step => DMMyLook.Step(0, step, 0), look => all.colors[look.color].displayName),
-                Hook(screen, "hat", step => DMMyLook.Step(0, 0, step), look => all.hats[look.hat].displayName)
+                Hook(screen, "costume", step => DMMyLook.Step(step, 0, 0), look => DMText.Of(all.costumes[look.costume].displayName)),
+                Hook(screen, "color", step => DMMyLook.Step(0, step, 0), look => DMText.Of(all.colors[look.color].displayName)),
+                Hook(screen, "hat", step => DMMyLook.Step(0, 0, step), look => DMText.Of(all.hats[look.hat].displayName))
             };
             nameField = screen.Q<TextField>("doll-name");
             if (nameField != null)
@@ -137,7 +137,7 @@ namespace DreamMovers
         void ShowCount()
         {
             int fresh = DMCollection.FreshCount;
-            cosmeticsTab.text = fresh > 0 ? $"장식품 {DMCollectionPage.CountText} · 새것 {fresh}" : $"장식품 {DMCollectionPage.CountText}";
+            cosmeticsTab.text = fresh > 0 ? DMText.With($"장식품 {DMCollectionPage.CountText} · 새것 {fresh}") : DMText.With($"장식품 {DMCollectionPage.CountText}");
         }
 
         /// <summary>The screen just opened: start from black, as stepping into the dressing room.</summary>

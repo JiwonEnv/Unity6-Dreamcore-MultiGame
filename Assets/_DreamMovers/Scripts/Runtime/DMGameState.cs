@@ -153,7 +153,7 @@ namespace DreamMovers
         {
             var result = new FixedString64Bytes();
             // Nicknames are at most 12 characters, so this fits; a failed append just leaves the default.
-            return result.Append(name) == FormatError.None ? result : new FixedString64Bytes($"플레이어 {clientId + 1}");
+            return result.Append(name) == FormatError.None ? result : new FixedString64Bytes(DMText.With($"플레이어 {clientId + 1}"));
         }
 
         /// <summary>Two players with one nickname (two copies on one PC, or friends who picked the same) get "곰 (2)".</summary>

@@ -88,12 +88,12 @@ namespace DreamMovers
 
         void MakeTabs()
         {
-            AddTab("전체", AllTab);
+            AddTab(DMText.Of("전체"), AllTab);
             for (int slot = 0; slot < All.slots.Count; slot++)
             {
-                AddTab(All.slots[slot].displayName, slot);
+                AddTab(DMText.Of(All.slots[slot].displayName), slot);
             }
-            AddTab("도전", ChallengeTab);
+            AddTab(DMText.Of("도전"), ChallengeTab);
         }
 
         void AddTab(string title, int index)
@@ -153,13 +153,13 @@ namespace DreamMovers
 
         VisualElement MakeTile(DMCosmetic cosmetic)
         {
-            VisualElement holder = tileLayout.Instantiate();
+            VisualElement holder = DMScreenTexts.Make(tileLayout);
             holder.AddToClassList("tile-holder");
             bool has = DMCollection.Has(cosmetic);
             bool worn = has && DMCollection.IsWorn(cosmetic);
             ShowPhoto(holder.Q("tile-photo"), cosmetic, has);
-            holder.Q<Label>("tile-name").text = has ? cosmetic.displayName : "???";
-            holder.Q<Label>("tile-state").text = !has ? cosmetic.Hint() : worn ? "입고 있음" : "눌러서 입기";
+            holder.Q<Label>("tile-name").text = has ? DMText.Of(cosmetic.displayName) : "???";
+            holder.Q<Label>("tile-state").text = !has ? cosmetic.Hint() : worn ? DMText.Of("입고 있음") : DMText.Of("눌러서 입기");
             holder.Q("tile-new").style.display = has && DMCollection.IsFresh(cosmetic) ? DisplayStyle.Flex : DisplayStyle.None;
             var tile = holder.Q<Button>("tile");
             tile.focusable = ChooseWithKeys;
@@ -181,7 +181,7 @@ namespace DreamMovers
 
         VisualElement MakeChallenge(DMCosmetic cosmetic)
         {
-            VisualElement holder = challengeLayout.Instantiate();
+            VisualElement holder = DMScreenTexts.Make(challengeLayout);
             holder.AddToClassList("challenge-holder");
             DMChallenge challenge = cosmetic.challenge;
             int progress = Mathf.Min(challenge.Progress(DMCollection.Save), challenge.Needed);

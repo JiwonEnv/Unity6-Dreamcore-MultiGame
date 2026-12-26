@@ -41,7 +41,7 @@ namespace DreamMovers
             yield return Record("2_create_room", 0.5f);
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(0.5f);
-            ui.ShowPopup("종료", "게임을 끌까요?", "끄기", null, "취소", null);
+            ui.ShowPopup(DMText.Of("종료"), DMText.Of("게임을 끌까요?"), DMText.Of("끄기"), null, DMText.Of("취소"), null);
             yield return Record("3_popup_opens", 0.5f);
             ui.ClosePopup(false);
             yield return Record("4_popup_closes", 0.3f);

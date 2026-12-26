@@ -51,6 +51,6 @@ namespace DreamMovers
         /// <summary>Server: the nickname a player sent when joining, or changed to since.</summary>
         public static string NameFor(ulong clientId) => Names.TryGetValue(clientId, out string name) ? name : DefaultName(clientId);
 
-        static string DefaultName(ulong clientId) => $"플레이어 {clientId + 1}";
+        static string DefaultName(ulong clientId) => DMText.With($"플레이어 {clientId + 1}");
     }
 }

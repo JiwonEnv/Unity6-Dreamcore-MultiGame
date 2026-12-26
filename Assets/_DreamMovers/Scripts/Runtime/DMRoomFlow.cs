@@ -144,7 +144,7 @@ namespace DreamMovers
             {
                 if (clientId != NetworkManager.ServerClientId)
                 {
-                    net.DisconnectClient(clientId, "다음 장소를 불러오지 못해 방에서 나왔습니다");
+                    net.DisconnectClient(clientId, DMText.Key("다음 장소를 불러오지 못해 방에서 나왔습니다"));
                 }
             }
         }

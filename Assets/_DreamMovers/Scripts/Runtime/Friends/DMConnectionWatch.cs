@@ -66,9 +66,9 @@ namespace DreamMovers
                 }
                 if (Time.unscaledTime - lastHeardAt > settings.silentSeconds)
                 {
-                    return settings.silentText;
+                    return DMText.Of(settings.silentText);
                 }
-                return TryGetPing(NetworkManager.LocalClientId, out int ping) && ping > settings.badPing ? settings.slowText : null;
+                return TryGetPing(NetworkManager.LocalClientId, out int ping) && ping > settings.badPing ? DMText.Of(settings.slowText) : null;
             }
         }
 

@@ -14,15 +14,15 @@ namespace DreamMovers
             DMValuable item = grab.HeldOrAimedAt;
             if (item == null || item is DMCottonBall)
             {
-                return "묶을 물건을 잡거나 바라보고 써야 한다";
+                return DMText.Key("묶을 물건을 잡거나 바라보고 써야 한다");
             }
             if (item.IsStrapped)
             {
-                return "이미 묶어 놓은 물건이다";
+                return DMText.Key("이미 묶어 놓은 물건이다");
             }
             if (item.PeopleNeeded(grab.MaxLiftKg) < 2)
             {
-                return "혼자서도 들 수 있는 물건이다";
+                return DMText.Key("혼자서도 들 수 있는 물건이다");
             }
             item.ServerStrap(helpers);
             return null;

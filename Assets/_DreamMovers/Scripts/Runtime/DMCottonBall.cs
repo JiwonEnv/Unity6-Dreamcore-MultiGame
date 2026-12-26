@@ -35,12 +35,12 @@ namespace DreamMovers
             {
                 if (downedClient.Value == ulong.MaxValue)
                 {
-                    return "솜뭉치";
+                    return DMText.Of("솜뭉치");
                 }
                 // The name over its head, so friends know whom they carry.
                 return DMGameState.Instance != null && DMGameState.Instance.TryGetPlayer(downedClient.Value, out DMPlayerEntry entry)
-                    ? $"{entry.Name}의 솜뭉치"
-                    : "친구의 솜뭉치";
+                    ? DMText.With($"{entry.Name}의 솜뭉치")
+                    : DMText.Of("친구의 솜뭉치");
             }
         }
 

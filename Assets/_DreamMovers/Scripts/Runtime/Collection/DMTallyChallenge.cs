@@ -18,13 +18,13 @@ namespace DreamMovers
             {
                 switch (tally)
                 {
-                    case DMTally.DreamsWon: return $"꿈 {needed}번 성공하기";
-                    case DMTally.DreamsUnbroken: return $"아무것도 깨지 않고 {needed}번 성공하기";
-                    case DMTally.DreamsUncaught: return $"아무도 잡히지 않고 {needed}번 성공하기";
-                    case DMTally.CarryTasks: return $"운반 할 일 {needed}번 마치기";
-                    case DMTally.CleanTasks: return $"청소 할 일 {needed}번 마치기";
-                    case DMTally.PurifyTasks: return $"정화 할 일 {needed}번 마치기";
-                    case DMTally.DefeatTasks: return $"퇴치 할 일 {needed}번 마치기";
+                    case DMTally.DreamsWon: return DMText.With($"꿈 {needed}번 성공하기");
+                    case DMTally.DreamsUnbroken: return DMText.With($"아무것도 깨지 않고 {needed}번 성공하기");
+                    case DMTally.DreamsUncaught: return DMText.With($"아무도 잡히지 않고 {needed}번 성공하기");
+                    case DMTally.CarryTasks: return DMText.With($"운반 할 일 {needed}번 마치기");
+                    case DMTally.CleanTasks: return DMText.With($"청소 할 일 {needed}번 마치기");
+                    case DMTally.PurifyTasks: return DMText.With($"정화 할 일 {needed}번 마치기");
+                    case DMTally.DefeatTasks: return DMText.With($"퇴치 할 일 {needed}번 마치기");
                     default: return $"{tally} {needed}";
                 }
             }

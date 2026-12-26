@@ -48,7 +48,7 @@ namespace DreamMovers
         public DMEquipmentCatalog equipment;
 
         public int PaymentAmount(int paymentsMade) => firstPayment + paymentIncrease * paymentsMade;
-        public string Money(int amount) => $"{amount:N0} {currencyName}";
+        public string Money(int amount) => $"{amount:N0} {DMText.Of(currencyName)}";
         public int PriceOf(in DMMerchantItem item) => appraisal != null ? appraisal.Appraise(item) : item.RemainingValue;
 
         void OnValidate()

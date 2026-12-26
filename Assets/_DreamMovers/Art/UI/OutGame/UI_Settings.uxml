@@ -81,7 +81,7 @@
                     </ui:ScrollView>
                     <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-language" class="tab-page">
                         <ui:Label text="언어" class="group group--first" />
-                        <ui:DropdownField name="language" label="언어" tooltip="번역이 들어오면 적용됩니다 (지금은 저장만)." class="field" />
+                        <ui:DropdownField name="language" label="언어" tooltip="고른 언어는 게임을 껐다 켜면 적용됩니다." class="field" />
                     </ui:ScrollView>
                 </ui:VisualElement>
                 <!-- 가리키는 줄의 tooltip이 여기에 나온다. -->

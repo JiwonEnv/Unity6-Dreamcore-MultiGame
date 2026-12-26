@@ -58,7 +58,7 @@ namespace DreamMovers
         /// <summary>The speed it was told to walk at; it slows down while its body still faces elsewhere.</summary>
         float walkSpeed;
 
-        public override string DisplayName => "촛대 집사";
+        public override string DisplayName => DMText.Key("촛대 집사");
         // About 190 cm: a head taller than the dolls' whole body.
         public override float Radius => 0.3f;
         public override float Height => 1.9f;

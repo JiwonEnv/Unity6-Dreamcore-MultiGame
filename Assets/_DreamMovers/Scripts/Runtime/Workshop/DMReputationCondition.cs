@@ -8,6 +8,6 @@ namespace DreamMovers
         [SerializeField, Min(0)] int reputation = 20;
 
         public override bool IsMet(IDMQuestContext context) => context.Reputation >= reputation;
-        public override string Describe(IDMQuestContext context) => $"평판 {reputation} 이상 (지금 {context.Reputation})";
+        public override string Describe(IDMQuestContext context) => DMText.With($"평판 {reputation} 이상 (지금 {context.Reputation})");
     }
 }

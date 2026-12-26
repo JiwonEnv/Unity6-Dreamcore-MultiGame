@@ -18,8 +18,8 @@ namespace DreamMovers
             this.workshop = workshop;
         }
 
-        public string Title => "장비 선반";
-        public string Body => workshop.Status.Bill > 0 ? "먼저 장부의 돈을 내야 장비를 살 수 있다." : "모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.";
+        public string Title => DMText.Of("장비 선반");
+        public string Body => workshop.Status.Bill > 0 ? DMText.Of("먼저 장부의 돈을 내야 장비를 살 수 있다.") : DMText.Of("모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.");
 
         static ulong Me => NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
@@ -44,7 +44,7 @@ namespace DreamMovers
                 bool mine = loadouts != null && loadouts.Carries(Me, i);
                 if (item.Wears)
                 {
-                    notes.Add(mine ? $"내가 챙긴 것: 꿈 {loadouts.Of(Me).DreamsLeft(loadouts.Of(Me).SlotOf(i))}번 더 쓸 수 있다" : $"꿈 {item.dreams}번이면 다 닳는다");
+                    notes.Add(mine ? DMText.With($"내가 챙긴 것: 꿈 {loadouts.Of(Me).DreamsLeft(loadouts.Of(Me).SlotOf(i))}번 더 쓸 수 있다") : DMText.With($"꿈 {item.dreams}번이면 다 닳는다"));
                 }
                 foreach (DMQuestCondition condition in item.conditions)
                 {
@@ -63,16 +63,16 @@ namespace DreamMovers
                     notes.Add(risk);
                 }
                 int taken = loadouts != null ? loadouts.TakenOf(i) : 0;
-                notes.Add((item.forSale ? $"가진 것 {count}/{item.most}" : $"가진 것 {count}") + (taken > 0 ? $"  ·  챙긴 사람 {taken}" : ""));
+                notes.Add((item.forSale ? DMText.With($"가진 것 {count}/{item.most}") : DMText.With($"가진 것 {count}")) + (taken > 0 ? DMText.With($"  ·  챙긴 사람 {taken}") : ""));
                 cards.Add(new DMStationCard
                 {
-                    Title = item.displayName,
+                    Title = DMText.Of(item.displayName),
                     Icon = item.icon,
-                    Detail = item.description,
+                    Detail = DMText.Of(item.description),
                     Notes = notes.ToArray(),
-                    Button = !item.forSale ? null : full ? "가득 참" : "사기",
+                    Button = !item.forSale ? null : full ? DMText.Of("가득 참") : DMText.Of("사기"),
                     Enabled = open && !full && canPay,
-                    Second = loadouts == null || count == 0 ? null : mine ? "내려놓기" : "챙기기",
+                    Second = loadouts == null || count == 0 ? null : mine ? DMText.Of("내려놓기") : DMText.Of("챙기기"),
                     SecondEnabled = mine || (loadouts != null && loadouts.CanTake(Me, i))
                 });
             }

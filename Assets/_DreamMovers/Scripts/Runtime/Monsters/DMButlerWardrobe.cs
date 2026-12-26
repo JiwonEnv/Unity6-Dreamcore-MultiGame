@@ -80,7 +80,7 @@ namespace DreamMovers
                 return;
             }
             Debug.Log($"[DreamMovers] {butler.name}: opened {spot.name} and found {doll.name}");
-            doll.ServerTellOwner("집사가 서랍장 문을 열었다!");
+            doll.ServerTellOwner(DMText.Key("집사가 서랍장 문을 열었다!"));
             butler.BeginChase(doll, DMCaughtWhy.SeenHiding);
         }
     }

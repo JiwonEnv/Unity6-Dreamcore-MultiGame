@@ -45,11 +45,11 @@ namespace DreamMovers
         {
             if (!DMSession.InRoom)
             {
-                return DMSteamLobby.IsWaitingForRoom ? "친구를 기다리는 중" : "메뉴";
+                return DMSteamLobby.IsWaitingForRoom ? DMText.Of("친구를 기다리는 중") : DMText.Of("메뉴");
             }
             DMGameState state = DMGameState.Instance;
             bool dreaming = state != null && state.RoundState == DMRoundState.Playing;
-            string place = dreaming ? "꿈속에서 수거 중" : "대기실";
+            string place = dreaming ? DMText.Of("꿈속에서 수거 중") : DMText.Of("대기실");
             return DMSession.IsSolo || state == null ? place : $"{place} ({state.Players.Count}/{DMSession.MaxPlayers})";
         }
     }

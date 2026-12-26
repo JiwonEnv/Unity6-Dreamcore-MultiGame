@@ -26,40 +26,40 @@ namespace DreamMovers
 
         static readonly Dictionary<string, string> ActionLabels = new Dictionary<string, string>
         {
-            { "Move", "이동" },
-            { "Jump", "점프 · 잡혔을 때 내 자리로" },
-            { "Sprint", "달리기" },
-            { "Grab", "잡기 (누르고 있기) · 무기 쓰기" },
-            { "Rotate", "잡은 물건 돌리기 (누르고 있기)" },
-            { "Talk", "말하기 (누르고 있기)" },
-            { "Emote", "몸짓 바퀴 (누르고 있기)" },
-            { "People", "참가자 목록 (Esc 화면)" },
-            { "Crouch", "웅크리기 (누르고 있기)" },
-            { "Pocket1", "주머니 1" },
-            { "Pocket2", "주머니 2" },
-            { "Pocket3", "주머니 3" },
-            { "Pocket4", "주머니 4" },
-            { "SlotBack", "주머니 앞 칸 · 실 짧게" },
-            { "SlotNext", "주머니 다음 칸 · 실 길게" },
-            { "Drop", "손에 든 것 바닥에 놓기" },
-            { "UseFirst", "장비 1 쓰기" },
-            { "UseSecond", "장비 2 쓰기" },
-            { "Interact", "주머니에 넣기 · 서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)" },
+            { "Move", DMText.Of("이동") },
+            { "Jump", DMText.Of("점프 · 잡혔을 때 내 자리로") },
+            { "Sprint", DMText.Of("달리기") },
+            { "Grab", DMText.Of("잡기 (누르고 있기) · 무기 쓰기") },
+            { "Rotate", DMText.Of("잡은 물건 돌리기 (누르고 있기)") },
+            { "Talk", DMText.Of("말하기 (누르고 있기)") },
+            { "Emote", DMText.Of("몸짓 바퀴 (누르고 있기)") },
+            { "People", DMText.Of("참가자 목록 (Esc 화면)") },
+            { "Crouch", DMText.Of("웅크리기 (누르고 있기)") },
+            { "Pocket1", DMText.Of("주머니 1") },
+            { "Pocket2", DMText.Of("주머니 2") },
+            { "Pocket3", DMText.Of("주머니 3") },
+            { "Pocket4", DMText.Of("주머니 4") },
+            { "SlotBack", DMText.Of("주머니 앞 칸 · 실 짧게") },
+            { "SlotNext", DMText.Of("주머니 다음 칸 · 실 길게") },
+            { "Drop", DMText.Of("손에 든 것 바닥에 놓기") },
+            { "UseFirst", DMText.Of("장비 1 쓰기") },
+            { "UseSecond", DMText.Of("장비 2 쓰기") },
+            { "Interact", DMText.Of("주머니에 넣기 · 서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장)") },
         };
 
         static readonly Dictionary<string, string> PartLabels = new Dictionary<string, string>
         {
-            { "up", "앞" },
-            { "down", "뒤" },
-            { "left", "왼쪽" },
-            { "right", "오른쪽" },
+            { "up", DMText.Of("앞") },
+            { "down", DMText.Of("뒤") },
+            { "left", DMText.Of("왼쪽") },
+            { "right", DMText.Of("오른쪽") },
         };
 
         static readonly Dictionary<string, string> MouseNames = new Dictionary<string, string>
         {
-            { "<Mouse>/leftButton", "마우스 왼쪽" },
-            { "<Mouse>/rightButton", "마우스 오른쪽" },
-            { "<Mouse>/middleButton", "마우스 휠 단추" },
+            { "<Mouse>/leftButton", DMText.Of("마우스 왼쪽") },
+            { "<Mouse>/rightButton", DMText.Of("마우스 오른쪽") },
+            { "<Mouse>/middleButton", DMText.Of("마우스 휠 단추") },
         };
 
         /// <summary>Key names by path. Asking the input system takes a tenth of a millisecond or more each time.</summary>
@@ -246,7 +246,7 @@ namespace DreamMovers
                         continue;
                     }
                     // A thumb cannot rest on that button, so there it is switched on and off (DMPadMoves).
-                    string label = pad && action == Crouch ? "웅크리기 (켜고 끄기)" : entry.Value;
+                    string label = pad && action == Crouch ? DMText.Of("웅크리기 (켜고 끄기)") : entry.Value;
                     if (binding.isPartOfComposite && PartLabels.TryGetValue(binding.name.ToLowerInvariant(), out string part))
                     {
                         label = $"{label} {part}";
@@ -288,7 +288,7 @@ namespace DreamMovers
             string path = action.bindings[binding].effectivePath;
             if (string.IsNullOrEmpty(path))
             {
-                return "없음";
+                return DMText.Of("없음");
             }
             if (action.bindings[binding].groups == PadGroup)
             {
@@ -304,10 +304,10 @@ namespace DreamMovers
         }
 
         /// <summary>What turns the view: "마우스", or the picture of the stick.</summary>
-        public static string LookName => DMLastInput.IsPad ? KeyName(LookStick) : "마우스";
+        public static string LookName => DMLastInput.IsPad ? KeyName(LookStick) : DMText.Of("마우스");
 
         /// <summary>What goes along the pocket: "휠", or the two buttons.</summary>
-        public static string AlongName => DMLastInput.IsPad ? KeyName(SlotBack) + KeyName(SlotNext) : "휠";
+        public static string AlongName => DMLastInput.IsPad ? KeyName(SlotBack) + KeyName(SlotNext) : DMText.Of("휠");
 
         /// <summary>The key to a side while watching friends, as players call it (-1 left, 1 right).</summary>
         public static string SideKeyName(int side)
@@ -333,13 +333,13 @@ namespace DreamMovers
             var lines = new List<string>();
             if (DMLastInput.IsPad)
             {
-                lines.Add($"이동: {KeyName(Move)}");
+                lines.Add(DMText.With($"이동: {KeyName(Move)}"));
             }
             foreach (Rebindable key in Rebindables(DMLastInput.IsPad))
             {
                 lines.Add($"{key.Label}: {KeyName(key)}");
             }
-            lines.Add(DMLastInput.IsPad ? $"시점: {LookName}  ·  일시정지: {DMMenuKeys.PauseName}" : "시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc");
+            lines.Add(DMLastInput.IsPad ? DMText.With($"시점: {LookName}  ·  일시정지: {DMMenuKeys.PauseName}") : DMText.Of("시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc"));
             return string.Join("\n", lines);
         }
     }

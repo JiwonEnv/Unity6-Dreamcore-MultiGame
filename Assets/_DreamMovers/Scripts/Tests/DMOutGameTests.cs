@@ -72,7 +72,6 @@ namespace DreamMovers.Tests
             settings.mouseSensitivity = 2.5f;
             settings.invertY = true;
             settings.collapseIntensity = 0.4f;
-            settings.language = "en";
             settings.nickname = "  솜뭉치가된곰인형입니다아아  ";
             settings.Save();
 
@@ -82,7 +81,6 @@ namespace DreamMovers.Tests
             Assert.AreEqual(2.5f, loaded.mouseSensitivity, 1e-4f);
             Assert.IsTrue(loaded.invertY);
             Assert.AreEqual(0.4f, loaded.collapseIntensity, 1e-4f);
-            Assert.AreEqual("en", loaded.language);
             Assert.AreEqual(DMSettings.MaxNicknameLength, loaded.nickname.Length, "nickname trimmed and cut to 12");
 
             File.WriteAllText(settingsPath, "{ not json");
@@ -392,10 +390,10 @@ namespace DreamMovers.Tests
                 ui.SettingsView.StepTab(-1);
                 ui.SettingsView.StepTab(-1);
                 ui.SettingsView.StepTab(-1);
-                Assert.AreEqual("language", ui.SettingsView.ShownTab, "Q: back past the first page to the last");
+                Assert.AreEqual(DMSettingsScreen.Tabs[^1], ui.SettingsView.ShownTab, "Q: back past the first page to the last");
                 VisualElement screen = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen");
                 screen.Query(className: "field").ForEach(row => Assert.IsFalse(string.IsNullOrEmpty(row.tooltip), $"'{row.name}' says what it is for"));
-                Assert.AreEqual(screen.Q("language").tooltip, screen.Q<Label>("about-text").text, "about the first row of the page");
+                Assert.AreEqual(screen.Q($"page-{ui.SettingsView.ShownTab}").Query(className: "field").First().tooltip, screen.Q<Label>("about-text").text, "about the first row of the page");
                 ui.CloseSettings();
                 Assert.AreEqual(DMOutGameScreen.Menu, ui.Current);
                 Assert.IsTrue(File.Exists(settingsPath), "closing settings saves");

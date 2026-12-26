@@ -67,7 +67,7 @@ namespace DreamMovers
                 row.Add(button);
                 list.Add(row);
             }
-            Tell(pad ? "버튼을 고르면 바꿀 수 있습니다" : "키를 누르면 바꿀 수 있습니다");
+            Tell(pad ? DMText.Of("버튼을 고르면 바꿀 수 있습니다") : DMText.Of("키를 누르면 바꿀 수 있습니다"));
         }
 
         void Tell(string words)
@@ -88,7 +88,7 @@ namespace DreamMovers
             DMControls.Map.Disable();
             string oldPath = key.Action.bindings[key.BindingIndex].effectivePath;
             button.text = "…";
-            Tell(key.IsPad ? $"{key.Label}: 새 버튼을 누르세요 ({DMPadGlyphs.Of("<Gamepad>/start")} 취소)" : $"{key.Label}: 새 키를 누르세요 (Esc 취소)");
+            Tell(key.IsPad ? DMText.With($"{key.Label}: 새 버튼을 누르세요 ({DMPadGlyphs.Of("<Gamepad>/start")} 취소)") : DMText.With($"{key.Label}: 새 키를 누르세요 (Esc 취소)"));
             // While waiting, clicks must not reach tabs or buttons (they would also become the new key).
             root.SetEnabled(false);
             InputActionRebindingExtensions.RebindingOperation operation = key.Action.PerformInteractiveRebinding(key.BindingIndex)
@@ -191,16 +191,16 @@ namespace DreamMovers
                 if (oldPath == LeftButton && other.Action != DMControls.Grab)
                 {
                     changed.Action.ApplyBindingOverride(changed.BindingIndex, oldPath);
-                    return $"'{other.Label}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요";
+                    return DMText.With($"'{other.Label}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요");
                 }
                 if (string.IsNullOrEmpty(oldPath))
                 {
                     // Nothing to give in exchange: the other action would be left without a key.
                     changed.Action.ApplyBindingOverride(changed.BindingIndex, string.Empty);
-                    return $"'{other.Label}'이(가) 쓰는 키입니다. 다른 키를 눌러 주세요";
+                    return DMText.With($"'{other.Label}'이(가) 쓰는 키입니다. 다른 키를 눌러 주세요");
                 }
                 other.Action.ApplyBindingOverride(other.BindingIndex, oldPath);
-                return $"같은 {(changed.IsPad ? "버튼" : "키")}을(를) 쓰던 '{other.Label}'에는 원래 쓰던 {DMControls.KeyName(other)}을(를) 넣었습니다";
+                return DMText.With($"같은 {(changed.IsPad ? "버튼" : "키")}을(를) 쓰던 '{other.Label}'에는 원래 쓰던 {DMControls.KeyName(other)}을(를) 넣었습니다");
             }
             return null;
         }

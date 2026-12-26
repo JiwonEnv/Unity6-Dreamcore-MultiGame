@@ -30,6 +30,6 @@ namespace DreamMovers
             return target > 0;
         }
 
-        public override string Describe(IEnumerable<DMDreamTask> lines, int players) => $"정화: 겁먹은 물건 {lines.First().AmountFor(players)}개";
+        public override string Describe(IEnumerable<DMDreamTask> lines, int players) => DMText.With($"정화: 겁먹은 물건 {lines.First().AmountFor(players)}개");
     }
 }

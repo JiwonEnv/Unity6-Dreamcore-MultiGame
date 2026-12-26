@@ -134,7 +134,7 @@ namespace DreamMovers
                     icon.style.backgroundImage = emote.icon;
                     slot.Add(icon);
                 }
-                var name = new Label(emote != null ? emote.displayName : "비어 있음") { pickingMode = PickingMode.Ignore };
+                var name = new Label(emote != null ? DMText.Of(emote.displayName) : DMText.Of("비어 있음")) { pickingMode = PickingMode.Ignore };
                 name.AddToClassList("emote-name");
                 slot.Add(name);
                 slot.EnableInClassList("emote-slot--empty", emote == null);
@@ -155,7 +155,7 @@ namespace DreamMovers
             {
                 slots[i].EnableInClassList("emote-slot--chosen", i == chosen);
             }
-            string words = chosen >= 0 ? shown.At(chosen).displayName : DMLastInput.IsPad ? $"{DMControls.LookName}로 고르기\n{DMControls.KeyName(DMControls.Crouch)}: 그만두기" : "마우스로 고르기";
+            string words = chosen >= 0 ? DMText.Of(shown.At(chosen).displayName) : DMLastInput.IsPad ? DMText.With($"{DMControls.LookName}로 고르기\n{DMControls.KeyName(DMControls.Crouch)}: 그만두기") : DMText.Of("마우스로 고르기");
             if (middle.text != words)
             {
                 middle.text = words;

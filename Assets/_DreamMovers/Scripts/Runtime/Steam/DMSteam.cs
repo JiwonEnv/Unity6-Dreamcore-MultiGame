@@ -47,7 +47,7 @@ namespace DreamMovers
                 }
                 catch (Exception e)
                 {
-                    LastError = "Steam이 실행 중이 아니거나 로그인되어 있지 않습니다";
+                    LastError = DMText.Of("Steam이 실행 중이 아니거나 로그인되어 있지 않습니다");
                     Debug.LogWarning($"[DreamMovers] Steam did not start: {e.Message}");
                     return false;
                 }

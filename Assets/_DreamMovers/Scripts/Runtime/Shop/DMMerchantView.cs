@@ -70,7 +70,7 @@ namespace DreamMovers
             till.MoneyChanged += ShowMoney;
             selected.Clear();
             DMMotion.Show(root, true);
-            speech.text = stock.Items.Count > 0 ? greeting : nothingLeft;
+            speech.text = stock.Items.Count > 0 ? DMText.Of(greeting) : DMText.Of(nothingLeft);
             Rebuild();
             ShowMoney();
         }
@@ -141,7 +141,7 @@ namespace DreamMovers
             {
                 return false;
             }
-            speech.text = stock.Items.Count > 0 ? thanks : nothingLeft;
+            speech.text = stock.Items.Count > 0 ? DMText.Of(thanks) : DMText.Of(nothingLeft);
             return true;
         }
 
@@ -161,11 +161,11 @@ namespace DreamMovers
 
         VisualElement MakeRow(DMMerchantItem item)
         {
-            VisualElement row = itemLayout.Instantiate();
+            VisualElement row = DMScreenTexts.Make(itemLayout);
             row.userData = item.Id;
-            row.Q<Label>("item-name").text = item.Name;
+            row.Q<Label>("item-name").text = DMText.Of(item.Name);
             var state = row.Q<Label>("item-state");
-            state.text = item.Cracks == 0 ? "온전함" : $"금 {item.Cracks}/{item.MaxCracks}";
+            state.text = item.Cracks == 0 ? DMText.Of("온전함") : DMText.With($"금 {item.Cracks}/{item.MaxCracks}");
             state.EnableInClassList("item-state--hurt", item.Cracks > 0);
             var full = row.Q<Label>("item-full");
             int price = till.PriceOf(item);
@@ -191,9 +191,9 @@ namespace DreamMovers
                 row.EnableInClassList("item--selected", selected.Contains((int)row.userData));
             }
             total.text = SelectedTotal.ToString("N0");
-            count.text = $"{selected.Count}개 고름";
+            count.text = DMText.With($"{selected.Count}개 고름");
             sell.SetEnabled(selected.Count > 0);
-            selectAll.text = stock.Items.Count > 0 && selected.Count == stock.Items.Count ? "모두 빼기" : "모두 고르기";
+            selectAll.text = stock.Items.Count > 0 && selected.Count == stock.Items.Count ? DMText.Of("모두 빼기") : DMText.Of("모두 고르기");
             selectAll.SetEnabled(stock.Items.Count > 0);
         }
 

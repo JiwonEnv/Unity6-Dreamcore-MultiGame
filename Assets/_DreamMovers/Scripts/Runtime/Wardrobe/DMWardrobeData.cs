@@ -64,7 +64,7 @@ namespace DreamMovers
         /// <summary>For someone who never picked: any clothes and color, no hat (the first).</summary>
         public DMLook Random() => new DMLook(UnityEngine.Random.Range(0, costumes.Count), UnityEngine.Random.Range(0, colors.Count), 0);
 
-        public string CostumeName(DMLook look) => look.costume < costumes.Count ? costumes[look.costume].displayName : "?";
+        public string CostumeName(DMLook look) => look.costume < costumes.Count ? DMText.Of(costumes[look.costume].displayName) : "?";
 
         /// <summary>
         /// Puts the look on a doll body: the picked color on the torso, then the shapes of the clothes, the hat and the cosmetics. The

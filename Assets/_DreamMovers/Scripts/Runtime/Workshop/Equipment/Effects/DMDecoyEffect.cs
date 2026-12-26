@@ -21,7 +21,7 @@ namespace DreamMovers
             Vector3 hand = by.Doll.EyePosition + aim * 0.5f;
             if (DMPhysics.Linecast(by.Doll.EyePosition, hand + aim * 0.2f, by.transform, out _))
             {
-                return "앞이 막혀 던질 수 없다";
+                return DMText.Key("앞이 막혀 던질 수 없다");
             }
             NetworkObject decoy = Instantiate(decoyPrefab, hand, Quaternion.Euler(0f, by.Doll.Yaw, 0f));
             decoy.GetComponent<DMDecoy>().Configure(this);

@@ -52,40 +52,40 @@ namespace DreamMovers
             DMGameState state = DMGameState.Instance;
             if (DMSession.IsClosing)
             {
-                text = "방을 닫는 중…";
-                detail = "다른 사람에게 알리는 중";
+                text = DMText.Of("방을 닫는 중…");
+                detail = DMText.Of("다른 사람에게 알리는 중");
             }
             else if (DMSession.IsLoadingScene)
             {
-                text = "불러오는 중…";
+                text = DMText.Of("불러오는 중…");
             }
             else if (DMSteamLobby.IsJoining)
             {
-                text = "친구의 방을 찾는 중…";
+                text = DMText.Of("친구의 방을 찾는 중…");
                 detail = "Steam";
             }
             else if (DMSteamLobby.IsWaitingForRoom)
             {
                 // Accepted an invite while the friends were in a dream: in the Steam lobby, not in the room yet.
-                text = "친구들이 꿈에서 돌아오기를 기다리는 중…";
-                detail = "판이 끝나고 모두 돌아오면 자동으로 들어갑니다";
+                text = DMText.Of("친구들이 꿈에서 돌아오기를 기다리는 중…");
+                detail = DMText.Of("판이 끝나고 모두 돌아오면 자동으로 들어갑니다");
                 canCancel = true;
             }
             else if (DMRoomFlow.IsChangingScene)
             {
-                text = DMRoomFlow.GoingToDream ? "꿈에 들어가는 중…" : DMRoomFlow.GoingToWorkshop ? "공방으로 가는 중…" : "대기실로 돌아가는 중…";
+                text = DMRoomFlow.GoingToDream ? DMText.Of("꿈에 들어가는 중…") : DMRoomFlow.GoingToWorkshop ? DMText.Of("공방으로 가는 중…") : DMText.Of("대기실로 돌아가는 중…");
                 withTip = true;
             }
             else if (DMSession.IsConnecting)
             {
-                text = "접속하는 중…";
-                detail = $"{DMSession.HostLabel} · {Mathf.FloorToInt(DMSession.ConnectingSeconds)}초";
+                text = DMText.Of("접속하는 중…");
+                detail = DMText.With($"{DMSession.HostLabel} · {Mathf.FloorToInt(DMSession.ConnectingSeconds)}초");
                 canCancel = true;
             }
             else if (DMSession.IsListening && WaitingForMap(state != null ? state.RoundState : (DMRoundState?)null, DMLevelSync.Ready, DMLevelSync.Failed))
             {
                 // Preparing on the host, or this machine still building the map (joined mid-round, slow PC).
-                text = "꿈을 짓는 중…";
+                text = DMText.Of("꿈을 짓는 중…");
                 withTip = true;
                 canCancel = true;
             }

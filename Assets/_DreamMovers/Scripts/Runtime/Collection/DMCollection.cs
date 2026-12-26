@@ -27,7 +27,7 @@ namespace DreamMovers
             Changed = null;
         }
 
-        const string What = "장식품 도감";
+        static readonly string What = DMText.Key("장식품 도감");
 
         public static string FilePath => Path.ChangeExtension(DMSettings.FilePath, null) + "_collection.json";
 

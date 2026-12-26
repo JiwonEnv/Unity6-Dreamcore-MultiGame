@@ -1,0 +1,750 @@
+﻿ko,en,where
+골동품,,Cart.prefab CosmeticPickup.prefab CottonBall.prefab …
+종 달린 말,,DMBellHorse.cs
+촛대 집사,,DMButler.cs
+집사가 서랍장 문을 열었다!,,DMButlerWardrobe.cs
+{0} {1}개,,DMCarryObjective.cs
+나르기: {0},,DMCarryObjective.cs
+손수레,,DMCart.cs DMEquipment_Cart.asset
+손수레를 놓을 자리가 없다,,DMCartEffect.cs
+깨지는 소리는 크게 들린다. 깨졌으면 바로 떠나자,,DMCaughtWords.cs
+낮은 곳에서 내려오거나 그 자리를 바로 떠나자,,DMCaughtWords.cs
+너무 가까이 갔다,,DMCaughtWords.cs
+눈에 띄었다,,DMCaughtWords.cs
+달리다가 눈에 띄었다,,DMCaughtWords.cs
+달리면 훨씬 빨리 들킨다. 보일 때는 걷거나 웅크리자,,DMCaughtWords.cs
+뛰어내린 소리를 듣고 왔다,,DMCaughtWords.cs
+모르고 있어도 손이 닿으면 잡힌다. 멀리 돌아가자,,DMCaughtWords.cs
+문을 여닫는 소리도 듣는다. 멀리 있을 때 숨자,,DMCaughtWords.cs
+물건 깨진 소리를 듣고 왔다,,DMCaughtWords.cs
+물건 부딪힌 소리를 듣고 왔다,,DMCaughtWords.cs
+발소리를 듣고 왔다,,DMCaughtWords.cs
+밝은 곳에서 눈에 띄었다,,DMCaughtWords.cs
+서랍장 문소리를 듣고 왔다,,DMCaughtWords.cs
+소리가 난 곳으로 온다. 그 자리를 떠나자,,DMCaughtWords.cs
+숨는 걸 보면 문을 연다. 눈에서 벗어난 다음에 숨자,,DMCaughtWords.cs
+숨는 모습을 들켰다,,DMCaughtWords.cs
+시끄러운 소리를 듣고 왔다,,DMCaughtWords.cs
+어두운 곳에서는 늦게 들킨다. 그늘로 다니자,,DMCaughtWords.cs
+옆이나 뒤로 돌아가면 잘 모른다. 벽과 가구 뒤로 다니자,,DMCaughtWords.cs
+웅크려 걸으면 발소리가 나지 않는다,,DMCaughtWords.cs
+집사가 누군가를 찾으면 말을 부른다. 종이 울리면 자리를 옮기자,,DMCaughtWords.cs
+집사의 종소리를 듣고 왔다,,DMCaughtWords.cs
+"천천히 옮기고, 부딪혔으면 그 자리를 떠나자",,DMCaughtWords.cs
+큰 물건을 들고 가다 눈에 띄었다,,DMCaughtWords.cs
+큰 물건을 들면 빨리 들킨다. 친구가 망을 봐 주면 좋다,,DMCaughtWords.cs
+청소: 얼룩 {0}% 지우기,,DMCleanObjective.cs
+장식품 도감,,DMCollection.cs UI_Collection.uxml Workshop.unity
+거울 보기 · 새 장식품 {0}개,,DMCollectionMirror.cs
+거울 보기 · 장식품 도감,,DMCollectionMirror.cs
+골동품상에게 산 새 장식품,,DMCollectionNote.cs
+꾸러미에서 나온 새 장식품,,DMCollectionNote.cs
+도전에 성공해 얻은 새 장식품,,DMCollectionNote.cs
+눌러서 입기,,DMCollectionPage.cs
+도전,,DMCollectionPage.cs
+입고 있음,,DMCollectionPage.cs
+전체,,DMCollectionPage.cs UI_Settings.uxml
+-dmsteam과 함께 쓰는 -dmclient에는 방장의 Steam ID(숫자)를 넣어 주세요,,DMConnectionMessages.cs
+Steam 계정을 확인하지 못했습니다. 다시 참가해 주세요,,DMConnectionMessages.cs
+Steam 로비를 만들지 못했습니다. Steam 연결을 확인해 주세요,,DMConnectionMessages.cs
+Steam으로 방을 만들지 못했습니다,,DMConnectionMessages.cs
+Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
+{0}에 접속하지 못했습니다. 주소와 방장 상태를 확인해 주세요,,DMConnectionMessages.cs
+같은 Steam 계정의 방에는 참가할 수 없습니다. 다른 계정으로 접속해 주세요,,DMConnectionMessages.cs
+게임 버전이 다릅니다,,DMConnectionMessages.cs
+"게임 버전이 다릅니다 (방: {0}, 나: {1})",,DMConnectionMessages.cs
+네트워크 오류로 방이 닫혔습니다,,DMConnectionMessages.cs
+네트워크 오류로 연결이 끊겼습니다,,DMConnectionMessages.cs
+방에 들어가는 데 너무 오래 걸려 그만두었습니다. 다시 참가해 주세요,,DMConnectionMessages.cs
+방에 들어오는 데 너무 오래 걸려 연결이 끊겼습니다. 다시 참가해 주세요,,DMConnectionMessages.cs
+방을 만들지 못했습니다. 포트 {0}을 다른 프로그램이 쓰고 있는지 확인해 주세요,,DMConnectionMessages.cs
+방이 가득 찼습니다 (최대 {0}명),,DMConnectionMessages.cs
+방이 닫히는 중입니다,,DMConnectionMessages.cs
+방장과 연결이 끊겼습니다,,DMConnectionMessages.cs
+방장에게 접속하지 못했습니다. 방장이 방을 열어 두었는지 확인해 주세요,,DMConnectionMessages.cs
+방장이 방에서 내보냈습니다,,DMConnectionMessages.cs
+방장이 방을 닫았습니다,,DMConnectionMessages.cs
+알 수 없음,,DMConnectionMessages.cs
+이 PC에서 꿈(맵)을 만들지 못했습니다. 다시 참가해 주세요,,DMConnectionMessages.cs
+이 씬에는 네트워크가 없습니다,,DMConnectionMessages.cs
+접속을 시작하지 못했습니다. 주소를 확인해 주세요,,DMConnectionMessages.cs
+친구의 방에 들어가지 못했습니다,,DMConnectionMessages.cs
+친구의 방에 들어가지 못했습니다. 방이 닫혔거나 판이 진행 중일 수 있습니다,,DMConnectionMessages.cs
+친구의 방이 가득 찼습니다,,DMConnectionMessages.cs
+판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요,,DMConnectionMessages.cs
+방장과 연결이 불안정해요…,,DMConnectionSettings_Default.asset
+연결이 느려요,,DMConnectionSettings_Default.asset UI_Friends.uxml
+달리기,,DMControls.cs
+뒤,,DMControls.cs
+마우스,,DMControls.cs
+마우스 오른쪽,,DMControls.cs
+마우스 왼쪽,,DMControls.cs
+마우스 휠 단추,,DMControls.cs
+말하기 (누르고 있기),,DMControls.cs
+몸짓 바퀴 (누르고 있기),,DMControls.cs
+손에 든 것 바닥에 놓기,,DMControls.cs
+시점: {0}  ·  일시정지: {1},,DMControls.cs
+시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc,,DMControls.cs
+앞,,DMControls.cs
+없음,,DMControls.cs DMResultView.cs
+오른쪽,,DMControls.cs
+왼쪽,,DMControls.cs
+웅크리기 (누르고 있기),,DMControls.cs
+웅크리기 (켜고 끄기),,DMControls.cs
+이동,,DMControls.cs
+이동: {0},,DMControls.cs
+잡기 (누르고 있기) · 무기 쓰기,,DMControls.cs
+잡은 물건 돌리기 (누르고 있기),,DMControls.cs
+장비 1 쓰기,,DMControls.cs
+장비 2 쓰기,,DMControls.cs
+점프 · 잡혔을 때 내 자리로,,DMControls.cs
+주머니 1,,DMControls.cs
+주머니 2,,DMControls.cs
+주머니 3,,DMControls.cs
+주머니 4,,DMControls.cs
+주머니 다음 칸 · 실 길게,,DMControls.cs
+주머니 앞 칸 · 실 짧게,,DMControls.cs
+주머니에 넣기 · 서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장),,DMControls.cs
+참가자 목록 (Esc 화면),,DMControls.cs
+휠,,DMControls.cs
+골동품상이 가끔 판다,,DMCosmetic.cs
+꿈속 꾸러미,,DMCosmetic.cs
+꿈속 꾸러미: {0},,DMCosmetic.cs
+도전: {0},,DMCosmetic.cs
+수상한 꾸러미,,DMCosmeticPickup.cs
+등,,DMCosmeticSlot_Back.asset
+얼굴,,DMCosmeticSlot_Face.asset
+머리,,DMCosmeticSlot_Head.asset
+목,,DMCosmeticSlot_Neck.asset
+솜 날개,,DMCosmetic_AngelWings.asset
+방울 목걸이,,DMCosmetic_BellCollar.asset
+큼직한 나비넥타이,,DMCosmetic_BowTie.asset
+작은 배낭,,DMCosmetic_LittleBackpack.asset
+멋쟁이 콧수염,,DMCosmetic_Moustache.asset
+종이 왕관,,DMCosmetic_PaperCrown.asset
+빨간 단추 코,,DMCosmetic_RedNose.asset
+나비 리본,,DMCosmetic_Ribbon.asset
+동그란 안경,,DMCosmetic_RoundGlasses.asset
+포근한 목도리,,DMCosmetic_Scarf.asset
+머리 위 새싹,,DMCosmetic_Sprout.asset
+등 태엽,,DMCosmetic_WindUpKey.asset
+{0}의 솜뭉치,,DMCottonBall.cs
+솜뭉치,,DMCottonBall.cs DMParticipantList.cs
+친구의 솜뭉치,,DMCottonBall.cs
+앞이 막혀 던질 수 없다,,DMDecoyEffect.cs
+퇴치: 몬스터 {0}마리,,DMDefeatObjective.cs
+서랍장 문이 무언가에 막혀 있다,,DMDoll.cs
+{0}: 이번 꿈에서는 다 썼다,,DMDollEquipment.cs
+{0}초 뒤 스스로 다시 일어난다 (남은 횟수 {1}),,DMDreamPrompts.cs
+꿈을 만들지 못했습니다,,DMDreamPrompts.cs
+꿈을 준비하는 중...,,DMDreamPrompts.cs
+물건을 놓아야 숨을 수 있다,,DMDreamPrompts.cs
+서랍장에 숨기 ({0}/{1}),,DMDreamPrompts.cs
+서랍장에서 나오기,,DMDreamPrompts.cs
+서랍장이 꽉 찼다,,DMDreamPrompts.cs
+손에 든 것 내려놓기 (그래야 숨을 수 있다),,DMDreamPrompts.cs
+솜이 터져버렸다!,,DMDreamPrompts.cs
+수거 성공!,,DMDreamPrompts.cs DMResultView.cs UI_Result.uxml
+수거 실패...,,DMDreamPrompts.cs DMResultView.cs
+잠시 후 공방으로 돌아갑니다,,DMDreamPrompts.cs DMResultView.cs UI_Result.uxml
+잠시 후 대기실로 돌아갑니다,,DMDreamPrompts.cs
+친구가 솜뭉치를 오르골에 놓으면 다시 일어난다,,DMDreamPrompts.cs
+"{0}로 고르기
+{1}: 그만두기",,DMEmoteWheel.cs
+마우스로 고르기,,DMEmoteWheel.cs UI_Emotes.uxml
+비어 있음,,DMEmoteWheel.cs
+몸짓 1,,DMEmote_1.asset
+몸짓 2,,DMEmote_2.asset
+몸짓 3,,DMEmote_3.asset
+몸짓 4,,DMEmote_4.asset
+몸짓 5,,DMEmote_5.asset
+몸짓 6,,DMEmote_6.asset
+몸짓 7,,DMEmote_7.asset
+몸짓 8,,DMEmote_8.asset
+{0} {1}개 (지금 {2}개),,DMEquipmentCondition.cs
+장비 없음,,DMEquipmentCondition.cs
+"  ·  챙긴 사람 {0}",,DMEquipmentPage.cs
+가득 참,,DMEquipmentPage.cs
+가진 것 {0},,DMEquipmentPage.cs
+가진 것 {0}/{1},,DMEquipmentPage.cs
+꿈 {0}번이면 다 닳는다,,DMEquipmentPage.cs
+내가 챙긴 것: 꿈 {0}번 더 쓸 수 있다,,DMEquipmentPage.cs
+내려놓기,,DMEquipmentPage.cs
+먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
+모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
+사기,,DMEquipmentPage.cs
+장비 선반,,DMEquipmentPage.cs Workshop.unity
+챙기기,,DMEquipmentPage.cs UI_StationCard.uxml
+여러 개를 싣고 민다. 덜 깨지지만 구르는 소리가 난다.,,DMEquipment_Cart.asset
+던지면 10초 동안 소리를 내서 몬스터를 부른다.,,DMEquipment_Decoy.asset
+미끼 오르골,,DMEquipment_Decoy.asset
+손전등,,DMEquipment_Flashlight.asset
+어두운 방을 비춘다. 켜면 집사 눈에 더 잘 띈다.,,DMEquipment_Flashlight.asset
+꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.,,DMEquipment_KnittingNeedle.asset
+큰 뜨개바늘,,DMEquipment_KnittingNeedle.asset DMWeapon_KnittingNeedle.asset
+가까운 솜뭉치를 그 자리에서 살린다. 한 번 쓰면 없어진다.,,DMEquipment_Needle.asset
+응급 바늘,,DMEquipment_Needle.asset
+"꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",,DMEquipment_OldMop.asset
+낡은 대걸레,,DMEquipment_OldMop.asset
+끝이 무뎌진 바늘. 꺼내 들고 휘두른다.,,DMEquipment_OldNeedle.asset
+낡은 뜨개바늘,,DMEquipment_OldNeedle.asset
+고무줄이 늘어난 새총. 꺼내 들고 쏜다.,,DMEquipment_OldSlingshot.asset
+낡은 새총,,DMEquipment_OldSlingshot.asset
+물건 하나를 감싼다. 금이 갈 충격을 세 번 막는다.,,DMEquipment_Padding.asset
+완충 포장지,,DMEquipment_Padding.asset
+"꺼내 들고 쏜다. 멀리서 맞히지만, 단추는 꿈마다 정해진 개수를 모두 함께 쓴다.",,DMEquipment_Slingshot.asset
+단추 새총,,DMEquipment_Slingshot.asset DMWeapon_ButtonSlingshot.asset
+발소리가 절반 거리까지만 들린다.,,DMEquipment_Socks.asset
+조용한 양말,,DMEquipment_Socks.asset
+담요 끈,,DMEquipment_Strap.asset
+무거운 물건에 묶으면 필요한 사람이 한 명 줄어든다.,,DMEquipment_Strap.asset
+오르골 뚜껑이 열렸다!,,DMEscapeSettings_MusicBox.asset
+오르골로 모이세요,,DMEscapeSettings_MusicBox.asset
+{0} {1}단계 (지금 {2}단계),,DMFacilityCondition.cs
+시설 없음,,DMFacilityCondition.cs
+{0}단계,,DMFacilityPage.cs
+고치기,,DMFacilityPage.cs
+다 고쳤다,,DMFacilityPage.cs
+먼저 장부의 돈을 내야 한다,,DMFacilityPage.cs
+수리비 {0},,DMFacilityPage.cs
+앞 단계를 먼저 고쳐야 한다,,DMFacilityPage.cs
+가장 깊은 저택 의뢰,,DMFacility_Dispatch.asset
+깊은 저택 의뢰,,DMFacility_Dispatch.asset
+꿈으로 데려다주는 장치. 고칠수록 더 깊은 꿈에 갈 수 있다.,,DMFacility_Dispatch.asset
+출동 장치,,DMFacility_Dispatch.asset Workshop.unity
+번개에 부서진 별채. 고칠수록 더 좋은 장비를 살 수 있다.,,DMFacility_Workbench.asset
+작업장,,DMFacility_Workbench.asset Workshop.unity
+장비 1단계,,DMFacility_Workbench.asset
+장비 2단계,,DMFacility_Workbench.asset
+겁이 터졌다! 얼룩이 번지고 몬스터가 온다,,DMFearBurst.cs
+" (나)",,DMFriendsHud.cs DMParticipantList.cs
+인원 {0}/{1},,DMFriendsHud.cs
+플레이어 {0},,DMGameState.cs DMRoomPlayers.cs
+낮음,,DMGraphicsQuality.cs
+높음,,DMGraphicsQuality.cs
+보통,,DMGraphicsQuality.cs
+{0}  ·  {1}: 꺼내기  ·  {2},,DMHotbar.cs
+{0}: 바닥에 놓기,,DMHotbar.cs
+{0} 님이 다시 일어났다,,DMHudMoments.cs
+{0}의 솜이 터졌다!  {1},,DMHudMoments.cs
+{0}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다,,DMHudMoments.cs
+골동품이 깨졌다  −{0:N0},,DMHudMoments.cs
+금이 갔다  −{0:N0},,DMHudMoments.cs
+납품 +{0:N0},,DMHudMoments.cs
+다시 일어났다!,,DMHudMoments.cs
+몬스터 수첩에 적었다  ·  {0},,DMHudMoments.cs
+할 일을 마쳤다  ·  {0},,DMHudMoments.cs
+"  ·  {0} 누르고 {1}: 돌리기",,DMHudView.cs
+"  ·  끈",,DMHudView.cs
+"  ·  포장 {0}",,DMHudView.cs
+{0}  ·  탈출 지점에 놓으면 부활,,DMHudView.cs
+{0} 납품된다,,DMHudView.cs
+{0} 누르고 있기: 달래기,,DMHudView.cs
+{0} 누르고 있기: 잡기,,DMHudView.cs
+{0} 누르고 있기: 잡기  ·  {1},,DMHudView.cs
+{0} 다시 일어난다,,DMHudView.cs
+{0}: 당기기 · 밀기,,DMHudView.cs
+{0}: 주머니에 넣기,,DMHudView.cs
+{0}: 집기,,DMHudView.cs
+★ {0}  ·  이 꿈의 할 일,,DMHudView.cs
+금 {0}/{1},,DMHudView.cs DMMerchantView.cs
+깨뜨린 금액 {0:N0},,DMHudView.cs
+깨지지 않는다,,DMHudView.cs
+"달램 {0:0}%  ·  ",,DMHudView.cs
+모두 손을 놓으면,,DMHudView.cs
+무거움: {0}명 필요 (지금 {1}명),,DMHudView.cs
+손을 놓으면,,DMHudView.cs
+자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다,,DMHudView.cs
+"현관 홀의 오르골 위에 놓으면 납품
+{0}",,DMHudView.cs
+'{0}'이(가) 쓰는 키입니다. 다른 키를 눌러 주세요,,DMKeyList.cs
+'{0}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요,,DMKeyList.cs
+{0}: 새 버튼을 누르세요 ({1} 취소),,DMKeyList.cs
+{0}: 새 키를 누르세요 (Esc 취소),,DMKeyList.cs
+같은 {0}을(를) 쓰던 '{1}'에는 원래 쓰던 {2}을(를) 넣었습니다,,DMKeyList.cs
+버튼,,DMKeyList.cs
+버튼을 고르면 바꿀 수 있습니다,,DMKeyList.cs
+키,,DMKeyList.cs
+키를 누르면 바꿀 수 있습니다,,DMKeyList.cs
+{0}을(를) 내야 다음 꿈으로 갈 수 있다.,,DMLedgerPage.cs
+공방의 돈,,DMLedgerPage.cs
+내기,,DMLedgerPage.cs
+낼 돈 없음,,DMLedgerPage.cs
+낼 돈이 있다,,DMLedgerPage.cs
+"다음 납부일은 {0}판 뒤, {1}이다. 그날 내지 못하면 공방이 문을 닫는다.",,DMLedgerPage.cs
+돈이 모자라다,,DMLedgerPage.cs
+번 돈은 모두 공방의 것이다. 시설을 고치고 장비를 사는 데 쓴다.,,DMLedgerPage.cs
+새로 시작,,DMLedgerPage.cs DMStationScreens.cs
+실패해도 공방은 그대로 남는다,,DMLedgerPage.cs
+오늘은 납부일,,DMLedgerPage.cs DMResultView.cs
+장부,,DMLedgerPage.cs Workshop.unity
+장부와 납부함,,DMLedgerPage.cs
+"재화, 평판, 수리, 회수품을 모두 지우고 새로 시작한다. 옷은 그대로 남는다.",,DMLedgerPage.cs
+지금까지 {0}판 · 평판 {1} · 가진 돈 {2},,DMLedgerPage.cs
+처음부터 다시,,DMLedgerPage.cs DMStationScreens.cs
+팔지 않은 회수품은 돈으로 치지 않는다,,DMLedgerPage.cs
+" · 나",,DMLineupView.cs
+" · 방장",,DMLineupView.cs
+초대 대기,,DMLineupView.cs UI_LineupPlace.uxml UI_Participant.uxml
+무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
+작은 물건과 도구는 주머니에 넣을 수 있다,,DMLoadingTips.cs
+잡은 물건은 돌려서 좁은 곳을 지날 수 있다,,DMLoadingTips.cs
+잡혀서 기다리는 동안 친구의 화면을 넘겨 볼 수 있다,,DMLoadingTips.cs
+잡힌 친구는 솜뭉치가 된다. 오르골에 놓으면 다시 일어난다,,DMLoadingTips.cs
+할 일에 있는 물건은 깨지지 않는다. 다른 골동품은 조심히 옮기자,,DMLoadingTips.cs
+할 일을 다 하면 오르골이 열린다. 모두 모여야 꿈에서 나간다,,DMLoadingTips.cs
+현관 홀에는 몬스터가 들어오지 못한다,,DMLoadingTips.cs
+혼자 들어간 꿈에서는 잡혀도 스스로 다시 일어날 때가 있다. 믿지는 말자,,DMLoadingTips.cs
+{0} · {1}초,,DMLoadingView.cs
+공방으로 가는 중…,,DMLoadingView.cs
+꿈에 들어가는 중…,,DMLoadingView.cs
+꿈을 짓는 중…,,DMLoadingView.cs
+다른 사람에게 알리는 중,,DMLoadingView.cs
+대기실로 돌아가는 중…,,DMLoadingView.cs
+방을 닫는 중…,,DMLoadingView.cs
+불러오는 중…,,DMLoadingView.cs
+접속하는 중…,,DMLoadingView.cs
+친구들이 꿈에서 돌아오기를 기다리는 중…,,DMLoadingView.cs
+친구의 방을 찾는 중…,,DMLoadingView.cs
+판이 끝나고 모두 돌아오면 자동으로 들어갑니다,,DMLoadingView.cs
+{0}개 고름,,DMMerchantView.cs
+모두 고르기,,DMMerchantView.cs UI_Merchant.uxml
+모두 빼기,,DMMerchantView.cs
+온전함,,DMMerchantView.cs UI_MerchantItem.uxml
+몬스터 수첩,,DMMonsterBook.cs UI_MonsterBook.uxml Workshop.unity
+딸랑… 딸랑…,,DMMonsterCues.cs
+딸랑딸랑딸랑! 종소리가 달려온다,,DMMonsterCues.cs
+손이 뻗어 온다! 피해!,,DMMonsterCues.cs
+귀로 찾는다,,DMMonsterPage_BellHorse.asset
+눈이 없다. 소리만 듣고 온다.,,DMMonsterPage_BellHorse.asset
+"달리는 소리, 서랍장 문소리, 깨지는 소리에는 바로 달려온다. 벽 너머에서 나면 덜 들린다.",,DMMonsterPage_BellHorse.asset
+달린 다음에는 숨이 차서 잠깐 아무도 잡지 못한다.,,DMMonsterPage_BellHorse.asset
+물건을 멀리 던져 다른 곳으로 꾀어낸다.,,DMMonsterPage_BellHorse.asset
+발소리나 살짝 부딪힌 소리에는 고개를 돌린다. 곧 또 들리면 달려온다.,,DMMonsterPage_BellHorse.asset
+소리가 난 곳으로 세게 달려든다. 그 전에 잠깐 멈춰 서서 종을 요란하게 울린다.,,DMMonsterPage_BellHorse.asset
+숨이 찬 동안 지나가거나 맞힌다.,,DMMonsterPage_BellHorse.asset
+웅크려 걸으면 발소리가 나지 않는다.,,DMMonsterPage_BellHorse.asset
+종이 요란하게 울리면 그 자리를 떠난다. 소리가 난 곳으로 올 뿐이다.,,DMMonsterPage_BellHorse.asset
+집사의 종소리는 아주 멀리서도 듣고 온다.,,DMMonsterPage_BellHorse.asset
+"가까이는 옆까지 넓게, 멀리는 앞만 좁게 본다. 등 뒤는 못 본다.",,DMMonsterPage_CandleButler.asset
+눈으로 찾는다,,DMMonsterPage_CandleButler.asset
+"밝은 곳에 있거나, 달리거나, 큰 물건을 들면 빨리 들킨다. 어두운 곳에서 웅크리면 늦게 들킨다.",,DMMonsterPage_CandleButler.asset
+"벽과 가구 뒤로 다니고, 등 뒤로 돌아간다.",,DMMonsterPage_CandleButler.asset
+서랍장에 숨는 모습을 봤으면 와서 문을 연다.,,DMMonsterPage_CandleButler.asset
+소리는 듣지 못한다.,,DMMonsterPage_CandleButler.asset
+손을 뻗을 때 얼른 물러나면 잡히지 않는다.,,DMMonsterPage_CandleButler.asset
+숨으려면 눈에서 벗어난 다음에 숨는다.,,DMMonsterPage_CandleButler.asset
+이상하면 멈춰서 바라보다가 확인하러 온다. 같은 곳에서 또 보이면 금방 들킨다.,,DMMonsterPage_CandleButler.asset
+종을 들어 올릴 때 맞히면 종이 울리지 않는다.,,DMMonsterPage_CandleButler.asset
+찾으면 손에 든 종을 울려 종 달린 말을 부르고 쫓아온다.,,DMMonsterPage_CandleButler.asset
+"{0}
+물리친 횟수 {1}번",,DMMonsterStand.cs
+꿈에서 만나면 여기에 적힌다,,DMMonsterStand.cs
+내가 잡힌 까닭,,DMMonsterStand.cs
+몬스터 수첩 보기,,DMMonsterStand.cs
+몬스터 수첩 보기 · 새로 적힌 몬스터 {0},,DMMonsterStand.cs
+무엇을 할까,,DMMonsterStand.cs
+새로,,DMMonsterStand.cs
+아직 못 만났다,,DMMonsterStand.cs
+어떻게 알아챌까,,DMMonsterStand.cs
+어떻게 하면 될까,,DMMonsterStand.cs
+잡힌 적 없음,,DMMonsterStand.cs
+잡힌 횟수 {0}번,,DMMonsterStand.cs
+대걸레,,DMMop.cs
+대걸레를 놓을 자리가 없다,,DMMopEffect.cs
+가까이에 꿰맬 솜뭉치가 없다,,DMNeedleEffect.cs
+지금은 살릴 수 없다,,DMNeedleEffect.cs
+겁먹은 물건 정화,,DMObjectiveProgress.cs
+몬스터 퇴치,,DMObjectiveProgress.cs
+얼룩 지우기,,DMObjectiveProgress.cs
+장식품 {0},,DMOutfitView.cs
+장식품 {0} · 새것 {1},,DMOutfitView.cs
+감쌀 물건을 잡거나 바라보고 써야 한다,,DMPaddingEffect.cs
+꿈이 찾는 물건이라 깨지지 않는다,,DMPaddingEffect.cs
+이미 감싸 놓은 물건이다,,DMPaddingEffect.cs
+" (방장)",,DMParticipantList.cs
+공방,,DMParticipantList.cs DMRoomPrompts.cs
+꿈속,,DMParticipantList.cs
+대기실,,DMParticipantList.cs DMRoomPrompts.cs DMSteamPresence.cs
+방에 있는 사람 {0}/{1},,DMParticipantList.cs
+함께 하는 게임이라 시간은 멈추지 않습니다.,,DMPauseView.cs UI_Pause.uxml
+혼자 하는 중이라 시간도 같이 멈춰 있습니다.,,DMPauseView.cs
+인원 명단 보기,,DMPeopleBoard.cs
+혼자 하는 중이라 명단에 다른 사람이 없다,,DMPeopleBoard.cs
+{0} (지금 {1}명),,DMPlayerCountCondition.cs
+{0}~{1}명,,DMPlayerCountCondition.cs
+{0}명 이상,,DMPlayerCountCondition.cs
+{0}명만,,DMPlayerCountCondition.cs
+겁먹은 물건은 주머니에 들어가지 않는다,,DMPocket.cs
+앞이 막혀 꺼낼 수 없다,,DMPocket.cs DMWeaponEffect.cs
+주머니가 꽉 찼다,,DMPocket.cs DMWeaponEffect.cs
+주머니에 넣기에는 너무 크다,,DMPocket.cs
+겁먹은 물건에 대야 한다,,DMPurifier.cs
+누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
+자장가 태엽통,,DMPurifier_LullabyBox.asset
+정화: 겁먹은 물건 {0}개,,DMPurifyObjective.cs
+먼저 장부에서 {0}을(를) 내야 출발할 수 있다.,,DMQuestBoardPage.cs
+방장이 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
+보수 {0} · 평판 +{1},,DMQuestBoardPage.cs
+의뢰 게시판,,DMQuestBoardPage.cs UI_Station.uxml Workshop.unity
+이 의뢰로 출발,,DMQuestBoardPage.cs
+하나를 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
+깊은 저택,,DMQuest_DeepManor.asset
+더 깊은 곳의 저택. 가져와야 할 것이 많다.,,DMQuest_DeepManor.asset
+가장 깊은 잠. 할 일이 많고 위험하다.,,DMQuest_DeepestManor.asset
+가장 깊은 저택,,DMQuest_DeepestManor.asset
+큰 물건 저택,,DMQuest_HeavyManor.asset
+혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.,,DMQuest_HeavyManor.asset
+오래 잠든 저택. 서두르지 않아도 된다.,,DMQuest_QuietManor.asset
+조용한 저택,,DMQuest_QuietManor.asset
+얕은 잠 속의 저택. 몬스터를 물리쳐야 돌아올 수 있다.,,DMQuest_ShallowSleep.asset
+얕은 잠 저택,,DMQuest_ShallowSleep.asset
+나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.,,DMQuest_StainedManor.asset
+얼룩진 저택,,DMQuest_StainedManor.asset
+평판 {0} 이상 (지금 {1}),,DMReputationCondition.cs
+"{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
+"{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
+가진 돈,,DMResultView.cs
+골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다,,DMResultView.cs
+공방에 남은 회수품 {0}개,,DMResultView.cs
+공방으로 가져온 회수품 {0}개,,DMResultView.cs
+공방이 문을 닫았다,,DMResultView.cs
+깨뜨린 금액,,DMResultView.cs
+납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
+납품한 회수품,,DMResultView.cs
+받지 못함,,DMResultView.cs
+수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
+의뢰 보수,,DMResultView.cs
+인형 수선비,,DMResultView.cs
+잃은 회수품 {0}개,,DMResultView.cs
+평판,,DMResultView.cs
+다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs
+{0}명,,DMRoomForms.cs
+초대만,,DMRoomForms.cs
+친구만,,DMRoomForms.cs
+{0} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다,,DMRoomPrompts.cs
+공방으로 가기,,DMRoomPrompts.cs
+방에 있는 사람 {0}명,,DMRoomPrompts.cs
+방장이 공방으로 가기를 기다리는 중,,DMRoomPrompts.cs
+옷 갈아입기,,DMRoomPrompts.cs
+이어 하는 공방: {0}판 · {1},,DMRoomPrompts.cs
+준비하는 중...,,DMRoomPrompts.cs
+친구가 들어오는 중...,,DMRoomPrompts.cs
+Steam 필요,,DMRoomQuestions.cs
+{0} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.,,DMRoomQuestions.cs
+{0}. 친구와 하려면 Steam을 켜고 로그인해 주세요. 혼자 하기는 Steam 없이 할 수 있습니다.,,DMRoomQuestions.cs
+게임을 끌까요?,,DMRoomQuestions.cs
+끄기,,DMRoomQuestions.cs DMSettingsScreen.cs
+나가기,,DMRoomQuestions.cs
+내보내기,,DMRoomQuestions.cs UI_Participant.uxml
+다시 시도,,DMRoomQuestions.cs
+닫기,,DMRoomQuestions.cs
+방 나가기,,DMRoomQuestions.cs UI_Pause.uxml
+방을 나갈까요?,,DMRoomQuestions.cs
+방을 닫을까요? 다른 사람도 모두 메뉴로 돌아갑니다.,,DMRoomQuestions.cs
+알림,,DMRoomQuestions.cs
+저장 파일,,DMRoomQuestions.cs
+종료,,DMRoomQuestions.cs UI_MainMenu.uxml
+지금 게임을 나가고 친구의 방에 참가할까요?,,DMRoomQuestions.cs
+참가,,DMRoomQuestions.cs
+취소,,DMRoomQuestions.cs DMStationScreens.cs UI_Loading.uxml …
+친구 방 참가,,DMRoomQuestions.cs UI_JoinRoom.uxml UI_MainMenu.uxml
+친구의 방,,DMRoomQuestions.cs
+친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?,,DMRoomQuestions.cs
+확인,,DMRoomQuestions.cs UI_Popup.uxml
+{0}. 수선비 {1},,DMRunForecast.cs
+사면 다음 꿈에 실패할 때 공방이 문을 닫는다,,DMRunForecast.cs
+성공해도 납부일 돈({0})을 내지 못한다. 먼저 회수품을 팔아야 한다,,DMRunForecast.cs
+실패하면 끝: 납부일 돈({0})이 모자라다,,DMRunForecast.cs
+실패하면 끝: 수선비({0})가 모자라다,,DMRunForecast.cs
+실패하면 보수와 그 꿈의 회수품을 잃는다,,DMRunForecast.cs
+"실패하면 보수와, 납품하지 않은 골동품을 잃는다",,DMRunForecast.cs
+{0} 파일을 읽지 못해서 바로 전에 저장된 것으로 되돌렸습니다. 읽지 못한 파일은 지우지 않고 남겨 두었습니다.,,DMSafeFile.cs
+{0} 파일을 읽지 못해서 새로 시작합니다. 읽지 못한 파일은 지우지 않고 남겨 두었습니다.,,DMSafeFile.cs
+{0} 파일을 저장하지 못했습니다. 디스크에 빈 자리가 있는지 확인해 주세요.,,DMSafeFile.cs
+설정,,DMSettings.cs UI_MainMenu.uxml UI_Pause.uxml …
+인형{0},,DMSettings.cs
+{0} 지금 화면 크기에서는 글자를 {1:0}%로 보여 줍니다.,,DMSettingsScreen.cs
+누르고 말하기,,DMSettingsScreen.cs
+둘을 합쳐 {0:0}%까지 커집니다.,,DMSettingsScreen.cs
+자동,,DMSettingsScreen.cs
+전체 화면,,DMSettingsScreen.cs
+제한 없음,,DMSettingsScreen.cs
+창 모드,,DMSettingsScreen.cs
+테두리 없는 전체 화면,,DMSettingsScreen.cs
+항상 켜기,,DMSettingsScreen.cs
+다시 일어났다! 잠깐은 몬스터가 알아채지 못한다,,DMSoloGetUp.cs
+{0} (잡힘),,DMSpectateBar.cs
+{0}의 화면,,DMSpectateBar.cs
+내 자리,,DMSpectateBar.cs
+친구의 화면을 볼 수 있다,,DMSpectateBar.cs UI_Spectate.uxml
+검은 솜뭉치,,DMStainType_BlackFluff.asset
+악몽 자국,,DMStainType_NightmareMark.asset
+지금까지의 공방을 모두 지우고 새로 시작할까요? 되돌릴 수 없습니다.,,DMStationScreens.cs
+창밖이 비어 있다. 골동품상은 {0} 뒤에 온다,,DMStationScreens.cs
+창밖이 비어 있다. 골동품상은 {0}판 뒤에 온다,,DMStationScreens.cs
+Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam.cs
+꿈속에서 수거 중,,DMSteamPresence.cs
+메뉴,,DMSteamPresence.cs
+친구를 기다리는 중,,DMSteamPresence.cs
+묶을 물건을 잡거나 바라보고 써야 한다,,DMStrapEffect.cs
+이미 묶어 놓은 물건이다,,DMStrapEffect.cs
+혼자서도 들 수 있는 물건이다,,DMStrapEffect.cs
+꿈 {0}번 성공하기,,DMTallyChallenge.cs
+아무것도 깨지 않고 {0}번 성공하기,,DMTallyChallenge.cs
+아무도 잡히지 않고 {0}번 성공하기,,DMTallyChallenge.cs
+운반 할 일 {0}번 마치기,,DMTallyChallenge.cs
+정화 할 일 {0}번 마치기,,DMTallyChallenge.cs
+청소 할 일 {0}번 마치기,,DMTallyChallenge.cs
+퇴치 할 일 {0}번 마치기,,DMTallyChallenge.cs
+가장 많이 깨뜨린 인형,,DMTitle_Broke.asset
+골동품 {0}개를 깨뜨렸다,,DMTitle_Broke.asset
+가장 힘쓴 인형,,DMTitle_Carried.asset
+골동품을 들고 {0}m를 걸었다,,DMTitle_Carried.asset
+가장 많이 잡힌 인형,,DMTitle_Caught.asset
+솜이 {0}번 터졌다,,DMTitle_Caught.asset
+가장 깨끗이 닦은 인형,,DMTitle_Cleaned.asset
+얼룩 {0}개를 지웠다,,DMTitle_Cleaned.asset
+가장 많이 나른 인형,,DMTitle_Delivered.asset
+오르골에 {0}개를 올렸다,,DMTitle_Delivered.asset
+가장 신난 인형,,DMTitle_Emoted.asset
+몸짓을 {0}번 했다,,DMTitle_Emoted.asset
+{0}초 동안 숨어 있었다,,DMTitle_Hid.asset
+가장 잘 숨은 인형,,DMTitle_Hid.asset
+가장 용감한 인형,,DMTitle_Hit.asset
+몬스터를 {0}번 맞혔다,,DMTitle_Hit.asset
+가장 많이 구해 준 인형,,DMTitle_Revived.asset
+친구를 {0}번 일으켰다,,DMTitle_Revived.asset
+가장 많이 달랜 인형,,DMTitle_Soothed.asset
+겁먹은 물건 {0}개를 달랬다,,DMTitle_Soothed.asset
+말없이 곁에 있었다,,DMTitle_Spare1.asset
+조용한 인형,,DMTitle_Spare1.asset
+꿈구경 온 인형,,DMTitle_Spare2.asset
+저택이 마음에 들었다,,DMTitle_Spare2.asset
+무엇을 했는지 아무도 모른다,,DMTitle_Spare3.asset
+수수께끼 인형,,DMTitle_Spare3.asset
+그것만으로도 충분하다,,DMTitle_Spare4.asset
+솜이 푹신한 인형,,DMTitle_Spare4.asset
+{0}m를 돌아다녔다,,DMTitle_Walked.asset
+가장 많이 돌아다닌 인형,,DMTitle_Walked.asset
+꽉 당김!,,DMToolHud_ButtonSlingshot.asset UI_Tool.uxml
+단추,,DMToolHud_ButtonSlingshot.asset
+단추 부족,,DMToolHud_ButtonSlingshot.asset
+단추 없음,,DMToolHud_ButtonSlingshot.asset
+겁먹은 {0},,DMValuable.cs
+회전목마 말,,DMValuable_CarouselHorse.asset
+크리스탈 쿠페 잔,,DMValuable_CrystalCoupe.asset
+금박 달걀,,DMValuable_GildedEgg.asset
+금박 액자 그림,,DMValuable_GildedPainting.asset
+유리 랜턴,,DMValuable_GlassLantern.asset
+축음기,,DMValuable_Gramophone.asset
+붉은 하트 성물함,,DMValuable_HeartReliquary.asset
+대형 오르골,,DMValuable_LargeMusicBox.asset
+황동 오일 램프,,DMValuable_OilLamp.asset
+향수병,,DMValuable_PerfumeBottle.asset
+회중시계,,DMValuable_PocketWatch.asset
+도자기 광대 인형,,DMValuable_PorcelainClown.asset
+도자기 찻잔,,DMValuable_PorcelainTeacup.asset
+토끼 머리 열쇠,,DMValuable_RabbitKey.asset
+별자리 지구본,,DMValuable_StarGlobe.asset
+갈색,,DMWardrobe.asset
+고깔모자,,DMWardrobe.asset
+곰 옷,,DMWardrobe.asset
+남색,,DMWardrobe.asset
+노랑,,DMWardrobe.asset
+모자 없음,,DMWardrobe.asset
+분홍,,DMWardrobe.asset
+여우 옷,,DMWardrobe.asset
+원숭이 옷,,DMWardrobe.asset
+주황,,DMWardrobe.asset
+중절모,,DMWardrobe.asset
+쥐 옷,,DMWardrobe.asset
+초록,,DMWardrobe.asset
+털모자,,DMWardrobe.asset
+토끼 옷,,DMWardrobe.asset
+회색,,DMWardrobe.asset
+안전한 방 안에서는 몬스터에게 통하지 않는다,,DMWeaponData.cs
+들고 있는 것을 먼저 놓아야 한다,,DMWeaponEffect.cs
+당겼다 놓아 쏘기,,DMWeapon_ButtonSlingshot.asset
+휘두르기,,DMWeapon_KnittingNeedle.asset
+골동품상 {0}판 뒤,,DMWorkshopHud.cs
+골동품상 도착까지 {0},,DMWorkshopHud.cs
+골동품상이 떠났다,,DMWorkshopHud.cs
+골동품상이 창밖에 와 있다 {0},,DMWorkshopHud.cs
+골동품상이 창밖에 왔다,,DMWorkshopHud.cs
+납부일 {0}판 뒤 · {1},,DMWorkshopHud.cs
+납부일: {0},,DMWorkshopHud.cs
+장비 선반에 낡은 도구가 있다. 챙겨 가자,,DMWorkshopHud.cs
+평판 {0} · {1}판,,DMWorkshopHud.cs
+재화,,DMWorkshopRules_Default.asset
+공방 저장,,DMWorkshopSaveFile.cs
+{0} 고치기 ({1}단계),,DMWorkshopStation.cs
+골동품상과 거래하기 {0},,DMWorkshopStation.cs
+돈 내기 ({0}),,DMWorkshopStation.cs
+의뢰 고르기,,DMWorkshopStation.cs
+의뢰 보기 (먼저 낼 돈이 있다),,DMWorkshopStation.cs
+장부 보기,,DMWorkshopStation.cs
+장비 보기 (먼저 낼 돈이 있다),,DMWorkshopStation.cs
+장비 사기,,DMWorkshopStation.cs
+창문 보기 (골동품상 도착까지 {0}),,DMWorkshopStation.cs
+창문 보기 (골동품상은 {0}판 뒤에 온다),,DMWorkshopStation.cs
+닫기 ({back}),,UI_Collection.uxml UI_MonsterBook.uxml UI_People.uxml …
+모두 벗기,,UI_Collection.uxml
+꿈 3번 성공하기,,UI_CollectionChallenge.uxml
+새 장식품,,UI_CollectionNote.uxml
+이름,,UI_CollectionNote.uxml UI_CollectionTile.uxml UI_Friends.uxml …
+새것,,UI_CollectionTile.uxml
+입기,,UI_CollectionTile.uxml
+꿈 도중에도 들어오기,,UI_CreateRoom.uxml
+누가 들어올 수 있나,,UI_CreateRoom.uxml
+뒤로,,UI_CreateRoom.uxml UI_Credits.uxml UI_JoinRoom.uxml
+만들기,,UI_CreateRoom.uxml
+최대 인원,,UI_CreateRoom.uxml
+"친구만: Steam 친구 목록의 ""게임 참가""로 들어옵니다.
+초대만: 내가 초대한 친구만 들어옵니다.
+초대는 방을 만든 뒤 Esc 화면이나 Shift+Tab에서 합니다.",,UI_CreateRoom.uxml
+친구와 하기,,UI_CreateRoom.uxml UI_MainMenu.uxml
+3D 모델 일부는 Tripo AI로 만들었습니다.,,UI_Credits.uxml
+글꼴: SUIT (© 2022 Sun) · LINE Seed KR (© LY Corporation). SIL Open Font License 1.1,,UI_Credits.uxml
+기획 · 아트 · 개발: (이름),,UI_Credits.uxml
+꿈 수거반 (Dream Movers),,UI_Credits.uxml
+사운드: (들어오면 출처와 라이선스를 적습니다),,UI_Credits.uxml
+엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects,,UI_Credits.uxml
+크레딧,,UI_Credits.uxml UI_MainMenu.uxml
+인원 2/4,,UI_Friends.uxml
+단추 새총  ·  왼쪽 클릭: 당겼다 놓아 쏘기,,UI_Hotbar.uxml
+R 누르고 마우스: 돌리기,,UI_Hud.uxml
+금 0/3,,UI_Hud.uxml
+깨뜨린 금액 0,,UI_Hud.uxml
+무거움: 2명 필요 (지금 0명),,UI_Hud.uxml
+오르골로 모이세요  0/1,,UI_Hud.uxml
+이 꿈에서 할 일,,UI_Hud.uxml
+Steam 친구 목록,,UI_JoinRoom.uxml
+"Steam 친구 목록에서 친구 이름을 누르고 ""게임 참가""를 고르거나, 친구가 보낸 초대를 수락하세요. 게임이 꺼져 있어도 초대를 수락하면 게임이 켜지며 들어갑니다.",,UI_JoinRoom.uxml
+초대하기,,UI_LineupPlace.uxml
+꿈으로 들어가는 중…,,UI_Loading.uxml
+도움말,,UI_Loading.uxml
+꿈 수거반,,UI_MainMenu.uxml UI_Title.uxml
+내 이름,,UI_MainMenu.uxml
+혼자 하기,,UI_MainMenu.uxml
+0개 고름,,UI_Merchant.uxml
+꿈 마차 골동품상,,UI_Merchant.uxml
+마차에 실어 온 장식품  ·  사면 모두의 도감에 오른다,,UI_Merchant.uxml
+받을 돈,,UI_Merchant.uxml
+오늘은 어떤 꿈을 건져 왔나?,,UI_Merchant.uxml Workshop.unity
+창문 닫기 ({back}),,UI_Merchant.uxml
+팔기,,UI_Merchant.uxml
+"A · D: 자리 바꾸기   누르면 입고, 다시 누르면 벗어요",,UI_Outfit.uxml
+W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫기,,UI_Outfit.uxml
+{pad:dpad} 고르고 바꾸기   {before}{next} 다음 쪽   {back} 닫기,,UI_Outfit.uxml
+{pad:leftTrigger}{pad:rightTrigger} 자리 바꾸기   {pad:buttonSouth} 입고 벗기,,UI_Outfit.uxml
+다 같이,,UI_Outfit.uxml
+다 입었어요,,UI_Outfit.uxml
+동물 옷,,UI_Outfit.uxml
+모자,,UI_Outfit.uxml
+색,,UI_Outfit.uxml
+옷,,UI_Outfit.uxml
+옷장,,UI_Outfit.uxml
+장식품,,UI_Outfit.uxml
+장식품 모두 벗기,,UI_Outfit.uxml
+친구와 똑같이 입어도 됩니다. 이름은 머리 위에 보입니다.,,UI_Outfit.uxml
+여,,UI_Participant.uxml
+여우 광대 · 준비,,UI_Participant.uxml
+음소거,,UI_Participant.uxml
+이름 (방장),,UI_Participant.uxml
+계속하기,,UI_Pause.uxml
+방에 있는 사람 2/4,,UI_Pause.uxml UI_People.uxml
+일시정지,,UI_Pause.uxml
+조작 키 보기,,UI_Pause.uxml
+첫 번째 꿈,,UI_Result.uxml
+1초에 그리는 장면 수의 끝. 컴퓨터가 뜨겁거나 시끄러우면 낮추세요.,,UI_Settings.uxml
+가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다.,,UI_Settings.uxml
+게임패드,,UI_Settings.uxml
+고대비,,UI_Settings.uxml
+고른 언어는 게임을 껐다 켜면 적용됩니다.,,UI_Settings.uxml
+그래픽,,UI_Settings.uxml
+그림자와 조명의 자세한 정도. 게임이 느리면 낮추세요.,,UI_Settings.uxml
+글자 크기,,UI_Settings.uxml
+"글자는 더 희게, 바탕은 더 검게 바꿉니다. 게임 위의 글자 뒤에는 짙은 판이 깔립니다.",,UI_Settings.uxml
+글자와 글자가 들어가는 칸만 커집니다.,,UI_Settings.uxml
+기본값으로,,UI_Settings.uxml
+꿈에서 실패했을 때 그림이 스케치로 바래는 정도. 0이면 색이 그대로 남습니다.,,UI_Settings.uxml
+끄면 물건을 보거나 들 때 나오는 키 설명을 숨깁니다. 문이나 게시판 앞의 안내는 그대로 나옵니다.,,UI_Settings.uxml
+내 목소리 크기,,UI_Settings.uxml
+내가 잡혔을 때와 가까이에서 물건이 깨졌을 때 게임패드가 약하게 떱니다.,,UI_Settings.uxml
+다른 창과 자주 오가면 '테두리 없는 전체 화면'이 편합니다.,,UI_Settings.uxml
+둘을 합쳐 200%까지 커집니다.,,UI_Settings.uxml
+마우스 Y축 반전,,UI_Settings.uxml
+마우스 감도,,UI_Settings.uxml
+마우스를 움직일 때 시선이 도는 빠르기.,,UI_Settings.uxml
+마이크,,UI_Settings.uxml
+마이크 켜기,,UI_Settings.uxml
+막대 Y축 반전,,UI_Settings.uxml
+막대 감도,,UI_Settings.uxml
+막대 빈 구간 (%),,UI_Settings.uxml
+막대를 이만큼 밀 때까지는 움직이지 않습니다. 손을 뗐는데 저절로 움직이면 올리세요.,,UI_Settings.uxml
+말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다.,,UI_Settings.uxml
+모든 소리의 크기.,,UI_Settings.uxml
+바꾸면 바로 한 번 떨어서 세기를 알려 줍니다.,,UI_Settings.uxml
+바꿀 키를 누르세요. Esc는 취소,,UI_Settings.uxml
+"발소리, 물건 소리, 몬스터 소리의 크기. 몬스터는 소리로도 알아챌 수 있습니다.",,UI_Settings.uxml
+방에 몇 명이 있는지 화면 아래에 작게 보여 줍니다.,,UI_Settings.uxml
+배경 음악의 크기.,,UI_Settings.uxml
+버튼 모양,,UI_Settings.uxml
+보기,,UI_Settings.uxml
+보이스챗,,UI_Settings.uxml
+설명,,UI_Settings.uxml UI_Station.uxml UI_StationCard.uxml
+성능,,UI_Settings.uxml
+소리 크기,,UI_Settings.uxml
+수직 동기화,,UI_Settings.uxml
+안내에 나오는 버튼 그림. PlayStation 패드인데 Xbox 버튼이 나오면 바꾸세요.,,UI_Settings.uxml
+언어,,UI_Settings.uxml
+오디오,,UI_Settings.uxml
+오른쪽 막대를 밀 때 시선이 도는 빠르기.,,UI_Settings.uxml
+음악,,UI_Settings.uxml
+자막,,UI_Settings.uxml
+자막은 해당 연출이 들어오면 적용됩니다 (지금은 저장만).,,UI_Settings.uxml
+잡을 수 있는 물건이나 몬스터 위에서 시선이 조금 천천히 돕니다. 게임패드에서만 돕습니다.,,UI_Settings.uxml
+접근성,,UI_Settings.uxml
+조작,,UI_Settings.uxml
+조작 기본값,,UI_Settings.uxml
+조작 키 안내,,UI_Settings.uxml
+조준 도움,,UI_Settings.uxml
+진동,,UI_Settings.uxml
+진동 세기 (%),,UI_Settings.uxml
+"창, 단추, 글자, 주머니 칸이 모두 함께 커집니다.",,UI_Settings.uxml
+"창과 단추, 숫자가 움직이지 않고 바로 바뀝니다. 게임 속 움직임은 그대로입니다.",,UI_Settings.uxml
+친구 목소리 전체의 크기. 한 명씩은 게임 중 일시정지 화면에서 바꿉니다.,,UI_Settings.uxml
+친구에게 들리는 내 목소리의 크기.,,UI_Settings.uxml
+켜면 마우스를 위로 밀 때 아래를 봅니다.,,UI_Settings.uxml
+켜면 막대를 위로 밀 때 아래를 봅니다.,,UI_Settings.uxml
+크기,,UI_Settings.uxml
+키보드 · 마우스,,UI_Settings.uxml
+표시,,UI_Settings.uxml
+품질,,UI_Settings.uxml
+프레임 제한,,UI_Settings.uxml
+해상도,,UI_Settings.uxml
+화면,,UI_Settings.uxml
+화면 모드,,UI_Settings.uxml
+화면 아래에 인원 표시,,UI_Settings.uxml
+화면 여백 (%),,UI_Settings.uxml
+화면 움직임 줄이기,,UI_Settings.uxml
+화면 크기 (UI),,UI_Settings.uxml
+화면에 그리는 점의 수. 낮추면 흐려지는 대신 빨라집니다.,,UI_Settings.uxml
+화면이 가로로 찢어져 보이는 것을 막습니다. 끄면 반응이 조금 빨라집니다.,,UI_Settings.uxml
+화풍 전환 강도,,UI_Settings.uxml
+효과음,,UI_Settings.uxml
+내 자리로 돌아가기,,UI_Spectate.uxml
+고르기,,UI_StationCard.uxml
+아무 키나 누르세요,,UI_Title.uxml
+골동품상,,UI_WorkshopHud.uxml
+납부일,,UI_WorkshopHud.uxml
+평판 0,,UI_WorkshopHud.uxml
+골동품상 창문,,Workshop.unity
+사용하기,,Workshop.unity
+인원 명단,,Workshop.unity
+작업장 · 장비 선반,,Workshop.unity
+좋은 물건이야. 또 보자고.,,Workshop.unity
+창고 · 장비 선반,,Workshop.unity
+팔 물건이 없군. 다음에 다시 오지.,,Workshop.unity
+회수품 창고 · 장비 선반,,Workshop.unity
