@@ -27,6 +27,7 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset creditsScreen;
         [SerializeField] VisualTreeAsset pauseScreen;
         [SerializeField] VisualTreeAsset photoScreen;
+        [SerializeField] VisualTreeAsset workshopsScreen;
         [SerializeField] VisualTreeAsset outfitScreen;
         [SerializeField] VisualTreeAsset loadingScreen;
         [SerializeField] VisualTreeAsset popupScreen;
@@ -39,6 +40,8 @@ namespace DreamMovers
         DMRoomForms forms;
         DMPauseView pause;
         DMPhotoView photo;
+        DMWorkshopPicker picker;
+        DMOutGameScreen workshopsReturn;
         DMOutfitView outfitView;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
@@ -65,6 +68,7 @@ namespace DreamMovers
         public DMSettingsScreen SettingsView => settingsView;
         public DMOutfitView OutfitView => outfitView;
         public DMPhotoView PhotoView => photo;
+        public DMWorkshopPicker Picker => picker;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -141,6 +145,7 @@ namespace DreamMovers
             VisualElement menu = Add(root, DMOutGameScreen.Menu, mainMenuScreen);
             VisualElement create = Add(root, DMOutGameScreen.CreateRoom, createRoomScreen);
             VisualElement join = Add(root, DMOutGameScreen.JoinRoom, joinRoomScreen);
+            VisualElement workshops = Add(root, DMOutGameScreen.Workshops, workshopsScreen);
             VisualElement credits = Add(root, DMOutGameScreen.Credits, creditsScreen);
             VisualElement paused = Add(root, DMOutGameScreen.Pause, pauseScreen);
             VisualElement pictures = Add(root, DMOutGameScreen.Photo, photoScreen);
@@ -165,7 +170,7 @@ namespace DreamMovers
 
             // Main menu
             forms = new DMRoomForms(menu, create);
-            DMScreenKit.OnClick(menu, "solo", PlaySolo);
+            DMScreenKit.OnClick(menu, "solo", () => AskWorkshop(PlaySolo));
             DMScreenKit.OnClick(menu, "create-room", OpenCreateRoom);
             DMScreenKit.OnClick(menu, "join-room", () => Show(DMOutGameScreen.JoinRoom));
             DMScreenKit.OnClick(menu, "settings", () => OpenSettings(DMOutGameScreen.Menu));
@@ -174,7 +179,11 @@ namespace DreamMovers
 
             // Create room
             DMScreenKit.OnClick(create, "back", () => Show(DMOutGameScreen.Menu));
-            DMScreenKit.OnClick(create, "create", CreateRoom);
+            DMScreenKit.OnClick(create, "create", () => AskWorkshop(CreateRoom));
+
+            // Which workshop, before either
+            picker = workshops != null ? new DMWorkshopPicker(workshops, popup) : null;
+            DMScreenKit.OnClick(workshops, "back", CloseWorkshops);
 
             // Join room
             DMScreenKit.OnClick(join, "back", () => Show(DMOutGameScreen.Menu));
@@ -268,6 +277,21 @@ namespace DreamMovers
         {
             popup.Close(ok);
         }
+
+        /// <summary>Which workshop to go on with; without any there is nothing to ask.</summary>
+        public void AskWorkshop(Action goOn)
+        {
+            if (picker == null || !DMWorkshopSlots.AnyStarted)
+            {
+                goOn();
+                return;
+            }
+            workshopsReturn = current;
+            picker.Open(goOn);
+            Show(DMOutGameScreen.Workshops);
+        }
+
+        public void CloseWorkshops() => Show(workshopsReturn);
 
         /// <summary>Play alone: no Steam needed, nobody can join.</summary>
         public void PlaySolo()

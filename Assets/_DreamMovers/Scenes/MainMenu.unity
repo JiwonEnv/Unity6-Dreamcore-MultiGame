@@ -249,6 +249,7 @@ MonoBehaviour:
   creditsScreen: {fileID: 9197481963319205126, guid: 83a2e5812f618c245b810c36c8544d2f, type: 3}
   pauseScreen: {fileID: 9197481963319205126, guid: 1ced2b83405841948bd3c030e6ba565d, type: 3}
   photoScreen: {fileID: 9197481963319205126, guid: 5b0d2c7e91f84a36b2f0a4c6d8e13f75, type: 3}
+  workshopsScreen: {fileID: 9197481963319205126, guid: 1ca94de916c8655448d7504cbfac32f1, type: 3}
   outfitScreen: {fileID: 9197481963319205126, guid: 1c04da8ae2d1ae340991653ce28b9a93, type: 3}
   loadingScreen: {fileID: 9197481963319205126, guid: 790154718803e22428a430958511df9d, type: 3}
   popupScreen: {fileID: 9197481963319205126, guid: 826b51d9958b23e42986fb05e5d08750, type: 3}

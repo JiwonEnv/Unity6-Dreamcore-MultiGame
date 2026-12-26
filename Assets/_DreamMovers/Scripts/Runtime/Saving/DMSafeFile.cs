@@ -57,6 +57,22 @@ namespace DreamMovers
             return new T();
         }
 
+        /// <summary>Only looking: nothing is moved or told. The one before counts when the file cannot be read, as in <see cref="Load"/>.</summary>
+        public static bool Peek<T>(string path, out T save) where T : DMSave
+        {
+            save = null;
+            return File.Exists(path) && (TryRead(path, out save, out _) || (File.Exists(PreviousOf(path)) && TryRead(PreviousOf(path), out save, out _)));
+        }
+
+        /// <summary>The player does not want it any more: out of the way, under a name the game does not read.</summary>
+        public static void PutAway(string path)
+        {
+            if (File.Exists(path))
+            {
+                SetAside(path, path, "the player emptied it");
+            }
+        }
+
         static bool TryRead<T>(string path, out T save, out string why) where T : DMSave
         {
             save = null;

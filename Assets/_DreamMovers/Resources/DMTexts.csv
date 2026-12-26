@@ -529,7 +529,7 @@ Steam 필요,,DMRoomQuestions.cs
 종료,,DMRoomQuestions.cs UI_MainMenu.uxml
 지금 게임을 나가고 친구의 방에 참가할까요?,,DMRoomQuestions.cs
 참가,,DMRoomQuestions.cs
-취소,,DMRoomQuestions.cs DMStationScreens.cs UI_Loading.uxml …
+취소,,DMRoomQuestions.cs DMStationScreens.cs DMWorkshopPicker.cs …
 친구 방 참가,,DMRoomQuestions.cs UI_JoinRoom.uxml UI_MainMenu.uxml
 친구의 방,,DMRoomQuestions.cs
 친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?,,DMRoomQuestions.cs
@@ -709,6 +709,13 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 납부일: {0},,DMWorkshopHud.cs
 장비 선반에 낡은 도구가 있다. 챙겨 가자,,DMWorkshopHud.cs
 평판 {0} · {1}판,,DMWorkshopHud.cs
+공방 {0},,DMWorkshopPicker.cs
+공방 {0}  ·  지난번에 한 곳,,DMWorkshopPicker.cs
+"공방 {0}의 돈과 물건, 시설을 비우고 처음부터 시작할까요? 게임 안에서는 되돌릴 수 없습니다. 옷과 도감은 그대로 남습니다.",,DMWorkshopPicker.cs
+공방 비우기,,DMWorkshopPicker.cs
+돈 {0:N0}  ·  평판 {1}  ·  꿈 {2}번  ·  {3:yyyy-MM-dd HH:mm},,DMWorkshopPicker.cs
+비어 있음. 처음부터 시작한다,,DMWorkshopPicker.cs
+비우기,,DMWorkshopPicker.cs
 재화,,DMWorkshopRules_Default.asset
 공방 저장,,DMWorkshopSaveFile.cs
 {0} 고치기 ({1}단계),,DMWorkshopStation.cs
@@ -730,7 +737,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 입기,,UI_CollectionTile.uxml
 꿈 도중에도 들어오기,,UI_CreateRoom.uxml
 누가 들어올 수 있나,,UI_CreateRoom.uxml
-뒤로,,UI_CreateRoom.uxml UI_Credits.uxml UI_JoinRoom.uxml
+뒤로,,UI_CreateRoom.uxml UI_Credits.uxml UI_JoinRoom.uxml …
 만들기,,UI_CreateRoom.uxml
 최대 인원,,UI_CreateRoom.uxml
 "친구만: Steam 친구 목록의 ""게임 참가""로 들어옵니다.
@@ -887,6 +894,8 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 골동품상,,UI_WorkshopHud.uxml
 납부일,,UI_WorkshopHud.uxml
 평판 0,,UI_WorkshopHud.uxml
+"공방마다 돈과 물건, 시설이 따로 저장됩니다. 옷과 도감은 모든 공방에서 같이 씁니다.",,UI_Workshops.uxml
+어느 공방에서 할까요?,,UI_Workshops.uxml
 골동품상 창문,,Workshop.unity
 사용하기,,Workshop.unity
 인원 명단,,Workshop.unity

@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_OutGame.uss" />
+    <!-- 어느 공방으로 이어서 할지. 줄은 DMWorkshopPicker가 채운다. -->
+    <ui:VisualElement name="workshops-screen" class="dm-safe-inside screen screen--dim">
+        <ui:VisualElement class="panel workshops-panel">
+            <ui:Label text="어느 공방에서 할까요?" class="heading" />
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
+                <ui:VisualElement name="workshops" />
+                <ui:Label text="공방마다 돈과 물건, 시설이 따로 저장됩니다. 옷과 도감은 모든 공방에서 같이 씁니다." class="hint" />
+            </ui:ScrollView>
+            <ui:VisualElement class="row">
+                <ui:Button name="back" text="뒤로" class="button--small" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -47,6 +47,7 @@ namespace DreamMovers
             yield return Shot(ui, DMOutGameScreen.Menu, "02_menu");
             yield return Shot(ui, DMOutGameScreen.CreateRoom, "03_create_room");
             yield return Shot(ui, DMOutGameScreen.JoinRoom, "04_join_room");
+            yield return Workshops(ui);
             ui.SettingsView.Open();
             foreach (string tab in DMSettingsScreen.Tabs)
             {
@@ -538,6 +539,26 @@ namespace DreamMovers
             yield return null;
             DMDoll.Local.ScriptedInput = new DMDollInput();
             yield return null;
+        }
+
+        /// <summary>One workshop with large numbers, one just begun, one empty; put back as it was.</summary>
+        IEnumerator Workshops(DMOutGameUI ui)
+        {
+            string path = DMWorkshopSlots.PathOf(1);
+            string first = DMWorkshopSlots.PathOf(0);
+            string kept = File.Exists(first) ? File.ReadAllText(first) : null;
+            DMSafeFile.Write(first, new DMWorkshopSave { started = true, money = 128450, reputation = 27, roundsPlayed = 143 }, "check");
+            DMSafeFile.Write(path, new DMWorkshopSave { started = true, money = 300, roundsPlayed = 1 }, "check");
+            ui.Show(DMOutGameScreen.Menu);
+            ui.AskWorkshop(() => { });
+            yield return Capture("04b_workshops");
+            ui.CloseWorkshops();
+            File.Delete(path);
+            File.Delete(first);
+            if (kept != null)
+            {
+                File.WriteAllText(first, kept);
+            }
         }
 
         IEnumerator Shot(DMOutGameUI ui, DMOutGameScreen screen, string name)
