@@ -59,6 +59,7 @@
 | 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 꿈의 날씨: 언제 무엇이 나오는지 / 빛 · 안개 · 중력을 바꾸고 되돌리기 / 규칙이 물어보는 곳 | `Weather/DMDreamWeatherSet` / `DMWeatherSky` / `DMWeather` |
+| 소리 자막 | 말은 소리 에셋의 `caption`, 화면은 `Sound/Captions/DMSoundCaptions` |
 | 가리키기 표시 | `Pointing/DMPointer`(누르기), `DMPointed`(이름), `DMPointMark`(화면), 숫자는 `DMPointSettings` |
 | 잡은 물건 던지기 | `Throwing/DMThrow`, 숫자는 `DMThrowSettings` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |

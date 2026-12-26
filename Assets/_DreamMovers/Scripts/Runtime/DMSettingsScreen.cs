@@ -51,7 +51,7 @@ namespace DreamMovers
         SliderInt micVolume;
         Toggle showRoomBar;
         Slider collapseIntensity;
-        Toggle subtitles;
+        Toggle soundCaptions;
         DropdownField uiSize;
         DropdownField textSize;
         Label sizeNote;
@@ -119,7 +119,7 @@ namespace DreamMovers
             micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
 
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
-            subtitles = Bind<Toggle, bool>("subtitles", v => { Settings.subtitles = v; Changed(); });
+            soundCaptions = Bind<Toggle, bool>("sound-captions", v => { Settings.soundCaptions = v; Changed(); });
 
             for (float size = 1f; size < DMScreenSettings.Current.largest + 0.001f; size += DMScreenSettings.Current.step)
             {
@@ -274,7 +274,7 @@ namespace DreamMovers
 
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
-            subtitles?.SetValueWithoutNotify(settings.subtitles);
+            soundCaptions?.SetValueWithoutNotify(settings.soundCaptions);
             List<string> percents = sizes.Select(s => $"{s * 100f:0}%").ToList();
             SetChoices(uiSize, percents, Nearest(settings.uiSize));
             SetChoices(textSize, percents, Nearest(settings.textSize));

@@ -178,6 +178,10 @@ namespace DreamMovers.Editor
                 {
                     friends.AddComponent<DMPointMarks>();
                 }
+                if (friends.GetComponent<DMSoundCaptions>() == null)
+                {
+                    friends.AddComponent<DMSoundCaptions>();
+                }
             }
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }

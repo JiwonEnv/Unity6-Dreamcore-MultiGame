@@ -64,7 +64,8 @@ namespace DreamMovers
         // Accessibility.
         /// <summary>How far the picture may fade toward the sketch when the dream is lost (1 = all the way).</summary>
         public float collapseIntensity = 1f;
-        public bool subtitles = true;
+        /// <summary>Writes down what is heard and from where (<see cref="DMSoundCaptions"/>).</summary>
+        public bool soundCaptions;
         /// <summary>How large the UI is drawn, 1..2 (<see cref="DMScreenScale"/>).</summary>
         public float uiSize = 1f;
         /// <summary>How large its texts are on top of that, 1..2.</summary>

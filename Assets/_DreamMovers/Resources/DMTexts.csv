@@ -484,6 +484,33 @@ Steam 필요,,DMRoomQuestions.cs
 테두리 없는 전체 화면,,DMSettingsScreen.cs
 항상 켜기,,DMSettingsScreen.cs
 다시 일어났다! 잠깐은 몬스터가 알아채지 못한다,,DMSoloGetUp.cs
+깨지는 소리,,DMSound_Break.asset
+무겁게 부딪히는 소리,,DMSound_BumpHeavy.asset
+집사가 종을 울린다,,DMSound_ButlerBell.asset
+무거운 발소리,,DMSound_ButlerStep.asset
+솜이 터지는 소리,,DMSound_Caught.asset
+금 가는 소리,,DMSound_Crack.asset
+미끼 오르골 소리,,DMSound_Decoy.asset
+오르골이 열렸다,,DMSound_EscapeOpens.asset
+겁이 터지는 소리,,DMSound_FearBurst.asset
+말이 귀를 기울인다,,DMSound_HorseListen.asset
+말이 앞발을 든다,,DMSound_HorseRear.asset
+말발굽과 방울 소리,,DMSound_HorseStep.asset
+말이 숨을 고른다,,DMSound_HorseWinded.asset
+자장가,,DMSound_Lullaby.asset
+몬스터가 쓰러졌다,,DMSound_MonsterDefeated.asset
+무언가 수상해한다,,DMSound_MonsterDoubt.asset
+찾기를 그만둔다,,DMSound_MonsterGiveUp.asset
+몬스터가 맞았다,,DMSound_MonsterHurt.asset
+물건이 편안해지는 소리,,DMSound_Purified.asset
+손이 뻗어 온다,,DMSound_Reach.asset
+다시 일어나는 소리,,DMSound_Revived.asset
+들켰다!,,DMSound_Spotted.asset
+달리는 발소리,,DMSound_StepRun.asset
+실이 끊어지는 소리,,DMSound_ThreadSnap.asset
+서랍장 문소리,,DMSound_WardrobeDoor.asset
+새총 쏘는 소리,,DMSound_WeaponShot.asset
+휘두르는 소리,,DMSound_WeaponSwing.asset
 {0} (잡힘),,DMSpectateBar.cs
 {0}의 화면,,DMSpectateBar.cs
 내 자리,,DMSpectateBar.cs
@@ -715,6 +742,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 보이스챗,,UI_Settings.uxml
 설명,,UI_Settings.uxml UI_Station.uxml UI_StationCard.uxml
 성능,,UI_Settings.uxml
+소리 자막,,UI_Settings.uxml
 소리 크기,,UI_Settings.uxml
 수직 동기화,,UI_Settings.uxml
 안내에 나오는 버튼 그림. PlayStation 패드인데 Xbox 버튼이 나오면 바꾸세요.,,UI_Settings.uxml
@@ -722,14 +750,13 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 오디오,,UI_Settings.uxml
 오른쪽 막대를 밀 때 시선이 도는 빠르기.,,UI_Settings.uxml
 음악,,UI_Settings.uxml
-자막,,UI_Settings.uxml
-자막은 해당 연출이 들어오면 적용됩니다 (지금은 저장만).,,UI_Settings.uxml
 잡을 수 있는 물건이나 몬스터 위에서 시선이 조금 천천히 돕니다. 게임패드에서만 돕습니다.,,UI_Settings.uxml
 접근성,,UI_Settings.uxml
 조작,,UI_Settings.uxml
 조작 기본값,,UI_Settings.uxml
 조작 키 안내,,UI_Settings.uxml
 조준 도움,,UI_Settings.uxml
+중요한 소리가 나면 무슨 소리인지와 어느 쪽인지를 화면 오른쪽에 글로 적습니다.,,UI_Settings.uxml
 진동,,UI_Settings.uxml
 진동 세기 (%),,UI_Settings.uxml
 "창, 단추, 글자, 주머니 칸이 모두 함께 커집니다.",,UI_Settings.uxml

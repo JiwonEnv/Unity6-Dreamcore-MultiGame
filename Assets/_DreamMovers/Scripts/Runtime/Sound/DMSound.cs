@@ -17,6 +17,12 @@ namespace DreamMovers
         [Tooltip("켜면 설정의 음악 음량을 따른다. 끄면 효과음 음량.")]
         public bool music;
 
+        [Header("소리 자막 (설정 > 접근성에서 켠 사람에게만)")]
+        [Tooltip("들렸을 때 화면에 적는 말. 비어 있으면 적지 않는다.")]
+        public string caption;
+        [Tooltip("켜면 위험한 소리로 눈에 띄게 적는다.")]
+        public bool captionDanger;
+
         [Header("거리 (m) · 고르게 들리는 소리에는 쓰지 않음")]
         [Tooltip("여기까지는 가장 크게 들린다.")]
         [Min(0.1f)] public float fullUntil = 1.5f;
