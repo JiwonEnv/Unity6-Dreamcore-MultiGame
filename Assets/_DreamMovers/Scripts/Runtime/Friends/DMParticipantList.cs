@@ -28,6 +28,11 @@ namespace DreamMovers
             public ulong ClientId;
         }
 
+        /// <summary>Checks: list the people even when playing alone.</summary>
+        public static bool Forced { get; set; }
+
+        /// <summary>Unseen but keeping its place, so that the pings stay in one column (on a narrow screen it makes way).</summary>
+        const string NotForMe = "participant-away";
         const float RefreshSeconds = 0.2f;
 
         readonly Row[] rows = new Row[DMSession.MaxRoomSize];
@@ -106,7 +111,7 @@ namespace DreamMovers
             DMGameState state = DMGameState.Instance;
             NetworkManager net = NetworkManager.Singleton;
             // Alone there is nobody to list.
-            whole.style.display = DMSession.IsSolo ? DisplayStyle.None : DisplayStyle.Flex;
+            whole.style.display = DMSession.IsSolo && !Forced ? DisplayStyle.None : DisplayStyle.Flex;
             if (state != null)
             {
                 title.text = DMText.With($"방에 있는 사람 {state.Players.Count}/{state.RoomSize}");
@@ -159,8 +164,8 @@ namespace DreamMovers
             DMVoiceChat voice = DMVoiceChat.Instance;
             bool hasVoice = voice != null && voice.IsOn;
             row.Speaking.EnableInClassList("speaking--on", hasVoice && voice.IsSpeaking(entry.ClientId));
-            // Hidden but keeping its place, so the pings stay in one column.
-            row.Voice.style.visibility = hasVoice && !me ? Visibility.Visible : Visibility.Hidden;
+            row.Voice.style.display = hasVoice ? StyleKeyword.Null : DisplayStyle.None;
+            row.Voice.EnableInClassList(NotForMe, me);
             if (hasVoice && !me)
             {
                 DMSettings settings = DMSettings.Current;
@@ -168,7 +173,8 @@ namespace DreamMovers
                 row.Volume.SetValueWithoutNotify(Mathf.RoundToInt(settings.SavedVolumeOf(person) * 100f));
                 row.Mute.SetValueWithoutNotify(settings.IsMuted(person));
             }
-            row.Kick.style.visibility = net.IsServer && !me ? Visibility.Visible : Visibility.Hidden;
+            row.Kick.style.display = net.IsServer ? StyleKeyword.Null : DisplayStyle.None;
+            row.Kick.EnableInClassList(NotForMe, me);
         }
     }
 }

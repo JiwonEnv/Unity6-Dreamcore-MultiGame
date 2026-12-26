@@ -17,6 +17,18 @@ namespace DreamMovers
         {
             DMOutGameUI.Instance.OpenPause();
             yield return Capture("11_pause");
+            DMParticipantList.Forced = true;
+            for (ulong i = 0; i < 3; i++)
+            {
+                DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = 901 + i, Name = "이름이열두글자나되는친구" });
+            }
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Capture("11_pause_together");
+            DMParticipantList.Forced = false;
+            while (DMGameState.Instance.Players.Count > 1)
+            {
+                DMGameState.Instance.Players.RemoveAt(DMGameState.Instance.Players.Count - 1);
+            }
             DMPhotoFiles.Folder = Path.Combine(shots.Folder, "photos");
             DMOutGameUI.Instance.Show(DMOutGameScreen.Photo);
             DMViewCamera.Instance.Photo.Scripted = new DMPhotoInput { Move = new Vector2(0.3f, -1f), Rise = 0.4f, Fast = true };

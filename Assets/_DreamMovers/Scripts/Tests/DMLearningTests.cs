@@ -143,6 +143,15 @@ namespace DreamMovers.Tests
                 yield return null;
                 yield return null;
                 Assert.IsTrue(worn.All(w => w.IsShown == (DMLearning.Level(w.Trick) > 0)), "worn once known");
+                var list = new UnityEngine.UIElements.VisualElement();
+                foreach (string name in new[] { "learned", "learned-lines" })
+                {
+                    list.Add(new UnityEngine.UIElements.VisualElement { name = name });
+                }
+                list.Add(new UnityEngine.UIElements.Label { name = "learned-note" });
+                var learned = new DMLearnedList(list);
+                learned.Refresh();
+                Assert.AreEqual(2, UnityEngine.UIElements.UQueryExtensions.Q(list, "learned-lines").childCount, "to read again on the pause screen");
                 Settings.showsOnBody = false;
                 yield return null;
                 yield return null;

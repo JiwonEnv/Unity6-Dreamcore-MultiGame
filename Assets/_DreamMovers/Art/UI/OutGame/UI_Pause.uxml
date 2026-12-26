@@ -13,12 +13,19 @@
                 <ui:Label name="keys" class="pause-keys" />
                 <ui:Button name="leave" text="방 나가기" class="menu-item" />
             </ui:VisualElement>
-            <ui:VisualElement name="people" class="panel pause-people">
-                <ui:Label name="people-title" text="방에 있는 사람 2/4" class="heading" />
-                <ui:Instance template="Participant" name="participant-0" />
-                <ui:Instance template="Participant" name="participant-1" />
-                <ui:Instance template="Participant" name="participant-2" />
-                <ui:Instance template="Participant" name="participant-3" />
+            <ui:VisualElement class="pause-side">
+                <ui:VisualElement name="people" class="panel pause-people">
+                    <ui:Label name="people-title" text="방에 있는 사람 2/4" class="heading" />
+                    <ui:Instance template="Participant" name="participant-0" />
+                    <ui:Instance template="Participant" name="participant-1" />
+                    <ui:Instance template="Participant" name="participant-2" />
+                    <ui:Instance template="Participant" name="participant-3" />
+                </ui:VisualElement>
+                <ui:VisualElement name="learned" class="panel pause-people">
+                    <ui:Label text="몬스터가 배운 것" class="heading" />
+                    <ui:VisualElement name="learned-lines" />
+                    <ui:Label name="learned-note" text="다른 방법을 쓰면 조금씩 잊는다" class="learned-note" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:ScrollView>
     </ui:VisualElement>
