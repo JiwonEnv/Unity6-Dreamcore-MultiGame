@@ -103,7 +103,7 @@
 | | 수선비, 납부(`paymentsOn`) | 둘 다 꺼 둠 |
 | | 골동품상이 오는 간격 / 공방에 돌아온 뒤 도착·떠나는 시각 | 2판마다 / 0초·180초 (떠나는 시각이 0이면 다음 꿈까지) |
 | | (납부를 켰을 때) 간격 / 첫 금액 / 오르는 폭 | 3판마다 / 3,000 / +1,500 |
-| `DMFacility_Workbench`, `DMFacility_Dispatch` | 수리 단계마다 값과 설명 | 작업장 1,500 · 4,000 / 출동 장치 2,000 · 5,000 |
+| `DMFacility_Workbench`, `DMFacility_Dispatch` | 갖추는 단계마다 값과 설명 | 작업장 1,500 · 4,000 / 출동 장치 2,000 · 5,000 |
 | `DMQuestBoard_Default` | 나올 수 있는 의뢰, 한 번에 거는 개수 | 6종, 2~3개 |
 | `DMQuest_…` | 의뢰 하나: 할 일 종류의 비중과 양, 몬스터, 보수, 평판, 조건 | 의뢰마다 다름 |
 | `DMCondition_…` | 조건 하나: 시설 단계, 평판, 인원 수 | 의뢰의 조건 목록에 끌어다 넣기 |
@@ -114,7 +114,7 @@
 | `DMWorkshopStation` | `DMInteractable` 옆에 붙이면 공방 화면이 열린다 (거래 창문, 게시판, 시설 수리, 장부 중 고르기) |
 | `DMStorageDisplay` | 바닥에 놓으면 가져온 회수품이 제 모양대로 쌓인다 |
 | `DMShowWithMerchant` | 골동품상이 와 있을 때만 보이는 것 |
-| `DMWorkshop` | `GameState.prefab`에 붙어 있음. 돈·평판·재고·수리·의뢰를 모두에게 맞춘다. 빼면 꿈이 끝나고 대기실로 돌아간다 |
+| `DMWorkshop` | `GameState.prefab`에 붙어 있음. 돈·평판·재고·시설·의뢰를 모두에게 맞춘다. 빼면 꿈이 끝나고 대기실로 돌아간다 |
 
 - 새 의뢰: Create → Dream Movers → Workshop → **Quest**, 숫자를 적고 `DMQuestBoard_Default` 목록에 넣어요. **조건 없는 의뢰가 하나는 있어야** 막히지 않아요.
 - 새 조건 종류: `DMQuestCondition`을 물려받은 클래스 하나. 새 화면: `IDMStationPage` 하나.
@@ -159,6 +159,6 @@
 
 - 꿈속 화면: `Art/UI/Hud/UI_Hud.uxml`, 가격표 `UI_PriceTag.uxml`
 - 상인 창문: `Art/UI/Workshop/UI_Merchant.uxml`
-- 공방 화면: `Art/UI/Workshop`의 `UI_Station`(게시판·수리·장부 공통), `UI_StationCard`(카드 한 장), `UI_WorkshopHud`(왼쪽 위 숫자), `UI_Result`(정산)
+- 공방 화면: `Art/UI/Workshop`의 `UI_Station`(게시판·시설·장부 공통), `UI_StationCard`(카드 한 장), `UI_WorkshopHud`(왼쪽 위 숫자), `UI_Result`(정산)
 - **색은 `Art/UI/Theme/UI_Palette.uss`, 크기는 `Art/UI/Theme/UI_Sizes.uss` 한 곳**에서 바꿔요.
 - UI Builder로 열어 배치를 바꿔도 되지만, 코드가 찾는 **요소 이름(name)은 그대로** 두세요.

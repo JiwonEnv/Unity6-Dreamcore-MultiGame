@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: DMFacility_Dispatch
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMFacilityData
   displayName: "\uCD9C\uB3D9 \uC7A5\uCE58"
-  description: "\uAFC8\uC73C\uB85C \uB370\uB824\uB2E4\uC8FC\uB294 \uC7A5\uCE58. \uACE0\uCE60\uC218\uB85D
-    \uB354 \uAE4A\uC740 \uAFC8\uC5D0 \uAC08 \uC218 \uC788\uB2E4."
+  description: "\uAFC8\uC73C\uB85C \uB370\uB824\uB2E4\uC8FC\uB294 \uC7A5\uCE58. \uAC16\uCD9C\uC218\uB85D \uB354 \uAE4A\uC740 \uAFC8\uC5D0 \uAC08 \uC218 \uC788\uB2E4."
   levels:
   - cost: 2000
     unlocks: "\uAE4A\uC740 \uC800\uD0DD \uC758\uB8B0"

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace DreamMovers
 {
-    /// <summary>A facility and its repair steps; the next one can be paid for.</summary>
+    /// <summary>A facility and its levels; the next one can be paid for.</summary>
     public class DMFacilityPage : IDMStationPage
     {
         readonly DMWorkshop workshop;
@@ -26,17 +26,17 @@ namespace DreamMovers
                 bool next = i == level;
                 bool billOpen = workshop.Status.Bill > 0;
                 bool canPay = !billOpen && workshop.Money >= step.cost;
-                string note = i < level ? DMText.Of("다 고쳤다")
-                    : !next ? DMText.Of("앞 단계를 먼저 고쳐야 한다")
+                string note = i < level ? DMText.Of("갖췄다")
+                    : !next ? DMText.Of("앞 단계를 먼저 갖춰야 한다")
                     : billOpen ? "!" + DMText.Of("먼저 장부의 돈을 내야 한다")
-                    : (canPay ? "" : "!") + DMText.With($"수리비 {workshop.Rules.Money(step.cost)}");
+                    : (canPay ? "" : "!") + DMText.With($"드는 돈 {workshop.Rules.Money(step.cost)}");
                 string risk = next && canPay ? DMRunForecast.PurchaseNote(workshop, step.cost) : null;
                 cards.Add(new DMStationCard
                 {
                     Title = DMText.With($"{i + 1}단계"),
                     Detail = DMText.Of(step.unlocks),
                     Notes = risk != null ? new[] { note, risk } : new[] { note },
-                    Button = next ? DMText.Of("고치기") : null,
+                    Button = next ? DMText.Of("갖추기") : null,
                     Enabled = next && canPay
                 });
             }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DreamMovers
 {
@@ -20,7 +21,7 @@ namespace DreamMovers
 
         public bool IsEmpty => kept.Count == 0 && open.Count == 0;
 
-        public void Add(ulong speaker, byte[] packed, int length, byte micVolume, float now, float seconds, float level)
+        public void Add(ulong speaker, byte[] packed, int length, byte micVolume, float now, float seconds, float level, DMVoiceMoment moment = DMVoiceMoment.None)
         {
             if (open.TryGetValue(speaker, out DMVoiceClip clip) && (now - clip.EndedAt > settings.pauseSeconds || now - clip.StartedAt + seconds > settings.longest))
             {
@@ -29,7 +30,7 @@ namespace DreamMovers
             }
             if (clip == null)
             {
-                clip = new DMVoiceClip(speaker, now);
+                clip = new DMVoiceClip(speaker, now, moment);
                 open[speaker] = clip;
             }
             clip.Add(packed, length, micVolume, now, seconds, level);
@@ -94,6 +95,21 @@ namespace DreamMovers
             int index = System.Math.Min((int)(pick * clips.Count), clips.Count - 1);
             DMVoiceClip clip = clips[index];
             clips.RemoveAt(index);
+            return clip;
+        }
+
+        /// <summary>As <see cref="Take(ulong, float)"/>, but only among those said at a time most like this one.</summary>
+        public DMVoiceClip TakeFitting(ulong speaker, DMVoiceMoment moment, float pick)
+        {
+            if (CountOf(speaker) == 0)
+            {
+                return null;
+            }
+            List<DMVoiceClip> clips = kept[speaker];
+            int most = clips.Max(c => DMVoiceMoments.Alike(c.Moment, moment));
+            List<DMVoiceClip> best = clips.Where(c => DMVoiceMoments.Alike(c.Moment, moment) == most).ToList();
+            DMVoiceClip clip = best[System.Math.Min((int)(pick * best.Count), best.Count - 1)];
+            clips.Remove(clip);
             return clip;
         }
 

@@ -6,8 +6,8 @@ namespace DreamMovers
     /// <summary>
     /// Speaks with the voice of one player: something they really said earlier in this dream. It keeps to the one person it
     /// first picked. The host sends the kept words to everyone as they were said, so all hear the same. It can be told from
-    /// the real one: it sounds as if through cotton, no mark of talking shows by that player's name, and it does not fit
-    /// what is going on. Nobody who said no is ever heard (<see cref="DMVoiceKeeper"/>).
+    /// the real one: it sounds as if through cotton, no mark of talking shows by that player's name, and now and
+    /// then it does not fit what is going on (<see cref="DMMimicSettings.fitting"/>). Nobody who said no is ever heard (<see cref="DMVoiceKeeper"/>).
     /// </summary>
     public class DMMimicAbility : DMMonsterAbility
     {
@@ -37,7 +37,7 @@ namespace DreamMovers
                 return;
             }
             DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
-            if (keeper == null || !keeper.IsOn || DMVoiceChat.Instance == null || !SomeoneWouldHear() || !PickPerson(keeper.Memory))
+            if (keeper == null || !keeper.IsOn || DMVoiceChat.Instance == null || Listener() == null || !PickPerson(keeper.Memory))
             {
                 return;
             }
@@ -46,14 +46,34 @@ namespace DreamMovers
 
         void Rest(float atLeast) => notBefore = Time.time + atLeast + Random.value * Own.cooldownSpread;
 
-        bool SomeoneWouldHear()
+        /// <summary>The closest doll, when it is neither too near to be fooled nor too far to hear.</summary>
+        DMDoll Listener()
         {
+            DMDoll listener = null;
             float closest = float.MaxValue;
             foreach (DMDoll doll in DMDoll.All)
             {
-                closest = Mathf.Min(closest, (doll.transform.position - transform.position).sqrMagnitude);
+                float distance = (doll.transform.position - transform.position).sqrMagnitude;
+                if (distance < closest)
+                {
+                    closest = distance;
+                    listener = doll;
+                }
             }
-            return closest >= Own.nearest * Own.nearest && closest <= Own.farthest * Own.farthest;
+            return closest >= Own.nearest * Own.nearest && closest <= Own.farthest * Own.farthest ? listener : null;
+        }
+
+        DMVoiceClip PickWords()
+        {
+            DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
+            if (!person.HasValue || keeper == null)
+            {
+                return null;
+            }
+            DMDoll listener = Listener();
+            return listener != null && Random.value < Own.fitting
+                ? keeper.Memory.TakeFitting(person.Value, DMVoiceMoments.Of(listener, keeper.Settings.closeMeters), Random.value)
+                : keeper.Memory.Take(person.Value, Random.value);
         }
 
         bool PickPerson(DMVoiceMemory memory)
@@ -73,7 +93,7 @@ namespace DreamMovers
 
         protected override void Execute()
         {
-            clip = person.HasValue && DMVoiceKeeper.Instance != null ? DMVoiceKeeper.Instance.Memory.Take(person.Value, Random.value) : null;
+            clip = PickWords();
             nextPiece = 0;
             times++;
             Rest(Own.cooldownSeconds);

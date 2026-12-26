@@ -46,7 +46,7 @@ namespace DreamMovers
             foreach (DMFacilityData facility in workshop.Rules.facilities)
             {
                 DMWorkshopStation station = Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).First(s => s.Facility == facility);
-                // The workbench with the hole beside it; the dispatch machine whole, from the hall.
+                // The workbench and the wall beside it; the dispatch machine whole, from the hall.
                 bool bench = facility == workshop.Rules.facilities[0];
                 Vector3 look = station.transform.forward;
                 doll.OwnerTeleport(new Vector3(station.transform.position.x, before.y, station.transform.position.z) + look * (bench ? 3.4f : 5.5f), Quaternion.LookRotation(-look).eulerAngles.y + (bench ? 35f : 0f));
