@@ -16,7 +16,7 @@ namespace DreamMovers
 
         public static readonly string HostClosedRoom = DMText.Key("방장이 방을 닫았습니다");
         /// <summary>The host's refusal while a dream runs (a Steam player who hears it goes back to waiting in the lobby).</summary>
-        public static readonly string RoundRunning = DMText.Key("판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나고 대기실로 돌아오면 다시 참가해 주세요");
+        public static readonly string RoundRunning = DMText.Key("판이 진행 중이라 지금은 들어갈 수 없습니다. 판이 끝나면 다시 참가해 주세요");
         public static readonly string Kicked = DMText.Key("방장이 방에서 내보냈습니다");
         public static readonly string RoomClosing = DMText.Key("방이 닫히는 중입니다");
         public static readonly string SteamAccountUnknown = DMText.Key("Steam 계정을 확인하지 못했습니다. 다시 참가해 주세요");

@@ -28,8 +28,6 @@ namespace DreamMovers
         /// <summary>A single message may not turn it further than this (degrees).</summary>
         const float MaxRotatePerMessage = 180f;
 
-        static readonly RaycastHit[] Under = new RaycastHit[8];
-
         DMDoll doll;
         /// <summary>May be missing: then a tool just stays in the hand.</summary>
         DMPocket pocket;
@@ -40,9 +38,8 @@ namespace DreamMovers
         readonly DMHeldTurn turn = new DMHeldTurn();
         float holdDistance = 2f;
         DMThread thread;
+        DMThreadPull pull;
         DMValuable serverHeld;
-        bool trace;
-        float lastTrace;
 
         public float MaxLiftKg => settings.maxLiftKg;
         /// <summary>How near the thread is to snapping, 0..1, on every machine.</summary>
@@ -84,7 +81,7 @@ namespace DreamMovers
             doll = GetComponent<DMDoll>();
             pocket = GetComponent<DMPocket>();
             thread = new DMThread(transform, settings);
-            trace = DMArgs.Has("dmgrabtrace");
+            pull = new DMThreadPull(settings, name);
         }
 
         public override void OnNetworkDespawn()
@@ -305,51 +302,7 @@ namespace DreamMovers
         }
 
         /// <summary>Server: whether this doll could take hold of it at that point now.</summary>
-        public bool ServerReaches(DMValuable target, Vector3 worldGrabPoint)
-        {
-            if (!IsServer || target == null || !target.IsSpawned || target.IsExtracted || target.IsPocketed)
-            {
-                return false;
-            }
-            if (doll.IsHiding || doll.IsDowned)
-            {
-                Debug.Log($"[DreamMovers] {name}: grab rejected, the doll is hiding or down");
-                return false;
-            }
-            if (target is IDMHandTool && target.NumHolders > 0)
-            {
-                // Somebody's hand is on it.
-                return false;
-            }
-            // The client traced against a slightly older world; allow some slack but no grabbing across the map.
-            Vector3 view = ViewLocation;
-            float distance = Vector3.Distance(view, worldGrabPoint);
-            if (distance > settings.grabRange * 1.5f)
-            {
-                Debug.Log($"[DreamMovers] {name}: grab rejected, point {distance:0.00} m away");
-                return false;
-            }
-            // The point has to be on the item, so the item itself is within reach too.
-            float toSurface = float.MaxValue;
-            foreach (Collider part in target.GetComponentsInChildren<Collider>())
-            {
-                toSurface = Mathf.Min(toSurface, Vector3.Distance(part.ClosestPoint(worldGrabPoint), worldGrabPoint));
-            }
-            if (toSurface > settings.grabPointTolerance)
-            {
-                Debug.Log($"[DreamMovers] {name}: grab rejected, point {toSurface:0.00} m from {target.DisplayName}");
-                return false;
-            }
-            // And nothing solid (a wall, another item) between the eyes and that point.
-            Vector3 past = worldGrabPoint + (worldGrabPoint - view).normalized * 0.05f;
-            if (DMPhysics.Linecast(view, past, transform, out RaycastHit hit) && !hit.collider.transform.IsChildOf(target.transform))
-            {
-                Debug.Log($"[DreamMovers] {name}: grab rejected, {hit.collider.name} is in the way");
-                return false;
-            }
-
-            return true;
-        }
+        public bool ServerReaches(DMValuable target, Vector3 worldGrabPoint) => IsServer && DMGrabReach.Allows(doll, settings, target, worldGrabPoint);
 
         /// <summary>Server: out of the doll's own pocket, so nothing to check.</summary>
         public void ServerHold(DMValuable item) => Take(item, item.transform.position);
@@ -452,7 +405,6 @@ namespace DreamMovers
 
         void ApplyForce()
         {
-            Rigidbody body = serverHeld.Body;
             Vector3 grabPoint = serverHeld.transform.TransformPoint(localGrabOffset.Value);
             Vector3 target = ViewLocation + AimDirection * holdDistance;
             Vector3 offset = target - grabPoint;
@@ -462,60 +414,14 @@ namespace DreamMovers
                 ServerDropHeld();
                 return;
             }
-            if (StandsOnHeld())
+            if (DMThreadPull.StandsOn(doll.transform, serverHeld.Body))
             {
                 ServerDropHeld();
                 return;
             }
             strain.Value = (byte)Mathf.RoundToInt(offset.magnitude / settings.breakDistance * StrainSteps);
 
-            // Mass-scaled damped spring, so light and heavy items feel equally responsive until the cap kicks in.
-            // Gravity compensation is shared between holders; otherwise two holders would fling light items upward.
-            float mass = serverHeld.MassKg;
-            int holders = Mathf.Max(1, serverHeld.NumHolders);
-            Vector3 pointVelocity = body.GetPointVelocity(grabPoint);
-            Vector3 accel = offset * (settings.springFrequency * settings.springFrequency)
-                - pointVelocity * (2f * settings.springDampingRatio * settings.springFrequency)
-                - Physics.gravity / holders;
-
-            // The cap is what makes heavy items a two-person job.
-            float strength = settings.maxLiftKg * serverHeld.PullScale(settings.maxLiftKg);
-            Vector3 force = serverHeld.LimitPull(Vector3.ClampMagnitude(accel * mass, strength * Physics.gravity.magnitude));
-            if (turn.IsOn)
-            {
-                // Pulled as a whole: a pull at the grab point would keep twisting it out of the rotation it is held at.
-                body.AddForce(force, ForceMode.Force);
-                turn.Apply(body, serverHeld.Rotatable.Preset, HolderFacing, Mathf.Min(1f, strength * holders / mass));
-            }
-            else
-            {
-                body.AddForceAtPosition(force, grabPoint, ForceMode.Force);
-            }
-            if (trace && Time.time - lastTrace > 0.5f)
-            {
-                lastTrace = Time.time;
-                Debug.Log($"[GrabTrace] {name} holds {serverHeld.DisplayName} ({mass} kg, {holders} holders): offset {offset} force {force} " +
-                    $"kinematic {body.isKinematic} sleeping {body.IsSleeping()} velocity {body.linearVelocity} at {body.position}");
-            }
-        }
-
-        /// <summary>Nobody holds on to what they stand on: the thread hangs on the doll itself, which would fly off with it.</summary>
-        bool StandsOnHeld()
-        {
-            const float radius = 0.2f;
-            const float above = 0.4f;
-            const float below = 0.3f;
-            Vector3 from = doll.transform.position + Vector3.up * above;
-            int count = Physics.SphereCastNonAlloc(from, radius, Vector3.down, Under, above + below - radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < count; i++)
-            {
-                // Distance 0: beside the doll, not under it.
-                if (Under[i].distance > 0f && Under[i].rigidbody == serverHeld.Body)
-                {
-                    return true;
-                }
-            }
-            return false;
+            pull.Apply(serverHeld, grabPoint, offset, turn, HolderFacing);
         }
 
         void LateUpdate()
