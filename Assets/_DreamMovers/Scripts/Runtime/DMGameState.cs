@@ -289,6 +289,11 @@ namespace DreamMovers
             roundState.Value = DMRoundState.Waiting;
         }
 
+        /// <summary>Server: a round starts.</summary>
+        public event System.Action Started;
+        /// <summary>Server: the round is decided; everyone is told right after.</summary>
+        public event System.Action Ending;
+
         /// <summary>Server: the round starts. The tasks keep what was measured while preparing until the next measurement.</summary>
         public void StartRound(int shots = 0)
         {
@@ -297,6 +302,7 @@ namespace DreamMovers
             brokenValue.Value = 0;
             CloseEscape();
             roundState.Value = DMRoundState.Playing;
+            Started?.Invoke();
         }
 
         /// <summary>Server: one shot out of the dream's supply. False when there is none left.</summary>
@@ -395,6 +401,7 @@ namespace DreamMovers
         {
             if (roundState.Value == DMRoundState.Playing)
             {
+                Ending?.Invoke();
                 roundState.Value = result;
             }
         }

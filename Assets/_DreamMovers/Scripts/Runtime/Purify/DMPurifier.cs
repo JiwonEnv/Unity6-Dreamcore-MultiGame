@@ -91,6 +91,7 @@ namespace DreamMovers
                 target.ServerSoothe(Time.deltaTime / Own.seconds);
                 if (!target.IsScared)
                 {
+                    DMDeeds.Add(Holder.OwnerClientId, DMDeed.Soothed);
                     DMSounds.PlayForEveryone(DMSoundCue.Purified, target.transform.position);
                 }
             }

@@ -648,7 +648,23 @@ namespace DreamMovers
             yield return Expect(() => State.RoundState == DMRoundState.Success, 5f, "leaving_together_wins", () => State.RoundState.ToString());
             yield return new WaitForSeconds(0.5f);
             Check(DMResultView.IsShowing, "result_shows");
+            CheckTitles(crew - 1);
+            yield return new WaitForSeconds(2.5f);
             yield return Snap("09_result");
+        }
+
+        void CheckTitles(int people)
+        {
+            var titles = State.GetComponent<DMTitles>();
+            var had = new HashSet<DMTitle>();
+            for (int i = 0; i < State.Players.Count; i++)
+            {
+                if (titles.TryGet(State.Players[i].ClientId, out DMTitle title, out _))
+                {
+                    had.Add(title);
+                }
+            }
+            Check(titles.Count == people && had.Count == people, "a_title_for_everyone", string.Join(", ", had.Select(title => title.displayName)));
         }
 
         // ---- Clients ----
@@ -760,6 +776,8 @@ namespace DreamMovers
             Check(openSeen && won, "saw_the_way_out_and_the_win", $"open {openSeen}, won {won}");
             yield return Expect(() => InOpenWorkshop && DMDoll.All.Count == crew - 1 && State.Players.Count == crew - 1, 30f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
+            CheckTitles(crew - 1);
+            Check(monstersAsked == 0 || DMMonsterBook.MetCount > 0, "wrote_in_the_monster_notebook", $"{DMMonsterBook.MetCount} met");
             yield return Expect(() => DMSession.LastLeaveReason != null, 30f, "told_the_room_closed", () => DMSession.LastLeaveReason);
         }
     }

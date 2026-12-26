@@ -19,6 +19,9 @@ namespace DreamMovers
         VisualElement photo;
         VisualElement picture;
         Label caption;
+        VisualElement names;
+        /// <summary>The titles on the screen are these.</summary>
+        int namesShown;
         DMGroupPhoto group;
         DMRoundSettlement shown;
 
@@ -36,6 +39,7 @@ namespace DreamMovers
             photo = root.Q("result-photo");
             picture = root.Q("result-picture");
             caption = root.Q<Label>("result-caption");
+            names = root.Q("result-names");
             root.style.display = DisplayStyle.None;
             shown = default;
             IsShowing = false;
@@ -65,6 +69,12 @@ namespace DreamMovers
                 shown = workshop.LastRound;
                 Fill(workshop.Rules, state.BrokenValue);
                 TakePhoto(state);
+                namesShown = -1;
+            }
+            if (IsShowing && state.TryGetComponent(out DMTitles titles) && namesShown != titles.Version)
+            {
+                namesShown = titles.Version;
+                FillNames(state, titles);
             }
         }
 
@@ -156,6 +166,41 @@ namespace DreamMovers
             picture.style.backgroundImage = Background.FromRenderTexture(group.Picture);
             caption.text = shown.Success ? $"{shown.Round}번째 꿈, 다 같이 찰칵" : $"{shown.Round}번째 꿈, 다음엔 꼭";
             photo.EnableInClassList("result-photo--bad", !shown.Success);
+        }
+
+        /// <summary>Everyone's title, side by side in the order of the photo. They come after it.</summary>
+        void FillNames(DMGameState state, DMTitles titles)
+        {
+            const long firstMs = 1100;
+            const long stepMs = 220;
+            names.Clear();
+            ulong me = state.NetworkManager.LocalClientId;
+            for (int i = 0; i < state.Players.Count; i++)
+            {
+                DMPlayerEntry player = state.Players[i];
+                if (!titles.TryGet(player.ClientId, out DMTitle title, out int amount))
+                {
+                    continue;
+                }
+                var card = new VisualElement { pickingMode = PickingMode.Ignore };
+                card.AddToClassList("result-named");
+                card.EnableInClassList("result-named--me", player.ClientId == me);
+                AddLine(card, player.Name.ToString(), "result-who");
+                AddLine(card, title.displayName, "result-honor");
+                AddLine(card, title.Note(amount), "result-note");
+                names.Add(card);
+                DMMotion.Enter(card, firstMs + stepMs * names.childCount);
+            }
+        }
+
+        static void AddLine(VisualElement card, string text, string look)
+        {
+            if (text.Length > 0)
+            {
+                var line = new Label(text) { pickingMode = PickingMode.Ignore };
+                line.AddToClassList(look);
+                card.Add(line);
+            }
         }
 
         /// <summary>One line: what it is on the left, how much on the right.</summary>

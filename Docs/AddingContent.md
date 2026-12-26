@@ -128,6 +128,8 @@
 3. `Gameplay/NetworkPrefabs`에 새 프리팹을 넣어요.
 4. 꿈 씬 `GameMode`의 `butlerPrefab`이나 `bellHorsePrefab`에 끼우면 그 몬스터 대신 나와요.
 
+**몬스터 수첩의 글 바꾸기 (코드 없음)**: `Data/MonsterBook`의 `DMMonsterPage_…`에 있어요. 몬스터가 하는 일이 바뀌면 이 글도 함께 고쳐요. 얼마나 오래, 얼마나 가까이에서 보아야 "만난 것"인지는 `GameState` 프리팹의 `DMMonsterSighting`이에요. 공방의 수첩은 물건 하나(`MonsterBook`)라 씬에서 지우면 그것만 빠져요.
+
 **능력 바꾸기 (코드 없음)**: `Data/Monsters/Abilities`의 `DMAbility_…` 하나에 예고 · 실행 · 빈틈 · 쉬는 시간, 소리, 몸짓이 다 있어요. 복제해서 다른 몬스터 프리팹의 능력 부품에 끼워도 돼요.
 
 **걸음새 바꾸기 (코드 없음)**: `Data/Monsters`의 `DMGait_…`에 한 걸음의 길이, 다리 벌림, 들썩임, 숙임, 숨이 있어요. 발소리도 한 걸음의 길이에 맞춰 나요. 말의 목이 돌아가는 각도와 빠르기는 `DMMonster_BellHorse`의 "목"이에요. 모두 보이는 모습이고, 몬스터의 빠르기와 감지는 바뀌지 않아요.
@@ -150,7 +152,8 @@
 3. 나오게 하기: `DMLevelFiller`의 `Prefabs`와 `SpawnMonsters`, `DMGameMode`의 프리팹 칸, `DMQuestData`의 켜고 끄는 칸(`butler`, `bellHorse` 옆)에 하나씩 더해요.
 4. 도구: `GameDataBuilder`에 프로필, `GameplayPrefabBuilder.Build`에 프리팹 한 줄. 그다음 메뉴 **Build Gameplay Prefabs**를 누르면 프리팹이 생기고 목록에도 들어가요.
 5. 소리: 새 순간이면 `DMSoundCue`에 새 번호로 더하고(있는 번호는 바꾸지 않아요) `DMSoundList`에 짝을 지어요.
-6. 점검: 새로 만든 비면 안 되는 칸을 `Scripts/Editor/Check/SceneCheck`의 표에 한 줄 더해요.
+6. 수첩: `Data/MonsterBook`의 한 쪽(`DMMonsterPage`)을 복제해 프리팹과 글을 넣고 `Resources/DMMonsterPages` 맨 끝에 더해요. 이름과 사진은 프리팹에서 저절로 나와요. 빠뜨리면 프로젝트 점검이 알려 줘요.
+7. 점검: 새로 만든 비면 안 되는 칸을 `Scripts/Editor/Check/SceneCheck`의 표에 한 줄 더해요.
 
 확인: `DMMonsterTests`, `DMSenseTests`, `DMGameplayTests`. 새 몬스터가 하는 일마다 테스트를 하나씩 더하고, 둘이 할 때는 두 프로세스 점검(`-dmnettest`)으로 봐요.
 
@@ -178,6 +181,18 @@
 - 키 바꾸기: 처음 키는 T이고 `DMControls`의 `Emote`에 있어요. 플레이어는 설정에서 바꿔요.
 
 확인: `DMAbilityTests.EmotesArePickedOnTheWheel`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `10o_emotes`
+
+## 결과 화면의 이름
+
+꿈이 끝나면 한 사람이 이름을 하나씩 받아요. 이름 하나는 `Data/Titles`의 에셋 하나(`DMTitle`)예요. **지금 든 말은 임시**라서 마음껏 바꿔도 돼요.
+
+**말 바꾸기 (코드 없음)**: 에셋의 `displayName`이 이름(15자까지), `note`가 아래의 작은 글이에요. `note`의 `{0}` 자리에 숫자가 들어가요.
+
+**새 이름 (코드 없음)**: 에셋을 복제해서 `deed`(무엇을 가장 많이 했을 때)와 `least`(적어도 얼마나)를 고르고 `DMTitleSet_Default`에 넣어요. 위에 있는 이름부터 나눠 줘요. 어느 것도 가장 많이 하지 않은 사람은 `deed`가 "없음"인 이름을 받아요. "없음" 이름은 네 개 이상 두어야 서로 겹치지 않아요.
+
+**새로 세는 것 (코드)**: `DMDeed` 맨 끝에 더하고, 그 일이 일어나는 곳(방장 쪽)에서 `DMDeeds.Add(누구, 무엇)` 한 줄을 불러요. 걷기처럼 계속 일어나는 일은 `DMDeedWatch`에서 세요.
+
+확인: `DMDreamNotesTests`
 
 ## 그래픽 품질
 

@@ -47,6 +47,13 @@ namespace DreamMovers.Editor
             mirror.AddComponent<DMCollectionMirror>();
         }
 
+        /// <summary>The monster notebook on its stand; the object carries its layouts with it.</summary>
+        public static void AddMonsterBookTo(GameObject stand)
+        {
+            Fill(stand.AddComponent<UIDocument>(), "UI_MonsterBook.uxml", -3f);
+            Set(stand.AddComponent<DMMonsterStand>(), "tileLayout", Layout("UI_CollectionTile.uxml"));
+        }
+
         /// <summary>Over the result, under the menus.</summary>
         public static void AddCollectionNoteTo(Transform parent) =>
             Document(parent, "CollectionNoteUI", "UI_CollectionNote.uxml", -2f).AddComponent<DMCollectionNote>();

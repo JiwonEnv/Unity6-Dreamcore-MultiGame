@@ -33,6 +33,8 @@ namespace DreamMovers.Editor
             Weapons(report);
             Equipment(report);
             Cosmetics(report);
+            Titles(report);
+            MonsterPages(report);
             Sounds(report);
         }
 
@@ -299,6 +301,51 @@ namespace DreamMovers.Editor
                 if (!cosmetic.CanBeHad)
                 {
                     report.Fail($"{cosmetic.name}: 얻는 방법이 하나도 없어요 (꿈, 골동품상, 도전 가운데 하나는 켜 주세요)", cosmetic);
+                }
+            }
+        }
+
+        static void Titles(ProjectCheckReport report)
+        {
+            foreach (DMTitleSet set in All<DMTitleSet>())
+            {
+                NoGaps(report, set, "이름", set.titles);
+                if (!set.titles.Any(title => title != null && title.deed == DMDeed.None))
+                {
+                    report.Fail($"{set.name}: '없음' 이름이 하나도 없어서 아무 이름도 못 받는 사람이 생겨요", set);
+                }
+            }
+            foreach (DMTitle title in All<DMTitle>())
+            {
+                Named(report, title, title.displayName);
+                if (title.deed == DMDeed.None && title.note.Contains("{0}"))
+                {
+                    report.Fail($"{title.name}: '없음' 이름에는 숫자가 없어서 {{0}}이 0으로 나와요", title);
+                }
+            }
+        }
+
+        /// <summary>Every monster that can be met has a page, and nothing on it is left out.</summary>
+        static void MonsterPages(ProjectCheckReport report)
+        {
+            DMMonsterPages book = DMMonsterPages.Current;
+            NoGaps(report, book, "쪽", book.pages);
+            foreach (DMMonsterPage page in All<DMMonsterPage>())
+            {
+                if (page.monster == null || string.IsNullOrWhiteSpace(page.kind) || new[] { page.notices, page.abilities, page.answers }.Any(lines => lines.Count == 0 || lines.Any(string.IsNullOrWhiteSpace)))
+                {
+                    report.Fail($"{page.name}: 몬스터 프리팹이나 글이 비어 있어요", page);
+                }
+                if (!book.pages.Contains(page))
+                {
+                    report.Fail($"{page.name}: 수첩 목록(Resources/{DMMonsterPages.ResourceName})에 없어서 수첩에 나오지 않아요", page);
+                }
+            }
+            foreach (GameObject prefab in AssetDatabase.FindAssets("t:Prefab", new[] { ProjectFolders.Root }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<GameObject>))
+            {
+                if (prefab.TryGetComponent(out DMMonster monster) && book.Of(monster) == null)
+                {
+                    report.Fail($"{prefab.name}: 몬스터 수첩에 이 몬스터의 쪽이 없어요", prefab);
                 }
             }
         }

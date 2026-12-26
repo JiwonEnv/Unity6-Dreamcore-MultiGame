@@ -160,6 +160,13 @@ namespace DreamMovers
             Check(mirror.IsOpen, "opens_mirror");
             yield return Capture("screen_mirror");
             DMStationScreens.Instance.Close();
+            var notebook = FindAnyObjectByType<DMMonsterStand>();
+            yield return StandAt(notebook.Interactable);
+            yield return Capture("at_notebook");
+            yield return Press();
+            Check(notebook.IsOpen, "opens_notebook");
+            yield return Capture("screen_notebook");
+            DMStationScreens.Instance.Close();
         }
 
         IEnumerator StandAt(DMWorkshopStation station) => StandAt(station.Interactable);

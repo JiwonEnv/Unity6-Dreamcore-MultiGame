@@ -31,7 +31,12 @@ namespace DreamMovers
             {
                 feet = by.transform.position;
             }
-            return nearest.ServerReviveAt(feet) ? null : "지금은 살릴 수 없다";
+            if (!nearest.ServerReviveAt(feet))
+            {
+                return "지금은 살릴 수 없다";
+            }
+            DMDeeds.Add(by.Doll.OwnerClientId, DMDeed.Revived);
+            return null;
         }
     }
 }

@@ -522,6 +522,7 @@ namespace DreamMovers
                 return;
             }
             downed = true;
+            DMDeeds.Add(OwnerClientId, DMDeed.Caught);
             DMSounds.PlayForEveryone(DMSoundCue.Caught, Center);
             DMRoundEffects.Moment(DMMoment.Caught, Center, Vector3.one * 0.5f);
             Debug.Log($"[DreamMovers] {name} (client {OwnerClientId}) was caught {(cause.IsKnown ? $"({cause.Monster}, {cause.Why})" : "")}");

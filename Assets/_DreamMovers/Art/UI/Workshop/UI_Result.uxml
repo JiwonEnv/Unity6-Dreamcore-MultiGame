@@ -14,6 +14,8 @@
             <ui:Label name="result-caption" picking-mode="Ignore" text="첫 번째 꿈" class="result-caption" />
         </ui:VisualElement>
         </ui:VisualElement>
+        <!-- 사람마다 이름 하나. 칸은 DMResultView가 채운다. 말은 Data/Titles에서 바꾼다. -->
+        <ui:VisualElement name="result-names" picking-mode="Ignore" class="result-names" />
         <ui:Label name="result-footer" picking-mode="Ignore" text="잠시 후 공방으로 돌아갑니다" class="result-footer" />
     </ui:VisualElement>
 </ui:UXML>

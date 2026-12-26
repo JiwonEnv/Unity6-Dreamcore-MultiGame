@@ -54,6 +54,7 @@ namespace DreamMovers.Editor
 
             PeopleBoard(shelf.GetComponent<Renderer>().sharedMaterial);
             Mirror(shelf.GetComponent<Renderer>().sharedMaterial);
+            Notebook(shelf.GetComponent<Renderer>().sharedMaterial);
 
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");
@@ -129,6 +130,34 @@ namespace DreamMovers.Editor
             glass.GetComponent<Renderer>().sharedMaterial = GrayboxKit.MaterialFor("Glass", new Color(0.62f, 0.76f, 0.88f));
             GrayboxKit.Sign(mirror, "장식품 도감", new Vector3(-1.7f, Floor + 2.4f, -4.9f), Vector3.back, 0.18f);
             WorkshopUIBuilder.AddCollectionTo(mirror);
+        }
+
+        /// <summary>The monster notebook, open on a stand against the hall's west wall. This one object is all of it: delete it to do without.</summary>
+        static void Notebook(Material wood)
+        {
+            var at = new Vector3(-2.6f, Floor, 0.05f);
+            GameObject stand = Spot("MonsterBook (몬스터 수첩, 지우면 빠짐)", at, at + Vector3.right * 1.1f);
+            void Part(string name, Vector3 offset, Vector3 size, Material material, Quaternion turn)
+            {
+                GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                part.name = name;
+                part.transform.SetParent(stand.transform, false);
+                part.transform.SetPositionAndRotation(at + offset, turn);
+                part.transform.localScale = size;
+                part.GetComponent<Renderer>().sharedMaterial = material;
+            }
+            // The top leans towards the reader, who stands on its east side.
+            Quaternion lean = Quaternion.Euler(0f, 0f, -24f);
+            Material paper = GrayboxKit.MaterialFor("Paper", new Color(0.93f, 0.88f, 0.76f));
+            Material cover = GrayboxKit.MaterialFor("BookCover", new Color(0.36f, 0.16f, 0.24f));
+            Part("Foot", Vector3.up * 0.04f, new Vector3(0.44f, 0.08f, 0.5f), wood, Quaternion.identity);
+            Part("Post", Vector3.up * 0.46f, new Vector3(0.12f, 0.8f, 0.12f), wood, Quaternion.identity);
+            Part("Desk", Vector3.up * 0.9f, new Vector3(0.46f, 0.04f, 0.72f), wood, lean);
+            Part("Cover", Vector3.up * 0.9f + lean * Vector3.up * 0.03f, new Vector3(0.38f, 0.02f, 0.62f), cover, lean);
+            Part("PageLeft", Vector3.up * 0.9f + lean * new Vector3(0f, 0.055f, -0.145f), new Vector3(0.34f, 0.03f, 0.27f), paper, lean);
+            Part("PageRight", Vector3.up * 0.9f + lean * new Vector3(0f, 0.055f, 0.145f), new Vector3(0.34f, 0.03f, 0.27f), paper, lean);
+            GrayboxKit.Sign(stand, "몬스터 수첩", new Vector3(-2.9f, Floor + 1.75f, at.z), Vector3.left, 0.18f);
+            WorkshopUIBuilder.AddMonsterBookTo(stand);
         }
 
         static void Station(GameObject parent, string name, DMStationKind kind, Vector3 position, Vector3 front, DMFacilityData facility = null)
