@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Part of the doll: plays what its player picked on the wheel (<see cref="DMEmoteWheel"/>) on every machine, until it is
+    /// Part of the doll: plays what its player picked on the wheel (<see cref="DMWheel"/>) on every machine, until it is
     /// over or the doll does something else. Which one it is goes over the network; how it moves is in <see cref="DMEmote"/>.
     /// </summary>
     [RequireComponent(typeof(DMDoll))]

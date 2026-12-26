@@ -11,7 +11,9 @@
 | `Doll` | 인형의 조작, 걷기와 뛰기, 발소리, 모양과 옷, 몬스터 눈에 보이는 몸 부위, 숫자 | `DMDollSettings` |
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
-| `Emotes` | 몸짓: 하나하나의 움직임, 바퀴, 인형에게 시키기 | `DMDollEmote` |
+| `Emotes` | 몸짓: 하나하나의 움직임, 인형에게 시키기 | `DMDollEmote` |
+| `Talk` | 빠른 말: 보내기, 머리 위와 왼쪽 아래에 보여 주기 | `DMQuickTalk` |
+| `Wheel` | 몸짓과 빠른 말을 고르는 바퀴. 새 바퀴는 `IDMWheelPage` 하나 | `DMWheel` |
 | `Spectate` | 잡힌 동안 친구 화면 보기와 그 아래 막대 | `DMSpectator` |
 | `Rules` | 탈출 지점, 안전한 방, 혼자 할 때 일시정지와 한 번 다시 일어나기 | `DMEscapePoint` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
@@ -59,7 +61,7 @@
 | 지금 쓰는 장치가 무엇인지 / 글 속의 키를 버튼 그림으로 | `Pad/DMLastInput` / `Pad/DMKeyText`, `DMPadGlyphs` |
 | 메뉴에서 화살표와 게임패드로 고르기 / 키 바꾸기 목록 | `Menu/DMMenuFocus`, `DMMenuKeys` / `Menu/DMKeyList` |
 | 잡힌 동안 누구의 화면을 보는지 / 아래 막대의 모양 | `Spectate/DMSpectator` / `Spectate/DMSpectateBar` |
-| 몸짓이 언제 멈추는지 / 바퀴에서 고르기 (몸짓 자체는 `Data/Emotes`) | `Emotes/DMDollEmote` / `Emotes/DMEmoteWheel` |
+| 몸짓이 언제 멈추는지 / 바퀴에서 고르기 (몸짓 자체는 `Data/Emotes`) | `Emotes/DMDollEmote` / `Wheel/DMWheel` |
 | 결과 화면의 이름: 무엇을 세는지 / 누가 받는지 (말은 `Data/Titles`) | `Titles/DMDeed`, `DMDeedWatch` / `DMTitlePicker` |
 | 언제 몬스터를 만난 것으로 치는지 / 수첩 화면 (글은 `Data/MonsterBook`) | `MonsterBook/DMMonsterSighting` / `DMMonsterStand` |
 | 내 몸짓을 볼 때 카메라가 서는 곳 (거리와 시간은 `DMEmoteSet_Default`) | `Emotes/DMEmoteView` |

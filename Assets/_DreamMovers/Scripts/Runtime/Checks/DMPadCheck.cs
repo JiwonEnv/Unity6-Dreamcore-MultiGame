@@ -105,6 +105,13 @@ namespace DreamMovers
             yield return Hold(new GamepadState(GamepadButton.DpadUp) { rightStick = Vector2.right }, 0.3f);
             Expect(doll.Emote.Current != null, "the cross up and the right stick choose an emote", true);
             doll.Emote.Stop();
+            // All of it with the cross held.
+            InputSystem.QueueStateEvent(pad, new GamepadState(GamepadButton.DpadUp));
+            yield return new WaitForSecondsRealtime(0.1f);
+            InputSystem.QueueStateEvent(pad, new GamepadState(GamepadButton.DpadUp, GamepadButton.RightShoulder));
+            yield return new WaitForSecondsRealtime(0.1f);
+            yield return Hold(new GamepadState(GamepadButton.DpadUp) { rightStick = Vector2.right }, 0.3f);
+            Expect(doll.Emote.Current == null && DMQuickTalk.Instance.Said.Count == 1, "the shoulder button leads on to the things to say", true);
             yield return Press(GamepadButton.Start);
             Expect(ui.Current == DMOutGameScreen.Pause, "the menu button opens the menu");
             yield return Press(GamepadButton.East);

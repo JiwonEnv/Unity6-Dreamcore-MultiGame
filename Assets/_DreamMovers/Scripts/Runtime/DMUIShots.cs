@@ -326,10 +326,12 @@ namespace DreamMovers
             var pad = new DMPadCheck();
             yield return pad.Play(DMOutGameUI.Instance);
             problems += pad.Problems;
-            DMEmoteWheel.Instance.Scripted = new Vector2(80f, 0f);
+            DMWheel.Instance.Scripted = new Vector2(80f, 0f);
             yield return new WaitForSecondsRealtime(0.3f);
             yield return Capture("10o_emotes");
-            DMEmoteWheel.Instance.Scripted = null;
+            DMWheel.Instance.Scripted = null;
+            yield return null;
+            yield return QuickTalk();
             DMDoll doll = DMDoll.Local;
             doll.Emote.Play(doll.Emote.Set.emotes.FindIndex(e => e != null && e.loops));
             yield return new WaitForSecondsRealtime(0.8f);
@@ -384,6 +386,25 @@ namespace DreamMovers
             DMSounds.Play(DMSoundCue.MonsterDoubt, eye + doll.transform.forward * 5f);
             yield return Capture("10v_captions");
             DMSettings.Current.soundCaptions = was;
+        }
+
+        /// <summary>The wheel of things to say, then the longest of them.</summary>
+        IEnumerator QuickTalk()
+        {
+            DMWheel wheel = DMWheel.Instance;
+            wheel.ScriptedPage = 1;
+            wheel.Scripted = new Vector2(80f, 0f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Capture("10v_talk_wheel");
+            wheel.Scripted = Vector2.zero;
+            yield return null;
+            wheel.Scripted = null;
+            wheel.ScriptedPage = 0;
+            yield return null;
+            DMPhraseSet set = DMQuickTalk.Instance.Set;
+            DMQuickTalk.Instance.Say(Enumerable.Range(0, set.phrases.Count).OrderByDescending(i => (set.At(i) ?? "").Length).First());
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Capture("10w_said");
         }
 
         /// <summary>The longest name there is among the antiques, pointed at.</summary>

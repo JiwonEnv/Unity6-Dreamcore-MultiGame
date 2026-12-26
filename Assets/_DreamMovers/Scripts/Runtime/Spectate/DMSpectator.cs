@@ -106,6 +106,10 @@ namespace DreamMovers
         void ReadKeys()
         {
             DMControls.EnableForWaiting();
+            if (DMWheel.IsOpen)
+            {
+                return;
+            }
             float side = DMControls.Move.ReadValue<Vector2>().x + DMControls.SlotNext.ReadValue<float>() - DMControls.SlotBack.ReadValue<float>();
             bool down = Mathf.Abs(side) > Pressed;
             if (down && !held)

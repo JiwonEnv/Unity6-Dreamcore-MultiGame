@@ -166,6 +166,10 @@ namespace DreamMovers.Editor
                 {
                     Reference(root.AddComponent<DMConnectionWatch>(), "settings", GameDataBuilder.Connection());
                 }
+                if (root.GetComponent<DMQuickTalk>() == null)
+                {
+                    Reference(root.AddComponent<DMQuickTalk>(), "set", TalkDataBuilder.Set());
+                }
                 if (root.GetComponentInChildren<DMFriendsHud>(true) == null)
                 {
                     HudUIBuilder.AddFriendsTo(root.transform);
@@ -182,6 +186,10 @@ namespace DreamMovers.Editor
                 if (friends.GetComponent<DMSoundCaptions>() == null)
                 {
                     friends.AddComponent<DMSoundCaptions>();
+                }
+                if (friends.GetComponent<DMTalkView>() == null)
+                {
+                    friends.AddComponent<DMTalkView>();
                 }
             }
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -214,7 +222,7 @@ namespace DreamMovers.Editor
                 {
                     HudUIBuilder.AddSpectateTo(root.transform);
                 }
-                if (root.GetComponentInChildren<DMEmoteWheel>(true) == null)
+                if (root.GetComponentInChildren<DMWheel>(true) == null)
                 {
                     HudUIBuilder.AddEmotesTo(root.transform);
                 }

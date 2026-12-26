@@ -49,6 +49,7 @@ namespace DreamMovers.Editor
             Grab();
             Pocket();
             EmoteDataBuilder.Set();
+            TalkDataBuilder.Set();
             Get<DMPadSettings>(ProjectFolders.Root + "/Resources/DMPad.asset", _ => { });
             Get<DMLanguages>(ProjectFolders.Root + "/Resources/DMLanguages.asset", _ => { });
             PadGlyphBuilder.EnsureExists();

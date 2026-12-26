@@ -102,7 +102,7 @@ namespace DreamMovers
             bool inHand = visible && !DMOutGameUI.BlocksGameInput;
             // The wheel of emotes stands in the middle, too, and from behind the own doll does.
             bool ownEyes = DMViewCamera.Instance == null ? DMDoll.Local != null : DMViewCamera.Instance.InOwnEyes;
-            crosshair.style.display = inHand && ownEyes && !DMEmoteWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            crosshair.style.display = inHand && ownEyes && !DMWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
             marks.style.display = inHand ? DisplayStyle.Flex : DisplayStyle.None;
             if (visible)
             {
@@ -142,7 +142,7 @@ namespace DreamMovers
                 monsters.Fill(view);
             }
             AimCrosshair();
-            if (DMHud.Message != null && !DMEmoteWheel.IsOpen)
+            if (DMHud.Message != null && !DMWheel.IsOpen)
             {
                 Line("message").Say(DMHud.Message);
             }

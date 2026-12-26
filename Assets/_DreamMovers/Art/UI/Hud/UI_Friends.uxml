@@ -2,10 +2,14 @@
     <Style src="UI_Friends.uss" />
     <ui:VisualElement name="name-tags" class="name-tags" />
     <ui:VisualElement name="point-marks" class="name-tags" />
+    <ui:VisualElement name="talk-bubbles" class="name-tags" />
     <ui:VisualElement class="dm-safe">
-    <ui:VisualElement name="speakers" class="dm-label speakers">
-        <ui:VisualElement class="speaker-dot" />
-        <ui:Label name="speaker-names" text="이름" class="speaker-names" />
+    <ui:VisualElement class="friends-corner">
+        <ui:VisualElement name="talk-lines" class="talk-lines" />
+        <ui:VisualElement name="speakers" class="dm-label speakers">
+            <ui:VisualElement class="speaker-dot" />
+            <ui:Label name="speaker-names" text="이름" class="speaker-names" />
+        </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="room-bar" class="room-bar">
         <ui:Label name="room-count" text="인원 2/4" class="room-count" />

@@ -150,6 +150,7 @@ GameObject:
   - component: {fileID: 506805558797579510}
   - component: {fileID: 8920834136625452000}
   - component: {fileID: 3137225514067785837}
+  - component: {fileID: 6214630314954486451}
   m_Layer: 0
   m_Name: FriendsUI
   m_TagString: Untagged
@@ -248,6 +249,18 @@ MonoBehaviour:
   seconds: 2.5
   most: 4
   ownWithin: 1.2
+--- !u!114 &6214630314954486451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177224861374828824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba14a2d6372cdfb49bea2b2b1dd2774b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTalkView
 --- !u!1 &3665755436572415610
 GameObject:
   m_ObjectHideFlags: 0
@@ -341,6 +354,7 @@ GameObject:
   - component: {fileID: 1768206204803203206}
   - component: {fileID: 1608419276828731919}
   - component: {fileID: 5909951010662246741}
+  - component: {fileID: 2909848825441526001}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -596,6 +610,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMFavors
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &2909848825441526001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6995ab2af229c054ba4cabe653f69afc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuickTalk
+  ShowTopMostFoldoutHeaderGroup: 1
+  set: {fileID: 11400000, guid: 21c6a07769a550246ab3182bb5cabfc7, type: 2}
 --- !u!1 &5143414293024278147
 GameObject:
   m_ObjectHideFlags: 0

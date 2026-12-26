@@ -1,5 +1,6 @@
-/* 왼쪽 아래: 지금 말하는 사람. 오른쪽 위: 연결 안내. 색은 Theme/UI_Palette.uss에서 바꾼다. */
-.speakers { position: absolute; left: 48px; bottom: 48px; flex-direction: row; align-items: center; padding: 6px 14px; }
+/* 왼쪽 아래: 빠른 말, 그 밑에 지금 말하는 사람. 오른쪽 위: 연결 안내. 색은 Theme/UI_Palette.uss에서 바꾼다. */
+.friends-corner { position: absolute; left: 48px; bottom: 48px; align-items: flex-start; }
+.speakers { flex-direction: row; align-items: center; padding: 6px 14px; }
 .speaker-dot { width: 14px; height: 14px; border-radius: 7px; margin-right: 10px; background-color: var(--dm-good); }
 .speaker-names { font-size: var(--dm-size-body); color: var(--dm-text); }
 /* 화면 맨 아래 가운데: 인원. 설정 > 그래픽에서 끌 수 있다. */
@@ -19,6 +20,13 @@
 .name-tag-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .name-tag { position: absolute; translate: -50% -100%; font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); padding: 1px 10px; border-radius: 6px; }
 
+/* 빠른 말 (DMTalkView): 말한 사람의 머리 위와, 이름을 붙여 왼쪽 아래에. */
+.talk-lines { align-items: flex-start; }
+.talk-line { margin: 0 0 6px 0; padding: 3px 14px; border-radius: 8px; font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); white-space: normal; }
+.talk-line.moves--from { translate: -40px 0; }
+.talk-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.talk-bubble { position: absolute; bottom: 34px; translate: -50% 0; margin: 0; padding: 4px 18px; border-radius: 14px; font-size: var(--dm-size-lead); color: var(--dm-on-accent); background-color: var(--dm-accent); white-space: nowrap; }
+
 /* 가리킨 곳의 표시 (DMPointMarks). 마름모가 가리킨 곳이고 글자는 그 위에 뜬다. 화면 밖이면 마름모 없이 가장자리에 남는다. */
 .point { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .point-spot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; rotate: 45deg; border-width: 3px; border-color: var(--dm-shade); background-color: var(--dm-accent); }
@@ -32,7 +40,7 @@
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
 
 /* 말하는 사람은 주머니 칸 위로 올라간다. */
-.dm-compact .speakers { left: 16px; bottom: 150px; max-width: 30%; }
+.dm-compact .friends-corner { left: 16px; bottom: 150px; max-width: 30%; }
 .dm-compact .notice { right: 16px; top: 12px; max-width: 36%; }
 .dm-compact .notice-text { white-space: normal; }
 .dm-compact .sound-captions { right: 16px; }

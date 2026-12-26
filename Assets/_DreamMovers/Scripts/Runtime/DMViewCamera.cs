@@ -118,7 +118,7 @@ namespace DreamMovers
 
         static bool AtControls => Cursor.lockState == CursorLockMode.Locked && Application.isFocused && !DMOutGameUI.BlocksGameInput;
 
-        Vector2 EmoteLook() => AtControls && !DMEmoteWheel.IsOpen ? DMLookInput.Read(lookSensitivity) : Vector2.zero;
+        Vector2 EmoteLook() => AtControls && !DMWheel.IsOpen ? DMLookInput.Read(lookSensitivity) : Vector2.zero;
 
         Vector2 BallLook()
         {
@@ -127,7 +127,7 @@ namespace DreamMovers
                 return Vector2.zero;
             }
             DMControls.EnableForWaiting();
-            return DMLookInput.Read(lookSensitivity);
+            return DMWheel.IsOpen ? Vector2.zero : DMLookInput.Read(lookSensitivity);
         }
     }
 }
