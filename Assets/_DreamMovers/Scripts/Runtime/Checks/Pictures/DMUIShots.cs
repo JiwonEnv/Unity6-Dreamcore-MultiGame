@@ -69,6 +69,7 @@ namespace DreamMovers
             yield return Capture("10b_workshop");
             var workshop = new DMUIShotWorkshop(this);
             yield return workshop.Toys();
+            yield return workshop.Repairs();
             yield return workshop.Stations();
             yield return new DMUIShotDream(this).Dream();
             yield return results.Pause();

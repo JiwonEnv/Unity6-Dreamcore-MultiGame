@@ -36,6 +36,38 @@ namespace DreamMovers
             doll.OwnerTeleport(before, facing);
         }
 
+        /// <summary>Both facilities, broken and at every level. The levels are put back.</summary>
+        public IEnumerator Repairs()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            DMDoll doll = DMDoll.Local;
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            foreach (DMFacilityData facility in workshop.Rules.facilities)
+            {
+                DMWorkshopStation station = Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).First(s => s.Facility == facility);
+                // The workbench with the hole beside it; the dispatch machine whole, from the hall.
+                bool bench = facility == workshop.Rules.facilities[0];
+                Vector3 look = station.transform.forward;
+                doll.OwnerTeleport(new Vector3(station.transform.position.x, before.y, station.transform.position.z) + look * (bench ? 3.4f : 5.5f), Quaternion.LookRotation(-look).eulerAngles.y + (bench ? 35f : 0f));
+                for (int level = 0; level <= facility.levels.Count; level++)
+                {
+                    if (level > 0)
+                    {
+                        workshop.DebugBook.Save.money = facility.levels[level - 1].cost;
+                        workshop.DebugBook.Repair(facility);
+                        workshop.DebugCommit();
+                        yield return new WaitForSecondsRealtime(0.6f);
+                    }
+                    yield return Capture($"10b_{facility.name}_{level}");
+                }
+            }
+            workshop.DebugBook.Save.facilities.Clear();
+            workshop.DebugBook.Save.money = 0;
+            workshop.DebugCommit();
+            doll.OwnerTeleport(before, facing);
+        }
+
         /// <summary>The workshop's screens, with everything on them the first days bring.</summary>
         public IEnumerator Stations()
         {
