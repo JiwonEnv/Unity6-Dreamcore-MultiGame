@@ -38,7 +38,7 @@ namespace DreamMovers
             {
                 cards.Add(new DMStationCard
                 {
-                    Title = "갚을 돈 없음",
+                    Title = "공방의 돈",
                     Detail = "번 돈은 모두 공방의 것이다. 시설을 고치고 장비를 사는 데 쓴다.",
                     Notes = new[] { DMRunForecast.FailureNote(workshop.Rules), "실패해도 공방은 그대로 남는다" }
                 });

@@ -24,6 +24,7 @@ namespace DreamMovers
         VisualElement root;
         VisualElement taskList;
         Label brokenText;
+        VisualElement news;
         VisualElement escapePanel;
         Label escapeText;
         VisualElement tagLayer;
@@ -70,7 +71,8 @@ namespace DreamMovers
             cardCracks = root.Q<Label>("card-cracks");
             cardHeavy = root.Q<Label>("card-heavy");
             cardKeys = root.Q<Label>("card-keys");
-            moments = new DMHudMoments(root.Q("news"), root.Q("notes"));
+            news = root.Q("news");
+            moments = new DMHudMoments(news, root.Q("notes"));
         }
 
         static void Show(VisualElement element, bool visible)
@@ -101,9 +103,12 @@ namespace DreamMovers
                 wasEscapeOpen &= playing;
                 return;
             }
-            // The result is written across the middle: only the tasks stay beside it.
+            // The result is written across the middle: only the tasks stay beside it. What was broken is told there, too.
             bool settled = DMResultView.IsShowing;
-            Show(tagLayer, !settled);
+            // What happened to a caught player is written over the ball: no names of things lying around it.
+            Show(tagLayer, !settled && (DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null));
+            Show(news, !settled);
+            Show(brokenText, !settled && state.BrokenValue > 0);
             Show(cardAnchor, !settled);
             UpdateRound(state);
             UpdateEscape(state);
@@ -135,7 +140,6 @@ namespace DreamMovers
             {
                 shownBroken = state.BrokenValue;
                 brokenText.text = $"깨뜨린 금액 {shownBroken:N0}";
-                Show(brokenText, shownBroken > 0);
             }
         }
 
@@ -176,7 +180,7 @@ namespace DreamMovers
                     // A weapon in a friend's hand needs no name either.
                     bool inAnyHand = item == inHand || (item is IDMHandTool && item.NumHolders > 0);
                     if (inAnyHand || item.IsPocketed || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
-                        || IsBehindFriend(eye, at) || IsMyself(item))
+                        || IsBehindFriend(eye, at))
                     {
                         continue;
                     }
@@ -200,9 +204,6 @@ namespace DreamMovers
                 tags[i].Hide();
             }
         }
-
-        /// <summary>The cotton ball this player has become and looks at: the line about being caught is written there. Out of a friend's eyes it has its tag.</summary>
-        static bool IsMyself(DMValuable item) => DMViewCamera.Instance != null && item == DMViewCamera.Instance.FollowedBall;
 
         /// <summary>Written over a friend's body, a price would read as theirs.</summary>
         static bool IsBehindFriend(Vector3 eye, Vector3 point)
