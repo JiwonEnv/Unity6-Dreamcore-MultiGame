@@ -149,6 +149,7 @@ GameObject:
   - component: {fileID: 2596902278414708335}
   - component: {fileID: 506805558797579510}
   - component: {fileID: 8920834136625452000}
+  - component: {fileID: 3137225514067785837}
   m_Layer: 0
   m_Name: FriendsUI
   m_TagString: Untagged
@@ -232,6 +233,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91805167fc16a7e408cd4855c04f7084, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPointMarks
+--- !u!114 &3137225514067785837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177224861374828824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 836aa36aed4bc2d4db20a1f652d0a639, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMSoundCaptions
+  seconds: 2.5
+  most: 4
+  ownWithin: 1.2
 --- !u!1 &3665755436572415610
 GameObject:
   m_ObjectHideFlags: 0

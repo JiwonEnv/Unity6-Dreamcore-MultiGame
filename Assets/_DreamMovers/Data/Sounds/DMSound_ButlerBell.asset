@@ -18,6 +18,8 @@ MonoBehaviour:
   pitch: {x: 0.95, y: 1.05}
   flat: 0
   music: 0
+  caption: "\uc9d1\uc0ac\uac00 \uc885\uc744 \uc6b8\ub9b0\ub2e4"
+  captionDanger: 1
   fullUntil: 1.5
   silentFrom: 45
   atOnce: 4

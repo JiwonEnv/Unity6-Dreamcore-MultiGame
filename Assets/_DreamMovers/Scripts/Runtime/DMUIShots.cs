@@ -327,6 +327,7 @@ namespace DreamMovers
             bundle.ServerPlace(home, Quaternion.identity);
             yield return WindUp(doll);
             yield return PointOut(doll);
+            yield return Captions(doll);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -349,6 +350,20 @@ namespace DreamMovers
             yield return Capture("10j_hide_with_tool");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>As many sound captions as fit at once, from all sides.</summary>
+        IEnumerator Captions(DMDoll doll)
+        {
+            bool was = DMSettings.Current.soundCaptions;
+            DMSettings.Current.soundCaptions = true;
+            Vector3 eye = doll.EyePosition;
+            DMSounds.Play(DMSoundCue.BumpHeavy, eye - doll.transform.forward * 5f);
+            DMSounds.Play(DMSoundCue.Break, eye - doll.transform.right * 5f);
+            DMSounds.Play(DMSoundCue.HorseStep, eye + (doll.transform.forward + doll.transform.right) * 4f);
+            DMSounds.Play(DMSoundCue.MonsterDoubt, eye + doll.transform.forward * 5f);
+            yield return Capture("10v_captions");
+            DMSettings.Current.soundCaptions = was;
         }
 
         /// <summary>The longest name there is among the antiques, pointed at.</summary>

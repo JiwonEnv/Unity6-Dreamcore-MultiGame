@@ -10,6 +10,7 @@
     <ui:VisualElement name="room-bar" class="room-bar">
         <ui:Label name="room-count" text="인원 2/4" class="room-count" />
     </ui:VisualElement>
+    <ui:VisualElement name="sound-captions" class="sound-captions" />
     <ui:VisualElement name="notice" class="notice">
         <ui:Label name="notice-text" text="연결이 느려요" class="notice-text" />
     </ui:VisualElement>

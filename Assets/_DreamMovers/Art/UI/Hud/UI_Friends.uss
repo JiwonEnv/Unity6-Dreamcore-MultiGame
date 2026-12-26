@@ -7,6 +7,13 @@
 .room-count { font-size: var(--dm-size-small); color: var(--dm-text); background-color: var(--dm-shade); padding: 2px 12px; border-radius: 6px; }
 .notice { position: absolute; right: 48px; top: 48px; padding: 6px 14px; border-radius: 8px; background-color: var(--dm-shade); }
 .notice-text { font-size: var(--dm-size-body); color: var(--dm-text); }
+/* 오른쪽 가운데 아래: 소리 자막 (DMSoundCaptions). 화살표의 위쪽이 앞이다. */
+.sound-captions { position: absolute; right: 48px; bottom: 22%; align-items: flex-end; }
+.caption { flex-direction: row; align-items: center; margin-top: 6px; padding: 4px 14px; border-radius: 6px; background-color: var(--dm-shade); }
+.caption-arrow { width: 20px; height: 22px; margin-right: 12px; color: var(--dm-text); }
+.caption-text { font-size: var(--dm-size-body); color: var(--dm-text); }
+.caption--danger .caption-arrow { color: var(--dm-warn); }
+.caption--danger .caption-text { color: var(--dm-warn); }
 /* 친구 머리 위 이름 (DMNameTags) */
 .name-tags { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .name-tag-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
@@ -28,3 +35,4 @@
 .dm-compact .speakers { left: 16px; bottom: 150px; max-width: 30%; }
 .dm-compact .notice { right: 16px; top: 12px; max-width: 36%; }
 .dm-compact .notice-text { white-space: normal; }
+.dm-compact .sound-captions { right: 16px; }

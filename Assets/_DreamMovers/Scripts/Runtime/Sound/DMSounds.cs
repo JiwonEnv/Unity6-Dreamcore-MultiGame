@@ -17,7 +17,13 @@ namespace DreamMovers
         {
             player = null;
             list = null;
+            Heard = null;
         }
+
+        /// <summary>One started on this machine near enough to be heard: which, and where (for a flat one the place means nothing).</summary>
+        public static event System.Action<DMSound, Vector3> Heard;
+
+        public static void TellHeard(DMSound sound, Vector3 position) => Heard?.Invoke(sound, position);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin() => _ = Player;

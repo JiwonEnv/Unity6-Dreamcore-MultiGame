@@ -67,6 +67,8 @@ namespace DreamMovers
             {
                 return;
             }
+            // Told even when all voices are taken: it can still be read.
+            DMSounds.TellHeard(sound, position);
             int free = -1;
             int same = 0;
             for (int i = 0; i < Voices; i++)
