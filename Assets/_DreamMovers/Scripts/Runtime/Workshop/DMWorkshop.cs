@@ -394,13 +394,12 @@ namespace DreamMovers
         /// <summary>Host: off to this quest's dream. False when the bill is open, a condition is not met or someone is not ready.</summary>
         public bool Depart(int offer)
         {
-            if (!IsServer || !Trading || offer < 0 || offer >= offers.Count || status.Value.Bill > 0)
-            {
-                return false;
-            }
-            DMQuestData quest = QuestOf(offers[offer]);
-            return quest != null && quest.IsOpenTo(this) && LeaveFor(quest, offers[offer].Seed);
+            return CanDepart(offer) && LeaveFor(QuestOf(offers[offer]), offers[offer].Seed);
         }
+
+        /// <summary>Host: nothing in the workshop keeps them from this quest.</summary>
+        public bool CanDepart(int offer) => IsServer && Trading && offer >= 0 && offer < offers.Count && status.Value.Bill == 0
+            && QuestOf(offers[offer]) is DMQuestData quest && quest.IsOpenTo(this);
 
         bool LeaveFor(DMQuestData quest, int seed)
         {

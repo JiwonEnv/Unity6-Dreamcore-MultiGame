@@ -19,5 +19,8 @@ namespace DreamMovers
         /// <summary>False: the button only tells what is chosen.</summary>
         bool CanPressOption => false;
         void PressOption() { }
+        /// <summary>For a page that shows more than the workshop itself: call this whenever that changes, while the page is open.</summary>
+        void Follow(System.Action changed) { }
+        void StopFollowing(System.Action changed) { }
     }
 }

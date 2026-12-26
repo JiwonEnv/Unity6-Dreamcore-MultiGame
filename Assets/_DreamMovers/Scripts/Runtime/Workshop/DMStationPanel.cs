@@ -48,30 +48,19 @@ namespace DreamMovers
 
         public void Open(IDMStationPage page)
         {
+            Page?.StopFollowing(Refresh);
             Page = page;
-            if (DMLoadouts.Instance != null)
-            {
-                DMLoadouts.Instance.Changed -= Refresh;
-                DMLoadouts.Instance.Changed += Refresh;
-            }
+            Page.Follow(Refresh);
             DMMotion.Show(root, true);
             Refresh();
             money.Jump(money.Target);
         }
 
-        void OnDestroy() => StopFollowing();
-
-        void StopFollowing()
-        {
-            if (DMLoadouts.Instance != null)
-            {
-                DMLoadouts.Instance.Changed -= Refresh;
-            }
-        }
+        void OnDestroy() => Page?.StopFollowing(Refresh);
 
         public void Close()
         {
-            StopFollowing();
+            Page?.StopFollowing(Refresh);
             Page = null;
             DMMotion.Show(root, false);
         }
@@ -122,6 +111,8 @@ namespace DreamMovers
                 notes.Add(line);
             }
             Fill(element.Q<Button>("card-button"), card.Button, card.Enabled, () => Page?.Press(index));
+            // Only one of the two stands out.
+            element.Q("card-second").EnableInClassList("dm-primary", card.Button == null || !card.Enabled);
             Fill(element.Q<Button>("card-second"), card.Second, card.SecondEnabled, () => Page?.PressSecond(index));
             return element;
         }

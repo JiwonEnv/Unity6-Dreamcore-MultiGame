@@ -153,6 +153,10 @@ namespace DreamMovers
             {
                 yield return null;
             }
+            if (!DMRoomFlow.IsRoomOpen)
+            {
+                yield break;
+            }
             if (State == null)
             {
                 // This scene was played directly (editor, tests): the room's state starts here and stays for the session.
@@ -187,7 +191,7 @@ namespace DreamMovers
 
         void OnGenerated(PLGGenerator built, bool succeeded)
         {
-            if (!Net.IsServer)
+            if (!DMRoomFlow.IsRoomOpen || !Net.IsServer)
             {
                 return;
             }

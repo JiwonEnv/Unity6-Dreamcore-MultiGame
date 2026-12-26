@@ -20,6 +20,7 @@ namespace DreamMovers
             DMFavorSet.Forced = LongestFavor.name;
             workshop.NextStrength();
             yield return Page(new DMQuestBoardPage(workshop), "10c_quests");
+            yield return Wishes(workshop);
             DMDreamWeatherSet.Forced = "none";
             // Not only zeros in the records.
             foreach (DMTally tally in System.Enum.GetValues(typeof(DMTally)))
@@ -111,6 +112,26 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(0.3f);
             yield return Capture("10q_notebook");
             DMStationScreens.Instance.Close();
+        }
+
+        /// <summary>Three friends with the longest names, all for the same quest.</summary>
+        IEnumerator Wishes(DMWorkshop workshop)
+        {
+            var players = DMGameState.Instance.Players;
+            for (ulong friend = 901; friend <= 903; friend++)
+            {
+                players.Add(new DMPlayerEntry { ClientId = friend, Name = "이름이열두글자나되는친구" });
+                DMQuestWishes.Instance.ServerToggle(friend, workshop.Offers[0]);
+            }
+            yield return Page(new DMQuestBoardPage(workshop), "10c_wishes");
+            DMDeparture.Instance.Begin(0);
+            yield return Page(new DMQuestBoardPage(workshop), "10c_leaving_board");
+            yield return Capture("10c_leaving");
+            DMDeparture.Instance.Cancel();
+            while (players.Count > 1)
+            {
+                players.RemoveAt(players.Count - 1);
+            }
         }
 
         IEnumerator Page(IDMStationPage page, string name)

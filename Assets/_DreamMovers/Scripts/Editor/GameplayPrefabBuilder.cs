@@ -56,7 +56,7 @@ namespace DreamMovers.Editor
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithNotes(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic))))),
+                WithNotes(WithPart<DMDeparture>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic))))))),
                 WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithPoint(WithThrow(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMQuirkLook>(WithPart<DMQuirky>(WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
@@ -233,6 +233,10 @@ namespace DreamMovers.Editor
                 if (root.GetComponentInChildren<DMPrompts>(true) == null)
                 {
                     HudUIBuilder.AddPromptsTo(root.transform);
+                }
+                if (root.GetComponentInChildren<DMDepartureView>(true) == null)
+                {
+                    HudUIBuilder.AddDepartureTo(root.transform);
                 }
                 if (root.GetComponentInChildren<DMResultView>(true) == null)
                 {

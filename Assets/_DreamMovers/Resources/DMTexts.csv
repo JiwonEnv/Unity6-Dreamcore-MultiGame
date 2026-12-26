@@ -148,6 +148,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 친구의 솜뭉치,,DMCottonBall.cs
 앞이 막혀 던질 수 없다,,DMDecoyEffect.cs
 퇴치: 몬스터 {0}마리,,DMDefeatObjective.cs
+{0}초 뒤 출발,,DMDepartureView.cs
 서랍장 문이 무언가에 막혀 있다,,DMDoll.cs
 {0}: 이번 꿈에서는 다 썼다,,DMDollEquipment.cs
 {0}초 뒤 스스로 다시 일어난다 (남은 횟수 {1}),,DMDreamPrompts.cs
@@ -434,6 +435,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 자장가 태엽통,,DMPurifier_LullabyBox.asset
 정화: 겁먹은 물건 {0}개,,DMPurifyObjective.cs
 {0} (보수 +{1}%),,DMQuestBoardPage.cs
+가고 싶어요,,DMQuestBoardPage.cs
+가고 싶은 사람: {0},,DMQuestBoardPage.cs
+고른 것 취소,,DMQuestBoardPage.cs
 꿈의 세기: {0} ({1}),,DMQuestBoardPage.cs
 먼저 장부에서 {0}을(를) 내야 출발할 수 있다.,,DMQuestBoardPage.cs
 방장이 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
@@ -441,7 +445,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 보수 {0} · 평판 +{1},,DMQuestBoardPage.cs
 보수 그대로,,DMQuestBoardPage.cs
 의뢰 게시판,,DMQuestBoardPage.cs UI_Station.uxml Workshop.unity
-이 의뢰로 출발,,DMQuestBoardPage.cs
+출발,,DMQuestBoardPage.cs
+출발 취소,,DMQuestBoardPage.cs
 특별 부탁 +{0}%: {1},,DMQuestBoardPage.cs
 하나를 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 깊은 저택,,DMQuest_DeepManor.asset
@@ -751,6 +756,9 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 사운드: (들어오면 출처와 라이선스를 적습니다),,UI_Credits.uxml
 엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects,,UI_Credits.uxml
 크레딧,,UI_Credits.uxml UI_MainMenu.uxml
+5초 뒤 출발,,UI_Departure.uxml
+의뢰,,UI_Departure.uxml
+의뢰 게시판에서 취소할 수 있다,,UI_Departure.uxml
 인원 2/4,,UI_Friends.uxml
 단추 새총  ·  왼쪽 클릭: 당겼다 놓아 쏘기,,UI_Hotbar.uxml
 R 누르고 마우스: 돌리기,,UI_Hud.uxml

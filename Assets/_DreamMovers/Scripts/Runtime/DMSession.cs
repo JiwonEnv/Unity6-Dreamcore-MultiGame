@@ -363,6 +363,22 @@ namespace DreamMovers
         static void GoToMenu()
         {
             sceneLoad = SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Single);
+            sceneLoad.completed += _ => RemoveLateNetwork();
+        }
+
+        /// <summary>
+        /// A scene that was still loading when the room ended cannot be called off: it comes up before the menu does, and
+        /// the network it brings outlives it. Left there, the next room would open in the menu (<see cref="EnterGameScene"/>).
+        /// </summary>
+        static void RemoveLateNetwork()
+        {
+            foreach (NetworkManager late in UnityEngine.Object.FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
+            {
+                if (!late.IsListening)
+                {
+                    UnityEngine.Object.Destroy(late.gameObject);
+                }
+            }
         }
 
         /// <summary>Runs the closing wait; lives across scenes, does nothing else.</summary>
@@ -426,6 +442,8 @@ namespace DreamMovers
 
         static void Unhook(NetworkManager net)
         {
+            // Also for a room that did not start here (a scene played directly): no scene change outlives its room.
+            DMRoomFlow.Unhook();
             if (hooked != net)
             {
                 return;
@@ -433,7 +451,6 @@ namespace DreamMovers
             net.OnClientConnectedCallback -= OnClientConnected;
             net.OnClientDisconnectCallback -= OnClientDisconnected;
             net.OnTransportFailure -= OnTransportFailure;
-            DMRoomFlow.Unhook();
             hooked = null;
         }
 
