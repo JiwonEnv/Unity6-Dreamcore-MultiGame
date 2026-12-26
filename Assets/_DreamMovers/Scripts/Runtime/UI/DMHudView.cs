@@ -20,6 +20,8 @@ namespace DreamMovers
         [SerializeField] float tagDistance = 7f;
 
         readonly List<DMTaskRow> tasks = new List<DMTaskRow>();
+        /// <summary>What the card tells about now.</summary>
+        DMValuable onCard;
         readonly List<DMPriceTagView> tags = new List<DMPriceTagView>();
         VisualElement root;
         VisualElement taskList;
@@ -184,7 +186,7 @@ namespace DreamMovers
             {
                 Vector3 eye = view.transform.position;
                 Vector3 ahead = view.transform.forward;
-                // The card tells everything about the one in hand.
+                // The card tells everything about the one in hand, or the one looked at.
                 DMValuable inHand = DMDoll.Local != null ? DMDoll.Local.Grab.HeldValuable : null;
                 for (int i = 0; i < DMValuable.All.Count; i++)
                 {
@@ -193,7 +195,7 @@ namespace DreamMovers
                     Vector3 to = at - eye;
                     // A weapon in a friend's hand needs no name either.
                     bool inAnyHand = item == inHand || (item is IDMHandTool && item.NumHolders > 0);
-                    if (inAnyHand || item.IsPocketed || DMRescueMarks.IsMarked(item) || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
+                    if (inAnyHand || item == onCard || item.IsPocketed || DMRescueMarks.IsMarked(item) || to.sqrMagnitude > tagDistance * tagDistance || Vector3.Dot(to, ahead) <= 0.05f
                         || IsBehindFriend(eye, at))
                     {
                         continue;
@@ -251,6 +253,7 @@ namespace DreamMovers
             }
             cardAnchor.EnableInClassList("card-anchor--held", held);
             cardAnchor.EnableInClassList("card-anchor--armed", armed);
+            onCard = item;
             Show(card, item != null);
             if (item == null)
             {
@@ -298,7 +301,7 @@ namespace DreamMovers
             bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
             // With something in the hand the grab button is for that.
             string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기") : fits ? DMHandKeys.Store : null : tool != null ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 집기") : letGo ? LetGoText(item, ball) : held ? DMHandKeys.Held(doll, item)
-                : fits ? DMText.With($"{DMHandKeys.Grab}  ·  {DMHandKeys.Store}")
+                : fits ? DMHandKeys.InOneRow(DMHandKeys.Grab, DMHandKeys.Store)
                 : grabs < GrabsToLearn ? DMHandKeys.Grab : null;
             if (item.IsScared && !armed)
             {

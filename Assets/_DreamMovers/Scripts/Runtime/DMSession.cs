@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,7 +8,7 @@ namespace DreamMovers
     /// Getting into a room and out of it: the menu asks to host or join, the game scene loads, the network starts, and
     /// leaving (or being dropped) shuts it down and goes back to the menu with the reason.
     /// Who the host lets in is up to <see cref="DMDoorkeeper"/>; how the network starts, over Steam or an IP address, is in
-    /// <see cref="DMNetworkStart"/>.
+    /// <see cref="DMNetworkStart"/>; telling everyone and taking the network down is <see cref="DMRoomClosing"/>.
     /// </summary>
     public static class DMSession
     {
@@ -27,8 +25,6 @@ namespace DreamMovers
         public const float MenuConnectTimeoutSeconds = 12f;
         /// <summary>-dmclient runs start next to a host that may still be loading: wait as long as the transport would.</summary>
         public const float CommandLineConnectTimeoutSeconds = 60f;
-        /// <summary>Longest a closing host waits for its players to receive "the room was closed".</summary>
-        const float CloseRoomTimeoutSeconds = 6f;
         /// <summary>
         /// Once let in, a player has this long to load the room and sync before giving up (client) — loading a slow
         /// PC's waiting room is not counted in the connect timeout.
@@ -40,8 +36,6 @@ namespace DreamMovers
         static AsyncOperation sceneLoad;
         static float connectStartedAt;
         static bool leaving;
-        static bool closing;
-        static Runner runner;
 
         /// <summary>What the menu asked for and the game scene has not started yet.</summary>
         public static DMSessionRole Pending { get; private set; }
@@ -73,7 +67,7 @@ namespace DreamMovers
         /// <summary>How long this join waits for the host.</summary>
         public static float ConnectTimeoutSeconds { get; private set; } = MenuConnectTimeoutSeconds;
         /// <summary>The host is telling its players the room is closing (then goes back to the menu).</summary>
-        public static bool IsClosing => closing;
+        public static bool IsClosing => DMRoomClosing.IsRunning;
 
         public static bool IsLoadingScene => sceneLoad != null && !sceneLoad.isDone;
 
@@ -85,8 +79,7 @@ namespace DreamMovers
             DMDoorkeeper.Memory.Clear();
             approvedAt = 0f;
             hooked = null;
-            closing = false;
-            runner = null;
+            DMRoomClosing.Reset();
             LastLeaveReason = null;
             ConnectTimeoutSeconds = MenuConnectTimeoutSeconds;
             sceneLoad = null;
@@ -115,7 +108,7 @@ namespace DreamMovers
         public static float ConnectingSeconds => IsConnecting ? Time.unscaledTime - connectStartedAt : 0f;
 
         /// <summary>Asked for a room or in one: the menus stay closed.</summary>
-        public static bool InRoom => Pending != DMSessionRole.None || IsListening || IsLoadingScene || closing;
+        public static bool InRoom => Pending != DMSessionRole.None || IsListening || IsLoadingScene || IsClosing;
 
         /// <summary>Play alone: no Steam needed, nobody can join.</summary>
         public static void HostSolo()
@@ -247,48 +240,25 @@ namespace DreamMovers
             return true;
         }
 
-        /// <summary>
-        /// Dev and test hooks: -dmhost hosts at once, -dmclient=IP joins at once. With -dmsteam both go over Steam
-        /// instead, and -dmclient takes the host's Steam ID (the host prints it as "hosting over Steam as ...").
-        /// </summary>
-        public static bool AskFromCommandLine()
+        /// <summary>What <see cref="DMRoomFromCommandLine"/> read: remembered here, opened by <see cref="EnterAskedRoom"/>.</summary>
+        internal static void Ask(DMSessionRole role, DMConnection connection, string address, ulong steamHost)
         {
-            bool steam = DMArgs.Has("dmsteam");
-            Connection = steam ? DMConnection.Steam : DMConnection.Address;
+            Connection = connection;
             IsSolo = false;
-            if (DMArgs.Has("dmhost"))
+            if (role == DMSessionRole.Host)
             {
                 MaxPlayers = MaxRoomSize;
-                Pending = DMSessionRole.Host;
-                return true;
             }
-            if (DMArgs.TryGet("dmclient=", out string ip))
+            else
             {
-                if (steam)
-                {
-                    if (!ulong.TryParse(ip, out ulong hostId))
-                    {
-                        MenuMessage = DMConnectionMessages.NeedsHostSteamId;
-                        Connection = DMConnection.Address;
-                        return false;
-                    }
-                    SteamHost = hostId;
-                }
-                Address = ip;
+                Address = address;
+                SteamHost = steamHost;
                 ConnectTimeoutSeconds = CommandLineConnectTimeoutSeconds;
-                Pending = DMSessionRole.Client;
-                return true;
             }
-            if (DMArgs.Has("dmclient"))
-            {
-                ConnectTimeoutSeconds = CommandLineConnectTimeoutSeconds;
-                Pending = DMSessionRole.Client;
-                return true;
-            }
-            return false;
+            Pending = role;
         }
 
-        /// <summary>Go where <see cref="AskFromCommandLine"/> asked: start at once in the game scene, or load it first.</summary>
+        /// <summary>Go where the command line asked: start at once in the game scene, or load it first.</summary>
         public static void EnterAskedRoom()
         {
             if (Pending != DMSessionRole.None)
@@ -327,72 +297,13 @@ namespace DreamMovers
                 return;
             }
             Unhook(net);
-            bool hostWithPlayers = net.IsListening && net.IsServer && net.ConnectedClientsIds.Any(id => id != NetworkManager.ServerClientId);
-            if (!hostWithPlayers)
-            {
-                if (net.IsListening)
-                {
-                    net.Shutdown();
-                }
-                // A fresh one comes with the game scene next time.
-                UnityEngine.Object.Destroy(net.gameObject);
-                GoToMenu();
-                return;
-            }
-            // Tell everyone first, then let Netcode's own shutdown wait for them to go before the network is removed.
-            foreach (ulong clientId in net.ConnectedClientsIds.Where(id => id != NetworkManager.ServerClientId).ToList())
-            {
-                net.DisconnectClient(clientId, DMConnectionMessages.HostClosedRoom);
-            }
-            net.Shutdown();
-            closing = true;
-            if (runner == null)
-            {
-                runner = new GameObject("DM Session").AddComponent<Runner>();
-                UnityEngine.Object.DontDestroyOnLoad(runner.gameObject);
-            }
-            runner.StartCoroutine(FinishClosing(net));
-        }
-
-        static IEnumerator FinishClosing(NetworkManager net)
-        {
-            float until = Time.realtimeSinceStartup + CloseRoomTimeoutSeconds;
-            while (net != null && net.ShutdownInProgress && Time.realtimeSinceStartup < until)
-            {
-                yield return null;
-            }
-            if (net != null)
-            {
-                UnityEngine.Object.Destroy(net.gameObject);
-            }
-            closing = false;
-            GoToMenu();
+            DMRoomClosing.Close(net, GoToMenu);
         }
 
         static void GoToMenu()
         {
             sceneLoad = SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Single);
-            sceneLoad.completed += _ => RemoveLateNetwork();
-        }
-
-        /// <summary>
-        /// A scene that was still loading when the room ended cannot be called off: it comes up before the menu does, and
-        /// the network it brings outlives it. Left there, the next room would open in the menu (<see cref="EnterGameScene"/>).
-        /// </summary>
-        static void RemoveLateNetwork()
-        {
-            foreach (NetworkManager late in UnityEngine.Object.FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
-            {
-                if (!late.IsListening)
-                {
-                    UnityEngine.Object.Destroy(late.gameObject);
-                }
-            }
-        }
-
-        /// <summary>Runs the closing wait; lives across scenes, does nothing else.</summary>
-        class Runner : MonoBehaviour
-        {
+            sceneLoad.completed += _ => DMRoomClosing.RemoveLateNetwork();
         }
 
         /// <summary>Called every frame by the out-game UI: a client that knocks for too long gives up.</summary>

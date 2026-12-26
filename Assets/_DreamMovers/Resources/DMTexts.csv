@@ -248,11 +248,11 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 낮음,,DMGraphicsQuality.cs
 높음,,DMGraphicsQuality.cs
 보통,,DMGraphicsQuality.cs
-"  ·  {0} 누르고 {1}: 돌리기",,DMHandKeys.cs
-"  ·  {0}: 던지기",,DMHandKeys.cs
+{0} 누르고 {1}: 돌리기,,DMHandKeys.cs
 {0} 누르고 있기: 잡기,,DMHandKeys.cs
-{0}: 놓기  ·  {1},,DMHandKeys.cs
+{0}: 놓기,,DMHandKeys.cs
 {0}: 당기기 · 밀기,,DMHandKeys.cs
+{0}: 던지기,,DMHandKeys.cs
 {0}: 잡기,,DMHandKeys.cs
 {0}: 주머니에 넣기,,DMHandKeys.cs
 "현관 홀의 오르골 위에 놓으면 납품

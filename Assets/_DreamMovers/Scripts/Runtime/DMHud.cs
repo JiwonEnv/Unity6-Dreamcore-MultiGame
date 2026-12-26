@@ -34,6 +34,8 @@ namespace DreamMovers
         void Awake()
         {
             Instance = this;
+            // What was said in the last scene is not about this one.
+            messageUntil = 0f;
         }
 
         void OnDestroy()

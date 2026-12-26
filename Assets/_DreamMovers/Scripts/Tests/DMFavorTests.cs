@@ -97,8 +97,12 @@ namespace DreamMovers.Tests
             Workshop.DebugCommit();
             yield return null;
             var cards = new List<DMStationCard>();
-            new DMQuestBoardPage(Workshop).GetCards(cards);
+            var board = new DMQuestBoardPage(Workshop);
+            board.GetCards(cards);
             Assert.IsTrue(cards[0].Notes.Any(note => note.Contains(extra.Title)), "told before leaving");
+            string failing = DMRunForecast.FailureNote(Workshop.Rules);
+            Assert.IsTrue(board.Body.Contains(failing), "what failing costs, once");
+            Assert.IsFalse(cards.Any(card => card.Notes.Any(note => note.Contains(failing))), "and not on every card");
             Assert.IsTrue(Workshop.Depart(0));
             DMGameState state = null;
             yield return Until(() => (state = DMGameState.Instance).RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the dream");
