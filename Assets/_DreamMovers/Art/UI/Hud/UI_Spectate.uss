@@ -1,0 +1,35 @@
+/* 잡힌 동안 친구 화면을 넘겨 보는 줄. 색은 Theme/UI_Palette.uss, 글자 크기는 Theme/UI_Sizes.uss. 숫자는 1080p 기준 px. */
+
+.spectate { position: absolute; left: 0; right: 0; bottom: 60px; align-items: center; }
+.spectate.moves--from { translate: 0 20px; }
+.spectate-title { font-size: var(--dm-size-title); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; margin: 0 0 12px 0; padding: 4px 22px; -unity-text-align: middle-center; }
+
+.spectate-line { flex-direction: row; align-items: center; justify-content: center; max-width: 94%; }
+.spectate-key { margin: 0 12px; flex-shrink: 0; }
+.spectate-row { flex-direction: row; flex-wrap: wrap; justify-content: center; flex-shrink: 1; }
+.spectate-place {
+    font-size: var(--dm-size-body);
+    -unity-text-align: middle-center;
+    color: var(--dm-text);
+    background-color: var(--dm-shade);
+    border-width: 3px;
+    border-color: var(--dm-empty);
+    border-radius: 12px;
+    margin: 4px 6px;
+    padding: 6px 20px;
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--dm-time-state);
+}
+.spectate-place--away { color: var(--dm-text-soft); border-color: rgba(0, 0, 0, 0); }
+.spectate-place--chosen { color: var(--dm-on-accent); background-color: var(--dm-accent); border-color: var(--dm-accent); }
+
+.spectate-home { flex-direction: row; align-items: center; margin-top: 10px; background-color: var(--dm-shade); border-radius: 12px; padding: 4px 16px; }
+.spectate-home-text { font-size: var(--dm-size-body); color: var(--dm-text); margin: 0; padding: 0; }
+
+/* ---- 화면이 좁을 때 ---- */
+
+.dm-compact .spectate { bottom: 20px; }
+.dm-compact .spectate-title { font-size: var(--dm-size-body); margin-bottom: 4px; }
+.dm-compact .spectate-place { font-size: var(--dm-size-small); margin: 2px 4px; padding: 3px 12px; }
+.dm-compact .spectate-home { margin-top: 4px; }
+.dm-compact .spectate-home-text { font-size: var(--dm-size-small); }

@@ -14,6 +14,7 @@ namespace DreamMovers
         readonly List<Renderer> lookParts = new List<Renderer>();
         /// <summary>What was last put on, none yet at first.</summary>
         DMLook? dressedAs;
+        bool onlyShadow;
 
         public DMDollBody(Transform doll)
         {
@@ -35,26 +36,33 @@ namespace DreamMovers
             head.transform.localScale = Vector3.one * (crouched ? 0.4f : 0.45f);
         }
 
-        /// <summary>Tips the head (degrees, down is positive), leans the body to a side (degrees) and lifts it (m).</summary>
-        public void Pose(float headPitch, float rock, float lift)
+        public void Pose(in DMDollPose pose)
         {
-            head.transform.localRotation = Quaternion.Euler(headPitch, 0f, 0f);
-            root.localRotation = Quaternion.Euler(0f, 0f, rock);
-            root.localPosition = Vector3.up * lift;
+            head.transform.localRotation = Quaternion.Euler(pose.headPitch, pose.headTurn, 0f);
+            root.localRotation = Quaternion.Euler(pose.bow, pose.turn, pose.lean);
+            root.localPosition = Vector3.up * pose.lift;
         }
 
-        /// <summary>Only other players see the body; its shadow stays.</summary>
-        public void OnlyShadow()
+        /// <summary>For whoever looks out of this doll's eyes on this machine: the body would be in the way. Its shadow stays.</summary>
+        public void OnlyShadow(bool only)
         {
-            torso.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-            head.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            if (onlyShadow == only)
+            {
+                return;
+            }
+            onlyShadow = only;
+            Cast(torso);
+            Cast(head);
+            lookParts.ForEach(Cast);
         }
+
+        void Cast(Renderer part) => part.shadowCastingMode = onlyShadow ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
 
         /// <summary>The next <see cref="Wear"/> dresses it again, whatever it wears.</summary>
         public void Undress() => dressedAs = null;
 
         /// <summary>Puts the look on, unless it wears that already.</summary>
-        public void Wear(DMLook look, bool onlyShadow)
+        public void Wear(DMLook look)
         {
             if (dressedAs.HasValue && dressedAs.Value.Equals(look))
             {
@@ -65,10 +73,7 @@ namespace DreamMovers
             if (onlyShadow)
             {
                 // The dressing room shows its player a figure of its own.
-                foreach (Renderer part in lookParts)
-                {
-                    part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                }
+                lookParts.ForEach(Cast);
             }
         }
     }

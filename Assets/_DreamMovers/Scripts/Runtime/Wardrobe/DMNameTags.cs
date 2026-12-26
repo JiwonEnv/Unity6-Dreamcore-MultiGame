@@ -65,7 +65,8 @@ namespace DreamMovers
             {
                 foreach (DMDoll doll in DMDoll.All)
                 {
-                    if (doll != null && !doll.IsOwner && !doll.IsHiding && state.TryGetPlayer(doll.OwnerClientId, out DMPlayerEntry entry))
+                    // Not over the head it looks out of.
+                    if (doll != null && !doll.IsOwner && doll != DMViewCamera.Instance.Spectator.Watched && !doll.IsHiding && state.TryGetPlayer(doll.OwnerClientId, out DMPlayerEntry entry))
                     {
                         Collect(view, doll, entry);
                     }

@@ -20,11 +20,12 @@ namespace DreamMovers
         static readonly Dictionary<string, string> ActionLabels = new Dictionary<string, string>
         {
             { "Move", "이동" },
-            { "Jump", "점프" },
+            { "Jump", "점프 · 잡혔을 때 내 자리로" },
             { "Sprint", "달리기" },
             { "Grab", "잡기 (누르고 있기) · 무기 쓰기" },
             { "Rotate", "잡은 물건 돌리기 (누르고 마우스)" },
             { "Talk", "말하기 (누르고 있기)" },
+            { "Emote", "몸짓 바퀴 (누르고 있기)" },
             { "People", "참가자 목록 (Esc 화면)" },
             { "Crouch", "웅크리기 (누르고 있기)" },
             { "Pocket1", "주머니 1" },
@@ -82,6 +83,7 @@ namespace DreamMovers
         public static InputAction HoldDistance => Map["HoldDistance"];
         public static InputAction Rotate => Map["Rotate"];
         public static InputAction Talk => Map["Talk"];
+        public static InputAction Emote => Map["Emote"];
         public static InputAction People => Map["People"];
         public static InputAction Crouch => Map["Crouch"];
         public static InputAction Interact => Map["Interact"];
@@ -119,6 +121,7 @@ namespace DreamMovers
             actions.AddAction("HoldDistance", InputActionType.Value, "<Mouse>/scroll/y");
             actions.AddAction("Rotate", InputActionType.Button, "<Keyboard>/r");
             actions.AddAction("Talk", InputActionType.Button, "<Keyboard>/v");
+            actions.AddAction("Emote", InputActionType.Button, "<Keyboard>/t");
             // No key at first: the list is on the pause screen. The empty binding is there for the settings screen to fill.
             actions.AddAction("People", InputActionType.Button).AddBinding(string.Empty);
             actions.AddAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
@@ -199,6 +202,20 @@ namespace DreamMovers
             name = action.GetBindingDisplayString(binding);
             KeyNames[path] = name;
             return name;
+        }
+
+        /// <summary>The walking key to a side, as players call it (-1 left, 1 right).</summary>
+        public static string SideKeyName(int side)
+        {
+            string part = side < 0 ? "left" : "right";
+            for (int i = 0; i < Move.bindings.Count; i++)
+            {
+                if (Move.bindings[i].isPartOfComposite && Move.bindings[i].name.ToLowerInvariant() == part)
+                {
+                    return KeyName(Move, i);
+                }
+            }
+            return string.Empty;
         }
 
         /// <summary>One line per key, for the pause menu's key list.</summary>

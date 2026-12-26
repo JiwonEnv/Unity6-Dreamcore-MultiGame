@@ -71,7 +71,10 @@ namespace DreamMovers
                     prompts.Line("headline-tip").Say(DMCaughtWords.Tip(ball.Cause.Why));
                 }
             }
-            prompts.Line("headline-more").Say("친구가 솜뭉치를 오르골에 놓으면 다시 일어난다");
+            float? alone = DMGameMode.Instance != null ? DMGameMode.Instance.SoloGetUp.SecondsLeft : null;
+            prompts.Line("headline-more").Say(alone.HasValue
+                ? $"{UnityEngine.Mathf.CeilToInt(alone.Value)}초 뒤 스스로 다시 일어난다 (남은 횟수 {DMGameMode.Instance.SoloGetUp.Left})"
+                : "친구가 솜뭉치를 오르골에 놓으면 다시 일어난다");
         }
 
         void SayHiding(DMDoll doll)

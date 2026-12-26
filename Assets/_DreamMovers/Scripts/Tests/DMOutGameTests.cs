@@ -124,7 +124,7 @@ namespace DreamMovers.Tests
             Assert.AreEqual("V", DMControls.Talk.GetBindingDisplayString(0), "and talking keeps its key");
             DMControls.LoadOverrides(string.Empty);
             Assert.AreEqual("Space", DMControls.Jump.GetBindingDisplayString(0));
-            Assert.AreEqual(19, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, crouch, interact, two for equipment, four slots, drop");
+            Assert.AreEqual(20, DMControls.Rebindables().Count, "WASD (4) + jump, sprint, grab, rotate, talk, people, emote, crouch, interact, two for equipment, four slots, drop");
         }
 
         [Test]
@@ -187,6 +187,23 @@ namespace DreamMovers.Tests
             CollectionAssert.AreEquivalent(all, seen);
             tips.Next();
             Assert.AreNotEqual(seen[seen.Count - 1], tips.Current, "not the same one twice in a row");
+        }
+
+        [Test]
+        public void ARoomThatDidNotOpenIsOfferedAgain()
+        {
+            int asked = 0;
+            DMJoinRetry.Remember(() => asked++);
+            Assert.IsTrue(DMJoinRetry.Offers(DMConnectionMessages.TooSlow));
+            Assert.IsTrue(DMJoinRetry.Offers(DMConnectionMessages.FriendRoomFull));
+            Assert.IsTrue(DMJoinRetry.Offers(DMConnectionMessages.ReasonForPlayer(null, true, null)), "the connection broke");
+            Assert.IsFalse(DMJoinRetry.Offers(DMConnectionMessages.Kicked));
+            Assert.IsFalse(DMJoinRetry.Offers(DMConnectionMessages.HostClosedRoom));
+            Assert.IsFalse(DMJoinRetry.Offers(DMConnectionMessages.OtherVersion("1", "2")));
+            DMJoinRetry.Go();
+            Assert.AreEqual(1, asked);
+            DMJoinRetry.Forget();
+            Assert.IsFalse(DMJoinRetry.Offers(DMConnectionMessages.TooSlow), "after opening a room of one's own");
         }
 
         [Test]

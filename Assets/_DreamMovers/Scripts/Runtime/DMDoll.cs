@@ -62,6 +62,8 @@ namespace DreamMovers
         public DMDollEquipment Equipment { get; private set; }
         /// <summary>Its slots for tools and small things, or null on a doll without that part.</summary>
         public DMPocket Pocket { get; private set; }
+        /// <summary>What its player plays from the emote wheel, or null on a doll without that part.</summary>
+        public DMDollEmote Emote { get; private set; }
 
         IDMExposure[] exposures;
 
@@ -108,6 +110,12 @@ namespace DreamMovers
 
         /// <summary>The eyes: the server aims the grab and monsters look from or at here.</summary>
         public Vector3 EyePosition => transform.position + Vector3.up * (crouched.Value ? CrouchedEye : StandingEye);
+
+        /// <summary>Server: monsters neither notice nor catch it until then (just got up alone, <see cref="DMSoloGetUp"/>).</summary>
+        public bool IsSpared => Time.time < sparedUntil;
+        float sparedUntil;
+
+        public void ServerSpare(float seconds) => sparedUntil = Time.time + seconds;
 
         public Vector3 Center => transform.position + Vector3.up * (Height * 0.5f);
 
@@ -156,6 +164,7 @@ namespace DreamMovers
             grab = GetComponent<DMGrab>();
             Equipment = GetComponent<DMDollEquipment>();
             Pocket = GetComponent<DMPocket>();
+            Emote = GetComponent<DMDollEmote>();
             exposures = GetComponents<IDMExposure>();
             mover = new DMDollMover(controller, settings);
             body = new DMDollBody(transform);
@@ -170,11 +179,11 @@ namespace DreamMovers
             hidingSpot.OnValueChanged += OnHidingChanged;
             grounded.OnValueChanged += OnGroundedChanged;
             body.Undress();
-            body.Wear(Look, IsOwner);
+            body.Wear(Look);
             if (IsOwner)
             {
                 Local = this;
-                body.OnlyShadow();
+                body.OnlyShadow(true);
                 controls.Open();
             }
             footsteps.StartAt(transform.position);
@@ -234,13 +243,13 @@ namespace DreamMovers
             {
                 return;
             }
-            body.Wear(Look, IsOwner);
+            body.Wear(Look);
             if (IsOwner)
             {
                 OwnerUpdate();
             }
             float voice = DMVoiceChat.Instance != null ? DMVoiceChat.Instance.LoudnessOf(OwnerClientId) : 0f;
-            motion.Move(pitch.Value, voice, Time.deltaTime);
+            motion.Move(pitch.Value, voice, Emote != null ? Emote.Step(Time.deltaTime) : default, Time.deltaTime);
             if (IsServer)
             {
                 footsteps.Update(Time.deltaTime);
@@ -264,6 +273,10 @@ namespace DreamMovers
             }
 
             DMDollInput input = ScriptedInput ?? controls.Read(crouched.Value);
+            if (Emote != null)
+            {
+                Emote.StopWhenBusy(input);
+            }
             if (input.Rotate && grab.CanRotateHeld)
             {
                 // The mouse turns the held item; the view stays on it.
@@ -364,6 +377,9 @@ namespace DreamMovers
                 grounded.Value = settledOnGround;
             }
         }
+
+        /// <summary>A friend looks out of its eyes on this machine (<see cref="DMSpectator"/>): its body out of the way, or back.</summary>
+        public void LookOut(bool through) => body.OnlyShadow(through || IsOwner);
 
         /// <summary>Owner: move without interpolation (wardrobes, tests).</summary>
         public void OwnerTeleport(Vector3 position, float yaw)

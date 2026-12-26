@@ -75,6 +75,23 @@ namespace DreamMovers.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Whose screen a caught player watches, and the keys for it.</summary>
+        public static void AddSpectateTo(Transform parent) => Add<DMSpectateBar>(parent, "SpectateUI", "UI_Spectate.uxml", -6f);
+
+        /// <summary>The wheel of emotes.</summary>
+        public static void AddEmotesTo(Transform parent) => Add<DMEmoteWheel>(parent, "EmoteUI", "UI_Emotes.uxml", -4f);
+
+        static void Add<T>(Transform parent, string name, string layout, float order) where T : Component
+        {
+            var ui = new GameObject(name);
+            ui.transform.SetParent(parent, false);
+            var document = ui.AddComponent<UIDocument>();
+            document.panelSettings = OutGameUIBuilder.PanelSettings();
+            document.visualTreeAsset = Layout(layout);
+            document.sortingOrder = order;
+            ui.AddComponent<T>();
+        }
+
         static Material Outline()
         {
             const string path = ProjectFolders.Root + "/Art/MaterialLibrary/M_Outline.mat";

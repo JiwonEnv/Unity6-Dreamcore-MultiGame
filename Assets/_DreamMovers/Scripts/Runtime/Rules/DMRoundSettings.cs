@@ -8,6 +8,16 @@ namespace DreamMovers
     {
         [Tooltip("한 꿈에서 모두가 함께 쓰는 새총 단추의 개수. 쏘면 줄고 다시 채워지지 않는다. 의뢰 에셋에 따로 적으면 그 꿈은 그것을 쓴다.")]
         [Range(0, 200)] public int shots = 12;
+
+        [Header("혼자 남았을 때")]
+        [Tooltip("꿈에 한 사람뿐일 때 잡혀도 스스로 다시 일어나는 횟수. 0이면 잡히는 즉시 끝난다. 친구가 있으면 쓰지 않는다.")]
+        [Range(0, 5)] public int soloGetUps = 1;
+        [Tooltip("잡힌 뒤 다시 일어나기까지의 시간(초).")]
+        [Range(0.5f, 20f)] public float soloGetUpSeconds = 5f;
+        [Tooltip("일어난 뒤 몬스터가 알아채지도 잡지도 못하는 시간(초).")]
+        [Range(0f, 20f)] public float soloSpareSeconds = 5f;
+
+        [Header("판의 시작과 끝")]
         [Tooltip("결과 화면을 보여 주고 공방으로 돌아가기까지의 시간(초).")]
         [Min(1f)] public float summarySeconds = 8f;
         [Tooltip("생성된 맵에서 몬스터가 다닐 길이 이 시간(초) 안에 준비되지 않으면 판을 시작하지 않고 돌아간다.")]

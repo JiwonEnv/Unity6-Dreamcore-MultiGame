@@ -1,0 +1,25 @@
+/* 몸짓 바퀴. 색은 Theme/UI_Palette.uss, 글자 크기는 Theme/UI_Sizes.uss. 숫자는 1080p 기준 px. */
+
+.emotes { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
+.emotes.moves--from { scale: 0.92 0.92; }
+
+.emote-wheel { width: 640px; height: 640px; align-items: center; justify-content: center; }
+.emote-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; --wheel-color: var(--dm-shade); --wheel-chosen-color: var(--dm-accent); }
+
+/* 크기가 없는 점 하나를 칸의 가운데에 두고 그 둘레에 놓는다. */
+.emote-slot { position: absolute; width: 170px; translate: -50% -50%; align-items: center; justify-content: center; }
+.emote-icon { width: 64px; height: 64px; -unity-background-image-tint-color: var(--dm-text); }
+.emote-name { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; max-width: 100%; }
+.emote-slot--empty > .emote-name { color: var(--dm-text-soft); font-size: var(--dm-size-small); }
+.emote-slot--chosen > .emote-name { color: var(--dm-on-accent); }
+.emote-slot--chosen > .emote-icon { -unity-background-image-tint-color: var(--dm-on-accent); }
+
+.emote-chosen { max-width: 230px; font-size: var(--dm-size-lead); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 6px 16px; }
+
+/* ---- 화면이 좁을 때 ---- */
+
+.dm-compact .emote-wheel { width: 500px; height: 500px; }
+.dm-compact .emote-slot { width: 130px; }
+.dm-compact .emote-icon { width: 46px; height: 46px; }
+.dm-compact .emote-name { font-size: var(--dm-size-small); }
+.dm-compact .emote-chosen { max-width: 180px; padding: 4px 10px; font-size: var(--dm-size-small); }

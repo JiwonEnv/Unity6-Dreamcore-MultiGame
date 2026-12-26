@@ -8,6 +8,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace DreamMovers.Tests
 {
@@ -307,6 +308,155 @@ namespace DreamMovers.Tests
             Assert.AreEqual(DMCaughtWhy.HeardBreak, DMCottonBall.Balls[0].Cause.Why);
         }
 
+        /// <summary>Alone: up again by oneself, left alone by monsters for a moment, and only as often as the settings say.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator SomeoneAloneGetsUpOnce()
+        {
+            yield return StartDream();
+            DMGameMode mode = DMGameMode.Instance;
+            DMRoundSettings settings = DMGameState.Instance.Settings;
+            mode.IgnoreAllDown = false;
+            Assert.AreEqual(settings.soloGetUps, mode.SoloGetUp.Left);
+            mode.SoloGetUp.Left = 1;
+            Vector3 at = Plan(300f, 300f) + Vector3.up * 0.05f;
+            Doll.OwnerTeleport(at, Yaw(180f));
+            yield return new WaitForSeconds(0.2f);
+            Doll.Down();
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(DMRoundState.Playing, DMGameState.Instance.RoundState, "not over yet");
+            Assert.That(mode.SoloGetUp.SecondsLeft, Is.InRange(settings.soloGetUpSeconds - 1.5f, settings.soloGetUpSeconds));
+            StringAssert.Contains("스스로 다시 일어난다", DMPrompts.Instance.WordsAt("headline-more"));
+            yield return Until(() => Doll != null, settings.soloGetUpSeconds + 1f, "up again");
+            Assert.Less(Vector3.Distance(Doll.transform.position, at), 1.5f, "where the ball lay");
+            Assert.IsTrue(Doll.IsSpared);
+            Assert.AreEqual(0, mode.SoloGetUp.Left);
+
+            // The butler stands right before it and sees nobody, until the time is up.
+            Butler.ServerPlace(Doll.transform.position + Doll.transform.forward * 1.2f, Doll.Yaw + 180f);
+            Butler.ThinkPaused = false;
+            yield return new WaitForSeconds(settings.soloSpareSeconds - 1.5f);
+            Assert.IsNotNull(Doll, "left alone");
+            Assert.AreNotEqual(DMMonsterState.Chase, Butler.State);
+            Butler.ThinkPaused = true;
+            yield return Until(() => !Doll.IsSpared, 3f, "the moment is over");
+            Doll.Down();
+            yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Failed, 3f, "the second time it is over");
+        }
+
+        /// <summary>Along the row of friends, home, and home by itself when the friend is gone.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheCaughtPlayerLooksOutOfAFriendsEyes()
+        {
+            yield return StartDream();
+            const ulong Friend = 901;
+            DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "친구" });
+            GameObject prefab = Net.NetworkConfig.Prefabs.Prefabs.First(p => p.Prefab.GetComponent<DMDoll>() != null).Prefab;
+            NetworkObject friend = Object.Instantiate(prefab, Plan(300f, -300f) + Vector3.up * 0.05f, Quaternion.Euler(0f, Yaw(90f), 0f)).GetComponent<NetworkObject>();
+            friend.SpawnWithOwnership(Friend, true);
+            var other = friend.GetComponent<DMDoll>();
+            DMViewCamera view = DMViewCamera.Instance;
+            yield return null;
+            Assert.IsFalse(DMSpectateBar.Instance.IsShown, "not while up");
+
+            Doll.Down();
+            yield return Until(() => view.FollowedBall != null, 3f, "at the own ball first");
+            yield return null;
+            Assert.IsTrue(DMSpectateBar.Instance.IsShown);
+            Renderer body = other.GetComponentsInChildren<MeshRenderer>().First(r => r.name == "Torso");
+            view.Spectator.Turn(1);
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(other, view.Spectator.Watched);
+            Assert.IsNull(view.FollowedBall);
+            Assert.Less(Vector3.Distance(other.EyePosition, view.transform.position), 0.05f, "from the friend's eyes");
+            Assert.AreEqual(0f, Mathf.DeltaAngle(other.Yaw, view.transform.eulerAngles.y), 1f);
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, body.shadowCastingMode, "its body is not in the way");
+            Assert.AreEqual("친구의 화면", DMSpectateBar.Instance.Root.Q<Label>("spectate-title").text);
+
+            view.Spectator.Turn(1);
+            Assert.IsNull(view.Spectator.Watched, "past the last one is home");
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.On, body.shadowCastingMode);
+            view.Spectator.Turn(-1);
+            Assert.AreEqual(other, view.Spectator.Watched, "and back the other way");
+            view.Spectator.GoHome();
+            yield return null;
+            Assert.IsNotNull(view.FollowedBall);
+
+            view.Spectator.Turn(1);
+            friend.Despawn(true);
+            yield return null;
+            yield return null;
+            Assert.IsNull(view.Spectator.Watched, "nobody left to watch");
+            Assert.IsNotNull(view.FollowedBall);
+            yield return null;
+            Assert.IsFalse(DMSpectateBar.Instance.IsShown);
+        }
+
+        /// <summary>The wheel: eight slots, picked with the mouse, seen on the body, over by itself or when the doll walks off.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator EmotesArePickedOnTheWheel()
+        {
+            var pick = new DMWheelPick();
+            Assert.AreEqual(-1, pick.Slot(8), "the middle is nothing");
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * Mathf.PI / 4f;
+                pick.Reset();
+                pick.Push(new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * 60f);
+                Assert.AreEqual(i, pick.Slot(8));
+            }
+            yield return StartDream();
+            DMEmoteSet set = Doll.Emote.Set;
+            Assert.AreEqual(8, set.emotes.Count);
+            Transform body = Doll.transform.Find("Body");
+            for (int i = 0; i < set.emotes.Count; i++)
+            {
+                DMEmote emote = set.At(i);
+                Assert.IsNotNull(emote);
+                Assert.AreEqual(0f, emote.PoseAt(0f).lift, 1e-3f, "it starts from standing");
+                Assert.IsTrue(Doll.Emote.Play(i));
+                float most = 0f;
+                for (float until = Time.time + Mathf.Min(emote.seconds, 1.5f) * 0.9f; Time.time < until;)
+                {
+                    most = Mathf.Max(most, Quaternion.Angle(Quaternion.identity, body.localRotation), Quaternion.Angle(Quaternion.identity, body.Find("Head").localRotation), body.localPosition.y * 100f);
+                    yield return null;
+                }
+                Assert.Greater(most, 3f, emote.displayName + " is seen");
+            }
+            // The last one ends by itself.
+            yield return Until(() => Doll.Emote.Current == null, 3f, "over");
+            yield return new WaitForSeconds(0.4f);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, body.localRotation), 0.5f, "straight again");
+
+            // By the wheel: the third slot from the top, and the view stays while it is open.
+            DMEmoteWheel wheel = DMEmoteWheel.Instance;
+            wheel.Scripted = Vector2.zero;
+            yield return null;
+            yield return null;
+            Assert.IsTrue(DMEmoteWheel.IsOpen);
+            wheel.Scripted = null;
+            yield return null;
+            Assert.IsFalse(DMEmoteWheel.IsOpen);
+            Assert.IsNull(Doll.Emote.Current, "let go in the middle: nothing");
+            wheel.Scripted = new Vector2(80f, 0f);
+            yield return null;
+            yield return null;
+            wheel.Scripted = null;
+            yield return null;
+            Assert.AreEqual(set.At(2), Doll.Emote.Current);
+            yield return Until(() => Doll.Emote.Current == null, 3f, "over");
+
+            // One that goes on until the doll walks.
+            int looping = set.emotes.FindIndex(e => e.loops);
+            Doll.Emote.Play(looping);
+            yield return new WaitForSeconds(set.At(looping).seconds + 0.5f);
+            Assert.AreEqual(set.At(looping), Doll.Emote.Current);
+            Doll.ScriptedInput = new DMDollInput { Move = Vector2.up };
+            yield return null;
+            yield return null;
+            Assert.IsNull(Doll.Emote.Current, "walking off ends it");
+            Doll.ScriptedInput = new DMDollInput();
+        }
+
         /// <summary>What friends see: the head follows the view and the voice, and the body rocks only while walking.</summary>
         [UnityTest, Timeout(180000)]
         public IEnumerator TheDollMovesForItsFriends()
@@ -337,7 +487,7 @@ namespace DreamMovers.Tests
             Assert.Greater(left, 3f);
             Assert.Less(right, -3f);
 
-            motion.Move(0f, 1f, 0.02f);
+            motion.Move(0f, 1f, default, 0.02f);
             Assert.Less(motion.HeadPitch, -Doll.Settings.talkTip * 0.8f, "a loud word tips the head at once");
         }
     }

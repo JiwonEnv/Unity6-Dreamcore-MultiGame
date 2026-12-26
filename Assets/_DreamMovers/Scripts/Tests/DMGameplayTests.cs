@@ -366,7 +366,8 @@ namespace DreamMovers.Tests
             Check(highest < 0.4f, "no_flying_on_the_held_item", $"{highest:0.00} m up");
             doll.OwnerTeleport(here, doll.Yaw);
 
-            // ---- The butler catches a doll in the open; solo, that ends the round ----
+            // ---- The butler catches a doll in the open; solo, with no getting up left, that ends the round ----
+            Mode.SoloGetUp.Left = 0;
             Check(DMHud.Instance.Collapse < 0.02f, "full_color_in_the_dream", $"collapse {DMHud.Instance.Collapse:0.00}");
             doll.OwnerTeleport(Plan(0f, 0f, 5f), PlanYaw(0f));
             Butler.ServerPlace(Plan(80f, 0f, 0f), PlanYaw(180f));
@@ -384,7 +385,7 @@ namespace DreamMovers.Tests
                 yield return null;
                 waited += Time.deltaTime;
             }
-            Check(State.RoundState == DMRoundState.Failed, "solo_down_fails_at_once", $"state {State.RoundState} {waited:0.0} s after the catch");
+            Check(State.RoundState == DMRoundState.Failed, "solo_down_with_no_get_up_left_fails_at_once", $"state {State.RoundState} {waited:0.0} s after the catch");
             DMHud.Instance.SnapCollapse();
             Check(DMHud.Instance.Collapse > 0.98f, "only_the_sketch_is_left", $"collapse {DMHud.Instance.Collapse:0.00}");
 

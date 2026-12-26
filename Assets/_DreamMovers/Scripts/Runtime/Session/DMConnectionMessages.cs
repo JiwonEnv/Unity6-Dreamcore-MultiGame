@@ -37,9 +37,11 @@ namespace DreamMovers
         public const string SameSteamAccount = "같은 Steam 계정의 방에는 참가할 수 없습니다. 다른 계정으로 접속해 주세요";
         public const string LobbyFailed = "Steam 로비를 만들지 못했습니다. Steam 연결을 확인해 주세요";
 
+        const string OtherVersionStart = "게임 버전이 다릅니다";
+
         public static string RoomFull(int maxPlayers) => $"방이 가득 찼습니다 (최대 {maxPlayers}명)";
 
-        public static string OtherVersion(string room, string mine) => $"게임 버전이 다릅니다 (방: {VersionText(room)}, 나: {VersionText(mine)})";
+        public static string OtherVersion(string room, string mine) => $"{OtherVersionStart} (방: {VersionText(room)}, 나: {VersionText(mine)})";
 
         static string VersionText(string version) => string.IsNullOrEmpty(version) ? "알 수 없음" : version;
 
@@ -86,6 +88,10 @@ namespace DreamMovers
         /// <summary>The host ended it (closed the room, sent the player away): its reasons are Korean, or Netcode's shutdown text.</summary>
         public static bool HostSaidGoodbye(string reason) => !string.IsNullOrEmpty(reason)
             && (IsKorean(reason) || reason.IndexOf("shutting down", StringComparison.OrdinalIgnoreCase) >= 0);
+
+        /// <summary>Asking for the same room again would not help: it is gone, or this player cannot get in.</summary>
+        public static bool IsFinal(string message) => message == HostClosedRoom || message == RoomClosing || message == Kicked
+            || message == SameSteamAccount || message == NoNetworkInScene || (message != null && message.StartsWith(OtherVersionStart, StringComparison.Ordinal));
 
         static bool IsKorean(string text) => text.Any(c => c >= '\uAC00' && c <= '\uD7A3');
     }

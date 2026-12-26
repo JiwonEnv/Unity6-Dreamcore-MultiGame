@@ -653,6 +653,18 @@ namespace DreamMovers
         {
             Check(!State.EscapeOpen && State.CollectedValue == 0, "round_starts_fresh");
             yield return new WaitForSeconds(1f);
+            // Alone: up again by oneself once, and the second time it is over.
+            Vector3 at = DMDoll.Local.transform.position;
+            DMDoll.Local.Down();
+            yield return new WaitForSeconds(1f);
+            yield return Capture(shotName + "_gets_up");
+            yield return WaitFor(() => DMDoll.Local != null, 10f);
+            Check(DMDoll.Local != null && InState(DMRoundState.Playing) && Vector3.Distance(DMDoll.Local.transform.position, at) < 3.5f, "gets_up_alone");
+            if (DMDoll.Local == null)
+            {
+                yield break;
+            }
+            yield return new WaitForSeconds(0.5f);
             DMDoll.Local.Down();
             yield return WaitFor(() => !InState(DMRoundState.Playing), 10f);
             Check(InState(DMRoundState.Failed), "everyone_caught_fails", $"state {State.RoundState}");

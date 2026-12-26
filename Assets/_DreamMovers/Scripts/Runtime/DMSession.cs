@@ -91,6 +91,7 @@ namespace DreamMovers
             Role = DMSessionRole.None;
             WasConnected = false;
             MenuMessage = null;
+            DMJoinRetry.Forget();
             AllowJoinDuringRound = false;
             MaxPlayers = MaxRoomSize;
             InviteOnly = false;
@@ -114,6 +115,7 @@ namespace DreamMovers
         /// <summary>Play alone: no Steam needed, nobody can join.</summary>
         public static void HostSolo()
         {
+            DMJoinRetry.Forget();
             MaxPlayers = 1;
             AllowJoinDuringRound = false;
             IsSolo = true;
@@ -126,6 +128,7 @@ namespace DreamMovers
         /// <summary>A room for friends over Steam; its Steam lobby is made once the room is up.</summary>
         public static void HostWithFriends(int maxPlayers, bool inviteOnly, bool joinDuringRound = false)
         {
+            DMJoinRetry.Forget();
             AllowJoinDuringRound = joinDuringRound;
             MaxPlayers = Mathf.Clamp(maxPlayers, 2, MaxRoomSize);
             IsSolo = false;
@@ -156,6 +159,7 @@ namespace DreamMovers
         public static void Join(string address)
         {
             Address = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
+            DMJoinRetry.Remember(() => Join(Address));
             IsSolo = false;
             Connection = DMConnection.Address;
             ConnectTimeoutSeconds = MenuConnectTimeoutSeconds;

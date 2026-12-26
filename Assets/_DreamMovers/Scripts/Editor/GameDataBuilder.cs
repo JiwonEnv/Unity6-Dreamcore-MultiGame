@@ -48,6 +48,7 @@ namespace DreamMovers.Editor
             Doll();
             Grab();
             Pocket();
+            EmoteDataBuilder.Set();
             CosmeticDataBuilder.Database();
             AssetDatabase.SaveAssets();
         }

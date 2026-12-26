@@ -11,7 +11,9 @@
 | `Doll` | 인형의 조작, 걷기와 뛰기, 발소리, 모양과 옷, 몬스터 눈에 보이는 몸 부위, 숫자 | `DMDollSettings` |
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
-| `Rules` | 탈출 지점, 안전한 방, 혼자 할 때 일시정지 | `DMEscapePoint` |
+| `Emotes` | 몸짓: 하나하나의 움직임, 바퀴, 인형에게 시키기 | `DMDollEmote` |
+| `Spectate` | 잡힌 동안 친구 화면 보기와 그 아래 막대 | `DMSpectator` |
+| `Rules` | 탈출 지점, 안전한 방, 혼자 할 때 일시정지와 한 번 다시 일어나기 | `DMEscapePoint` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
 | `HandTools` | 손에 남는 도구의 공통 부분: 집기, 들고 있는 모습, 바닥에 놓인 모습. 무기와 정화 도구가 물려받는다 | `DMHandTool` |
@@ -39,6 +41,9 @@
 | 인형의 숨기, 잡히기, 순간 이동 | `DMDoll` |
 | 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
 | 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
+| 잡힌 동안 누구의 화면을 보는지 / 아래 막대의 모양 | `Spectate/DMSpectator` / `Spectate/DMSpectateBar` |
+| 몸짓이 언제 멈추는지 / 바퀴에서 고르기 (몸짓 자체는 `Data/Emotes`) | `Emotes/DMDollEmote` / `Emotes/DMEmoteWheel` |
+| 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
