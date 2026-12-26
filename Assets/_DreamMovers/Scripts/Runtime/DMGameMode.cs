@@ -73,6 +73,7 @@ namespace DreamMovers
         public int BlockedAntiqueSpawns => filler?.BlockedAntiqueSpawns ?? 0;
         public int Wardrobes => filler?.Wardrobes ?? 0;
         public PLGGenerator Generator => generator;
+        public DMDollSpawner Dolls => dolls;
         /// <summary>Tests: the solo doll may be caught on purpose without the round failing at once.</summary>
         public bool IgnoreAllDown { get; set; }
         /// <summary>Someone alone gets up by themselves a time or two.</summary>

@@ -27,7 +27,7 @@
 .talk-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .talk-bubble { position: absolute; bottom: 34px; translate: -50% 0; margin: 0; padding: 4px 18px; border-radius: 14px; font-size: var(--dm-size-lead); color: var(--dm-on-accent); background-color: var(--dm-accent); white-space: nowrap; }
 
-/* 가리킨 곳의 표시 (DMPointMarks). 마름모가 가리킨 곳이고 글자는 그 위에 뜬다. 화면 밖이면 마름모 없이 가장자리에 남는다. */
+/* 장소의 표시 (DMSpotMark): 가리킨 곳(DMPointMarks), 잡힌 친구와 오르골(DMRescueMarks). 마름모가 가리킨 곳이고 글자는 그 위에 뜬다. 화면 밖이면 마름모 없이 가장자리에 남는다. */
 .point { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .point-spot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; rotate: 45deg; border-width: 3px; border-color: var(--dm-shade); background-color: var(--dm-accent); }
 .point-box { position: absolute; bottom: 18px; translate: -50% 0; align-items: center; padding: 2px 12px; border-radius: 6px; background-color: var(--dm-shade); }
@@ -35,6 +35,9 @@
 .point-from { font-size: var(--dm-size-small); color: var(--dm-text); white-space: nowrap; }
 .point--danger .point-spot { background-color: var(--dm-warn); }
 .point--danger .point-title { color: var(--dm-warn); }
+/* 잡힌 친구와 오르골 */
+.point--rescue .point-spot { background-color: var(--dm-good); }
+.point--rescue .point-title { color: var(--dm-good); }
 .point--outside .point-spot { display: none; }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */

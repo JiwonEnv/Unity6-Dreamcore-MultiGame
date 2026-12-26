@@ -183,6 +183,10 @@ namespace DreamMovers.Editor
                 {
                     friends.AddComponent<DMPointMarks>();
                 }
+                if (friends.GetComponent<DMRescueMarks>() == null)
+                {
+                    friends.AddComponent<DMRescueMarks>();
+                }
                 if (friends.GetComponent<DMSoundCaptions>() == null)
                 {
                     friends.AddComponent<DMSoundCaptions>();

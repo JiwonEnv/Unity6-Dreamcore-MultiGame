@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Friends.uss" />
     <ui:VisualElement name="name-tags" class="name-tags" />
+    <ui:VisualElement name="rescue-marks" class="name-tags" />
     <ui:VisualElement name="point-marks" class="name-tags" />
     <ui:VisualElement name="talk-bubbles" class="name-tags" />
     <ui:VisualElement class="dm-safe">
