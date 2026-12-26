@@ -27,6 +27,7 @@
                         <ui:Toggle name="vsync" label="수직 동기화" tooltip="화면이 가로로 찢어져 보이는 것을 막습니다. 끄면 반응이 조금 빨라집니다." class="field" />
                         <ui:DropdownField name="frame-limit" label="프레임 제한" tooltip="1초에 그리는 장면 수의 끝. 컴퓨터가 뜨겁거나 시끄러우면 낮추세요." class="field" />
                         <ui:Label text="표시" class="group" />
+                        <ui:SliderInt name="field-of-view" label="시야각" low-value="70" high-value="110" show-input-field="true" fill="true" tooltip="한눈에 보이는 너비(도). 어지러우면 조금씩 바꿔 보세요. 넓힐수록 멀리 있는 것이 작아 보입니다." class="field" />
                         <ui:Toggle name="show-room-bar" label="화면 아래에 인원 표시" tooltip="방에 몇 명이 있는지 화면 아래에 작게 보여 줍니다." class="field" />
                     </ui:ScrollView>
                     <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-audio" class="tab-page">
@@ -35,6 +36,7 @@
                         <ui:SliderInt name="music-volume" label="음악" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="배경 음악의 크기." class="field" />
                         <ui:SliderInt name="effects-volume" label="효과음" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="발소리, 물건 소리, 몬스터 소리의 크기. 몬스터는 소리로도 알아챌 수 있습니다." class="field" />
                         <ui:SliderInt name="voice-volume" label="보이스챗" low-value="0" high-value="100" show-input-field="true" fill="true" tooltip="친구 목소리 전체의 크기. 한 명씩은 게임 중 일시정지 화면에서 바꿉니다." class="field" />
+                        <ui:Toggle name="mute-in-background" label="다른 창을 볼 때 소리 끄기" tooltip="게임이 뒤에 있는 동안 모든 소리를 끕니다. 친구 목소리도 들리지 않습니다." class="field" />
                     </ui:ScrollView>
                     <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-controls" class="tab-page">
                         <!-- 조작은 두 쪽: 키보드 · 마우스 / 게임패드. 버튼 목록은 DMKeyList가 채운다. -->
@@ -72,6 +74,10 @@
                         <ui:DropdownField name="text-size" label="글자 크기" tooltip="글자와 글자가 들어가는 칸만 커집니다." class="field" />
                         <ui:Label name="size-note" text="둘을 합쳐 200%까지 커집니다." class="hint" />
                         <ui:SliderInt name="screen-margin" label="화면 여백 (%)" low-value="0" high-value="10" show-input-field="true" fill="true" tooltip="가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다." class="field" />
+                        <ui:Label text="누르고 있지 않기" class="group" />
+                        <ui:Toggle name="grab-toggle" label="잡기 켜고 끄기" tooltip="켜면 한 번 눌러 잡고, 다시 눌러 놓습니다. 도구와 무기는 그대로입니다. 게임패드도 같습니다." class="field" />
+                        <ui:Toggle name="sprint-toggle" label="달리기 켜고 끄기" tooltip="켜면 한 번 눌러 달리고, 멈추면 꺼집니다. 게임패드는 늘 이렇게 합니다." class="field" />
+                        <ui:Toggle name="crouch-toggle" label="웅크리기 켜고 끄기" tooltip="켜면 한 번 눌러 웅크리고, 다시 눌러 일어납니다. 게임패드는 늘 이렇게 합니다." class="field" />
                         <ui:Label text="보기" class="group" />
                         <ui:Toggle name="high-contrast" label="고대비" tooltip="글자는 더 희게, 바탕은 더 검게 바꿉니다. 게임 위의 글자 뒤에는 짙은 판이 깔립니다." class="field" />
                         <ui:Toggle name="reduce-motion" label="화면 움직임 줄이기" tooltip="창과 단추, 숫자가 움직이지 않고 바로 바뀝니다. 게임 속 움직임은 그대로입니다." class="field" />

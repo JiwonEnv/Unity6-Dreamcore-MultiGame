@@ -287,8 +287,8 @@ namespace DreamMovers
             bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
             // With something in the hand the grab button is for that.
             string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기") : fits ? StoreText : null : tool != null ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 집기") : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
-                : fits ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기  ·  {StoreText}")
-                : grabs < GrabsToLearn ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기") : null;
+                : fits ? DMText.With($"{GrabText}  ·  {StoreText}")
+                : grabs < GrabsToLearn ? GrabText : null;
             if (item.IsScared && !armed)
             {
                 keys = DMText.Of("자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다") + (keys != null ? "\n" + keys : "");
@@ -314,9 +314,16 @@ namespace DreamMovers
 
         static string StoreText => DMText.With($"{DMControls.KeyName(DMControls.Interact)}: 주머니에 넣기");
 
+        static string GrabText => DMSettings.Current.grabToggle ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 잡기")
+            : DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기");
+
         static string HeldText(DMDoll doll, DMValuable item, bool ball)
         {
             string text = DMText.With($"{DMControls.AlongName}: 당기기 · 밀기");
+            if (DMSettings.Current.grabToggle)
+            {
+                text = DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 놓기  ·  {text}");
+            }
             if (doll.Grab.CanRotateHeld)
             {
                 text += DMText.With($"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 {DMControls.LookName}: 돌리기");

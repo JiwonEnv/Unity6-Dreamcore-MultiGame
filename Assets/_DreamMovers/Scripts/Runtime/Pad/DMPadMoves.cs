@@ -8,35 +8,16 @@ namespace DreamMovers
     /// </summary>
     public class DMPadMoves
     {
-        const float Standing = 0.5f;
-
-        bool sprinting;
-        bool crouching;
+        readonly DMLatchedMoves latched = new DMLatchedMoves();
         float nextStep;
 
         /// <summary>The doll's own posture counts again (a menu closed, a wardrobe left).</summary>
-        public void Begin(bool crouched)
-        {
-            crouching = crouched;
-            sprinting = false;
-        }
+        public void Begin(bool crouched) => latched.Begin(crouched);
 
         /// <summary>Every frame while a gamepad is used.</summary>
         public void Step(ref DMDollInput input)
         {
-            if (DMControls.Sprint.WasPressedThisFrame())
-            {
-                sprinting = !sprinting;
-                crouching &= !sprinting;
-            }
-            sprinting &= input.Move.magnitude > Standing;
-            if (DMControls.Crouch.WasPressedThisFrame() && !DMEmoteWheel.IsOpen)
-            {
-                crouching = !crouching;
-                sprinting = false;
-            }
-            input.Sprint = sprinting;
-            input.Crouch = crouching;
+            latched.Step(ref input, DMControls.Sprint.WasPressedThisFrame(), DMControls.Crouch.WasPressedThisFrame() && !DMEmoteWheel.IsOpen, true, true);
             input.Turn = Along();
         }
 

@@ -50,7 +50,7 @@ namespace DreamMovers
             dip = new DMViewDip(liftDip, landDip, dipSeconds);
             ballView = new DMBallView(ballPitch, ballPitchRange.x, ballPitchRange.y);
             view.nearClipPlane = 0.03f;
-            view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(90f, Mathf.Max(0.1f, view.aspect));
+            view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(DMSettings.Current.fieldOfView, Mathf.Max(0.1f, view.aspect));
         }
 
         void OnDestroy()
@@ -69,7 +69,7 @@ namespace DreamMovers
         /// <summary>Puts the camera at what it follows; false when there is nothing to follow (it stays where it is).</summary>
         bool Follow()
         {
-            view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(90f, Mathf.Max(0.1f, view.aspect));
+            view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(DMSettings.Current.fieldOfView, Mathf.Max(0.1f, view.aspect));
             FollowedBall = null;
             DMDoll doll = DMDoll.Local;
             if (doll != null)

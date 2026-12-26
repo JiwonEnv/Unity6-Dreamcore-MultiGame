@@ -252,9 +252,7 @@ namespace DreamMovers
                     {
                         continue;
                     }
-                    // A thumb cannot rest on that button, so there it is switched on and off (DMPadMoves).
-                    string label = !pad ? entry.Value : action == Crouch ? DMText.Of("웅크리기 (켜고 끄기)")
-                        : action == Rotate ? DMText.Of("친구에게 가리키기 · 잡은 물건 돌리기") : entry.Value;
+                    string label = LabelOf(action, pad) ?? entry.Value;
                     if (binding.isPartOfComposite && PartLabels.TryGetValue(binding.name.ToLowerInvariant(), out string part))
                     {
                         label = $"{label} {part}";
@@ -263,6 +261,25 @@ namespace DreamMovers
                 }
             }
             return list;
+        }
+
+        /// <summary>For an action that works another way on this device or by the player's choice; otherwise null.</summary>
+        static string LabelOf(InputAction action, bool pad)
+        {
+            DMSettings player = DMSettings.Current;
+            if (action == Crouch && (pad || player.crouchToggle))
+            {
+                return DMText.Of("웅크리기 (켜고 끄기)");
+            }
+            if (action == Sprint && !pad && player.sprintToggle)
+            {
+                return DMText.Of("달리기 (켜고 끄기)");
+            }
+            if (action == Grab && player.grabToggle)
+            {
+                return DMText.Of("잡기 (켜고 끄기) · 무기 쓰기");
+            }
+            return pad && action == Rotate ? DMText.Of("친구에게 가리키기 · 잡은 물건 돌리기") : null;
         }
 
         /// <summary>The first keys again, or the first buttons; the other device keeps its own.</summary>

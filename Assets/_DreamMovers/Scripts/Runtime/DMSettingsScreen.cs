@@ -52,6 +52,11 @@ namespace DreamMovers
         Toggle showRoomBar;
         Slider collapseIntensity;
         Toggle soundCaptions;
+        Toggle sprintToggle;
+        Toggle crouchToggle;
+        Toggle grabToggle;
+        Toggle muteInBackground;
+        SliderInt fieldOfView;
         DropdownField uiSize;
         DropdownField textSize;
         Label sizeNote;
@@ -119,6 +124,17 @@ namespace DreamMovers
             micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
 
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
+            fieldOfView = Bind<SliderInt, int>("field-of-view", v => { Settings.fieldOfView = v; Changed(); });
+            if (fieldOfView != null)
+            {
+                fieldOfView.lowValue = Mathf.RoundToInt(DMScreenSettings.Current.narrowestView);
+                fieldOfView.highValue = Mathf.RoundToInt(DMScreenSettings.Current.widestView);
+            }
+            muteInBackground = Bind<Toggle, bool>("mute-in-background", v => { Settings.muteInBackground = v; Changed(); });
+            // The list of keys says how each is used.
+            sprintToggle = Bind<Toggle, bool>("sprint-toggle", v => { Settings.sprintToggle = v; Changed(); keys.Fill(); });
+            crouchToggle = Bind<Toggle, bool>("crouch-toggle", v => { Settings.crouchToggle = v; Changed(); keys.Fill(); });
+            grabToggle = Bind<Toggle, bool>("grab-toggle", v => { Settings.grabToggle = v; Changed(); keys.Fill(); });
             soundCaptions = Bind<Toggle, bool>("sound-captions", v => { Settings.soundCaptions = v; Changed(); });
 
             for (float size = 1f; size < DMScreenSettings.Current.largest + 0.001f; size += DMScreenSettings.Current.step)
@@ -274,6 +290,11 @@ namespace DreamMovers
 
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
+            fieldOfView?.SetValueWithoutNotify(Mathf.RoundToInt(settings.fieldOfView));
+            muteInBackground?.SetValueWithoutNotify(settings.muteInBackground);
+            sprintToggle?.SetValueWithoutNotify(settings.sprintToggle);
+            crouchToggle?.SetValueWithoutNotify(settings.crouchToggle);
+            grabToggle?.SetValueWithoutNotify(settings.grabToggle);
             soundCaptions?.SetValueWithoutNotify(settings.soundCaptions);
             List<string> percents = sizes.Select(s => $"{s * 100f:0}%").ToList();
             SetChoices(uiSize, percents, Nearest(settings.uiSize));
