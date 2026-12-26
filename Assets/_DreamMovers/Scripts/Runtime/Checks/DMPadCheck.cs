@@ -66,7 +66,7 @@ namespace DreamMovers
                 row.value = before;
             }
             // Straight down from the tabs to the button at the bottom, on every page.
-            foreach (string page in new[] { "graphics", "audio", "controls", "voice", "accessibility", "language" })
+            foreach (string page in DMSettingsScreen.Tabs)
             {
                 ui.SettingsView.ShowTab(page);
                 screen.Q<Button>("tab-graphics").Focus();

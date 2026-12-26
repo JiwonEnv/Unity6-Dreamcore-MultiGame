@@ -95,7 +95,7 @@ namespace DreamMovers
 
         VisualElement MakeCard(DMStationCard card, int index)
         {
-            VisualElement element = cardLayout.Instantiate();
+            VisualElement element = DMScreenTexts.Make(cardLayout);
             element.AddToClassList("station-card-holder");
             element.Q<Label>("card-title").text = card.Title;
             element.Q<Label>("card-detail").text = card.Detail;

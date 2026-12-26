@@ -219,7 +219,7 @@ namespace DreamMovers
             int slot = FreeSlot();
             if (slot == None)
             {
-                doll.ServerTellOwner("주머니가 꽉 찼다");
+                doll.ServerTellOwner(DMText.Key("주머니가 꽉 찼다"));
                 return false;
             }
             ServerPutAway();
@@ -241,13 +241,13 @@ namespace DreamMovers
             }
             if (!settings.Fits(item))
             {
-                doll.ServerTellOwner(item.IsScared ? "겁먹은 물건은 주머니에 들어가지 않는다" : "주머니에 넣기에는 너무 크다");
+                doll.ServerTellOwner(item.IsScared ? DMText.Key("겁먹은 물건은 주머니에 들어가지 않는다") : DMText.Key("주머니에 넣기에는 너무 크다"));
                 return false;
             }
             int slot = FreeSlot();
             if (slot == None)
             {
-                doll.ServerTellOwner("주머니가 꽉 찼다");
+                doll.ServerTellOwner(DMText.Key("주머니가 꽉 찼다"));
                 return false;
             }
             bool mine = grab.HeldValuable == item;
@@ -283,7 +283,7 @@ namespace DreamMovers
             }
             if (room < 0.3f)
             {
-                doll.ServerTellOwner("앞이 막혀 꺼낼 수 없다");
+                doll.ServerTellOwner(DMText.Key("앞이 막혀 꺼낼 수 없다"));
                 return false;
             }
             slots[chosen.Value] = default;

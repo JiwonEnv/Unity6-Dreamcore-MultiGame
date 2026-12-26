@@ -56,8 +56,8 @@ namespace DreamMovers
             (DMCosmetic cosmetic, DMCosmeticWay how) = waiting.Dequeue();
             until = Time.unscaledTime + seconds;
             DMMotion.Enter(note);
-            title.text = cosmetic.displayName;
-            way.text = how == DMCosmeticWay.Dream ? "꾸러미에서 나온 새 장식품" : how == DMCosmeticWay.Trader ? "골동품상에게 산 새 장식품" : "도전에 성공해 얻은 새 장식품";
+            title.text = DMText.Of(cosmetic.displayName);
+            way.text = how == DMCosmeticWay.Dream ? DMText.Of("꾸러미에서 나온 새 장식품") : how == DMCosmeticWay.Trader ? DMText.Of("골동품상에게 산 새 장식품") : DMText.Of("도전에 성공해 얻은 새 장식품");
             RenderTexture picture = DMCosmeticPhotos.Of(cosmetic);
             if (picture != null)
             {

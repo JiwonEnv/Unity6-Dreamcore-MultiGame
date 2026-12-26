@@ -48,7 +48,7 @@ namespace DreamMovers
             yield return Shot(ui, DMOutGameScreen.CreateRoom, "03_create_room");
             yield return Shot(ui, DMOutGameScreen.JoinRoom, "04_join_room");
             ui.SettingsView.Open();
-            foreach (string tab in new[] { "graphics", "audio", "controls", "voice", "accessibility", "language" })
+            foreach (string tab in DMSettingsScreen.Tabs)
             {
                 ui.SettingsView.ShowTab(tab);
                 yield return Shot(ui, DMOutGameScreen.Settings, $"05_settings_{tab}");
@@ -56,7 +56,7 @@ namespace DreamMovers
             ui.SettingsView.Close();
             yield return Shot(ui, DMOutGameScreen.Credits, "06_credits");
             ui.Show(DMOutGameScreen.Menu);
-            ui.ShowPopup("종료", "게임을 끌까요?", "끄기", null, "취소", null);
+            ui.ShowPopup(DMText.Of("종료"), DMText.Of("게임을 끌까요?"), DMText.Of("끄기"), null, DMText.Of("취소"), null);
             yield return Capture("07_popup");
             ui.ClosePopup(false);
             var pad = new DMPadCheck { Picture = Capture("07b_settings_chosen") };

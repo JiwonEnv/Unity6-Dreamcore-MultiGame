@@ -26,7 +26,7 @@ namespace DreamMovers
                 || !Physics.Raycast(over, Vector3.down, out RaycastHit floor, 1.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 || Physics.CheckBox(floor.point + Vector3.up * (half.y + 0.05f), half, facing, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                return "손수레를 놓을 자리가 없다";
+                return DMText.Key("손수레를 놓을 자리가 없다");
             }
             NetworkObject cart = Instantiate(cartPrefab, floor.point + Vector3.up * (DMCart.TrayHeight + 0.02f), facing);
             cart.GetComponent<DMCart>().Configure(this);

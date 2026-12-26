@@ -74,7 +74,7 @@ namespace DreamMovers
             {
                 return false;
             }
-            string why = DMLoadouts.Instance.Of(OwnerClientId).IsUsed(slot) ? $"{item.displayName}: 이번 꿈에서는 다 썼다" : item.effect.Use(this);
+            string why = DMLoadouts.Instance.Of(OwnerClientId).IsUsed(slot) ? DMText.Pack($"{item.displayName}: 이번 꿈에서는 다 썼다") : item.effect.Use(this);
             if (why != null)
             {
                 Doll.ServerTellOwner(why);

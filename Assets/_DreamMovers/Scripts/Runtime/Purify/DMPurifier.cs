@@ -34,7 +34,7 @@ namespace DreamMovers
                     Charge = target != null ? target.Calm : 0f,
                     Readiness = 1f,
                     RefusedAt = -100f,
-                    Blocked = pressed && !foundOne ? "겁먹은 물건에 대야 한다" : null
+                    Blocked = pressed && !foundOne ? DMText.Of("겁먹은 물건에 대야 한다") : null
                 };
             }
         }

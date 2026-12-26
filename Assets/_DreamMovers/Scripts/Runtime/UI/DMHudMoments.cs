@@ -68,12 +68,12 @@ namespace DreamMovers
             if (state.CollectedValue > collected)
             {
                 SawDelivery = true;
-                news.Add($"납품 +{state.CollectedValue - collected:N0}", false);
+                news.Add(DMText.With($"납품 +{state.CollectedValue - collected:N0}"), false);
             }
             collected = state.CollectedValue;
             if (state.BrokenValue > broken)
             {
-                news.Add($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}", true);
+                news.Add(DMText.With($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}"), true);
             }
             broken = state.BrokenValue;
         }
@@ -83,7 +83,7 @@ namespace DreamMovers
             if (DMMonsterBook.LatestMet != met)
             {
                 met = DMMonsterBook.LatestMet;
-                news.Add($"몬스터 수첩에 적었다  ·  {met.Title}", false);
+                news.Add(DMText.With($"몬스터 수첩에 적었다  ·  {met.Title}"), false);
             }
         }
 
@@ -99,7 +99,7 @@ namespace DreamMovers
                 }
                 else if (done.Add((task.Kind, task.Name)) && tell)
                 {
-                    news.Add($"할 일을 마쳤다  ·  {task.Label}", false);
+                    news.Add(DMText.With($"할 일을 마쳤다  ·  {task.Label}"), false);
                 }
             }
         }
@@ -115,7 +115,7 @@ namespace DreamMovers
                 int now = item.CurrentValue;
                 if (values.TryGetValue(item, out int before) && now < before && now > 0)
                 {
-                    notes.Add($"금이 갔다  −{before - now:N0}", item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.35f));
+                    notes.Add(DMText.With($"금이 갔다  −{before - now:N0}"), item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.35f));
                 }
                 values[item] = now;
             }
@@ -151,8 +151,8 @@ namespace DreamMovers
                 else
                 {
                     news.Add(ball.Cause.IsKnown
-                        ? $"{entry.Name}의 솜이 터졌다!  {DMCaughtWords.Line(ball.Cause)}"
-                        : $"{entry.Name}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다", true);
+                        ? DMText.With($"{entry.Name}의 솜이 터졌다!  {DMCaughtWords.Line(ball.Cause)}")
+                        : DMText.With($"{entry.Name}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다"), true);
                 }
             }
             up.Clear();
@@ -168,7 +168,7 @@ namespace DreamMovers
                 // The ball is also gone when the player left.
                 if (state.TryGetPlayer(id, out _) && state.RoundState == DMRoundState.Playing)
                 {
-                    news.Add(IsMe(id) ? "다시 일어났다!" : $"{caught[id]} 님이 다시 일어났다", false);
+                    news.Add(IsMe(id) ? DMText.Of("다시 일어났다!") : DMText.With($"{caught[id]} 님이 다시 일어났다"), false);
                 }
                 caught.Remove(id);
             }

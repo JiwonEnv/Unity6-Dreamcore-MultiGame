@@ -27,7 +27,7 @@ namespace DreamMovers
         float nextLook;
         float nextNoise;
 
-        public override string DisplayName => "손수레";
+        public override string DisplayName => DMText.Key("손수레");
         public override bool CanExtract => false;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;

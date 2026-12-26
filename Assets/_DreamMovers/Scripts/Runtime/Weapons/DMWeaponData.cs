@@ -37,7 +37,7 @@ namespace DreamMovers
             {
                 if (by != null && by.IsSpawned)
                 {
-                    by.ServerTellOwner("안전한 방 안에서는 몬스터에게 통하지 않는다");
+                    by.ServerTellOwner(DMText.Key("안전한 방 안에서는 몬스터에게 통하지 않는다"));
                 }
                 return false;
             }

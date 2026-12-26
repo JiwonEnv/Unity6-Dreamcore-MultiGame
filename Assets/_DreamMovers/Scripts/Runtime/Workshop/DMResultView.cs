@@ -81,7 +81,7 @@ namespace DreamMovers
         void Fill(DMWorkshopRules rules, int broken)
         {
             bool over = shown.GameOver != DMGameOverReason.None;
-            title.text = over ? "공방이 문을 닫았다" : shown.Success ? "수거 성공!" : "수거 실패...";
+            title.text = over ? DMText.Of("공방이 문을 닫았다") : shown.Success ? DMText.Of("수거 성공!") : DMText.Of("수거 실패...");
             title.EnableInClassList("result-title--bad", over || !shown.Success);
             DMCottonBall ownBall = Unity.Netcode.NetworkManager.Singleton != null ? DMCottonBall.ForClient(Unity.Netcode.NetworkManager.Singleton.LocalClientId) : null;
             bool tell = ownBall != null && ownBall.Cause.IsKnown;
@@ -90,49 +90,49 @@ namespace DreamMovers
             rows.Clear();
             if (shown.Success)
             {
-                Row($"공방으로 가져온 회수품 {shown.LootCount}개", $"{shown.LootValue:N0}", Good);
+                Row(DMText.With($"공방으로 가져온 회수품 {shown.LootCount}개"), $"{shown.LootValue:N0}", Good);
                 if (shown.Reward > 0)
                 {
-                    Row("의뢰 보수", $"+{rules.Money(shown.Reward)}", Good);
+                    Row(DMText.Of("의뢰 보수"), $"+{rules.Money(shown.Reward)}", Good);
                 }
             }
             else
             {
                 if (shown.LootCount == 0)
                 {
-                    Row("납품한 회수품", "없음");
+                    Row(DMText.Of("납품한 회수품"), DMText.Of("없음"));
                 }
                 else if (rules.keepsDeliveredOnFailure)
                 {
-                    Row($"공방에 남은 회수품 {shown.LootCount}개", $"{shown.LootValue:N0}", Good);
+                    Row(DMText.With($"공방에 남은 회수품 {shown.LootCount}개"), $"{shown.LootValue:N0}", Good);
                 }
                 else
                 {
-                    Row($"잃은 회수품 {shown.LootCount}개", $"-{shown.LootValue:N0}", Bad);
+                    Row(DMText.With($"잃은 회수품 {shown.LootCount}개"), $"-{shown.LootValue:N0}", Bad);
                 }
-                Row("의뢰 보수", "받지 못함", Bad);
+                Row(DMText.Of("의뢰 보수"), DMText.Of("받지 못함"), Bad);
                 if (shown.RepairFee > 0)
                 {
-                    Row("인형 수선비", $"-{rules.Money(shown.RepairFee)}", Bad);
+                    Row(DMText.Of("인형 수선비"), $"-{rules.Money(shown.RepairFee)}", Bad);
                 }
             }
             if (broken > 0)
             {
-                Row("깨뜨린 금액", $"{broken:N0}", Bad);
+                Row(DMText.Of("깨뜨린 금액"), $"{broken:N0}", Bad);
             }
             if (shown.ReputationChange != 0)
             {
-                Row("평판", $"{shown.ReputationChange:+#;-#}", shown.ReputationChange > 0 ? Good : Bad);
+                Row(DMText.Of("평판"), $"{shown.ReputationChange:+#;-#}", shown.ReputationChange > 0 ? Good : Bad);
             }
             if (shown.PaymentDay)
             {
-                Row("오늘은 납부일", rules.Money(shown.Bill), Bad);
+                Row(DMText.Of("오늘은 납부일"), rules.Money(shown.Bill), Bad);
             }
-            Row("가진 돈", rules.Money(shown.Money)).AddToClassList("result-row--total");
+            Row(DMText.Of("가진 돈"), rules.Money(shown.Money)).AddToClassList("result-row--total");
             ComeIn();
-            footer.text = shown.GameOver == DMGameOverReason.Payment ? "납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다"
-                : over ? "수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다"
-                : shown.MerchantDay ? "골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다" : "잠시 후 공방으로 돌아갑니다";
+            footer.text = shown.GameOver == DMGameOverReason.Payment ? DMText.Of("납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다")
+                : over ? DMText.Of("수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다")
+                : shown.MerchantDay ? DMText.Of("골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다") : DMText.Of("잠시 후 공방으로 돌아갑니다");
         }
 
         /// <summary>The verdict first, then line by line, the photo last.</summary>
@@ -164,7 +164,7 @@ namespace DreamMovers
             group ??= new DMGroupPhoto(1080, 880);
             group.Take(people);
             picture.style.backgroundImage = Background.FromRenderTexture(group.Picture);
-            caption.text = shown.Success ? $"{shown.Round}번째 꿈, 다 같이 찰칵" : $"{shown.Round}번째 꿈, 다음엔 꼭";
+            caption.text = shown.Success ? DMText.With($"{shown.Round}번째 꿈, 다 같이 찰칵") : DMText.With($"{shown.Round}번째 꿈, 다음엔 꼭");
             photo.EnableInClassList("result-photo--bad", !shown.Success);
         }
 
@@ -186,7 +186,7 @@ namespace DreamMovers
                 card.AddToClassList("result-named");
                 card.EnableInClassList("result-named--me", player.ClientId == me);
                 AddLine(card, player.Name.ToString(), "result-who");
-                AddLine(card, title.displayName, "result-honor");
+                AddLine(card, DMText.Of(title.displayName), "result-honor");
                 AddLine(card, title.Note(amount), "result-note");
                 names.Add(card);
                 DMMotion.Enter(card, firstMs + stepMs * names.childCount);

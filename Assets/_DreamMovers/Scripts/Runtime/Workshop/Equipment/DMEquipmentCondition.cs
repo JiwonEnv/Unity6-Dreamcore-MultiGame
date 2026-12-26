@@ -9,7 +9,7 @@ namespace DreamMovers
         [SerializeField, Min(1)] int count = 1;
 
         public override bool IsMet(IDMQuestContext context) => equipment == null || context.CountOf(equipment) >= count;
-        public override string Describe(IDMQuestContext context) => equipment == null ? "장비 없음"
-            : $"{equipment.displayName} {count}개 (지금 {context.CountOf(equipment)}개)";
+        public override string Describe(IDMQuestContext context) => equipment == null ? DMText.Of("장비 없음")
+            : DMText.With($"{equipment.displayName} {count}개 (지금 {context.CountOf(equipment)}개)");
     }
 }

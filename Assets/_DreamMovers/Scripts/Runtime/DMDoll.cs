@@ -434,12 +434,13 @@ namespace DreamMovers
         }
 
         /// <summary>Server: a line on this doll's owner's screen.</summary>
+        /// <summary>text: from DMText.Key or DMText.Pack, turned into the owner's language over there.</summary>
         public void ServerTellOwner(string text) => MessageOwnerRpc(text);
 
         [Rpc(SendTo.Owner)]
         void MessageOwnerRpc(string text)
         {
-            DMHud.ShowMessage(text);
+            DMHud.ShowMessage(DMText.Of(text));
         }
 
         // ---- Server ----
@@ -475,7 +476,7 @@ namespace DreamMovers
             {
                 if (!spot.Leave(this))
                 {
-                    MessageOwnerRpc("서랍장 문이 무언가에 막혀 있다");
+                    MessageOwnerRpc(DMText.Key("서랍장 문이 무언가에 막혀 있다"));
                 }
                 return;
             }

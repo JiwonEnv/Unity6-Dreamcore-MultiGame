@@ -54,6 +54,6 @@ namespace DreamMovers
         }
 
         public override string Describe(IEnumerable<DMDreamTask> lines, int players) =>
-            "나르기: " + string.Join(", ", lines.Select(line => $"{line.Item.displayName} {line.AmountFor(players)}개"));
+            DMText.With($"나르기: {string.Join(", ", lines.Select(line => DMText.With($"{line.Item.displayName} {line.AmountFor(players)}개")))}");
     }
 }

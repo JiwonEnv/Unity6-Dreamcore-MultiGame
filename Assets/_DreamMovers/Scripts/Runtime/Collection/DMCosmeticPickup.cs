@@ -14,7 +14,7 @@ namespace DreamMovers
         /// <summary>Server only: the others learn what it is when it is unwrapped.</summary>
         DMCosmetic cosmetic;
 
-        public override string DisplayName => "수상한 꾸러미";
+        public override string DisplayName => DMText.Key("수상한 꾸러미");
         public override bool CanExtract => !IsExtracted;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;

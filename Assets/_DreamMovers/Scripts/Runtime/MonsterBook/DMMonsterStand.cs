@@ -32,7 +32,7 @@ namespace DreamMovers
         public override bool IsOpen => open;
         public override VisualElement Root => root;
         public DMMonsterPage Chosen { get; private set; }
-        public string Prompt => DMMonsterBook.FreshCount == 0 ? "몬스터 수첩 보기" : $"몬스터 수첩 보기 · 새로 적힌 몬스터 {DMMonsterBook.FreshCount}";
+        public string Prompt => DMMonsterBook.FreshCount == 0 ? DMText.Of("몬스터 수첩 보기") : DMText.With($"몬스터 수첩 보기 · 새로 적힌 몬스터 {DMMonsterBook.FreshCount}");
 
         void Awake() => interactable = GetComponent<DMInteractable>();
 
@@ -119,13 +119,13 @@ namespace DreamMovers
 
         VisualElement MakeTile(DMMonsterPage page)
         {
-            VisualElement holder = tileLayout.Instantiate();
+            VisualElement holder = DMScreenTexts.Make(tileLayout);
             holder.AddToClassList("tile-holder");
             DMMonsterRecord record = DMMonsterBook.Of(page);
             ShowPhoto(holder.Q("tile-photo"), page, record != null);
-            holder.Q<Label>("tile-name").text = record != null ? page.Title : Unknown;
-            holder.Q<Label>("tile-state").text = record != null ? page.kind : "아직 못 만났다";
-            holder.Q<Label>("tile-new").text = "새로";
+            holder.Q<Label>("tile-name").text = record != null ? DMText.Of(page.Title) : Unknown;
+            holder.Q<Label>("tile-state").text = record != null ? DMText.Of(page.kind) : DMText.Of("아직 못 만났다");
+            holder.Q<Label>("tile-new").text = DMText.Of("새로");
             holder.Q("tile-new").style.display = record is { fresh: true } ? DisplayStyle.Flex : DisplayStyle.None;
             var tile = holder.Q<Button>("tile");
             tile.EnableInClassList("tile--worn", page == Chosen);
@@ -147,8 +147,8 @@ namespace DreamMovers
             text.Clear();
             text.scrollOffset = Vector2.zero;
             DMMonsterRecord record = DMMonsterBook.Of(Chosen);
-            title.text = record != null ? Chosen.Title : Unknown;
-            kind.text = record != null ? Chosen.kind : "꿈에서 만나면 여기에 적힌다";
+            title.text = record != null ? DMText.Of(Chosen.Title) : Unknown;
+            kind.text = record != null ? DMText.Of(Chosen.kind) : DMText.Of("꿈에서 만나면 여기에 적힌다");
             past.text = record != null ? Past(record) : string.Empty;
             if (Chosen != null)
             {
@@ -158,20 +158,22 @@ namespace DreamMovers
             {
                 return;
             }
-            Section("어떻게 알아챌까", Chosen.notices);
-            Section("무엇을 할까", Chosen.abilities);
-            Section("어떻게 하면 될까", Chosen.answers);
+            Section(DMText.Of("어떻게 알아챌까"), Turned(Chosen.notices));
+            Section(DMText.Of("무엇을 할까"), Turned(Chosen.abilities));
+            Section(DMText.Of("어떻게 하면 될까"), Turned(Chosen.answers));
             if (record.reasons.Count > 0)
             {
-                Section("내가 잡힌 까닭", record.reasons.ConvertAll(why => $"{DMCaughtWords.What(why)}. {DMCaughtWords.Tip(why)}"), "book-line--mine");
+                Section(DMText.Of("내가 잡힌 까닭"), record.reasons.ConvertAll(why => $"{DMCaughtWords.What(why)}. {DMCaughtWords.Tip(why)}"), "book-line--mine");
             }
         }
 
         static string Past(DMMonsterRecord record)
         {
-            string caught = record.caught > 0 ? $"잡힌 횟수 {record.caught}번" : "잡힌 적 없음";
-            return record.drivenOff > 0 ? $"{caught}\n물리친 횟수 {record.drivenOff}번" : caught;
+            string caught = record.caught > 0 ? DMText.With($"잡힌 횟수 {record.caught}번") : DMText.Of("잡힌 적 없음");
+            return record.drivenOff > 0 ? DMText.With($"{caught}\n물리친 횟수 {record.drivenOff}번") : caught;
         }
+
+        static List<string> Turned(List<string> lines) => lines.ConvertAll(DMText.Of);
 
         void Section(string heading, List<string> lines, string look = null)
         {

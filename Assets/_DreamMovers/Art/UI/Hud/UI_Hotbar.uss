@@ -1,7 +1,7 @@
 /* 화면 가운데 아래의 칸. 크기와 간격은 여기에서, 색은 Theme/UI_Palette.uss에서 바꾼다. 숫자는 1080p 기준 px. */
 
 .hotbar { position: absolute; left: 0; right: 0; bottom: 76px; align-items: center; }
-.hotbar-line { font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; padding: 5px 20px; margin-bottom: var(--dm-size-huge); white-space: normal; max-width: 96%; -unity-text-align: middle-center; }
+.hotbar-line { font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; padding: 5px 20px; margin-bottom: var(--dm-size-huge); white-space: normal; max-width: 790px; -unity-text-align: middle-center; }
 .hotbar-row { flex-direction: row; align-items: flex-end; height: var(--dm-size-slot-chosen); }
 .hotbar-group { flex-direction: row; align-items: flex-end; }
 .hotbar-group--equipment { margin-left: 26px; }
@@ -81,7 +81,7 @@
 
 .dm-compact .hotbar { bottom: 34px; }
 .dm-compact .hotbar-row { height: var(--dm-size-slot-chosen-compact); }
-.dm-compact .hotbar-line { font-size: var(--dm-size-small); margin-bottom: var(--dm-size-huge); }
+.dm-compact .hotbar-line { font-size: var(--dm-size-small); max-width: 96%; margin-bottom: var(--dm-size-huge); }
 .dm-compact .hotbar-group--equipment { margin-left: 14px; }
 .dm-compact .slot { width: var(--dm-size-slot-compact); height: var(--dm-size-slot-compact); margin: 0 5px; }
 .dm-compact .slot--chosen { width: var(--dm-size-slot-chosen-compact); height: var(--dm-size-slot-chosen-compact); }

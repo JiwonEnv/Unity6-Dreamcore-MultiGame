@@ -20,7 +20,7 @@ namespace DreamMovers
         float nextNoise;
         int dirtType;
 
-        public override string DisplayName => "대걸레";
+        public override string DisplayName => DMText.Key("대걸레");
         public override bool CanExtract => false;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;

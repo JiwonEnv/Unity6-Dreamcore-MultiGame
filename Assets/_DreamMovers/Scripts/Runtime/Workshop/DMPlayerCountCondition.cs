@@ -12,8 +12,8 @@ namespace DreamMovers
 
         public override string Describe(IDMQuestContext context)
         {
-            string range = atMost >= DMSession.MaxRoomSize ? $"{atLeast}명 이상" : atLeast == atMost ? $"{atLeast}명만" : $"{atLeast}~{atMost}명";
-            return $"{range} (지금 {context.PlayerCount}명)";
+            string range = atMost >= DMSession.MaxRoomSize ? DMText.With($"{atLeast}명 이상") : atLeast == atMost ? DMText.With($"{atLeast}명만") : DMText.With($"{atLeast}~{atMost}명");
+            return DMText.With($"{range} (지금 {context.PlayerCount}명)");
         }
     }
 }

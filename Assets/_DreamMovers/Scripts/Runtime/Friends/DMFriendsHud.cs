@@ -57,7 +57,7 @@ namespace DreamMovers
         static string RoomCount()
         {
             DMGameState state = DMGameState.Instance;
-            return state == null ? null : $"인원 {state.Players.Count}/{state.RoomSize}";
+            return state == null ? null : DMText.With($"인원 {state.Players.Count}/{state.RoomSize}");
         }
 
         string Speakers()
@@ -77,7 +77,7 @@ namespace DreamMovers
                     text.Append(text.Length > 0 ? "\n" : string.Empty).Append(entry.Name.ToString());
                     if (entry.ClientId == NetworkManager.Singleton.LocalClientId)
                     {
-                        text.Append(" (나)");
+                        text.Append(DMText.Of(" (나)"));
                     }
                 }
             }

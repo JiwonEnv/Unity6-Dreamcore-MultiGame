@@ -50,10 +50,10 @@ namespace DreamMovers
             if (File.Exists(previous) && TryRead(previous, out save, out why))
             {
                 Debug.LogWarning($"[DreamMovers] {what}: went on with the one before");
-                Notices.Enqueue($"{what} 파일을 읽지 못해서 바로 전에 저장된 것으로 되돌렸습니다. 읽지 못한 파일은 지우지 않고 남겨 두었습니다.");
+                Notices.Enqueue(DMText.Pack($"{what} 파일을 읽지 못해서 바로 전에 저장된 것으로 되돌렸습니다. 읽지 못한 파일은 지우지 않고 남겨 두었습니다."));
                 return save;
             }
-            Notices.Enqueue($"{what} 파일을 읽지 못해서 새로 시작합니다. 읽지 못한 파일은 지우지 않고 남겨 두었습니다.");
+            Notices.Enqueue(DMText.Pack($"{what} 파일을 읽지 못해서 새로 시작합니다. 읽지 못한 파일은 지우지 않고 남겨 두었습니다."));
             return new T();
         }
 
@@ -98,7 +98,7 @@ namespace DreamMovers
                 Debug.LogWarning($"[DreamMovers] {what} could not be saved: {e.Message}");
                 if (ToldFailed.Add(path))
                 {
-                    Notices.Enqueue($"{what} 파일을 저장하지 못했습니다. 디스크에 빈 자리가 있는지 확인해 주세요.");
+                    Notices.Enqueue(DMText.Pack($"{what} 파일을 저장하지 못했습니다. 디스크에 빈 자리가 있는지 확인해 주세요."));
                 }
             }
         }

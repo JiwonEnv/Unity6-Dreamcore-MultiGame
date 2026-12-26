@@ -54,11 +54,11 @@ namespace DreamMovers
             return Mathf.Max(1f, Mathf.Floor(Mathf.Min(text, room) * 10f + 0.01f) / 10f);
         }
 
-        /// <summary>For every screen, as soon as it has its elements: the font and the size options.</summary>
+        /// <summary>For every screen, as soon as it has its elements: the font, the size options and the language.</summary>
         public static VisualElement Attach(UIDocument document)
         {
             VisualElement root = document.rootVisualElement;
-            root.style.unityFontDefinition = FontDefinition.FromFont(DMFontSet.Current.body);
+            root.style.unityFontDefinition = FontDefinition.FromFont(DMLanguageStart.BodyFont);
             documents.RemoveAll(d => d == null);
             if (!documents.Contains(document))
             {
@@ -77,6 +77,7 @@ namespace DreamMovers
                 });
             }
             Apply(document);
+            DMScreenTexts.Add(root);
             DMKeyText.Add(root);
             return root;
         }
@@ -109,7 +110,9 @@ namespace DreamMovers
             {
                 // On the panel itself: drop-down lists open there, above every screen.
                 VisualElement top = root.panel.visualTree;
-                top.style.unityFontDefinition = FontDefinition.FromFont(DMFontSet.Current.body);
+                top.style.unityFontDefinition = FontDefinition.FromFont(DMLanguageStart.BodyFont);
+                // For what a language needs of its own, such as its title font (Theme/UI_Fonts.uss).
+                top.AddToClassList("dm-lang-" + DMLanguageStart.Shown?.code);
                 top.EnableInClassList("dm-compact", IsCompact);
                 top.EnableInClassList("dm-contrast", DMSettings.Current.highContrast);
                 top.EnableInClassList("dm-still", DMSettings.Current.reduceMotion);

@@ -6,7 +6,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// For the automatic runs: reads the screens that are up now and tells which texts are cut off, leave the screen or lie
-    /// over each other. Prints [DMLayout] lines; what is scrolled out of sight is fine.
+    /// over each other, and in another language which texts stayed Korean. Prints [DMLayout] lines; what is scrolled out of
+    /// sight is fine.
     /// </summary>
     public static class DMLayoutCheck
     {
@@ -39,11 +40,19 @@ namespace DreamMovers
                 Rect screen = root.panel.visualTree.worldBound;
                 root.Query<TextElement>().ForEach(text =>
                 {
-                    if (string.IsNullOrWhiteSpace(text.text) || !IsSeen(text) || IsInWorld(text))
+                    if (string.IsNullOrWhiteSpace(text.text) || !IsSeen(text))
                     {
                         return;
                     }
                     Rect box = Letters(text);
+                    if (DMText.IsTranslated && HasKorean(text.text))
+                    {
+                        problems += Say(shot, "is still Korean (DMText)", text, box);
+                    }
+                    if (IsInWorld(text))
+                    {
+                        return;
+                    }
                     ScrollView scroll = text.GetFirstAncestorOfType<ScrollView>();
                     if (scroll != null)
                     {
@@ -89,6 +98,26 @@ namespace DreamMovers
         {
             Debug.Log($"[DMLayout] PROBLEM {shot}: \"{Short(text.text)}\" ({text.name}) {what}, at {box.x:0},{box.y:0} {box.width:0}x{box.height:0}");
             return 1;
+        }
+
+        /// <summary>Korean words that are nobody's name.</summary>
+        static bool HasKorean(string text)
+        {
+            if (DMGameState.Instance != null)
+            {
+                foreach (DMPlayerEntry player in DMGameState.Instance.Players)
+                {
+                    text = text.Replace(player.Name.ToString(), string.Empty);
+                }
+            }
+            foreach (char c in text)
+            {
+                if (c >= '\uAC00' && c <= '\uD7A3')
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         static string Short(string text)

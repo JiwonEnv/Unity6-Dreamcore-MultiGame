@@ -16,6 +16,7 @@ namespace DreamMovers.Editor
         [MenuItem("Dream Movers/Build Windows Player")]
         public static void BuildWindows()
         {
+            TextTableBuilder.Build();
             GlyphListBuilder.Build();
             var options = new BuildPlayerOptions
             {

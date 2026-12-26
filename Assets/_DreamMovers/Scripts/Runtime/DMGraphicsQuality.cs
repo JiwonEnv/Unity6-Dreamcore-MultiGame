@@ -13,7 +13,7 @@ namespace DreamMovers
     {
         public const string Default = "High";
 
-        static readonly (string Level, string Label)[] Levels = { ("Low", "낮음"), ("Medium", "보통"), (Default, "높음") };
+        static readonly (string Level, string Label)[] Levels = { ("Low", DMText.Of("낮음")), ("Medium", DMText.Of("보통")), (Default, DMText.Of("높음")) };
 
         public static IEnumerable<string> Names => Levels.Select(l => l.Level);
         public static List<string> Labels => Levels.Select(l => l.Label).ToList();

@@ -109,7 +109,7 @@ namespace DreamMovers
             whole.style.display = DMSession.IsSolo ? DisplayStyle.None : DisplayStyle.Flex;
             if (state != null)
             {
-                title.text = $"방에 있는 사람 {state.Players.Count}/{state.RoomSize}";
+                title.text = DMText.With($"방에 있는 사람 {state.Players.Count}/{state.RoomSize}");
             }
             for (int i = 0; i < rows.Length; i++)
             {
@@ -135,9 +135,9 @@ namespace DreamMovers
         {
             if (DMCottonBall.ForClient(entry.ClientId) != null)
             {
-                return "솜뭉치";
+                return DMText.Of("솜뭉치");
             }
-            return DMRoomFlow.InWorkshop ? "공방" : DMRoomFlow.InWaitingRoom ? "대기실" : "꿈속";
+            return DMRoomFlow.InWorkshop ? DMText.Of("공방") : DMRoomFlow.InWaitingRoom ? DMText.Of("대기실") : DMText.Of("꿈속");
         }
 
         static void Fill(Row row, DMPlayerEntry entry, NetworkManager net)
@@ -148,7 +148,7 @@ namespace DreamMovers
             string costume = DMWardrobeData.Current.CostumeName(entry.Look);
             row.Icon.text = costume.Substring(0, 1);
             row.State.text = $"{costume} · {StateOf(entry)}";
-            row.Name.text = $"{entry.Name}{(host ? " (방장)" : "")}{(me ? " (나)" : "")}";
+            row.Name.text = $"{entry.Name}{(host ? DMText.Of(" (방장)") : "")}{(me ? DMText.Of(" (나)") : "")}";
 
             DMConnectionWatch watch = DMConnectionWatch.Instance;
             int ping = 0;

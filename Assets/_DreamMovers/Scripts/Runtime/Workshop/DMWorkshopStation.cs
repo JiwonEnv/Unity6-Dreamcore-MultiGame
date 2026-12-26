@@ -32,16 +32,16 @@ namespace DreamMovers
                 switch (kind)
                 {
                     case DMStationKind.Merchant:
-                        return status.MerchantHere ? $"골동품상과 거래하기 {workshop.MerchantTime}".TrimEnd()
-                            : status.MerchantOnHisWay ? $"창문 보기 (골동품상 도착까지 {workshop.MerchantTime})" : $"창문 보기 (골동품상은 {status.RoundsToMerchant}판 뒤에 온다)";
+                        return status.MerchantHere ? DMText.With($"골동품상과 거래하기 {workshop.MerchantTime}").TrimEnd()
+                            : status.MerchantOnHisWay ? DMText.With($"창문 보기 (골동품상 도착까지 {workshop.MerchantTime})") : DMText.With($"창문 보기 (골동품상은 {status.RoundsToMerchant}판 뒤에 온다)");
                     case DMStationKind.QuestBoard:
-                        return status.Bill > 0 ? "의뢰 보기 (먼저 낼 돈이 있다)" : "의뢰 고르기";
+                        return status.Bill > 0 ? DMText.Of("의뢰 보기 (먼저 낼 돈이 있다)") : DMText.Of("의뢰 고르기");
                     case DMStationKind.Ledger:
-                        return status.Bill > 0 ? $"돈 내기 ({workshop.Rules.Money(status.Bill)})" : "장부 보기";
+                        return status.Bill > 0 ? DMText.With($"돈 내기 ({workshop.Rules.Money(status.Bill)})") : DMText.Of("장부 보기");
                     case DMStationKind.Equipment:
-                        return status.Bill > 0 ? "장비 보기 (먼저 낼 돈이 있다)" : "장비 사기";
+                        return status.Bill > 0 ? DMText.Of("장비 보기 (먼저 낼 돈이 있다)") : DMText.Of("장비 사기");
                     default:
-                        return facility != null ? $"{facility.displayName} 고치기 ({workshop.LevelOf(facility)}단계)" : "";
+                        return facility != null ? DMText.With($"{facility.displayName} 고치기 ({workshop.LevelOf(facility)}단계)") : "";
                 }
             }
         }

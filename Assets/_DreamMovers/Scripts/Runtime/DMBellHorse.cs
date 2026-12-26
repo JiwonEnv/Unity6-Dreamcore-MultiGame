@@ -30,7 +30,7 @@ namespace DreamMovers
         /// <summary>Null for one that cannot charge: it only turns its head.</summary>
         DMChargeAbility charge;
 
-        public override string DisplayName => "종 달린 말";
+        public override string DisplayName => DMText.Key("종 달린 말");
         public override float Radius => 0.5f;
         public override float Height => 1.6f;
         public override float HalfLength => 0.9f;

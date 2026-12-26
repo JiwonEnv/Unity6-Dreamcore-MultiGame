@@ -7,16 +7,15 @@ namespace DreamMovers
 {
     /// <summary>
     /// The player's options and profile, saved as JSON in the user's data folder (settings.json) and applied at start.
-    /// Subtitles and language only take effect once something speaks and there is a translation; they are saved already.
+    /// Subtitles only take effect once something speaks; the language at the next start (<see cref="DMLanguageStart"/>).
     /// </summary>
     [Serializable]
     public class DMSettings : DMSave
     {
-        const string What = "설정";
+        static readonly string What = DMText.Key("설정");
 
         public const int MaxNicknameLength = 12;
         public static readonly int[] FrameLimits = { 0, 30, 60, 120, 144, 240 };
-        public static readonly string[] Languages = { "ko", "en" };
 
         // Display (applied only once the player picked them; otherwise the window stays as launched).
         public bool displaySaved;
@@ -79,7 +78,7 @@ namespace DreamMovers
         public bool reduceMotion;
 
         // Language and profile.
-        public string language = "ko";
+        public string language = DMTextTable.KeyColumn;
         public string nickname = string.Empty;
         /// <summary>The clothes worn last time; only counts once <see cref="lookPicked"/>.</summary>
         public DMLook look;
@@ -201,10 +200,7 @@ namespace DreamMovers
             uiSize = DMScreenSettings.Current.Fit(uiSize);
             textSize = DMScreenSettings.Current.Fit(textSize);
             screenMargin = DMScreenSettings.Current.FitMargin(screenMargin);
-            if (Array.IndexOf(Languages, language) < 0)
-            {
-                language = Languages[0];
-            }
+            language = DMLanguages.Current.Fit(language);
             nickname = CleanNickname(nickname);
             bindingOverrides ??= string.Empty;
             micVolume = Mathf.Clamp(micVolume, 0f, 2f);
@@ -269,7 +265,7 @@ namespace DreamMovers
         {
             if (string.IsNullOrEmpty(nickname))
             {
-                nickname = $"인형{UnityEngine.Random.Range(1000, 10000)}";
+                nickname = DMText.With($"인형{UnityEngine.Random.Range(1000, 10000)}");
                 Save();
             }
             return nickname;

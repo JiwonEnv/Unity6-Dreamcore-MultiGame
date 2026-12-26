@@ -29,16 +29,16 @@ namespace DreamMovers
             var ways = new List<string>();
             if (dream.on)
             {
-                string where = string.Join(", ", dream.quests.ConvertAll(quest => quest != null ? quest.displayName : "?"));
-                ways.Add(where.Length == 0 ? "꿈속 꾸러미" : $"꿈속 꾸러미: {where}");
+                string where = string.Join(", ", dream.quests.ConvertAll(quest => quest != null ? DMText.Of(quest.displayName) : "?"));
+                ways.Add(where.Length == 0 ? DMText.Of("꿈속 꾸러미") : DMText.With($"꿈속 꾸러미: {where}"));
             }
             if (trader.on)
             {
-                ways.Add("골동품상이 가끔 판다");
+                ways.Add(DMText.Of("골동품상이 가끔 판다"));
             }
             if (challenge != null)
             {
-                ways.Add($"도전: {challenge.Description}");
+                ways.Add(DMText.With($"도전: {challenge.Description}"));
             }
             return string.Join("\n", ways);
         }

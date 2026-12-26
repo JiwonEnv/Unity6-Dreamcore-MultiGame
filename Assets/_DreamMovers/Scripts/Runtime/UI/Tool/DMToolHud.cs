@@ -104,7 +104,7 @@ namespace DreamMovers
             bool empty = data.showCount && state.Left <= 0;
             bool full = fullSince >= 0f;
             bool low = data.showCount && state.Left <= data.lowAt;
-            string text = state.Blocked ?? (empty ? data.emptyText : full ? data.fullText : low ? data.lowText : "");
+            string text = state.Blocked ?? DMText.Of(empty ? data.emptyText : full ? data.fullText : low ? data.lowText : "");
             if (hint.text != text)
             {
                 hint.text = text;

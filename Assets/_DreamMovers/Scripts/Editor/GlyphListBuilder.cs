@@ -17,7 +17,7 @@ namespace DreamMovers.Editor
         /// <summary>Where texts the player reads are written: code, screens and game data.</summary>
         static readonly (string Folder, string Files)[] Sources =
         {
-            ("/Scripts/Runtime", "*.cs"), ("/Art/UI", "*.uxml"), ("/Data", "*.asset"), ("/Resources", "*.asset"),
+            ("/Scripts/Runtime", "*.cs"), ("/Art/UI", "*.uxml"), ("/Data", "*.asset"), ("/Resources", "*.asset"), ("/Resources", "*.csv"),
         };
 
         static readonly Regex Comment = new Regex(@"^\s*//.*$|\[Tooltip\(.*?\)\]|<!--.*?-->", RegexOptions.Multiline | RegexOptions.Compiled);

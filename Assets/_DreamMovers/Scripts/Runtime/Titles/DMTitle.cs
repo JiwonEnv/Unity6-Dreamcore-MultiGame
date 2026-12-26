@@ -15,6 +15,6 @@ namespace DreamMovers
         [Tooltip("적어도 이만큼은 해야 받는다.")]
         [Min(1)] public int least = 1;
 
-        public string Note(int amount) => note.Replace("{0}", amount.ToString("N0"));
+        public string Note(int amount) => DMText.Of(note).Replace("{0}", amount.ToString("N0"));
     }
 }

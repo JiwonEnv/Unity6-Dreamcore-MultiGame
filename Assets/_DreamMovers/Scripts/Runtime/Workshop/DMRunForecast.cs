@@ -34,17 +34,17 @@ namespace DreamMovers
             DMWorkshopRules rules = workshop.Rules;
             var forecast = new DMRunForecast(rules, workshop.Status, reward);
             string bill = rules.Money(workshop.Status.NextPayment);
-            return forecast.BillMissingAfterSuccess ? $"!성공해도 납부일 돈({bill})을 내지 못한다. 먼저 회수품을 팔아야 한다"
-                : forecast.FeeMissing ? $"!실패하면 끝: 수선비({rules.Money(rules.repairFee)})가 모자라다"
-                : forecast.BillMissingAfterFailure ? $"!실패하면 끝: 납부일 돈({bill})이 모자라다"
+            return forecast.BillMissingAfterSuccess ? "!" + DMText.With($"성공해도 납부일 돈({bill})을 내지 못한다. 먼저 회수품을 팔아야 한다")
+                : forecast.FeeMissing ? "!" + DMText.With($"실패하면 끝: 수선비({rules.Money(rules.repairFee)})가 모자라다")
+                : forecast.BillMissingAfterFailure ? "!" + DMText.With($"실패하면 끝: 납부일 돈({bill})이 모자라다")
                 : FailureNote(rules);
         }
 
         /// <summary>What a failed dream costs, in one line.</summary>
         public static string FailureNote(DMWorkshopRules rules)
         {
-            string loot = rules.keepsDeliveredOnFailure ? "실패하면 보수와, 납품하지 않은 골동품을 잃는다" : "실패하면 보수와 그 꿈의 회수품을 잃는다";
-            return rules.repairFee > 0 ? $"{loot}. 수선비 {rules.Money(rules.repairFee)}" : loot;
+            string loot = rules.keepsDeliveredOnFailure ? DMText.Of("실패하면 보수와, 납품하지 않은 골동품을 잃는다") : DMText.Of("실패하면 보수와 그 꿈의 회수품을 잃는다");
+            return rules.repairFee > 0 ? DMText.With($"{loot}. 수선비 {rules.Money(rules.repairFee)}") : loot;
         }
 
         /// <summary>For something on sale: null unless buying it is what makes the next failure the last.</summary>
@@ -52,7 +52,7 @@ namespace DreamMovers
         {
             bool now = new DMRunForecast(workshop.Rules, workshop.Status).FailureEndsTheRun;
             bool after = new DMRunForecast(workshop.Rules, workshop.Status, 0, price).FailureEndsTheRun;
-            return after && !now ? "!사면 다음 꿈에 실패할 때 공방이 문을 닫는다" : null;
+            return after && !now ? "!" + DMText.Of("사면 다음 꿈에 실패할 때 공방이 문을 닫는다") : null;
         }
     }
 }

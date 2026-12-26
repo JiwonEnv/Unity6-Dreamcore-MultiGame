@@ -19,10 +19,10 @@ namespace DreamMovers
         /// <summary>What to do, in words.</summary>
         public string Title => Kind switch
         {
-            DMObjectiveKind.Clean => "얼룩 지우기",
-            DMObjectiveKind.Defeat => "몬스터 퇴치",
-            DMObjectiveKind.Purify => "겁먹은 물건 정화",
-            DMObjectiveKind.Carry => Name.ToString(),
+            DMObjectiveKind.Clean => DMText.Of("얼룩 지우기"),
+            DMObjectiveKind.Defeat => DMText.Of("몬스터 퇴치"),
+            DMObjectiveKind.Purify => DMText.Of("겁먹은 물건 정화"),
+            DMObjectiveKind.Carry => DMText.Of(Name.ToString()),
             _ => Kind.ToString()
         };
 

@@ -80,7 +80,7 @@ namespace DreamMovers
                 }
                 string costume = used ? DMWardrobeData.Current.CostumeName(mine ? DMMyLook.Worn : entry.Look) : null;
                 bool host = used && entry.ClientId == NetworkManager.ServerClientId;
-                Write(place.Note, used ? $"{costume}{(host ? " · 방장" : "")}{(mine ? " · 나" : "")}" : "초대 대기");
+                Write(place.Note, used ? $"{costume}{(host ? DMText.Of(" · 방장") : "")}{(mine ? DMText.Of(" · 나") : "")}" : DMText.Of("초대 대기"));
                 place.Root.EnableInClassList("lineup-place--mine", mine);
             }
         }

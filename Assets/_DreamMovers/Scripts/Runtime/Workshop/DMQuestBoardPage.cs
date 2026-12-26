@@ -10,7 +10,7 @@ namespace DreamMovers
 
         public DMQuestBoardPage(DMWorkshop workshop) => this.workshop = workshop;
 
-        public string Title => "의뢰 게시판";
+        public string Title => DMText.Of("의뢰 게시판");
 
         public string Body
         {
@@ -18,9 +18,9 @@ namespace DreamMovers
             {
                 if (workshop.Status.Bill > 0)
                 {
-                    return $"먼저 장부에서 {workshop.Rules.Money(workshop.Status.Bill)}을(를) 내야 출발할 수 있다.";
+                    return DMText.With($"먼저 장부에서 {workshop.Rules.Money(workshop.Status.Bill)}을(를) 내야 출발할 수 있다.");
                 }
-                return workshop.IsServer ? "하나를 고르면 모두 함께 꿈으로 출발한다." : "방장이 고르면 모두 함께 꿈으로 출발한다.";
+                return workshop.IsServer ? DMText.Of("하나를 고르면 모두 함께 꿈으로 출발한다.") : DMText.Of("방장이 고르면 모두 함께 꿈으로 출발한다.");
             }
         }
 
@@ -35,7 +35,7 @@ namespace DreamMovers
                 }
                 var notes = new List<string>();
                 AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
-                notes.Add($"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}");
+                notes.Add(DMText.With($"보수 {workshop.Rules.Money(quest.reward)} · 평판 +{quest.reputationOnSuccess}"));
                 if (workshop.Status.Bill == 0)
                 {
                     notes.Add(DMRunForecast.QuestNote(workshop, quest.reward));
@@ -49,10 +49,10 @@ namespace DreamMovers
                 }
                 cards.Add(new DMStationCard
                 {
-                    Title = $"{quest.displayName}  {new string('★', quest.difficulty)}",
-                    Detail = quest.description,
+                    Title = $"{DMText.Of(quest.displayName)}  {new string('★', quest.difficulty)}",
+                    Detail = DMText.Of(quest.description),
                     Notes = notes.ToArray(),
-                    Button = workshop.IsServer ? "이 의뢰로 출발" : null,
+                    Button = workshop.IsServer ? DMText.Of("이 의뢰로 출발") : null,
                     Enabled = workshop.Status.Bill == 0 && quest.IsOpenTo(workshop)
                 });
             }

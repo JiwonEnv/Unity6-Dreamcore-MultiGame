@@ -90,7 +90,7 @@ namespace DreamMovers
         void Fill(DMGameState state, DMDoll watched)
         {
             int used = 0;
-            Place(used++, "내 자리", watched == null, false);
+            Place(used++, DMText.Of("내 자리"), watched == null, false);
             string name = null;
             ulong me = NetworkManager.Singleton.LocalClientId;
             for (int i = 0; i < state.Players.Count; i++)
@@ -109,7 +109,7 @@ namespace DreamMovers
             {
                 places[i].style.display = DisplayStyle.None;
             }
-            Write(title, name != null ? $"{name}의 화면" : "친구의 화면을 볼 수 있다");
+            Write(title, name != null ? DMText.With($"{name}의 화면") : DMText.Of("친구의 화면을 볼 수 있다"));
             // Holds its place, so the row does not jump.
             home.style.visibility = name != null ? Visibility.Visible : Visibility.Hidden;
         }
@@ -125,7 +125,7 @@ namespace DreamMovers
             }
             Label place = places[index];
             place.style.display = DisplayStyle.Flex;
-            Write(place, away ? $"{text} (잡힘)" : text);
+            Write(place, away ? DMText.With($"{text} (잡힘)") : text);
             place.EnableInClassList("spectate-place--chosen", chosen);
             place.EnableInClassList("spectate-place--away", away);
         }

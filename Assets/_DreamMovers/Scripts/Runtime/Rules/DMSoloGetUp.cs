@@ -50,7 +50,7 @@ namespace DreamMovers
                 Left--;
                 DMDoll doll = DMDoll.ForClient(players[0]);
                 doll.ServerSpare(settings.soloSpareSeconds);
-                doll.ServerTellOwner("다시 일어났다! 잠깐은 몬스터가 알아채지 못한다");
+                doll.ServerTellOwner(DMText.Key("다시 일어났다! 잠깐은 몬스터가 알아채지 못한다"));
             }
             return true;
         }

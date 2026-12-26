@@ -82,7 +82,7 @@ namespace DreamMovers
                 photo.style.backgroundImage = Background.FromRenderTexture(picture);
             }
             item.Add(photo);
-            item.Add(Text(cosmetic.displayName, "goods-name"));
+            item.Add(Text(DMText.Of(cosmetic.displayName), "goods-name"));
             item.Add(Text(workshop.Rules.Money(cosmetic.trader.price), "goods-price"));
             item.SetEnabled(workshop.Money >= cosmetic.trader.price && workshop.Status.Bill == 0);
             return item;

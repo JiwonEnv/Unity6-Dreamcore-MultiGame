@@ -20,7 +20,7 @@ namespace DreamMovers
 
         public DMPriceTagView(VisualTreeAsset layout, VisualElement layer)
         {
-            tag = layout.Instantiate();
+            tag = DMScreenTexts.Make(layout);
             tag.style.position = Position.Absolute;
             tag.style.left = 0f;
             tag.style.top = 0f;
@@ -49,7 +49,7 @@ namespace DreamMovers
             crackCount = newItem.Cracks;
             wanted = newWanted;
             bool priced = newItem.ShowsPrice && !(newItem is DMCottonBall);
-            text.text = wanted ? $"★ {newItem.Title}  {value:N0}" : priced ? value.ToString("N0") : newItem.DisplayName;
+            text.text = wanted ? $"★ {newItem.Title}  {value:N0}" : priced ? value.ToString("N0") : DMText.Of(newItem.DisplayName);
             // One stitch per crack.
             cracks.text = new string('×', Mathf.Min(crackCount, 9));
             cracks.style.display = crackCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;

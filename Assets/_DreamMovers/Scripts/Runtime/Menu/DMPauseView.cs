@@ -25,7 +25,7 @@ namespace DreamMovers
                 keys.text = DMControls.Summary();
                 DMScreenKit.SetVisible(keys, false);
             }
-            DMScreenKit.SetText(root, "pause-note", DMSoloPause.StopsTime ? "혼자 하는 중이라 시간도 같이 멈춰 있습니다." : "함께 하는 게임이라 시간은 멈추지 않습니다.");
+            DMScreenKit.SetText(root, "pause-note", DMSoloPause.StopsTime ? DMText.Of("혼자 하는 중이라 시간도 같이 멈춰 있습니다.") : DMText.Of("함께 하는 게임이라 시간은 멈추지 않습니다."));
             participants.Refresh();
         }
 

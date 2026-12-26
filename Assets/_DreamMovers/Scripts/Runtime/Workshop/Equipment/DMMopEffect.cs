@@ -18,7 +18,7 @@ namespace DreamMovers
                 || !Physics.Raycast(over, Vector3.down, out RaycastHit floor, 1.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 || Physics.CheckCapsule(floor.point + Vector3.up * 0.35f, floor.point + Vector3.up * 1.2f, 0.25f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                return "대걸레를 놓을 자리가 없다";
+                return DMText.Key("대걸레를 놓을 자리가 없다");
             }
             // Its middle is this far above the head that stands on the floor.
             Instantiate(mopPrefab, floor.point + Vector3.up * 0.73f, Quaternion.Euler(0f, by.Doll.Yaw, 0f)).Spawn(true);

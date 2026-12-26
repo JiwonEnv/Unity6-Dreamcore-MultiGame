@@ -30,7 +30,7 @@ namespace DreamMovers
             DMSounds.PlayForEveryone(DMSoundCue.FearBurst, at);
             foreach (DMDoll doll in DMDoll.All)
             {
-                doll.ServerTellOwner("겁이 터졌다! 얼룩이 번지고 몬스터가 온다");
+                doll.ServerTellOwner(DMText.Key("겁이 터졌다! 얼룩이 번지고 몬스터가 온다"));
             }
         }
 

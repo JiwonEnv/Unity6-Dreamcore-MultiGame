@@ -71,8 +71,8 @@ namespace DreamMovers
                     }
                     else
                     {
-                        DMHud.ShowMessage(current.Status.MerchantOnHisWay ? $"창밖이 비어 있다. 골동품상은 {current.MerchantTime} 뒤에 온다"
-                            : $"창밖이 비어 있다. 골동품상은 {current.Status.RoundsToMerchant}판 뒤에 온다");
+                        DMHud.ShowMessage(current.Status.MerchantOnHisWay ? DMText.With($"창밖이 비어 있다. 골동품상은 {current.MerchantTime} 뒤에 온다")
+                            : DMText.With($"창밖이 비어 있다. 골동품상은 {current.Status.RoundsToMerchant}판 뒤에 온다"));
                     }
                     break;
                 case DMStationKind.QuestBoard:
@@ -111,7 +111,7 @@ namespace DreamMovers
             DMOutGameUI ui = DMOutGameUI.Instance;
             if (ui != null)
             {
-                ui.ShowPopup("처음부터 다시", "지금까지의 공방을 모두 지우고 새로 시작할까요? 되돌릴 수 없습니다.", "새로 시작", () => workshop.StartOver(), "취소");
+                ui.ShowPopup(DMText.Of("처음부터 다시"), DMText.Of("지금까지의 공방을 모두 지우고 새로 시작할까요? 되돌릴 수 없습니다."), DMText.Of("새로 시작"), () => workshop.StartOver(), DMText.Of("취소"));
             }
         }
 

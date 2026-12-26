@@ -19,7 +19,7 @@ namespace DreamMovers
         public DMInteractable Interactable => interactable;
         public override bool IsOpen => open;
         public override VisualElement Root => root;
-        public string Prompt => "인원 명단 보기";
+        public string Prompt => DMText.Of("인원 명단 보기");
 
         void Awake() => interactable = GetComponent<DMInteractable>();
 
@@ -46,7 +46,7 @@ namespace DreamMovers
         {
             if (DMSession.IsSolo)
             {
-                DMHud.ShowMessage("혼자 하는 중이라 명단에 다른 사람이 없다");
+                DMHud.ShowMessage(DMText.Of("혼자 하는 중이라 명단에 다른 사람이 없다"));
             }
             else if (DMStationScreens.Instance != null)
             {

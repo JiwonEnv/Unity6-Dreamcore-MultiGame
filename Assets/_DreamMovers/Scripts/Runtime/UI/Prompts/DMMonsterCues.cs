@@ -57,11 +57,11 @@ namespace DreamMovers
             // Under the result its own words stand there.
             if (jingles && !DMResultView.IsShowing)
             {
-                prompts.Line("nearby").Say(charging ? "딸랑딸랑딸랑! 종소리가 달려온다" : "딸랑… 딸랑…", charging ? DMPromptTone.Warn : DMPromptTone.Plain);
+                prompts.Line("nearby").Say(charging ? DMText.Of("딸랑딸랑딸랑! 종소리가 달려온다") : DMText.Of("딸랑… 딸랑…"), charging ? DMPromptTone.Warn : DMPromptTone.Plain);
             }
             if (grabbing)
             {
-                prompts.Line("danger").Say("손이 뻗어 온다! 피해!", DMPromptTone.Warn);
+                prompts.Line("danger").Say(DMText.Of("손이 뻗어 온다! 피해!"), DMPromptTone.Warn);
             }
         }
     }

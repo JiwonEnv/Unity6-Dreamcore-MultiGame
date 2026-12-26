@@ -63,7 +63,7 @@ namespace DreamMovers
         /// <summary>Frightened: it has to be calmed before anything else can be done with it (<see cref="DMFear"/>).</summary>
         public bool IsScared => Fear != null && Fear.IsScared;
         /// <summary>Its name as the screen shows it.</summary>
-        public string Title => IsScared ? $"겁먹은 {DisplayName}" : DisplayName;
+        public string Title => IsScared ? DMText.With($"겁먹은 {DisplayName}") : DMText.Of(DisplayName);
         public virtual bool CanExtract => deliverable != null && deliverable.enabled && !IsScared;
         public virtual bool ShowsPrice => priceTag != null && priceTag.enabled;
         protected virtual int InitialValue => baseValue;

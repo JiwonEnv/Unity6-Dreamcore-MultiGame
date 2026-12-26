@@ -18,11 +18,11 @@ namespace DreamMovers
             }
             if (DMJoinRetry.Offers(DMSession.MenuMessage))
             {
-                popup.Show("친구의 방", DMSession.MenuMessage, "다시 시도", DMJoinRetry.Go, "닫기");
+                popup.Show(DMText.Of("친구의 방"), DMText.Of(DMSession.MenuMessage), DMText.Of("다시 시도"), DMJoinRetry.Go, DMText.Of("닫기"));
             }
             else
             {
-                popup.Show("알림", DMSession.MenuMessage, "확인", null);
+                popup.Show(DMText.Of("알림"), DMText.Of(DMSession.MenuMessage), DMText.Of("확인"), null);
             }
             DMSession.MenuMessage = null;
         }
@@ -32,7 +32,7 @@ namespace DreamMovers
         {
             if (DMSafeFile.TakeNotice(out string notice))
             {
-                popup.Show("저장 파일", notice, "확인", null);
+                popup.Show(DMText.Of("저장 파일"), DMText.Of(notice), DMText.Of("확인"), null);
             }
         }
 
@@ -43,7 +43,7 @@ namespace DreamMovers
             {
                 return true;
             }
-            popup.Show("Steam 필요", $"{DMSteam.LastError}. 친구와 하려면 Steam을 켜고 로그인해 주세요. 혼자 하기는 Steam 없이 할 수 있습니다.", "확인", null);
+            popup.Show(DMText.Of("Steam 필요"), DMText.With($"{DMSteam.LastError}. 친구와 하려면 Steam을 켜고 로그인해 주세요. 혼자 하기는 Steam 없이 할 수 있습니다."), DMText.Of("확인"), null);
             return false;
         }
 
@@ -53,27 +53,27 @@ namespace DreamMovers
             NetworkManager net = NetworkManager.Singleton;
             bool hostWithPlayers = net != null && net.IsServer && net.ConnectedClientsIds.Count > 1;
             string message = hostWithPlayers
-                ? "친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?"
-                : "지금 게임을 나가고 친구의 방에 참가할까요?";
-            popup.Show("친구 방 참가", message, "참가", DMSteamLobby.AcceptAskedJoin, "취소", DMSteamLobby.CancelAskedJoin);
+                ? DMText.Of("친구의 방에 참가하려면 지금 방을 닫아야 합니다. 다른 사람도 모두 메뉴로 돌아갑니다. 참가할까요?")
+                : DMText.Of("지금 게임을 나가고 친구의 방에 참가할까요?");
+            popup.Show(DMText.Of("친구 방 참가"), message, DMText.Of("참가"), DMSteamLobby.AcceptAskedJoin, DMText.Of("취소"), DMSteamLobby.CancelAskedJoin);
         }
 
         public static void AskKick(DMPopup popup, ulong clientId, string name)
         {
-            popup.Show("내보내기", $"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다.", "내보내기", () => DMDoorkeeper.Kick(clientId), "취소");
+            popup.Show(DMText.Of("내보내기"), DMText.With($"{name} 님을 방에서 내보낼까요? 이 방에는 다시 들어올 수 없습니다."), DMText.Of("내보내기"), () => DMDoorkeeper.Kick(clientId), DMText.Of("취소"));
         }
 
         public static void AskLeave(DMPopup popup)
         {
             NetworkManager net = NetworkManager.Singleton;
             bool host = net != null && net.IsServer;
-            string message = host ? "방을 닫을까요? 다른 사람도 모두 메뉴로 돌아갑니다." : "방을 나갈까요?";
-            popup.Show("방 나가기", message, "나가기", () => DMSession.Leave(), "취소");
+            string message = host ? DMText.Of("방을 닫을까요? 다른 사람도 모두 메뉴로 돌아갑니다.") : DMText.Of("방을 나갈까요?");
+            popup.Show(DMText.Of("방 나가기"), message, DMText.Of("나가기"), () => DMSession.Leave(), DMText.Of("취소"));
         }
 
         public static void AskQuit(DMPopup popup)
         {
-            popup.Show("종료", "게임을 끌까요?", "끄기", Quit, "취소");
+            popup.Show(DMText.Of("종료"), DMText.Of("게임을 끌까요?"), DMText.Of("끄기"), Quit, DMText.Of("취소"));
         }
 
         static void Quit()

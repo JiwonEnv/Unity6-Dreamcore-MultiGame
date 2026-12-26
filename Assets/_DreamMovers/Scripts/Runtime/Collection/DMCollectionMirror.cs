@@ -21,7 +21,7 @@ namespace DreamMovers
         public override bool IsOpen => open;
         public override VisualElement Root => root;
         public DMCollectionPage Page { get; private set; }
-        public string Prompt => DMCollection.FreshCount == 0 ? "거울 보기 · 장식품 도감" : $"거울 보기 · 새 장식품 {DMCollection.FreshCount}개";
+        public string Prompt => DMCollection.FreshCount == 0 ? DMText.Of("거울 보기 · 장식품 도감") : DMText.With($"거울 보기 · 새 장식품 {DMCollection.FreshCount}개");
 
         void Awake() => interactable = GetComponent<DMInteractable>();
 
