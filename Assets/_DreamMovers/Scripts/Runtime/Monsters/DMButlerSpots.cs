@@ -57,7 +57,7 @@ namespace DreamMovers
                 }
                 else
                 {
-                    butler.ResumePatrol();
+                    butler.SearchedInVain();
                 }
             }
             // Spots that turn out to be out of reach: never wait on them forever.

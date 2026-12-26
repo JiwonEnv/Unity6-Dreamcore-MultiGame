@@ -243,6 +243,26 @@ namespace DreamMovers.Editor
             p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
         }), Get<DMGaitSettings>(Monsters + "/DMGait_Butler.asset"));
 
+        /// <summary>First values for testing. Counted per dream: a trick used now and then is never learned.</summary>
+        public static DMLearningSettings Learning() => Get<DMLearningSettings>(Monsters + "/DMLearning_Default.asset", l =>
+        {
+            l.lessons.Add(Lesson(DMTrick.Hiding, 10f, 0f, (3, 7f, "집사가 배웠다\n가까운 서랍장을 열어 본다"), (5, 14f, "집사가 더 배웠다\n먼 서랍장까지 열어 본다")));
+            l.lessons.Add(Lesson(DMTrick.Sneaking, 10f, 0f, (3, 1.3f, "집사가 배웠다\n아래쪽도 살핀다"), (6, 1.6f, "집사가 더 배웠다\n웅크려도 금방 알아챈다")));
+            l.lessons.Add(Lesson(DMTrick.Decoy, 20f, 0f, (2, 15f, "말이 배웠다\n미끼에 덜 속는다"), (4, 40f, "말이 더 배웠다\n미끼에 거의 안 속는다")));
+            l.lessons.Add(Lesson(DMTrick.Striking, 0f, 0f, (4, 1.6f, "몬스터가 배웠다\n맞아도 덜 비틀거린다")));
+            l.lessons.Add(Lesson(DMTrick.Losing, 8f, 8f, (2, 45f, "집사가 배웠다\n자주 놓친 곳에 또 간다")));
+        });
+
+        static DMLesson Lesson(DMTrick trick, float rest, float samePlace, params (int times, float amount, string words)[] steps)
+        {
+            var lesson = new DMLesson { trick = trick, restSeconds = rest, samePlace = samePlace };
+            foreach ((int times, float amount, string words) in steps)
+            {
+                lesson.steps.Add(new DMLesson.Step { times = times, amount = amount, words = words });
+            }
+            return lesson;
+        }
+
         public static DMExposureSettings Exposure() => Get<DMExposureSettings>(Monsters + "/DMExposure_Doll.asset");
 
         public static DMBellHorseProfile BellHorse() => WithGait(Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
@@ -601,7 +621,7 @@ namespace DreamMovers.Editor
                 }
             }
             sound.music = cue >= DMSoundCue.MusicMenu && cue <= DMSoundCue.MusicChase;
-            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Hover || cue == DMSoundCue.Banked || cue >= DMSoundCue.EscapeOpens && cue <= DMSoundCue.Repair;
+            sound.flat = sound.music || cue == DMSoundCue.Click || cue == DMSoundCue.Hover || cue == DMSoundCue.Banked || cue == DMSoundCue.MonsterLearned || cue >= DMSoundCue.EscapeOpens && cue <= DMSoundCue.Repair;
             if (sound.flat)
             {
                 sound.pitch = Vector2.one;
@@ -693,12 +713,12 @@ namespace DreamMovers.Editor
         /// <summary>First values for testing. Even the strongest stays slower than a walking doll (3.3): a chase can always be won.</summary>
         static DMDreamStrengthSet Strengths() => Get<DMDreamStrengthSet>(StrengthData + "/DMStrengthSet_Default.asset", set =>
         {
-            set.strengths.Add(Strength("Calm", "잔잔한 꿈", "몬스터가 느리고 늦게 알아챈다.", -20, 0.85f, 0.7f));
+            set.strengths.Add(Strength("Calm", "잔잔한 꿈", "몬스터가 느리고 수법을 배우지 않는다.", -20, 0.85f, 0.7f, false));
             set.strengths.Add(set.usual = Strength("Usual", "보통 꿈", "몬스터가 평소 그대로다.", 0, 1f, 1f));
             set.strengths.Add(Strength("Fierce", "사나운 꿈", "몬스터가 빠르고 금방 알아챈다.", 40, 1.15f, 1.4f));
         });
 
-        static DMDreamStrength Strength(string file, string name, string effect, int extraReward, float speed, float notice) =>
+        static DMDreamStrength Strength(string file, string name, string effect, int extraReward, float speed, float notice, bool learns = true) =>
             Get<DMDreamStrength>($"{StrengthData}/DMStrength_{file}.asset", strength =>
             {
                 strength.displayName = name;
@@ -706,6 +726,7 @@ namespace DreamMovers.Editor
                 strength.extraReward = extraReward;
                 strength.speed = speed;
                 strength.notice = notice;
+                strength.learns = learns;
             });
 
         static DMWorkshopRules NewWorkshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>

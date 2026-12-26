@@ -25,6 +25,8 @@ namespace DreamMovers
         readonly NetworkVariable<Vector3> noiseAt = new NetworkVariable<Vector3>();
         /// <summary>A loud sound it could not run to yet (it is winded).</summary>
         Vector3? calledTo;
+        /// <summary>Until then it only turns its head to a decoy: it knows the trick.</summary>
+        float doubtsDecoysUntil;
         /// <summary>The sound it is minding, for telling whoever it catches.</summary>
         DMNoiseKind noiseKind;
         /// <summary>Null for one that cannot charge: it only turns its head.</summary>
@@ -71,7 +73,7 @@ namespace DreamMovers
 
         protected override void OnHeard(DMHeardNoise noise)
         {
-            if (!noise.Loud)
+            if (!noise.Loud || (noise.Kind == DMNoiseKind.Decoy && Time.time < doubtsDecoysUntil))
             {
                 if (State == DMMonsterState.Idle || State == DMMonsterState.Return || State == DMMonsterState.Alert)
                 {
@@ -85,6 +87,11 @@ namespace DreamMovers
             // Sounds come from wherever things hit (next to a wall, under furniture): head for the nearest walkable spot,
             // or the move fails and the horse never comes.
             noiseKind = noise.Kind;
+            if (noise.Kind == DMNoiseKind.Decoy)
+            {
+                doubtsDecoysUntil = Time.time + DMLearning.Amount(DMTrick.Decoy, 0f);
+                DMLearning.Saw(DMTrick.Decoy, noise.Position);
+            }
             Disturb(noise.Position);
         }
 

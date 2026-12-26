@@ -180,6 +180,8 @@
 
 **몬스터 수첩의 글 바꾸기 (코드 없음)**: `Data/MonsterBook`의 `DMMonsterPage_…`에 있어요. 몬스터가 하는 일이 바뀌면 이 글도 함께 고쳐요. 얼마나 오래, 얼마나 가까이에서 보아야 "만난 것"인지는 `GameState` 프리팹의 `DMMonsterSighting`이에요. 공방의 수첩은 물건 하나(`MonsterBook`)라 씬에서 지우면 그것만 빠져요.
 
+**배우는 몬스터 (코드 없음)**: `Data/Monsters/DMLearning_Default`에 수법마다 한 칸이 있어요. 몇 번 통하면 배우는지(`times`), 얼마나 달라지는지(`amount`), 그때 화면에 나오는 말(`words`)을 단계마다 적어요. `enabled`를 끄면 모두 꺼지고, 수법 하나만 끌 수도 있어요. `keepsToNextDream`을 켜면 다음 꿈에서도 기억해요. 새 수법(코드)은 `DMTrick` 맨 끝에 더하고, 통한 순간에 `DMLearning.Saw`를, 달라질 곳에서 `DMLearning.Amount`를 불러요.
+
 **능력 바꾸기 (코드 없음)**: `Data/Monsters/Abilities`의 `DMAbility_…` 하나에 예고 · 실행 · 빈틈 · 쉬는 시간, 소리, 몸짓이 다 있어요. 복제해서 다른 몬스터 프리팹의 능력 부품에 끼워도 돼요.
 
 **걸음새 바꾸기 (코드 없음)**: `Data/Monsters`의 `DMGait_…`에 한 걸음의 길이, 다리 벌림, 들썩임, 숙임, 숨이 있어요. 발소리도 한 걸음의 길이에 맞춰 나요. 말의 목이 돌아가는 각도와 빠르기는 `DMMonster_BellHorse`의 "목"이에요. 모두 보이는 모습이고, 몬스터의 빠르기와 감지는 바뀌지 않아요.

@@ -261,6 +261,10 @@ namespace DreamMovers
 
             yield return WaitFor(() => RemoteDoll.Pointer.Pointed != null, 10f);
             Check(RemoteDoll.Pointer.Pointed != null && RemoteDoll.Pointer.Pointed.Name == heavy.Title, "host_sees_what_client_points_at", RemoteDoll.Pointer.Pointed?.Name ?? "nothing");
+            for (int i = 0; i < 20 && DMLearning.Level(DMTrick.Striking) == 0; i++)
+            {
+                DMLearning.Saw(DMTrick.Striking, itemAt);
+            }
             yield return CheckHears(RemoteDoll.OwnerClientId, "host_hears_client");
             yield return Shots();
             bool pinged = DMConnectionWatch.Instance.TryGetPing(RemoteDoll.OwnerClientId, out int ping);
@@ -410,6 +414,8 @@ namespace DreamMovers
             yield return WaitFor(() => doll.Grab.HeldValuable == heavy, 5f);
             Check(doll.Grab.HeldValuable == heavy, "client_grab_accepted_by_server");
             yield return CheckHears(NetworkManager.ServerClientId, "client_hears_host");
+            yield return WaitFor(() => DMLearning.Level(DMTrick.Striking) == 1, 5f);
+            Check(DMLearning.Level(DMTrick.Striking) == 1, "client_is_told_what_monsters_learned");
             Check(DMConnectionWatch.Instance.TryGetPing(net.LocalClientId, out int ping), "client_knows_its_ping", $"{ping} ms");
             doll.OwnerSetPitch(-25f);
             yield return WaitFor(() => heavy.NumHolders >= 2, 10f);

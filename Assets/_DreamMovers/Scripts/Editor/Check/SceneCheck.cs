@@ -44,6 +44,7 @@ namespace DreamMovers.Editor
             [typeof(DMHandTool)] = new[] { "data" },
             [typeof(DMFear)] = new[] { "settings" },
             [typeof(DMWorkshop)] = new[] { "rules" },
+            [typeof(DMLearning)] = new[] { "settings" },
             [typeof(DMVoiceChat)] = new[] { "settings" },
             [typeof(DMTitles)] = new[] { "set" },
             [typeof(DMMonsterStand)] = new[] { "tileLayout" },

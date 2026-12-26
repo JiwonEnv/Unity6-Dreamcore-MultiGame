@@ -296,6 +296,14 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 버튼을 고르면 바꿀 수 있습니다,,DMKeyList.cs
 키,,DMKeyList.cs
 키를 누르면 바꿀 수 있습니다,,DMKeyList.cs
+말이 더 배웠다: 미끼에 좀처럼 속지 않는다,,DMLearning_Default.asset
+말이 배웠다: 미끼에 덜 속는다,,DMLearning_Default.asset
+몬스터가 배웠다: 맞아도 덜 비틀거린다,,DMLearning_Default.asset
+집사가 더 배웠다: 놓치면 먼 서랍장까지 열어 본다,,DMLearning_Default.asset
+집사가 더 배웠다: 웅크려도 금방 알아챈다,,DMLearning_Default.asset
+집사가 배웠다: 놓치면 가까운 서랍장을 열어 본다,,DMLearning_Default.asset
+집사가 배웠다: 아래쪽도 살핀다,,DMLearning_Default.asset
+집사가 배웠다: 자주 놓친 곳을 다시 들여다본다,,DMLearning_Default.asset
 {0}을(를) 내야 다음 꿈으로 갈 수 있다.,,DMLedgerPage.cs
 골동품 도감 보기 ({0} / {1}),,DMLedgerPage.cs
 공방의 돈,,DMLedgerPage.cs
@@ -317,6 +325,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 " · 나",,DMLineupView.cs
 " · 방장",,DMLineupView.cs
 초대 대기,,DMLineupView.cs UI_LineupPlace.uxml UI_Participant.uxml
+같은 수법만 되풀이하면 몬스터가 배운다. 방법을 바꿔 보자,,DMLoadingTips.cs
 던지기는 공방의 실뭉치와 바구니로 연습할 수 있다,,DMLoadingTips.cs
 말하지 않아도 가리킬 수 있다. 가리키면 친구 모두에게 표시가 보인다,,DMLoadingTips.cs
 무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
@@ -609,7 +618,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 묶을 물건을 잡거나 바라보고 써야 한다,,DMStrapEffect.cs
 이미 묶어 놓은 물건이다,,DMStrapEffect.cs
 혼자서도 들 수 있는 물건이다,,DMStrapEffect.cs
-몬스터가 느리고 늦게 알아챈다.,,DMStrength_Calm.asset
+몬스터가 느리고 수법을 배우지 않는다.,,DMStrength_Calm.asset
 잔잔한 꿈,,DMStrength_Calm.asset
 몬스터가 빠르고 금방 알아챈다.,,DMStrength_Fierce.asset
 사나운 꿈,,DMStrength_Fierce.asset

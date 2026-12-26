@@ -33,6 +33,10 @@ namespace DreamMovers
         int patrolIndex;
         float pauseUntil;
         DMDoll target;
+        /// <summary>Where the search it is on began.</summary>
+        Vector3 lostAt;
+        /// <summary>When it next looks in where it keeps losing them.</summary>
+        float nextVisit;
         /// <summary>When it last chose its way again while following someone.</summary>
         internal float LastRepathTime { get; set; }
         /// <summary>When the butler started standing still in a chase without being able to catch (0 = moving or catching).</summary>
@@ -228,7 +232,34 @@ namespace DreamMovers
             SetState(DMMonsterState.Search);
             Perception.Calm();
             // The last place it saw the doll, not where the doll is now.
+            lostAt = lastKnown;
             spots.Begin(lastKnown, unreachable ? Vector3.zero : DirectionOf(heading), Own.chaseSpeed);
+        }
+
+        /// <summary>Looked through every spot and found nobody. One that knows about wardrobes looks into one, too.</summary>
+        internal void SearchedInVain()
+        {
+            if (State == DMMonsterState.Wary)
+            {
+                doubt.NoteSneaking();
+            }
+            else if (DMLearning.Level(DMTrick.Hiding) > 0 && wardrobe.TryGuess(lostAt, DMLearning.Amount(DMTrick.Hiding, 0f)))
+            {
+                return;
+            }
+            ResumePatrol();
+        }
+
+        /// <summary>Between two points of its loop it now and then looks in where it keeps losing them.</summary>
+        bool VisitsWhereItLost(float now)
+        {
+            if (now < nextVisit || !DMLearning.TryGetFavorite(DMTrick.Losing, out Vector3 place))
+            {
+                return false;
+            }
+            nextVisit = now + DMLearning.Amount(DMTrick.Losing, 0f);
+            Go(ReachablePoint(place), Own.patrolSpeed);
+            return true;
         }
 
         /// <summary>Standing still tells no direction: then on past the spot, the way it is looking.</summary>
@@ -342,6 +373,10 @@ namespace DreamMovers
                         else if (now >= pauseUntil)
                         {
                             pauseUntil = 0f;
+                            if (!OnBreather && VisitsWhereItLost(now))
+                            {
+                                break;
+                            }
                             patrolIndex = director.NextPoint(patrolPoints, (patrolIndex + 1) % patrolPoints.Count, name);
                             Go(patrolPoints[patrolIndex], Own.patrolSpeed);
                         }
@@ -386,6 +421,7 @@ namespace DreamMovers
                     if (Perception.SecondsUnseen(chased) > Profile.awareness.loseSightSeconds)
                     {
                         // Lost them: check where they were last seen, then give up.
+                        DMLearning.Saw(DMTrick.Losing, Perception.LastKnown(chased));
                         BeginSearch(Perception.LastKnown(chased), Perception.Heading(chased), false);
                         break;
                     }
