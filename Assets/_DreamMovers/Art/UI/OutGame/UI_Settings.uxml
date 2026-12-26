@@ -73,7 +73,7 @@
                         <ui:Label name="size-note" text="둘을 합쳐 200%까지 커집니다." class="hint" />
                         <ui:SliderInt name="screen-margin" label="화면 여백 (%)" low-value="0" high-value="10" show-input-field="true" fill="true" tooltip="가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다." class="field" />
                         <ui:Label text="보기" class="group" />
-                        <ui:Toggle name="high-contrast" label="고대비" tooltip="글자는 더 검게, 바탕은 더 희게 바꿉니다. 게임 위의 글자 뒤에는 짙은 판이 깔립니다." class="field" />
+                        <ui:Toggle name="high-contrast" label="고대비" tooltip="글자는 더 희게, 바탕은 더 검게 바꿉니다. 게임 위의 글자 뒤에는 짙은 판이 깔립니다." class="field" />
                         <ui:Toggle name="reduce-motion" label="화면 움직임 줄이기" tooltip="창과 단추, 숫자가 움직이지 않고 바로 바뀝니다. 게임 속 움직임은 그대로입니다." class="field" />
                         <ui:Toggle name="show-key-hints" label="조작 키 안내" tooltip="끄면 물건을 보거나 들 때 나오는 키 설명을 숨깁니다. 문이나 게시판 앞의 안내는 그대로 나옵니다." class="field" />
                         <ui:Slider name="collapse-intensity" label="화풍 전환 강도" low-value="0" high-value="1" show-input-field="true" fill="true" tooltip="꿈에서 실패했을 때 그림이 스케치로 바래는 정도. 0이면 색이 그대로 남습니다." class="field" />
