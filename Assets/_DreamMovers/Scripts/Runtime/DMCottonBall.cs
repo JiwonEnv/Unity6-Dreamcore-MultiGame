@@ -99,9 +99,9 @@ namespace DreamMovers
             {
                 return;
             }
-            if (DMGameMode.Instance != null)
+            if (DMGameMode.Instance != null && DMGameMode.Instance.RevivePlayer(downedClient.Value, transform.position + Vector3.up) && LastHolder.HasValue)
             {
-                DMGameMode.Instance.RevivePlayer(downedClient.Value, transform.position + Vector3.up);
+                DMDeeds.Add(LastHolder.Value, DMDeed.Revived);
             }
             Leave();
         }

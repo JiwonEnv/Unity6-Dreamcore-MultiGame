@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bc8faee64f596c4da51498ad6ae4485, type: 3}
+  m_Name: DMMonsterPage_CandleButler
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterPage
+  monster: {fileID: 2606570653324859715, guid: 8524639e0a680394e84524f079afafed, type: 3}
+  kind: "\uB208\uC73C\uB85C \uCC3E\uB294\uB2E4"
+  notices:
+  - "\uAC00\uAE4C\uC774\uB294 \uC606\uAE4C\uC9C0 \uB113\uAC8C, \uBA40\uB9AC\uB294
+    \uC55E\uB9CC \uC881\uAC8C \uBCF8\uB2E4. \uB4F1 \uB4A4\uB294 \uBABB \uBCF8\uB2E4."
+  - "\uBC1D\uC740 \uACF3\uC5D0 \uC788\uAC70\uB098, \uB2EC\uB9AC\uAC70\uB098, \uD070
+    \uBB3C\uAC74\uC744 \uB4E4\uBA74 \uBE68\uB9AC \uB4E4\uD0A8\uB2E4. \uC5B4\uB450\uC6B4
+    \uACF3\uC5D0\uC11C \uC6C5\uD06C\uB9AC\uBA74 \uB2A6\uAC8C \uB4E4\uD0A8\uB2E4."
+  - "\uC18C\uB9AC\uB294 \uB4E3\uC9C0 \uBABB\uD55C\uB2E4."
+  abilities:
+  - "\uC774\uC0C1\uD558\uBA74 \uBA48\uCDB0\uC11C \uBC14\uB77C\uBCF4\uB2E4\uAC00 \uD655\uC778\uD558\uB7EC
+    \uC628\uB2E4. \uAC19\uC740 \uACF3\uC5D0\uC11C \uB610 \uBCF4\uC774\uBA74 \uAE08\uBC29
+    \uB4E4\uD0A8\uB2E4."
+  - "\uCC3E\uC73C\uBA74 \uC190\uC5D0 \uB4E0 \uC885\uC744 \uC6B8\uB824 \uC885 \uB2EC\uB9B0
+    \uB9D0\uC744 \uBD80\uB974\uACE0 \uCAD3\uC544\uC628\uB2E4."
+  - "\uC11C\uB78D\uC7A5\uC5D0 \uC228\uB294 \uBAA8\uC2B5\uC744 \uBD24\uC73C\uBA74
+    \uC640\uC11C \uBB38\uC744 \uC5F0\uB2E4."
+  answers:
+  - "\uBCBD\uACFC \uAC00\uAD6C \uB4A4\uB85C \uB2E4\uB2C8\uACE0, \uB4F1 \uB4A4\uB85C
+    \uB3CC\uC544\uAC04\uB2E4."
+  - "\uC228\uC73C\uB824\uBA74 \uB208\uC5D0\uC11C \uBC97\uC5B4\uB09C \uB2E4\uC74C\uC5D0
+    \uC228\uB294\uB2E4."
+  - "\uC885\uC744 \uB4E4\uC5B4 \uC62C\uB9B4 \uB54C \uB9DE\uD788\uBA74 \uC885\uC774
+    \uC6B8\uB9AC\uC9C0 \uC54A\uB294\uB2E4."
+  - "\uC190\uC744 \uBED7\uC744 \uB54C \uC5BC\uB978 \uBB3C\uB7EC\uB098\uBA74 \uC7A1\uD788\uC9C0
+    \uC54A\uB294\uB2E4."

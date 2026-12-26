@@ -100,6 +100,10 @@ namespace DreamMovers
             foreach (int index in nearby)
             {
                 float removed = field.ServerScrub(index, settings.scrubPerSecond * Time.fixedDeltaTime, DMCleaningToolKind.Mop);
+                if (removed > 0f && field[index].Remaining == 0 && LastHolder.HasValue)
+                {
+                    DMDeeds.Add(LastHolder.Value, DMDeed.Cleaned);
+                }
                 if (settings.dirtEnabled && removed > 0f)
                 {
                     dirtType = field[index].TypeIndex;

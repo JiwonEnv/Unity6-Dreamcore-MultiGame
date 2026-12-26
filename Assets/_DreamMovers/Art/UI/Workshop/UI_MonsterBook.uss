@@ -1,0 +1,25 @@
+/* 몬스터 수첩. 틀과 칸은 장식품 도감(UI_Collection.uss)과 같고, 여기에는 다른 것만 적는다. */
+
+.book-list { width: var(--dm-size-tile); flex-shrink: 0; margin-right: 22px; }
+.book-list .tile-holder { width: auto; margin: 0 6px 12px 0; }
+.book-portrait { width: 400px; flex-shrink: 0; margin-right: 30px; padding: 16px; border-radius: 14px; background-color: var(--dm-solid); }
+.book-photo { flex-grow: 1; flex-shrink: 1; min-height: 0; background-size: contain; }
+.book-past { flex-shrink: 0; font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; -unity-text-align: middle-center; margin: 10px 0 0 0; padding: 0; }
+.book-page { flex-grow: 1; flex-shrink: 1; min-width: 0; min-height: 0; }
+.book-name { flex-shrink: 0; font-size: var(--dm-size-heading); color: var(--dm-text); white-space: normal; margin: 0; padding: 0; }
+.book-kind { flex-shrink: 0; font-size: var(--dm-size-body); color: var(--dm-accent); white-space: normal; margin: 0 0 8px 0; padding: 0; }
+.book-text { flex-grow: 1; flex-shrink: 1; }
+.book-heading { font-size: var(--dm-size-lead); color: var(--dm-text); margin: 14px 0 4px 0; padding: 0 0 4px 0; border-bottom-width: 2px; border-color: var(--dm-line); }
+.book-line { font-size: var(--dm-size-body); color: var(--dm-text-soft); white-space: normal; margin: 4px 14px 4px 0; padding: 0 0 0 16px; border-left-width: 4px; border-color: var(--dm-line); }
+.book-line--mine { border-color: var(--dm-warn); color: var(--dm-text); }
+
+/* ---- 화면이 좁을 때 ---- */
+
+.dm-compact .book-list { width: 200px; margin-right: 12px; }
+/* 도감은 좁을 때 칸을 셋씩 놓는다. 여기는 늘 한 줄에 하나. */
+.dm-compact .book-list .tile-holder { width: auto; margin-right: 4px; }
+.dm-compact .book-portrait { width: 230px; margin-right: 16px; padding: 8px; }
+.dm-compact .book-name { font-size: var(--dm-size-title); }
+.dm-compact .book-kind { font-size: var(--dm-size-small); margin-bottom: 2px; }
+.dm-compact .book-heading { font-size: var(--dm-size-body); margin-top: 8px; }
+.dm-compact .book-line { font-size: var(--dm-size-small); }

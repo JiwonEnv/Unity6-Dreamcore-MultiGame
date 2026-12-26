@@ -113,11 +113,24 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("11b_caught");
             yield return FriendsToWatch();
+            // Four with the longest names and titles there are.
+            ulong[] others = { 901, 902, 903 };
+            foreach (ulong other in others)
+            {
+                DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = other, Name = "이름이열두글자나되는친구" });
+            }
+            DMGameState.Instance.AddBroken(1200);
+            DMDeeds.Add(901, DMDeed.Walked, 1234f);
+            DMDeeds.Add(902, DMDeed.Carried, 1234f);
             DMGameMode.Instance.SoloGetUp.Left = 0;
             DMGameMode.Instance.IgnoreAllDown = false;
             yield return new WaitUntil(() => DMResultView.IsShowing);
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForSecondsRealtime(3f);
             yield return Capture("12_result");
+            while (DMGameState.Instance != null && DMGameState.Instance.Players.Count > 1)
+            {
+                DMGameState.Instance.Players.RemoveAt(DMGameState.Instance.Players.Count - 1);
+            }
             // An open drop-down list with Korean choices (it opens above the screen's own root): checks it gets the Korean font too.
             DMOutGameUI.Instance.SettingsView.Open();
             DMOutGameUI.Instance.Show(DMOutGameScreen.Settings);
@@ -154,6 +167,7 @@ namespace DreamMovers
                 yield return Page(new DMFacilityPage(workshop, facility.Facility), "10f_facility");
             }
             yield return Collection();
+            yield return Notebook();
             // The dealer's carriage with all it can hold.
             DMCosmeticExchange.Luck = 100f;
             DMWorkshopSave save = workshop.DebugBook.Save;
@@ -220,6 +234,24 @@ namespace DreamMovers
             yield return Capture("10l_collection");
             mirror.Page.ShowTab(all.slots.Count);
             yield return Capture("10m_challenges");
+            DMStationScreens.Instance.Close();
+        }
+
+        /// <summary>The monster notebook: nothing met, then everything it can hold on one page and a shadow beside it.</summary>
+        IEnumerator Notebook()
+        {
+            var stand = FindAnyObjectByType<DMMonsterStand>();
+            DMStationScreens.Instance.Open(stand);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Capture("10p_notebook_empty");
+            DMStationScreens.Instance.Close();
+            DMMonsterPage page = DMMonsterPages.Current.pages[0];
+            DMMonsterBook.CaughtBy(page, DMCaughtWhy.SeenCarrying);
+            DMMonsterBook.CaughtBy(page, DMCaughtWhy.TooClose);
+            DMMonsterBook.DroveOff(page);
+            DMStationScreens.Instance.Open(stand);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Capture("10q_notebook");
             DMStationScreens.Instance.Close();
         }
 

@@ -8,6 +8,7 @@
 | 몬스터의 행동 | `DMMonsterTests`, `DMSenseTests` |
 | 몬스터의 숫자 (`Data/Monsters`) | `DMSightTableTests` (들키는 시간을 표로 보여 줘요) |
 | 방, 메뉴, 설정 | `DMOutGameTests`, `DMFriendsTests` |
+| 결과 화면의 이름, 몬스터 수첩 | `DMDreamNotesTests` |
 | 공방, 의뢰, 저장 | `DMWorkshopTests` |
 | 장비 / 골동품상 / 청소 / 소리 | `DMEquipmentTests` / `DMMerchantTests` / `DMCleaningTests` / `DMSoundTests` |
 

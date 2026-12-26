@@ -56,7 +56,7 @@ namespace DreamMovers.Editor
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic)),
+                WithNotes(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic))),
                 WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
@@ -91,6 +91,7 @@ namespace DreamMovers.Editor
                 }
             }
             EditorUtility.SetDirty(list);
+            MonsterBookDataBuilder.Pages(AssetDatabase.LoadAssetAtPath<GameObject>(ButlerPath), AssetDatabase.LoadAssetAtPath<GameObject>(BellHorsePath));
             AssetDatabase.SaveAssets();
             Debug.Log($"[DreamMovers] {prefabs.Count} gameplay prefabs ready and {PrefabListPath}");
         }
@@ -234,6 +235,10 @@ namespace DreamMovers.Editor
             }
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
+
+        /// <summary>What is written down about a dream: titles for its end, and the monsters met in it.</summary>
+        static GameObject WithNotes(GameObject prefab) =>
+            WithPart<DMMonsterSighting>(WithPart<DMDeedWatch>(WithPart<DMTitles>(prefab, titles => Reference(titles, "set", TitleDataBuilder.Set()))));
 
         /// <summary>Adds a part to a prefab made before the part existed. One that is there already stays as it is.</summary>
         static GameObject WithPart<T>(GameObject prefab, System.Action<T> fill = null) where T : Component

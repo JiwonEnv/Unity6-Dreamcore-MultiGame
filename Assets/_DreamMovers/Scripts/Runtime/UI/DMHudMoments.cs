@@ -21,6 +21,8 @@ namespace DreamMovers
         /// <summary>Tasks already done, by kind and name.</summary>
         readonly HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)> done = new HashSet<(DMObjectiveKind, Unity.Collections.FixedString64Bytes)>();
         DMGameState watched;
+        /// <summary>The last page of the monster notebook that was told.</summary>
+        DMMonsterPage met;
         int collected;
         int broken;
 
@@ -45,12 +47,14 @@ namespace DreamMovers
                 values.Clear();
                 caught.Clear();
                 done.Clear();
+                met = DMMonsterBook.LatestMet;
                 WatchTasks(state, false);
             }
             WatchNumbers(state);
             WatchTasks(state, true);
             WatchAntiques();
             WatchFriends(state);
+            WatchNotebook();
         }
 
         public void Draw(Camera view)
@@ -72,6 +76,15 @@ namespace DreamMovers
                 news.Add($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}", true);
             }
             broken = state.BrokenValue;
+        }
+
+        void WatchNotebook()
+        {
+            if (DMMonsterBook.LatestMet != met)
+            {
+                met = DMMonsterBook.LatestMet;
+                news.Add($"몬스터 수첩에 적었다  ·  {met.Title}", false);
+            }
         }
 
         void WatchTasks(DMGameState state, bool tell)

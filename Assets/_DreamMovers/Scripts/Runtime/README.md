@@ -29,6 +29,8 @@
 | `Voice` | 음성 채팅 | `DMVoiceChat` |
 | `Sound` | 소리 내기, 음악, 발소리 | `DMSounds` |
 | `Collection` | 장식품 도감: 목록, 얻는 방법, 사람마다의 저장, 거울 화면 | `DMCollection` |
+| `Titles` | 결과 화면의 이름: 꿈에서 한 일 세기(`DMDeeds`), 한 사람에 하나씩 나누기(`DMTitlePicker`) | `DMTitles` |
+| `MonsterBook` | 몬스터 수첩: 만난 몬스터 적기, 사람마다의 저장, 공방의 수첩 화면 | `DMMonsterBook` |
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
 | `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
 | `Pocket` | 인형의 주머니: 도구와 작은 골동품을 넣고 꺼내기 | `DMPocket` |
@@ -43,6 +45,8 @@
 | 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
 | 잡힌 동안 누구의 화면을 보는지 / 아래 막대의 모양 | `Spectate/DMSpectator` / `Spectate/DMSpectateBar` |
 | 몸짓이 언제 멈추는지 / 바퀴에서 고르기 (몸짓 자체는 `Data/Emotes`) | `Emotes/DMDollEmote` / `Emotes/DMEmoteWheel` |
+| 결과 화면의 이름: 무엇을 세는지 / 누가 받는지 (말은 `Data/Titles`) | `Titles/DMDeed`, `DMDeedWatch` / `DMTitlePicker` |
+| 언제 몬스터를 만난 것으로 치는지 / 수첩 화면 (글은 `Data/MonsterBook`) | `MonsterBook/DMMonsterSighting` / `DMMonsterStand` |
 | 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |

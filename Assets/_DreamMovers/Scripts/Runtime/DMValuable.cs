@@ -361,6 +361,14 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: the player who took it last, for what comes of it afterwards; null when nobody has.</summary>
+        public ulong? LastHolder { get; private set; }
+        float letGoAt;
+        /// <summary>Broken this soon (s) after it left a hand, it was dropped or thrown.</summary>
+        const float StillTheirs = 5f;
+
+        public void SetLastHolder(ulong clientId) => LastHolder = clientId;
+
         /// <summary>Server: called by grabs as players start and stop holding this.</summary>
         public virtual void AddHolder()
         {
@@ -372,6 +380,7 @@ namespace DreamMovers
         public virtual void RemoveHolder()
         {
             numHolders.Value = Mathf.Max(0, numHolders.Value - 1);
+            letGoAt = Time.time;
             if (numHolders.Value == 0)
             {
                 body.angularDamping = FreeAngularDamping;
@@ -389,6 +398,10 @@ namespace DreamMovers
             if (DMGameState.Instance != null)
             {
                 DMGameState.Instance.Bank(this);
+            }
+            if (LastHolder.HasValue)
+            {
+                DMDeeds.Add(LastHolder.Value, DMDeed.Delivered);
             }
             NetworkObject.Despawn(true);
         }
@@ -410,6 +423,10 @@ namespace DreamMovers
             if (DMGameState.Instance != null)
             {
                 DMGameState.Instance.AddBroken(baseValue);
+            }
+            if (LastHolder.HasValue && (NumHolders > 0 || Time.time - letGoAt < StillTheirs))
+            {
+                DMDeeds.Add(LastHolder.Value, DMDeed.Broke);
             }
         }
     }

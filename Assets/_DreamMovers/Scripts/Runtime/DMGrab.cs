@@ -348,6 +348,7 @@ namespace DreamMovers
             localGrabOffset.Value = target.transform.InverseTransformPoint(worldGrabPoint);
             holdDistance = Mathf.Clamp(Vector3.Distance(ViewLocation, worldGrabPoint), settings.minHoldDistance, settings.maxHoldDistance);
             orienting = false;
+            target.SetLastHolder(OwnerClientId);
             target.AddHolder();
         }
 

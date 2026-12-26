@@ -307,6 +307,9 @@ GameObject:
   - component: {fileID: 4037691639115269541}
   - component: {fileID: 7428060159444552802}
   - component: {fileID: 913793919737153231}
+  - component: {fileID: 1999766971684181237}
+  - component: {fileID: 2125967777903645546}
+  - component: {fileID: 1768206204803203206}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -497,6 +500,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5b94513d24841d438687e72adf277bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDreamTally
+--- !u!114 &1999766971684181237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a19a056849454d343933ab95cedee702, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTitles
+  ShowTopMostFoldoutHeaderGroup: 1
+  set: {fileID: 11400000, guid: debba93335a410247804d5b21f759e64, type: 2}
+--- !u!114 &2125967777903645546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c3593150ea600c4f966aec65b049298, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDeedWatch
+--- !u!114 &1768206204803203206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d78aee5590cf3f942b0d9d8bb454d946, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMonsterSighting
+  seconds: 0.8
+  farthest: 18
 --- !u!1 &5143414293024278147
 GameObject:
   m_ObjectHideFlags: 0

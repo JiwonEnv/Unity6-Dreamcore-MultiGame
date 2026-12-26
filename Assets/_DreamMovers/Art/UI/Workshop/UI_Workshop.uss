@@ -73,6 +73,13 @@
 .result-value--good { color: var(--dm-good); }
 .result-value--bad { color: var(--dm-warn); }
 .result-row--total > .result-value { font-size: var(--dm-size-heading); color: var(--dm-accent); }
+/* 한 사람에 이름 하나: 사진 속 순서대로 나란히. 내 칸은 테두리가 노랗다. */
+.result-names { flex-direction: row; justify-content: center; margin-top: 26px; max-width: 96%; }
+.result-named { flex-shrink: 1; min-width: 300px; max-width: 420px; align-items: center; margin: 0 9px; padding: 10px 18px; border-width: 3px; border-radius: 14px; border-color: var(--dm-line); background-color: var(--dm-solid); }
+.result-named--me { border-color: var(--dm-accent); }
+.result-who { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; }
+.result-honor { font-size: var(--dm-size-lead); color: var(--dm-accent); white-space: normal; -unity-text-align: middle-center; margin: 2px 0; padding: 0; }
+.result-note { font-size: var(--dm-size-small); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; }
 .result-footer { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; -unity-text-align: middle-center; margin-top: 22px; max-width: 92%; }
 
 /* ---- 화면이 좁을 때: UI나 글자를 크게 하면 DMScreenScale이 dm-compact를 붙인다 ---- */
@@ -99,9 +106,13 @@
 .dm-compact .result-name { font-size: var(--dm-size-small); }
 .dm-compact .result-value { font-size: var(--dm-size-body); }
 .dm-compact .result-row--total > .result-value { font-size: var(--dm-size-title); }
+.dm-compact .result-names { margin-top: 10px; }
+.dm-compact .result-named { min-width: 0; margin: 0 5px; padding: 6px 12px; border-width: 2px; }
+.dm-compact .result-honor { font-size: var(--dm-size-body); margin: 0; }
 .dm-compact .result-footer { font-size: var(--dm-size-small); margin-top: 8px; }
 
 /* 정산: 큰 글자가 내려앉고, 줄이 하나씩 들어오고, 사진이 마지막에 붙는다. */
 .result-title.moves--from { scale: 1.35 1.35; }
 .result-row.moves--from { translate: -40px 0; }
+.result-named.moves--from { scale: 0.7 0.7; translate: 0 30px; }
 .result-photo.moves--from { scale: 1.2 1.2; translate: 0 -30px; }

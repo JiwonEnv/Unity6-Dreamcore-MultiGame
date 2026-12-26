@@ -46,6 +46,10 @@ namespace DreamMovers
             {
                 return false;
             }
+            if (by != null)
+            {
+                DMDeeds.Add(by.OwnerClientId, DMDeed.Hit);
+            }
             DMSounds.PlayForEveryone(hitSound, point);
             DMNoise.Report(point, hitNoiseRadius, target.gameObject, DMNoiseKind.Weapon);
             return true;

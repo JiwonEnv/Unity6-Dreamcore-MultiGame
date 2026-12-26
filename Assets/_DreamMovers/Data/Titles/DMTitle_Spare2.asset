@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88af477d606e6ed4cae31dc4c83d6867, type: 3}
+  m_Name: DMTitle_Spare2
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTitle
+  displayName: "\uAFC8\uAD6C\uACBD \uC628 \uC778\uD615"
+  note: "\uC800\uD0DD\uC774 \uB9C8\uC74C\uC5D0 \uB4E4\uC5C8\uB2E4"
+  deed: 0
+  least: 1
