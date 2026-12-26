@@ -25,6 +25,7 @@ namespace DreamMovers.Editor
         public const string DollPath = Folder + "/DollPlayer.prefab";
         public const string ValuablePath = Folder + "/Valuable.prefab";
         public const string CottonBallPath = Folder + "/CottonBall.prefab";
+        public const string ToyPath = Folder + "/Toy.prefab";
         public const string HidingSpotPath = Folder + "/HidingSpot.prefab";
         public const string ButlerPath = Folder + "/CandleButler.prefab";
         public const string SpawnedBucketPath = Folder + "/BucketSpawned.prefab";
@@ -56,12 +57,13 @@ namespace DreamMovers.Editor
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithNotes(WithPart<DMDeparture>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic))))))),
+                WithPart<DMTossBoard>(WithNotes(WithPart<DMDeparture>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic)))))))),
                 WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithPoint(WithThrow(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMQuirkLook>(WithPart<DMQuirky>(WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
                     quirky => Reference(quirky, "set", GameDataBuilder.Quirks()))),
                 GetOrMake(CottonBallPath, MakeCottonBall),
+                GetOrMake(ToyPath, MakeToy),
                 GetOrMake(HidingSpotPath, MakeHidingSpot),
                 WithAbility<DMBellAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(ButlerPath, () => MakeMonster<DMButler>("CandleButler")), GameDataBuilder.Butler())), GameDataBuilder.ButlerHealth()),
                     s => FillMonsterSounds(s, DMSoundCue.ButlerStep, (DMMonsterState.Chase, DMSoundCue.Spotted, null), (DMMonsterState.Suspicious, DMSoundCue.MonsterDoubt, null),
@@ -375,6 +377,15 @@ namespace DreamMovers.Editor
             ValuableParts.AddCarryBase(root);
             root.AddComponent<DMCottonBall>();
             root.AddComponent<DMDeliverable>();
+            return root;
+        }
+
+        /// <summary>Something to throw about in the workshop. What it is comes from the toy list.</summary>
+        static GameObject MakeToy()
+        {
+            var root = new GameObject("Toy");
+            ValuableParts.AddCarryBase(root);
+            Reference(root.AddComponent<DMToy>(), "settings", GameDataBuilder.Toys());
             return root;
         }
 

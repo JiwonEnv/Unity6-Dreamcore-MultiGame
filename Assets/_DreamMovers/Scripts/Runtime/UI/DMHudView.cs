@@ -297,9 +297,9 @@ namespace DreamMovers
             bool letGo = held && IsOverMusicBox(item);
             bool fits = doll.Pocket != null && doll.Pocket.Settings.Fits(item);
             // With something in the hand the grab button is for that.
-            string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기") : fits ? StoreText : null : tool != null ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 집기") : letGo ? LetGoText(item, ball) : held ? HeldText(doll, item, ball)
-                : fits ? DMText.With($"{GrabText}  ·  {StoreText}")
-                : grabs < GrabsToLearn ? GrabText : null;
+            string keys = armed ? item.IsScared && doll.Grab.HeldTool is DMPurifier ? DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 달래기") : fits ? DMHandKeys.Store : null : tool != null ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 집기") : letGo ? LetGoText(item, ball) : held ? DMHandKeys.Held(doll, item)
+                : fits ? DMText.With($"{DMHandKeys.Grab}  ·  {DMHandKeys.Store}")
+                : grabs < GrabsToLearn ? DMHandKeys.Grab : null;
             if (item.IsScared && !armed)
             {
                 keys = DMText.Of("자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다") + (keys != null ? "\n" + keys : "");
@@ -321,34 +321,6 @@ namespace DreamMovers
         {
             string who = item.NumHolders > 1 ? DMText.Of("모두 손을 놓으면") : DMText.Of("손을 놓으면");
             return ball ? DMText.With($"{who} 다시 일어난다") : DMText.With($"{who} 납품된다");
-        }
-
-        static string StoreText => DMText.With($"{DMControls.KeyName(DMControls.Interact)}: 주머니에 넣기");
-
-        static string GrabText => DMSettings.Current.grabToggle ? DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 잡기")
-            : DMText.With($"{DMControls.KeyName(DMControls.Grab)} 누르고 있기: 잡기");
-
-        static string HeldText(DMDoll doll, DMValuable item, bool ball)
-        {
-            string text = DMText.With($"{DMControls.AlongName}: 당기기 · 밀기");
-            if (DMSettings.Current.grabToggle)
-            {
-                text = DMText.With($"{DMControls.KeyName(DMControls.Grab)}: 놓기  ·  {text}");
-            }
-            if (doll.Grab.CanRotateHeld)
-            {
-                text += DMText.With($"  ·  {DMControls.KeyName(DMControls.Rotate)} 누르고 {DMControls.LookName}: 돌리기");
-            }
-            if (doll.Throw != null && doll.Throw.Throwable == item)
-            {
-                text += DMText.With($"  ·  {DMControls.KeyName(DMControls.Throw)}: 던지기");
-            }
-            if (doll.Pocket != null && doll.Pocket.Settings.Fits(item))
-            {
-                text += $"  ·  {StoreText}";
-            }
-            // Until the first delivery: where it goes.
-            return !ball && item.CanExtract && !DMHudMoments.SawDelivery ? DMText.With($"현관 홀의 오르골 위에 놓으면 납품\n{text}") : text;
         }
     }
 }

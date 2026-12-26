@@ -180,19 +180,26 @@ namespace DreamMovers.Editor
             mesh.fontSize = (int)letterFontSize;
             mesh.characterSize = height * 10f / letterFontSize;
             mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
             mesh.color = new Color(1f, 0.97f, 0.9f);
             var renderer = letters.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = LetterMaterial();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             // Korean letters are about as wide as they are high, spaces a third of it.
+            string[] lines = text.Split('\n');
             float width = 0f;
-            foreach (char letter in text)
+            foreach (string line in lines)
             {
-                width += height * (letter == ' ' || letter == '·' ? 0.35f : 0.95f);
+                float length = 0f;
+                foreach (char letter in line)
+                {
+                    length += height * (letter == ' ' || letter == '·' ? 0.35f : 0.95f);
+                }
+                width = Mathf.Max(width, length);
             }
             GameObject board = Box(sign, "Board", Vector3.back * (thick * 0.5f), "SignBoard", new Color(0.13f, 0.09f, 0.18f), false);
-            board.transform.localScale = new Vector3(width + height * 1.2f, height * 1.7f, thick);
+            board.transform.localScale = new Vector3(width + height * 1.2f, height * (0.4f + 1.3f * lines.Length), thick);
             return sign;
         }
 

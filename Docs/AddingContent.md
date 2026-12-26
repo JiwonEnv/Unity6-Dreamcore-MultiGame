@@ -332,6 +332,14 @@
 
 `WorkshopSceneBuilder.AddSigns`에 한 줄을 더하고 메뉴 Dream Movers > Build Workshop Scene을 누른다. 판의 크기는 글자 수에 맞춰진다.
 
+## 공방 장난감 (코드 없음)
+
+`Data/Toys/DMToys_Default`의 목록에 골동품과 같은 에셋(메뉴 Create > Dream Movers > Valuable)을 한 줄 더한다. 자리는 네 칸이라, 더 놓으려면 `WorkshopToys`에서 자리를 늘린다. 튀는 정도, 돌아오는 시간, 세어 주는 거리도 이 에셋에서 바꾼다. `enabled`를 끄면 장난감이 나오지 않고, 장면의 `Toys` 오브젝트를 지우면 바구니까지 빠진다.
+
+## 고치면 달라지는 공방 (코드 없음)
+
+장면의 `Repairs` 아래에 단계마다 오브젝트가 하나씩 있다(부품 `DMShowWithLevel`). 보여 줄 모델을 그 밑에 넣기만 하면 그 단계에 나타난다. 새 단계는 오브젝트를 하나 복사해 시설과 단계를 고른다. 장면을 다시 만들 때도 남기려면 `Editor/WorkshopRepairs`에도 적는다.
+
 ## 맵 검사
 
 맵 조각이나 놓는 물건을 바꾸면 빌드로 돌려 본다. 끼이거나 막힌 곳이 있으면 `FAIL`과 씨앗 번호가 적힌다.

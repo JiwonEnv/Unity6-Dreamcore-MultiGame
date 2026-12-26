@@ -67,7 +67,10 @@ namespace DreamMovers
             yield return null;
             yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
             yield return Capture("10b_workshop");
-            yield return new DMUIShotWorkshop(this).Stations();
+            var workshop = new DMUIShotWorkshop(this);
+            yield return workshop.Toys();
+            yield return workshop.Repairs();
+            yield return workshop.Stations();
             yield return new DMUIShotDream(this).Dream();
             yield return results.Pause();
             yield return results.Results();

@@ -22,6 +22,7 @@ namespace DreamMovers
                 }
                 if (withActions)
                 {
+                    SayToy(DMDoll.Local);
                     SayUsable();
                 }
                 return;
@@ -71,6 +72,16 @@ namespace DreamMovers
             {
                 prompts.Line("tip").Say(DMText.With($"{DMMenuKeys.PauseName} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다"));
             }
+        }
+
+        /// <summary>There is no item card between dreams: the keys for a toy stand here.</summary>
+        void SayToy(DMDoll doll)
+        {
+            if (doll == null || !DMSettings.Current.showKeyHints || !(doll.Grab.HeldOrAimedAt is DMToy toy))
+            {
+                return;
+            }
+            prompts.Line("nearby").Say(doll.Grab.HeldValuable == toy ? DMHandKeys.Held(doll, toy) : DMHandKeys.Grab);
         }
 
         void SayUsable()

@@ -20,6 +20,8 @@ namespace DreamMovers
         /// <summary>Dreams won one after another: now, and the most there ever were.</summary>
         public int streak;
         public int longestStreak;
+        /// <summary>Furthest throw into the workshop's basket (m).</summary>
+        public float furthestToss;
 
         public int CountOf(DMTally tally) => tallies.Find(entry => entry.tally == tally)?.count ?? 0;
 

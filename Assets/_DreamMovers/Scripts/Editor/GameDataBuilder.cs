@@ -666,6 +666,28 @@ namespace DreamMovers.Editor
             return rules;
         }
 
+        const string ToyData = Folder + "/Toys";
+
+        /// <summary>Balls of yarn, to throw about in the workshop. First values for testing.</summary>
+        public static DMToySettings Toys() => Get<DMToySettings>(ToyData + "/DMToys_Default.asset", toys =>
+        {
+            toys.toys.Add(Yarn("Red", "빨간 실뭉치", new Color(0.86f, 0.3f, 0.32f)));
+            toys.toys.Add(Yarn("Yellow", "노란 실뭉치", new Color(0.95f, 0.78f, 0.35f)));
+            toys.toys.Add(Yarn("Blue", "파란 실뭉치", new Color(0.4f, 0.58f, 0.86f)));
+            toys.toys.Add(Yarn("Green", "초록 실뭉치", new Color(0.46f, 0.72f, 0.48f)));
+        });
+
+        static DMValuableData Yarn(string file, string name, Color tint) => Get<DMValuableData>($"{ToyData}/DMToy_Yarn{file}.asset", data =>
+        {
+            data.displayName = name;
+            data.value = 0;
+            data.massKg = 0.5f;
+            data.shape = DMShape.Sphere;
+            data.size = Vector3.one * 0.24f;
+            data.tint = tint;
+            data.roughness = 1f;
+        });
+
         const string StrengthData = Folder + "/Strength";
 
         /// <summary>First values for testing. Even the strongest stays slower than a walking doll (3.3): a chase can always be won.</summary>

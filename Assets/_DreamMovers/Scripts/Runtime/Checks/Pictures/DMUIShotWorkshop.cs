@@ -11,6 +11,63 @@ namespace DreamMovers
         {
         }
 
+        /// <summary>The balls of yarn on their tray, and the basket with a record over it.</summary>
+        public IEnumerator Toys()
+        {
+            var shelf = Object.FindAnyObjectByType<DMToyShelf>();
+            var basket = Object.FindAnyObjectByType<DMToyBasket>();
+            DMToy toy = DMValuable.All.OfType<DMToy>().FirstOrDefault();
+            if (shelf == null || basket == null || toy == null)
+            {
+                yield break;
+            }
+            DMDoll doll = DMDoll.Local;
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            doll.OwnerTeleport(new Vector3(shelf.transform.position.x, before.y, shelf.transform.position.z + 1.4f), 180f);
+            yield return Capture("10b_toys");
+            DMTossBoard.Instance.ServerScore(doll.OwnerClientId, 5.2f, toy.Settings);
+            doll.OwnerTeleport(new Vector3(basket.transform.position.x - 3f, before.y, basket.transform.position.z - 1f), 75f);
+            yield return Capture("10b_basket");
+            toy.ServerPlace(doll.EyePosition + doll.transform.forward, Quaternion.identity);
+            doll.Grab.ServerHold(toy);
+            yield return Capture("10b_toy_held");
+            doll.Grab.ServerDropHeld();
+            doll.OwnerTeleport(before, facing);
+        }
+
+        /// <summary>Both facilities, broken and at every level. The levels are put back.</summary>
+        public IEnumerator Repairs()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            DMDoll doll = DMDoll.Local;
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            foreach (DMFacilityData facility in workshop.Rules.facilities)
+            {
+                DMWorkshopStation station = Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).First(s => s.Facility == facility);
+                // The workbench with the hole beside it; the dispatch machine whole, from the hall.
+                bool bench = facility == workshop.Rules.facilities[0];
+                Vector3 look = station.transform.forward;
+                doll.OwnerTeleport(new Vector3(station.transform.position.x, before.y, station.transform.position.z) + look * (bench ? 3.4f : 5.5f), Quaternion.LookRotation(-look).eulerAngles.y + (bench ? 35f : 0f));
+                for (int level = 0; level <= facility.levels.Count; level++)
+                {
+                    if (level > 0)
+                    {
+                        workshop.DebugBook.Save.money = facility.levels[level - 1].cost;
+                        workshop.DebugBook.Repair(facility);
+                        workshop.DebugCommit();
+                        yield return new WaitForSecondsRealtime(0.6f);
+                    }
+                    yield return Capture($"10b_{facility.name}_{level}");
+                }
+            }
+            workshop.DebugBook.Save.facilities.Clear();
+            workshop.DebugBook.Save.money = 0;
+            workshop.DebugCommit();
+            doll.OwnerTeleport(before, facing);
+        }
+
         /// <summary>The workshop's screens, with everything on them the first days bring.</summary>
         public IEnumerator Stations()
         {
@@ -29,6 +86,7 @@ namespace DreamMovers
             }
             DMCollection.Save.mostBrought = 12400;
             DMCollection.Save.longestStreak = 12;
+            DMCollection.Save.furthestToss = 7.4f;
             yield return Page(new DMLedgerPage(workshop, () => { }, () => { }), "10d_ledger");
             DMAntiqueBook.Brought(workshop.Rules, DMAntiqueBook.All(workshop.Rules).Where((_, i) => i % 3 != 2)
                 .Select(a => new DMMerchantItem(0, a.displayName, a.value, a.value, 0, 3)));

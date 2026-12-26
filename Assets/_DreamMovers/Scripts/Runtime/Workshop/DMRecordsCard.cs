@@ -18,6 +18,10 @@ namespace DreamMovers
                 DMText.With($"마친 할 일: 나르기 {save.CountOf(DMTally.CarryTasks)} · 청소 {save.CountOf(DMTally.CleanTasks)}"),
                 DMText.With($"정화 {save.CountOf(DMTally.PurifyTasks)} · 퇴치 {save.CountOf(DMTally.DefeatTasks)}")
             };
+            if (save.furthestToss > 0f)
+            {
+                notes.Add(DMText.With($"공방 바구니에 가장 멀리 넣은 거리 {save.furthestToss:0.0} m"));
+            }
             return new DMStationCard
             {
                 Title = DMText.Of("내 기록"),

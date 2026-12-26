@@ -55,6 +55,8 @@ namespace DreamMovers.Editor
             PeopleBoard(shelf.GetComponent<Renderer>().sharedMaterial);
             Mirror(shelf.GetComponent<Renderer>().sharedMaterial);
             Notebook(shelf.GetComponent<Renderer>().sharedMaterial);
+            WorkshopToys.Add(shelf.GetComponent<Renderer>().sharedMaterial);
+            WorkshopRepairs.Add(Find("Rubble (번개 파손)"));
 
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");

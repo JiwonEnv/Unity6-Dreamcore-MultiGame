@@ -23,6 +23,7 @@ namespace DreamMovers
             DMText.Of("버릇 있는 골동품은 까다로운 만큼 비싸다"),
             DMText.Of("특별 부탁은 지키면 더 받는다. 놓쳐도 잃는 것은 없다"),
             DMText.Of("작은 물건과 도구는 주머니에 넣을 수 있다"),
+            DMText.Of("던지기는 공방의 실뭉치와 바구니로 연습할 수 있다"),
         };
 
         static readonly DMCaughtWhy[] AboutMonsters =

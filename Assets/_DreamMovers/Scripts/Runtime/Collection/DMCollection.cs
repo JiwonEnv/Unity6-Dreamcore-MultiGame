@@ -99,6 +99,16 @@ namespace DreamMovers
         /// <summary>As much as never before, whether this dream is counted already or not. The very first is no record.</summary>
         public static bool IsRecord(int brought) => brought > 0 && brought >= Save.mostBrought && Save.CountOf(DMTally.DreamsWon) > 1;
 
+        /// <summary>A toy went into the workshop's basket from this far (m).</summary>
+        public static void KeepToss(float meters)
+        {
+            if (meters > Save.furthestToss)
+            {
+                Save.furthestToss = meters;
+                Keep();
+            }
+        }
+
         /// <summary>A lost dream ends the streak.</summary>
         public static void EndStreak()
         {
