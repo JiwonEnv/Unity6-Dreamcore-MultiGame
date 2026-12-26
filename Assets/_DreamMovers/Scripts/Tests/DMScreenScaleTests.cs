@@ -44,8 +44,11 @@ namespace DreamMovers.Tests
             settings.uiSize = 5f;
             settings.textSize = 1.52f;
             settings.screenMargin = 0.5f;
+            Assert.AreEqual(90f, settings.fieldOfView);
+            settings.fieldOfView = 170f;
             settings.Save();
             DMSettings.Reload();
+            Assert.AreEqual(DMScreenSettings.Current.widestView, DMSettings.Current.fieldOfView, 1e-4f);
             Assert.AreEqual(DMScreenSettings.Current.largest, DMSettings.Current.uiSize, 1e-4f);
             Assert.AreEqual(1.5f, DMSettings.Current.textSize, 1e-4f, "on a 10% step");
             Assert.AreEqual(DMScreenSettings.Current.largestMargin, DMSettings.Current.screenMargin, 1e-4f);

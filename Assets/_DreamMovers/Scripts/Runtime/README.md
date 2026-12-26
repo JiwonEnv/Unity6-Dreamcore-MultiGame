@@ -46,6 +46,7 @@
 | 인형의 숨기, 잡히기, 순간 이동 | `DMDoll` |
 | 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
 | 키보드와 마우스 읽기 / 키와 버튼 목록 | `Doll/DMDollControls` / `DMControls` |
+| 한 번 눌러 켜고 끄기: 달리기 · 웅크리기 / 잡기 | `Doll/DMLatchedMoves` / `Doll/DMLatchedGrab` |
 | 게임패드: 달리기 · 웅크리기 · 칸 옮기기 / 막대로 보기 / 조준 도움 (숫자는 `Resources/DMPad`) | `Pad/DMPadMoves` / `Doll/DMLookInput` / `Pad/DMAimHelp` |
 | 게임패드 진동: 잡혔을 때, 가까이에서 깨졌을 때 (숫자는 `Resources/DMPad`) | `Pad/DMPadRumble` |
 | 플레이어가 읽는 글과 언어 (넣는 법은 `Docs/AddingContent.md`의 "글과 언어") | `Texts/DMText`, 표는 `Resources/DMTexts.csv`, 언어 목록은 `Resources/DMLanguages` |

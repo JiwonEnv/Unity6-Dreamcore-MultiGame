@@ -30,11 +30,16 @@ namespace DreamMovers
         /// <summary>Frames per second, 0 = no limit.</summary>
         public int frameLimit;
 
+        /// <summary>How wide the view is, in degrees from left to right.</summary>
+        public float fieldOfView = 90f;
+
         // Audio, 0..1.
         public float masterVolume = 1f;
         public float musicVolume = 0.8f;
         public float effectsVolume = 1f;
         public float voiceVolume = 1f;
+        /// <summary>Silent while another window is in front.</summary>
+        public bool muteInBackground;
 
         // Controls.
         public float mouseSensitivity = 1f;
@@ -62,6 +67,11 @@ namespace DreamMovers
         public List<DMVoicePerson> voicePeople = new List<DMVoicePerson>();
 
         // Accessibility.
+        /// <summary>Pressed once instead of held (<see cref="DMLatchedMoves"/>); a gamepad always does the first two.</summary>
+        public bool sprintToggle;
+        public bool crouchToggle;
+        /// <summary>The same for holding things (<see cref="DMLatchedGrab"/>).</summary>
+        public bool grabToggle;
         /// <summary>How far the picture may fade toward the sketch when the dream is lost (1 = all the way).</summary>
         public float collapseIntensity = 1f;
         /// <summary>Writes down what is heard and from where (<see cref="DMSoundCaptions"/>).</summary>
@@ -198,6 +208,7 @@ namespace DreamMovers
             padRumbleStrength = Mathf.Clamp01(padRumbleStrength);
             collapseIntensity = Mathf.Clamp01(collapseIntensity);
             frameLimit = Mathf.Max(0, frameLimit);
+            fieldOfView = DMScreenSettings.Current.FitView(fieldOfView);
             uiSize = DMScreenSettings.Current.Fit(uiSize);
             textSize = DMScreenSettings.Current.Fit(textSize);
             screenMargin = DMScreenSettings.Current.FitMargin(screenMargin);
@@ -292,7 +303,7 @@ namespace DreamMovers
 
         public void Apply()
         {
-            AudioListener.volume = masterVolume;
+            ApplyVolume(Application.isFocused);
             DMControls.LoadOverrides(bindingOverrides);
             // The sticks themselves go by this, so the menus do, too.
             UnityEngine.InputSystem.InputSystem.settings.defaultDeadzoneMin = padDeadZone;
@@ -320,9 +331,14 @@ namespace DreamMovers
             Changed?.Invoke();
         }
 
+        static void ApplyVolume(bool focused) =>
+            AudioListener.volume = focused || !Current.muteInBackground || DMArgs.IsAutomated ? Current.masterVolume : 0f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void ApplyAtStartup()
         {
+            Application.focusChanged -= ApplyVolume;
+            Application.focusChanged += ApplyVolume;
             current = null;
             appliedDisplay = null;
             Current.Apply();

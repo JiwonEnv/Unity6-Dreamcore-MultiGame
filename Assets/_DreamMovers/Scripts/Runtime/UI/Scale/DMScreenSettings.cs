@@ -22,6 +22,11 @@ namespace DreamMovers
         [Tooltip("1080p에서 가장 작은 글자(px). 이보다 작은 글자는 이 크기로 쓴다.")]
         [Range(12f, 30f)] public float smallestText = 18f;
 
+        [Tooltip("시야각에서 가장 좁게 고를 수 있는 값(가로, 도).")]
+        [Range(60f, 90f)] public float narrowestView = 70f;
+        [Tooltip("시야각에서 가장 넓게 고를 수 있는 값(가로, 도). 처음 값은 90이다.")]
+        [Range(90f, 120f)] public float widestView = 110f;
+
         public static DMScreenSettings Current
         {
             get
@@ -41,6 +46,8 @@ namespace DreamMovers
 
         /// <summary>A saved size, on one of the steps the player can pick.</summary>
         public float Fit(float size) => Mathf.Clamp(1f + Mathf.Round((size - 1f) / step) * step, 1f, largest);
+
+        public float FitView(float degrees) => Mathf.Clamp(degrees, narrowestView, widestView);
 
         public float FitMargin(float margin) => Mathf.Clamp(margin, 0f, largestMargin);
     }

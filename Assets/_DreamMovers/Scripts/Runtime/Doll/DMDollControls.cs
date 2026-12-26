@@ -11,6 +11,8 @@ namespace DreamMovers
         readonly DMDollSettings settings;
         readonly DMDoll doll;
         readonly DMPadMoves pad = new DMPadMoves();
+        readonly DMLatchedMoves keys = new DMLatchedMoves();
+        readonly DMLatchedGrab grab = new DMLatchedGrab();
         bool open;
         /// <summary>Input reached the doll last frame; when a menu or alt-tab cuts it off, held buttons are let go once.</summary>
         bool wasLive;
@@ -54,12 +56,14 @@ namespace DreamMovers
                 // The button that closed the menu is not meant for the doll: from the next frame on.
                 wasLive = true;
                 pad.Begin(crouched);
+                keys.Begin(crouched);
                 return new DMDollInput { Crouch = crouched };
             }
             if (wasPad != DMLastInput.IsPad)
             {
                 wasPad = DMLastInput.IsPad;
                 pad.Begin(crouched);
+                keys.Begin(crouched);
             }
             var input = new DMDollInput
             {
@@ -85,6 +89,15 @@ namespace DreamMovers
             {
                 pad.Step(ref input);
                 input.Point = DMControls.Rotate.WasPressedThisFrame() && !doll.Grab.CanRotateHeld;
+            }
+            else
+            {
+                DMSettings player = DMSettings.Current;
+                keys.Step(ref input, DMControls.Sprint.WasPressedThisFrame(), DMControls.Crouch.WasPressedThisFrame(), player.sprintToggle, player.crouchToggle);
+            }
+            if (DMSettings.Current.grabToggle)
+            {
+                grab.Step(ref input, doll.Grab.HeldTool != null, doll.Grab.HeldValuable != null);
             }
             return input;
         }
