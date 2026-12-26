@@ -95,6 +95,8 @@ namespace DreamMovers
         public DMLook look;
         public bool lookPicked;
         public string lastAddress = "127.0.0.1";
+        /// <summary>The workshop played last (<see cref="DMWorkshopSlots"/>), from 0.</summary>
+        public int workshopSlot;
 
         static DMSettings current;
         /// <summary>The display last asked of the window, so other options never resize it again.</summary>
@@ -182,13 +184,14 @@ namespace DreamMovers
             DMSafeFile.Write(FilePath, this, What);
         }
 
-        /// <summary>Back to the defaults, keeping the profile (nickname, last address and clothes).</summary>
+        /// <summary>Back to the defaults, keeping the profile (nickname, last address, workshop and clothes).</summary>
         public void ResetOptions()
         {
             var defaults = new DMSettings
             {
                 nickname = nickname,
                 lastAddress = lastAddress,
+                workshopSlot = workshopSlot,
                 look = look,
                 lookPicked = lookPicked,
                 voicePeople = voicePeople

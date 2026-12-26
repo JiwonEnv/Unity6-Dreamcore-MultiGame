@@ -112,6 +112,14 @@
     margin-top: 16px;
 }
 
+/* 공방 고르기 (DMWorkshopPicker): 한 줄에 공방 하나. */
+.workshops-panel { width: 1100px; }
+.workshop-row { flex-direction: row; align-items: center; margin: 5px 0; }
+.workshop-choose { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 6px 0 0; padding: 12px 24px; align-items: stretch; }
+.workshop-choose--last { border-color: var(--dm-accent); }
+.workshop-title { font-size: var(--dm-size-lead); color: var(--dm-text); -unity-text-align: middle-left; white-space: normal; }
+.workshop-detail { font-size: var(--dm-size-body); color: var(--dm-text-soft); -unity-text-align: middle-left; white-space: normal; }
+
 /* 설정 한 줄: 왼쪽에 이름, 오른쪽에 같은 너비의 칸. */
 .field {
     font-size: var(--dm-size-body);
@@ -335,6 +343,9 @@
 .dm-compact .menu-profile { right: 16px; top: 12px; }
 .dm-compact .button { font-size: var(--dm-size-body); min-height: 46px; margin: 3px 0; }
 .dm-compact .button--small { font-size: var(--dm-size-small); min-height: 42px; min-width: 110px; }
+.dm-compact .workshop-choose { padding: 6px 16px; }
+.dm-compact .workshop-title { font-size: var(--dm-size-body); }
+.dm-compact .workshop-detail { font-size: var(--dm-size-small); }
 .dm-compact .field { min-height: 50px; margin: 2px 0; padding: 2px 12px; }
 .dm-compact .field > .unity-base-field__input { flex-basis: 46%; }
 .dm-compact .group { margin: 6px 0 2px 4px; }

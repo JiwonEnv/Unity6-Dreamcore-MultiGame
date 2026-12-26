@@ -8,6 +8,8 @@ namespace DreamMovers
         Menu,
         CreateRoom,
         JoinRoom,
+        /// <summary>Which workshop to go on with (<see cref="DMWorkshopPicker"/>).</summary>
+        Workshops,
         Settings,
         Credits,
         Pause,

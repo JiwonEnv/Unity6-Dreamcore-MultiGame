@@ -85,6 +85,9 @@ namespace DreamMovers
                 case DMOutGameScreen.Credits:
                     ui.Show(DMOutGameScreen.Menu);
                     break;
+                case DMOutGameScreen.Workshops:
+                    ui.CloseWorkshops();
+                    break;
                 case DMOutGameScreen.Pause:
                     ui.Resume();
                     break;
