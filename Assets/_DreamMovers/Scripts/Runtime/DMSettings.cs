@@ -40,6 +40,14 @@ namespace DreamMovers
         // Controls.
         public float mouseSensitivity = 1f;
         public bool invertY;
+        /// <summary>The gamepad's own, 0.1..3.</summary>
+        public float padSensitivity = 1f;
+        public bool padInvertY;
+        /// <summary>How far a stick has to be pushed before it counts, as a part of all the way.</summary>
+        public float padDeadZone = 0.12f;
+        /// <summary>The view goes a little slower over what can be taken or hit (<see cref="DMAimHelp"/>).</summary>
+        public bool aimHelp = true;
+        public DMPadLook padLook = DMPadLook.Auto;
         /// <summary>Input System binding overrides (JSON), empty = default keys.</summary>
         public string bindingOverrides = string.Empty;
 
@@ -181,6 +189,8 @@ namespace DreamMovers
             effectsVolume = Mathf.Clamp01(effectsVolume);
             voiceVolume = Mathf.Clamp01(voiceVolume);
             mouseSensitivity = Mathf.Clamp(mouseSensitivity, 0.1f, 3f);
+            padSensitivity = Mathf.Clamp(padSensitivity, 0.1f, 3f);
+            padDeadZone = Mathf.Clamp(padDeadZone, 0f, DMPadSettings.Current.largestDeadZone);
             collapseIntensity = Mathf.Clamp01(collapseIntensity);
             frameLimit = Mathf.Max(0, frameLimit);
             uiSize = DMScreenSettings.Current.Fit(uiSize);
@@ -282,6 +292,8 @@ namespace DreamMovers
         {
             AudioListener.volume = masterVolume;
             DMControls.LoadOverrides(bindingOverrides);
+            // The sticks themselves go by this, so the menus do, too.
+            UnityEngine.InputSystem.InputSystem.settings.defaultDeadzoneMin = padDeadZone;
             // Batch runs (tests, the network check) keep their window and frame rate as launched.
             if (!Application.isBatchMode)
             {

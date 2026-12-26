@@ -3,17 +3,25 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// The owner's keys and mouse as one <see cref="DMDollInput"/> a frame, from the shared, rebindable
+    /// The owner's keys and mouse, or gamepad, as one <see cref="DMDollInput"/> a frame, from the shared, rebindable
     /// <see cref="DMControls"/> (so key changes apply at once).
     /// </summary>
     public class DMDollControls
     {
         readonly DMDollSettings settings;
+        readonly DMDoll doll;
+        readonly DMPadMoves pad = new DMPadMoves();
         bool open;
         /// <summary>Input reached the doll last frame; when a menu or alt-tab cuts it off, held buttons are let go once.</summary>
         bool wasLive;
 
-        public DMDollControls(DMDollSettings settings) => this.settings = settings;
+        bool wasPad;
+
+        public DMDollControls(DMDoll doll, DMDollSettings settings)
+        {
+            this.doll = doll;
+            this.settings = settings;
+        }
 
         public void Open()
         {
@@ -41,12 +49,23 @@ namespace DreamMovers
                 // Posture stays as it was (a menu must not stand the doll up and give it away).
                 return new DMDollInput { GrabReleased = cutOff, GrabCancelled = cutOff, Crouch = crouched };
             }
-            wasLive = true;
-            return new DMDollInput
+            if (!wasLive)
+            {
+                // The button that closed the menu is not meant for the doll: from the next frame on.
+                wasLive = true;
+                pad.Begin(crouched);
+                return new DMDollInput { Crouch = crouched };
+            }
+            if (wasPad != DMLastInput.IsPad)
+            {
+                wasPad = DMLastInput.IsPad;
+                pad.Begin(crouched);
+            }
+            var input = new DMDollInput
             {
                 Move = DMControls.Move.ReadValue<Vector2>(),
-                // With the wheel open the mouse picks on it.
-                Look = DMEmoteWheel.IsOpen ? Vector2.zero : DMLookInput.Read(settings.lookSensitivity),
+                // With the wheel open it picks on that.
+                Look = DMEmoteWheel.IsOpen ? Vector2.zero : DMLookInput.Mouse(settings.lookSensitivity) + DMAimHelp.Help(doll, DMLookInput.Stick(), Time.unscaledDeltaTime),
                 Jump = DMControls.Jump.WasPressedThisFrame(),
                 Sprint = DMControls.Sprint.IsPressed(),
                 Crouch = DMControls.Crouch.IsPressed(),
@@ -59,6 +78,11 @@ namespace DreamMovers
                 Pocket = PocketKey(),
                 Drop = DMControls.Drop.WasPressedThisFrame()
             };
+            if (wasPad)
+            {
+                pad.Step(ref input);
+            }
+            return input;
         }
 
         static int PocketKey()

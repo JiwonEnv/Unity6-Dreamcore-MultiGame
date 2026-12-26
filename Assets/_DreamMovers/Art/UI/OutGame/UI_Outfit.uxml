@@ -38,13 +38,15 @@
                 <ui:Button name="hat-next" text="&gt;" class="button--small outfit-arrow" />
             </ui:VisualElement>
             <ui:TextField name="doll-name" label="이름" max-length="12" class="field outfit-field" />
-            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫기" class="hint" />
+            <ui:Label text="W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫기" class="hint dm-only-keys" />
+            <ui:Label text="{pad:dpad} 고르고 바꾸기   {before}{next} 다음 쪽   {back} 닫기" class="hint dm-only-pad" />
             <ui:Label text="친구와 똑같이 입어도 됩니다. 이름은 머리 위에 보입니다." class="hint" />
             </ui:ScrollView>
             <ui:VisualElement name="outfit-cosmetics" class="outfit-cosmetics">
                 <dm:DMCollectionPage name="outfit-collection" tile-layout="/Assets/_DreamMovers/Art/UI/Workshop/UI_CollectionTile.uxml" challenge-layout="/Assets/_DreamMovers/Art/UI/Workshop/UI_CollectionChallenge.uxml" />
                 <ui:VisualElement class="outfit-cosmetics-foot">
-                    <ui:Label text="A · D: 자리 바꾸기   누르면 입고, 다시 누르면 벗어요" class="hint" />
+                    <ui:Label text="A · D: 자리 바꾸기   누르면 입고, 다시 누르면 벗어요" class="hint dm-only-keys" />
+                    <ui:Label text="{pad:leftTrigger}{pad:rightTrigger} 자리 바꾸기   {pad:buttonSouth} 입고 벗기" class="hint dm-only-pad" />
                     <ui:Button name="outfit-bare" text="장식품 모두 벗기" class="button--small" />
                 </ui:VisualElement>
             </ui:VisualElement>

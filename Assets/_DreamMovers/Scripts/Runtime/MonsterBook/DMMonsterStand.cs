@@ -30,6 +30,7 @@ namespace DreamMovers
 
         public DMInteractable Interactable => interactable;
         public override bool IsOpen => open;
+        public override VisualElement Root => root;
         public DMMonsterPage Chosen { get; private set; }
         public string Prompt => DMMonsterBook.FreshCount == 0 ? "몬스터 수첩 보기" : $"몬스터 수첩 보기 · 새로 적힌 몬스터 {DMMonsterBook.FreshCount}";
 
@@ -127,7 +128,6 @@ namespace DreamMovers
             holder.Q<Label>("tile-new").text = "새로";
             holder.Q("tile-new").style.display = record is { fresh: true } ? DisplayStyle.Flex : DisplayStyle.None;
             var tile = holder.Q<Button>("tile");
-            tile.focusable = false;
             tile.EnableInClassList("tile--worn", page == Chosen);
             tile.clicked += () => Choose(page);
             return holder;

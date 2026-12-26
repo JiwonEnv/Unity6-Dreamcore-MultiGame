@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba464c60ea44e10488b7bf4adbae59ae, type: 3}
+  m_Name: DMPad
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPadSettings
+  turnSpeed: {x: 200, y: 130}
+  curve: 1.9
+  largestDeadZone: 0.4
+  slowdown: 0.65
+  pull: 10
+  margin: 0.35
+  range: 16
+  repeatAfter: 0.35
+  repeatEvery: 0.1

@@ -32,6 +32,7 @@ namespace DreamMovers
         DMMonsterCues monsters;
         string interactKey;
         float interactKeyAt = -10f;
+        bool interactPad;
 
         public static DMPrompts Instance { get; private set; }
 
@@ -76,10 +77,11 @@ namespace DreamMovers
         {
             get
             {
-                if (interactKey == null || Time.unscaledTime - interactKeyAt > KeyLookupSeconds)
+                if (interactKey == null || interactPad != DMLastInput.IsPad || Time.unscaledTime - interactKeyAt > KeyLookupSeconds)
                 {
                     interactKey = DMControls.KeyName(DMControls.Interact);
                     interactKeyAt = Time.unscaledTime;
+                    interactPad = DMLastInput.IsPad;
                 }
                 return interactKey;
             }

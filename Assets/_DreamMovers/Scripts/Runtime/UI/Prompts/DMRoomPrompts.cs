@@ -65,7 +65,7 @@ namespace DreamMovers
             }
             if (DMSteamLobby.CanInvite)
             {
-                prompts.Line("tip").Say("Esc 화면의 초대 대기를 눌러 친구를 부를 수 있습니다");
+                prompts.Line("tip").Say($"{DMMenuKeys.PauseName} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다");
             }
         }
 

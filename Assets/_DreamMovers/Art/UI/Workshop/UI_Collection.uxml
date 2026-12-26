@@ -15,7 +15,7 @@
                     </ui:VisualElement>
                     <dm:DMCollectionPage name="collection-page" tile-layout="/Assets/_DreamMovers/Art/UI/Workshop/UI_CollectionTile.uxml" challenge-layout="/Assets/_DreamMovers/Art/UI/Workshop/UI_CollectionChallenge.uxml" />
                 </ui:VisualElement>
-                <ui:Button name="collection-close" text="닫기 (Esc)" class="station-button station-button--quiet collection-close" />
+                <ui:Button name="collection-close" text="닫기 ({back})" class="station-button station-button--quiet collection-close" />
             </dm:DMStitchBorder>
         </ui:VisualElement>
     </ui:VisualElement>

@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
     /// <summary>
     /// Wires the settings layout (UI_Settings.uxml) to <see cref="DMSettings"/>: every change applies at once, closing
-    /// saves. Keys are changed by clicking one and pressing the new key (Esc cancels).
+    /// saves. The keys and buttons are in <see cref="DMKeyList"/>.
     /// </summary>
     public class DMSettingsScreen : IDisposable
     {
@@ -26,14 +25,8 @@ namespace DreamMovers
         readonly DMOptionNote note;
         string shownTab;
         readonly List<Vector2Int> resolutions = new List<Vector2Int>();
-        InputActionRebindingExtensions.RebindingOperation rebinding;
-        int rebindEndedFrame = -10;
         /// <summary>Something changed since the last save (saved on close, and on scene change or quit if still open).</summary>
         bool dirty;
-        /// <summary>The screen is going away: a key change it cancels must not turn the controls back on.</summary>
-        bool disposing;
-        Label rebindStatus;
-        ScrollView bindingList;
 
         DropdownField resolution;
         DropdownField windowMode;
@@ -46,6 +39,12 @@ namespace DreamMovers
         SliderInt voiceVolume;
         Slider sensitivity;
         Toggle invertY;
+        Slider padSensitivity;
+        Toggle padInvertY;
+        SliderInt padDeadZone;
+        Toggle aimHelp;
+        DropdownField padLook;
+        readonly DMKeyList keys;
         DropdownField voiceMode;
         SliderInt micVolume;
         Toggle showRoomBar;
@@ -66,9 +65,9 @@ namespace DreamMovers
         static DMSettings Settings => DMSettings.Current;
 
         /// <summary>Esc belongs to a key change in progress (or the one that just ended), not to the screens.</summary>
-        public bool EatsEscape => rebinding != null || Time.frameCount - rebindEndedFrame <= 1;
+        public bool EatsEscape => keys.EatsEscape;
 
-        public bool IsRebinding => rebinding != null;
+        public bool IsRebinding => keys.IsRebinding;
 
         public DMSettingsScreen(VisualElement root)
         {
@@ -97,13 +96,18 @@ namespace DreamMovers
 
             sensitivity = Bind<Slider, float>("sensitivity", v => { Settings.mouseSensitivity = v; Changed(); });
             invertY = Bind<Toggle, bool>("invert-y", v => { Settings.invertY = v; Changed(); });
-            rebindStatus = root.Q<Label>("rebind-status");
-            bindingList = root.Q<ScrollView>("bindings");
-            Button resetBindings = root.Q<Button>("reset-bindings");
-            if (resetBindings != null)
+            keys = new DMKeyList(root, () => dirty = true);
+            DMScreenKit.OnClick(root, "controls-keys", () => ShowControls(false));
+            DMScreenKit.OnClick(root, "controls-pad", () => ShowControls(true));
+            padSensitivity = Bind<Slider, float>("pad-sensitivity", v => { Settings.padSensitivity = v; Changed(); });
+            padInvertY = Bind<Toggle, bool>("pad-invert-y", v => { Settings.padInvertY = v; Changed(); });
+            padDeadZone = Bind<SliderInt, int>("pad-dead-zone", v => { Settings.padDeadZone = v / 100f; Changed(); });
+            if (padDeadZone != null)
             {
-                resetBindings.clicked += ResetBindings;
+                padDeadZone.highValue = Mathf.RoundToInt(DMPadSettings.Current.largestDeadZone * 100f);
             }
+            aimHelp = Bind<Toggle, bool>("aim-help", v => { Settings.aimHelp = v; Changed(); });
+            padLook = Bind<DropdownField, string>("pad-look", _ => { Settings.padLook = (DMPadLook)Mathf.Max(0, padLook.index); Changed(); keys.Fill(); });
 
             voiceMode = Bind<DropdownField, string>("voice-mode", _ => { Settings.voiceMode = (DMVoiceMode)Mathf.Max(0, voiceMode.index); Changed(); });
             micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
@@ -163,7 +167,7 @@ namespace DreamMovers
         /// <summary>The next (+1) or previous (-1) page, for Q and E. Not while a number is being typed.</summary>
         public void StepTab(int step)
         {
-            if (rebinding == null && !(root.focusController?.focusedElement is VisualElement focused && (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null)))
+            if (!IsRebinding && !(root.focusController?.focusedElement is VisualElement focused && (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null)))
             {
                 ShowTab(TabNames[DMMyLook.Wrap(Array.IndexOf(TabNames, shownTab) + step, TabNames.Length)]);
             }
@@ -182,7 +186,28 @@ namespace DreamMovers
                 root.Q<Button>($"tab-{tab}")?.EnableInClassList("tab--selected", tab == name);
             }
             DMScreenKit.SetVisible(safeFrame, name == "accessibility");
-            note.ShowFirst(root.Q($"page-{name}"));
+            if (name == "controls")
+            {
+                ShowControls(DMLastInput.IsPad);
+            }
+            else
+            {
+                note.ShowFirst(root.Q($"page-{name}"));
+            }
+        }
+
+        /// <summary>The controls page has two sides: keyboard and mouse, and the gamepad.</summary>
+        public void ShowControls(bool pad)
+        {
+            DMScreenKit.SetVisible(root.Q("keys-options"), !pad);
+            DMScreenKit.SetVisible(root.Q("pad-options"), pad);
+            root.Q<Button>("controls-keys")?.EnableInClassList("tab--selected", !pad);
+            root.Q<Button>("controls-pad")?.EnableInClassList("tab--selected", pad);
+            keys.Show(pad);
+            if (shownTab == "controls")
+            {
+                note.ShowFirst(root.Q(pad ? "pad-options" : "keys-options"));
+            }
         }
 
         /// <summary>Fill every field from the saved settings.</summary>
@@ -223,7 +248,13 @@ namespace DreamMovers
 
             sensitivity?.SetValueWithoutNotify(settings.mouseSensitivity);
             invertY?.SetValueWithoutNotify(settings.invertY);
-            RefreshBindings();
+            padSensitivity?.SetValueWithoutNotify(settings.padSensitivity);
+            padInvertY?.SetValueWithoutNotify(settings.padInvertY);
+            padDeadZone?.SetValueWithoutNotify(Mathf.RoundToInt(settings.padDeadZone * 100f));
+            aimHelp?.SetValueWithoutNotify(settings.aimHelp);
+            // In the order of DMPadLook.
+            SetChoices(padLook, new List<string> { "자동", "Xbox", "PlayStation" }, (int)settings.padLook);
+            ShowControls(DMLastInput.IsPad);
 
             // In the order of DMVoiceMode.
             SetChoices(voiceMode, new List<string> { "누르고 말하기", "항상 켜기", "끄기" }, (int)settings.voiceMode);
@@ -302,14 +333,14 @@ namespace DreamMovers
         /// <summary>Saves (the screen is closing).</summary>
         public void Close()
         {
-            CancelRebind();
+            keys.Cancel();
             Settings.Save();
             dirty = false;
         }
 
         void ResetAll()
         {
-            CancelRebind();
+            keys.Cancel();
             Settings.ResetOptions();
             // The defaults say nothing about the window, which would stay as it is: put it back to the monitor's own size.
             Settings.displaySaved = true;
@@ -320,159 +351,10 @@ namespace DreamMovers
             Open();
         }
 
-        // ---- Keys ----
-
-        void RefreshBindings()
-        {
-            if (bindingList == null)
-            {
-                return;
-            }
-            bindingList.Clear();
-            foreach (DMControls.Rebindable key in DMControls.Rebindables())
-            {
-                var row = new VisualElement();
-                row.AddToClassList("key-row");
-                row.Add(new Label(key.Label));
-                var button = new Button { text = DMControls.KeyName(key) };
-                button.AddToClassList("button--small");
-                DMControls.Rebindable target = key;
-                button.clicked += () => StartRebind(target, button);
-                row.Add(button);
-                bindingList.Add(row);
-            }
-            if (rebindStatus != null)
-            {
-                rebindStatus.text = "키를 누르면 바꿀 수 있습니다";
-            }
-        }
-
-        void StartRebind(DMControls.Rebindable key, Button button)
-        {
-            if (rebinding != null)
-            {
-                return;
-            }
-            bool wasEnabled = DMControls.Map.enabled;
-            DMControls.Map.Disable();
-            string oldPath = key.Action.bindings[key.BindingIndex].effectivePath;
-            button.text = "…";
-            if (rebindStatus != null)
-            {
-                rebindStatus.text = $"{key.Label}: 새 키를 누르세요 (Esc 취소)";
-            }
-            // While waiting, clicks must not reach tabs or buttons (they would also become the new key).
-            root.SetEnabled(false);
-            InputActionRebindingExtensions.RebindingOperation operation = key.Action.PerformInteractiveRebinding(key.BindingIndex)
-                .WithCancelingThrough("<Keyboard>/escape")
-                .WithControlsExcluding("<Mouse>/position")
-                .WithControlsExcluding("<Mouse>/delta")
-                .WithControlsExcluding("<Mouse>/scroll")
-                .WithControlsExcluding("<Pointer>/position")
-                // Synthetic copies of the left button would slip past the rule below and the duplicate check.
-                .WithControlsExcluding("<Mouse>/press")
-                .WithControlsExcluding("<Mouse>/clickCount")
-                .WithControlsExcluding("<Pointer>/press")
-                .OnMatchWaitForAnother(0.1f)
-                .OnComplete(_ => EndRebind(wasEnabled, key, oldPath))
-                .OnCancel(_ => EndRebind(wasEnabled, key, null));
-            if (key.Action != DMControls.Grab)
-            {
-                // The left button is how a menu is clicked; only Grab (its default) may take it.
-                operation.WithControlsExcluding("<Mouse>/leftButton");
-            }
-            rebinding = operation.Start();
-        }
-
-        void EndRebind(bool reenable, DMControls.Rebindable key, string oldPath)
-        {
-            rebinding?.Dispose();
-            rebinding = null;
-            rebindEndedFrame = Time.frameCount;
-            root.SetEnabled(true);
-            string note = oldPath != null ? ResolveDuplicate(key, oldPath) : null;
-            Settings.bindingOverrides = DMControls.SaveOverrides();
-            dirty = true;
-            // Only while a doll is reading them (it may have been replaced during the change) and the screen stays.
-            if (reenable && !disposing && DMDoll.Local != null)
-            {
-                DMControls.Map.Enable();
-            }
-            if (disposing)
-            {
-                return;
-            }
-            RefreshBindings();
-            if (note != null && rebindStatus != null)
-            {
-                rebindStatus.text = note;
-            }
-        }
-
-        const string LeftButton = "<Mouse>/leftButton";
-
-        /// <summary>
-        /// One key, one job: if another action already used the new key, it takes over this action's old key. The left
-        /// button only ever belongs to Grab, so a swap that would hand it to something else undoes the change instead.
-        /// Returns a line for the player, or null when there was no clash.
-        /// </summary>
-        public static string ResolveDuplicate(DMControls.Rebindable changed, string oldPath)
-        {
-            string newPath = changed.Action.bindings[changed.BindingIndex].effectivePath;
-            if (string.IsNullOrEmpty(newPath) || newPath == oldPath)
-            {
-                return null;
-            }
-            foreach (DMControls.Rebindable other in DMControls.Rebindables())
-            {
-                if (other.Action == changed.Action && other.BindingIndex == changed.BindingIndex)
-                {
-                    continue;
-                }
-                if (other.Action.bindings[other.BindingIndex].effectivePath != newPath)
-                {
-                    continue;
-                }
-                if (oldPath == LeftButton && other.Action != DMControls.Grab)
-                {
-                    changed.Action.ApplyBindingOverride(changed.BindingIndex, oldPath);
-                    return $"'{other.Label}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요";
-                }
-                if (string.IsNullOrEmpty(oldPath))
-                {
-                    // Nothing to give in exchange: the other action would be left without a key.
-                    changed.Action.ApplyBindingOverride(changed.BindingIndex, string.Empty);
-                    return $"'{other.Label}'이(가) 쓰는 키입니다. 다른 키를 눌러 주세요";
-                }
-                other.Action.ApplyBindingOverride(other.BindingIndex, oldPath);
-                string oldName = InputControlPath.ToHumanReadableString(oldPath, InputControlPath.HumanReadableStringOptions.OmitDevice);
-                return $"같은 키를 쓰던 '{other.Label}'에는 원래 키({oldName})를 넣었습니다";
-            }
-            return null;
-        }
-
-        void CancelRebind()
-        {
-            rebinding?.Cancel();
-        }
-
-        void ResetBindings()
-        {
-            CancelRebind();
-            dirty = true;
-            DMControls.Map.RemoveAllBindingOverrides();
-            Settings.bindingOverrides = string.Empty;
-            Changed();
-            RefreshBindings();
-        }
-
         /// <summary>The scene is going away (room dropped, game quitting): keep what was changed.</summary>
         public void Dispose()
         {
-            disposing = true;
-            CancelRebind();
-            rebinding?.Dispose();
-            rebinding = null;
+            keys.Dispose();
             if (dirty)
             {
                 Settings.Save();

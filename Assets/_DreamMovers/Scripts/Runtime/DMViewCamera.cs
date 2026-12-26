@@ -126,11 +126,7 @@ namespace DreamMovers
             {
                 return Vector2.zero;
             }
-            // The doll switched all keys off when it went.
-            if (!DMControls.Look.enabled)
-            {
-                DMControls.Look.Enable();
-            }
+            DMControls.EnableForWaiting();
             return DMLookInput.Read(lookSensitivity);
         }
     }

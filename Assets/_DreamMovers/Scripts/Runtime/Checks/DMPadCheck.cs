@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
-    /// <summary>Walks through the menu with a made-up gamepad and says so in the log when a button does nothing. Part of -dmuishot.
+    /// <summary>Walks through the menu, a screen of the workshop and a dream with a made-up gamepad and says so in the log when a button does nothing. Part of -dmuishot.
     /// UI Toolkit listens only in the window in front, so with several running the others leave out what it does itself.</summary>
     public class DMPadCheck
     {
@@ -21,6 +21,8 @@ namespace DreamMovers
         {
             InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            bool wasPad = DMLastInput.IsPad;
+            DMLastInput.Use(false);
             pad = InputSystem.AddDevice<Gamepad>();
             FocusController focus = ui.GetComponent<UIDocument>().rootVisualElement.focusController;
             ui.Show(DMOutGameScreen.Menu);
@@ -39,7 +41,8 @@ namespace DreamMovers
             yield return Press(GamepadButton.East);
             Expect(ui.Current == DMOutGameScreen.Menu, "B goes back");
             yield return Settings(ui, focus);
-            InputSystem.RemoveDevice(pad);
+            TakeAway();
+            DMLastInput.Use(wasPad);
             InputSystem.settings.backgroundBehavior = background;
             Debug.Log($"[DMPad] {(Problems == 0 ? "ALL FINE" : Problems + " PROBLEM(S)")}");
         }
@@ -63,11 +66,11 @@ namespace DreamMovers
                 row.value = before;
             }
             // Straight down from the tabs to the button at the bottom, on every page.
-            foreach (string page in new[] { "graphics", "audio", "voice", "accessibility", "language" })
+            foreach (string page in new[] { "graphics", "audio", "controls", "voice", "accessibility", "language" })
             {
                 ui.SettingsView.ShowTab(page);
                 screen.Q<Button>("tab-graphics").Focus();
-                const int most = 20;
+                const int most = 40;
                 for (int i = 0; i < most && !AtTheBottom(focus); i++)
                 {
                     yield return Press(GamepadButton.DpadDown, 0.06f);
@@ -82,6 +85,70 @@ namespace DreamMovers
             }
             ui.SettingsView.Close();
             ui.Show(DMOutGameScreen.Menu);
+        }
+
+        /// <summary>A station's screen, then a dream: walking, looking, the wheel of emotes, the menu and back. The doll ends where it began.</summary>
+        public IEnumerator Play(DMOutGameUI ui)
+        {
+            InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            bool wasPad = DMLastInput.IsPad;
+            pad = InputSystem.AddDevice<Gamepad>();
+            DMDoll doll = DMDoll.Local;
+            Vector3 from = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            yield return Hold(new GamepadState { leftStick = Vector2.down }, 0.6f);
+            Expect(UnityEngine.Cursor.lockState == CursorLockMode.Locked, "touching the gamepad is enough to play", true);
+            Expect(Vector3.Distance(from, doll.transform.position) > 0.3f, "the left stick walks", true);
+            yield return Hold(new GamepadState { rightStick = Vector2.right }, 0.4f);
+            Expect(Mathf.Abs(Mathf.DeltaAngle(facing, doll.transform.eulerAngles.y)) > 15f, "the right stick turns", true);
+            yield return Hold(new GamepadState(GamepadButton.DpadUp) { rightStick = Vector2.right }, 0.3f);
+            Expect(doll.Emote.Current != null, "the cross up and the right stick choose an emote", true);
+            doll.Emote.Stop();
+            yield return Press(GamepadButton.Start);
+            Expect(ui.Current == DMOutGameScreen.Pause, "the menu button opens the menu");
+            yield return Press(GamepadButton.East);
+            Expect(ui.Current == DMOutGameScreen.None, "B closes it");
+            yield return null;
+            Expect(!doll.IsCrouched, "and does nothing else", true);
+            TakeAway();
+            DMLastInput.Use(wasPad);
+            InputSystem.settings.backgroundBehavior = background;
+            doll.OwnerTeleport(from, facing);
+            Debug.Log($"[DMPad] playing: {(Problems == 0 ? "ALL FINE" : Problems + " PROBLEM(S)")}");
+        }
+
+        /// <summary>In a screen of the workshop that is open.</summary>
+        public IEnumerator Station()
+        {
+            InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            bool wasPad = DMLastInput.IsPad;
+            pad = InputSystem.AddDevice<Gamepad>();
+            VisualElement screen = DMStationScreens.TopRoot;
+            yield return Press(GamepadButton.DpadDown);
+            var chosen = screen.focusController.focusedElement as VisualElement;
+            Expect(chosen != null && screen.Contains(chosen), "the first press chooses something on it", true);
+            yield return Press(GamepadButton.East);
+            Expect(!DMStationScreens.IsAnyOpen, "B closes it");
+            TakeAway();
+            DMLastInput.Use(wasPad);
+            InputSystem.settings.backgroundBehavior = background;
+        }
+
+        /// <summary>Not as if it ran out of battery: that opens the menu.</summary>
+        void TakeAway()
+        {
+            DMLastInput.Use(false);
+            InputSystem.RemoveDevice(pad);
+        }
+
+        IEnumerator Hold(GamepadState state, float seconds)
+        {
+            InputSystem.QueueStateEvent(pad, state);
+            yield return new WaitForSecondsRealtime(seconds);
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            yield return new WaitForSecondsRealtime(0.1f);
         }
 
         static bool AtTheBottom(FocusController focus) => focus.focusedElement is Button { name: "close" or "defaults" };

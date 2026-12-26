@@ -25,6 +25,7 @@ namespace DreamMovers
         DMValuable shownItem;
         float lineUntil;
         float nextKeys;
+        bool padKeys;
 
         public static DMHotbar Instance { get; private set; }
 
@@ -98,18 +99,19 @@ namespace DreamMovers
                 shownItem = null;
                 return;
             }
-            bool keysToo = Time.unscaledTime >= nextKeys;
+            bool keysToo = Time.unscaledTime >= nextKeys || padKeys != DMLastInput.IsPad;
             if (keysToo)
             {
                 // The keys can be changed in the settings.
                 nextKeys = Time.unscaledTime + KeysSeconds;
+                padKeys = DMLastInput.IsPad;
             }
             Show(pocketRow, dreaming);
             if (dreaming)
             {
                 UpdatePocket(doll.Pocket, keysToo);
             }
-            UpdateLine(dreaming ? doll.Pocket : null);
+            UpdateLine(dreaming ? doll.Pocket : null, keysToo);
             Show(equipmentRow, !loadout.IsEmpty);
             UpdateEquipment(doll.Equipment, loadout, keysToo);
         }
@@ -153,7 +155,7 @@ namespace DreamMovers
         }
 
         /// <summary>Name and keys of what just came into the hand.</summary>
-        void UpdateLine(DMPocket from)
+        void UpdateLine(DMPocket from, bool keysToo)
         {
             int slot = from != null ? from.Selected : DMPocket.None;
             DMValuable item = from != null ? from.Item(slot) : null;
@@ -162,10 +164,11 @@ namespace DreamMovers
                 shownItem = item;
                 shownSlot = slot;
                 lineUntil = item != null ? Time.unscaledTime + LineSeconds : 0f;
-                if (item != null)
-                {
-                    line.text = Describe(item);
-                }
+                keysToo = true;
+            }
+            if (keysToo && item != null)
+            {
+                line.text = Describe(item);
             }
             Visibility wanted = item != null && DMSettings.Current.showKeyHints && Time.unscaledTime < lineUntil ? Visibility.Visible : Visibility.Hidden;
             if (line.style.visibility != wanted)

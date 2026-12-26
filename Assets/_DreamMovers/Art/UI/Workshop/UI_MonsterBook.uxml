@@ -11,7 +11,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="collection-body">
                     <!-- 왼쪽: 몬스터 목록. 칸은 도감과 같은 UI_CollectionTile. -->
-                    <ui:ScrollView name="book-list" horizontal-scroller-visibility="Hidden" class="book-list" />
+                    <ui:ScrollView name="book-list" horizontal-scroller-visibility="Hidden" class="book-list dm-pad-first" />
                     <!-- 가운데: 사진과 겪은 일. -->
                     <ui:VisualElement class="book-portrait">
                         <ui:VisualElement name="book-photo" picking-mode="Ignore" class="book-photo" />
@@ -21,10 +21,10 @@
                     <ui:VisualElement class="book-page">
                         <ui:Label name="book-name" picking-mode="Ignore" text="???" class="book-name" />
                         <ui:Label name="book-kind" picking-mode="Ignore" class="book-kind" />
-                        <ui:ScrollView name="book-text" horizontal-scroller-visibility="Hidden" class="book-text dm-scroll" />
+                        <ui:ScrollView name="book-text" horizontal-scroller-visibility="Hidden" class="book-text dm-scroll dm-pad-scroll" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Button name="book-close" text="닫기 (Esc)" class="station-button station-button--quiet collection-close" />
+                <ui:Button name="book-close" text="닫기 ({back})" class="station-button station-button--quiet collection-close" />
             </dm:DMStitchBorder>
         </ui:VisualElement>
     </ui:VisualElement>

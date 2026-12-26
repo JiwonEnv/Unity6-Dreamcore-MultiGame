@@ -33,6 +33,8 @@ namespace DreamMovers
         readonly Dictionary<DMOutGameScreen, VisualElement> screens = new Dictionary<DMOutGameScreen, VisualElement>();
         readonly DMPopup popup = new DMPopup();
         readonly DMMenuFocus focus = new DMMenuFocus();
+        /// <summary>The frame a drop-down list was last seen open: the key that closes it is not for the screen.</summary>
+        int listWasOpen = -10;
         readonly DMLoadingView loading = new DMLoadingView();
         DMRoomForms forms;
         DMPauseView pause;
@@ -74,11 +76,13 @@ namespace DreamMovers
         {
             Instance = this;
             DMSteamLobby.JoinRequestedWhileInRoom += AskLeaveForFriend;
+            DMLastInput.PadLost += OnPadLost;
         }
 
         void OnDestroy()
         {
             DMSteamLobby.JoinRequestedWhileInRoom -= AskLeaveForFriend;
+            DMLastInput.PadLost -= OnPadLost;
             settingsView?.Dispose();
             focus.StopListening();
             if (Instance == this)
@@ -294,6 +298,15 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>The gamepad ran out of battery: the doll must not go on by itself while its player looks for the cable.</summary>
+        void OnPadLost()
+        {
+            if (current == DMOutGameScreen.None && DMSession.InRoom && !Blocking)
+            {
+                OpenPause();
+            }
+        }
+
         void AskLeaveForFriend() => DMRoomQuestions.AskLeaveForFriend(popup);
 
         void OpenSettings(DMOutGameScreen returnTo)
@@ -405,8 +418,13 @@ namespace DreamMovers
         void HandleKeys()
         {
             // The wardrobe has keys of its own.
-            VisualElement top = PopupOpen ? popup.Root : current != DMOutGameScreen.Outfit && screens.TryGetValue(current, out VisualElement shown) ? shown : null;
-            focus.SetTop(top, PopupOpen ? popup.FirstChoice : null);
+            VisualElement top = PopupOpen ? popup.Root : current == DMOutGameScreen.Outfit ? outfitView.FocusRoot
+                : screens.TryGetValue(current, out VisualElement shown) ? shown : DMStationScreens.TopRoot;
+            focus.SetTop(LoadingVisible ? null : top, PopupOpen ? popup.FirstChoice : null);
+            if (!Blocking)
+            {
+                focus.LetGo();
+            }
             if (current == DMOutGameScreen.Title && !PopupOpen)
             {
                 if (DMMenuKeys.Any)
@@ -429,12 +447,24 @@ namespace DreamMovers
                     return;
                 }
             }
-            if (current == DMOutGameScreen.Settings && !PopupOpen && DMMenuKeys.TabStep != 0)
+            if (focus.IsListOpen)
             {
-                settingsView?.StepTab(DMMenuKeys.TabStep);
+                listWasOpen = Time.frameCount;
+                return;
+            }
+            if (!PopupOpen && DMMenuKeys.TabStep != 0)
+            {
+                if (current == DMOutGameScreen.Settings)
+                {
+                    settingsView?.StepTab(DMMenuKeys.TabStep);
+                }
+                else if (current == DMOutGameScreen.None && DMStationScreens.IsAnyOpen)
+                {
+                    DMStationScreens.Instance.StepTab(DMMenuKeys.TabStep);
+                }
             }
             bool nothingOpen = current == DMOutGameScreen.None && !PopupOpen && !DMStationScreens.IsAnyOpen;
-            if (!(nothingOpen ? DMMenuKeys.Pause : DMMenuKeys.Back) || (settingsView != null && settingsView.EatsEscape))
+            if (!(nothingOpen ? DMMenuKeys.Pause : DMMenuKeys.Back) || (settingsView != null && settingsView.EatsEscape) || Time.frameCount - listWasOpen <= 1)
             {
                 return;
             }

@@ -335,6 +335,38 @@ namespace DreamMovers.Tests
         }
 
         /// <summary>How far a shot from the eye gets before it has dropped a metre.</summary>
+        /// <summary>The help for a stick: slower over a monster and toward it, nothing beside it, and off when the player says so.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator AStickIsHelpedALittleOverAMonster()
+        {
+            yield return StartDream();
+            DMMonster monster = DMMonster.All[0];
+            foreach (DMMonster other in DMMonster.All)
+            {
+                other.transform.position += Vector3.down * 50f;
+            }
+            Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, -2f)), Hall.eulerAngles.y);
+            Doll.OwnerSetPitch(0f);
+            yield return new WaitForSeconds(0.4f);
+            Assert.IsTrue(DMFightCheck.Take(Doll, Slingshot));
+            yield return new WaitForSeconds(0.1f);
+            // A little to the right of the middle, so the help leans right.
+            monster.ServerPlace(Hall.TransformPoint(new Vector3(0.2f, 0f, 1.5f)), Hall.eulerAngles.y);
+            Physics.SyncTransforms();
+            var push = new Vector2(1f, 0f);
+            const float frame = 1f / 60f;
+            DMPadSettings pad = DMPadSettings.Current;
+            Vector2 helped = DMAimHelp.Help(Doll, push, frame);
+            Assert.Less(helped.x, push.x, "slower");
+            Assert.Greater(helped.x, push.x * pad.slowdown, "and toward it");
+            Assert.AreEqual(Vector2.zero, DMAimHelp.Help(Doll, Vector2.zero, frame), "never by itself");
+            DMSettings.Current.aimHelp = false;
+            Assert.AreEqual(push, DMAimHelp.Help(Doll, push, frame));
+            DMSettings.Current.aimHelp = true;
+            monster.ServerPlace(Hall.TransformPoint(new Vector3(3f, 0f, 0f)), Hall.eulerAngles.y);
+            Assert.AreEqual(push, DMAimHelp.Help(Doll, push, frame), "nothing there");
+        }
+
         static float Flight(DMRangedWeaponData data, float power) => data.SpeedAt(power) * Mathf.Sqrt(2f / (9.81f * data.drop));
 
         /// <summary>The thing on the floor of the hall, this far in front of the doll.</summary>

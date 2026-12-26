@@ -37,6 +37,7 @@
 /* 키: 누르고 있는 동안 들어간다. */
 .prompt-line .dm-key { transition-property: scale, background-color; transition-duration: var(--dm-time-press); }
 .prompt-line .dm-key--down { scale: 0.86 0.86; background-color: var(--dm-accent); }
+.dm-pad .prompt-line .dm-key--down { background-color: rgba(0, 0, 0, 0); }
 
 /* 나타날 때 아래에서 살짝 올라온다. */
 .prompt-line.moves--from { translate: 0 14px; }

@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// The wheel of emotes: up while its key is held, pushed toward one with the mouse, done when the key is let go
+    /// The wheel of emotes: up while its key is held, pushed toward one with the mouse or the right stick, done when the key is let go
     /// (in the middle: nothing). On the GameState prefab, so it works between dreams, too; layout UI_Emotes.uxml,
     /// elements by name.
     /// </summary>
@@ -74,6 +74,12 @@ namespace DreamMovers
                 }
                 return;
             }
+            if (DMLastInput.IsPad && DMControls.Crouch.WasPressedThisFrame())
+            {
+                // A stick cannot go back to the middle to choose nothing.
+                Close();
+                return;
+            }
             if (allowed && held)
             {
                 if (Scripted.HasValue)
@@ -81,6 +87,7 @@ namespace DreamMovers
                     pick.Reset();
                 }
                 pick.Push(Scripted ?? DMControls.Look.ReadValue<Vector2>());
+                pick.Point(DMControls.LookStick.ReadValue<Vector2>());
                 Choose(pick.Slot(shown.emotes.Count));
                 return;
             }
@@ -148,7 +155,7 @@ namespace DreamMovers
             {
                 slots[i].EnableInClassList("emote-slot--chosen", i == chosen);
             }
-            string words = chosen >= 0 ? shown.At(chosen).displayName : "마우스로 고르기";
+            string words = chosen >= 0 ? shown.At(chosen).displayName : DMLastInput.IsPad ? $"{DMControls.LookName}로 고르기\n{DMControls.KeyName(DMControls.Crouch)}: 그만두기" : "마우스로 고르기";
             if (middle.text != words)
             {
                 middle.text = words;

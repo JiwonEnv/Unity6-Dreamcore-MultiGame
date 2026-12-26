@@ -42,7 +42,10 @@
 |---|---|
 | 인형의 숨기, 잡히기, 순간 이동 | `DMDoll` |
 | 인형의 걷기와 점프 / 발소리 / 모양과 옷 | `Doll/DMDollMover` / `DMDollFootsteps` / `DMDollBody` |
-| 키보드와 마우스 읽기 / 키 목록 | `Doll/DMDollControls` / `DMControls` |
+| 키보드와 마우스 읽기 / 키와 버튼 목록 | `Doll/DMDollControls` / `DMControls` |
+| 게임패드: 달리기 · 웅크리기 · 칸 옮기기 / 막대로 보기 / 조준 도움 (숫자는 `Resources/DMPad`) | `Pad/DMPadMoves` / `Doll/DMLookInput` / `Pad/DMAimHelp` |
+| 지금 쓰는 장치가 무엇인지 / 글 속의 키를 버튼 그림으로 | `Pad/DMLastInput` / `Pad/DMKeyText`, `DMPadGlyphs` |
+| 메뉴에서 화살표와 게임패드로 고르기 / 키 바꾸기 목록 | `Menu/DMMenuFocus`, `DMMenuKeys` / `Menu/DMKeyList` |
 | 잡힌 동안 누구의 화면을 보는지 / 아래 막대의 모양 | `Spectate/DMSpectator` / `Spectate/DMSpectateBar` |
 | 몸짓이 언제 멈추는지 / 바퀴에서 고르기 (몸짓 자체는 `Data/Emotes`) | `Emotes/DMDollEmote` / `Emotes/DMEmoteWheel` |
 | 결과 화면의 이름: 무엇을 세는지 / 누가 받는지 (말은 `Data/Titles`) | `Titles/DMDeed`, `DMDeedWatch` / `DMTitlePicker` |

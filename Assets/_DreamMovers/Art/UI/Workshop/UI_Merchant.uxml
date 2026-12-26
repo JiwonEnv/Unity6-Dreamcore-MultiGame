@@ -35,14 +35,14 @@
                     <ui:Label text="마차에 실어 온 장식품  ·  사면 모두의 도감에 오른다" class="goods-title" />
                     <ui:VisualElement name="goods-list" class="goods-list" />
                 </ui:VisualElement>
-                <ui:ScrollView horizontal-scroller-visibility="Hidden" name="items" class="items" />
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" name="items" class="items dm-pad-first" />
                 <ui:VisualElement class="foot">
                     <ui:Button name="select-all" text="모두 고르기" class="shop-button" />
                     <ui:Label name="count" text="0개 고름" class="count" />
                     <ui:Label text="받을 돈" class="total-label" />
                     <ui:Label name="total" text="0" class="total" />
                     <ui:Button name="sell" text="팔기" class="shop-button shop-button--main dm-primary" />
-                    <ui:Button name="close" text="창문 닫기" class="shop-button" />
+                    <ui:Button name="close" text="창문 닫기 ({back})" class="shop-button" />
                 </ui:VisualElement>
             </dm:DMStitchBorder>
         </ui:VisualElement>

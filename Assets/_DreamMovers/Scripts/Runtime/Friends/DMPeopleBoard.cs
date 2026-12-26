@@ -18,6 +18,7 @@ namespace DreamMovers
 
         public DMInteractable Interactable => interactable;
         public override bool IsOpen => open;
+        public override VisualElement Root => root;
         public string Prompt => "인원 명단 보기";
 
         void Awake() => interactable = GetComponent<DMInteractable>();

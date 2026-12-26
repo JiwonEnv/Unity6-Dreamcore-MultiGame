@@ -27,6 +27,7 @@ namespace DreamMovers
 
         public IDMStationPage Page { get; private set; }
         public bool IsOpen => Page != null;
+        public VisualElement Root => root;
         public IReadOnlyList<DMStationCard> Cards => cards;
 
         void Awake()
