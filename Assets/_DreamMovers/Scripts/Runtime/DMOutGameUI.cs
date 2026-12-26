@@ -26,6 +26,7 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset settingsScreen;
         [SerializeField] VisualTreeAsset creditsScreen;
         [SerializeField] VisualTreeAsset pauseScreen;
+        [SerializeField] VisualTreeAsset photoScreen;
         [SerializeField] VisualTreeAsset outfitScreen;
         [SerializeField] VisualTreeAsset loadingScreen;
         [SerializeField] VisualTreeAsset popupScreen;
@@ -38,6 +39,7 @@ namespace DreamMovers
         readonly DMLoadingView loading = new DMLoadingView();
         DMRoomForms forms;
         DMPauseView pause;
+        DMPhotoView photo;
         DMOutfitView outfitView;
         DMSettingsScreen settingsView;
         DMOutGameScreen current = DMOutGameScreen.None;
@@ -63,6 +65,7 @@ namespace DreamMovers
         public bool Blocking => current != DMOutGameScreen.None || PopupOpen || LoadingVisible || DMStationScreens.IsAnyOpen;
         public DMSettingsScreen SettingsView => settingsView;
         public DMOutfitView OutfitView => outfitView;
+        public DMPhotoView PhotoView => photo;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -141,6 +144,7 @@ namespace DreamMovers
             VisualElement join = Add(root, DMOutGameScreen.JoinRoom, joinRoomScreen);
             VisualElement credits = Add(root, DMOutGameScreen.Credits, creditsScreen);
             VisualElement paused = Add(root, DMOutGameScreen.Pause, pauseScreen);
+            VisualElement pictures = Add(root, DMOutGameScreen.Photo, photoScreen);
             VisualElement settings = Add(root, DMOutGameScreen.Settings, settingsScreen);
             VisualElement outfit = Add(root, DMOutGameScreen.Outfit, outfitScreen);
             loading.Bind(DMScreenKit.Holder(root, loadingScreen, "loading"));
@@ -182,6 +186,8 @@ namespace DreamMovers
             pause = paused != null ? new DMPauseView(paused, AskKick) : null;
             DMScreenKit.OnClick(paused, "resume", Resume);
             DMScreenKit.OnClick(paused, "settings", () => OpenSettings(DMOutGameScreen.Pause));
+            photo = pictures != null ? new DMPhotoView(pictures, this) : null;
+            DMScreenKit.OnClick(paused, "take-photo", () => Show(DMOutGameScreen.Photo));
             DMScreenKit.OnClick(paused, "leave", () => DMRoomQuestions.AskLeave(popup));
 
             // Wardrobe (the dressing room's figure is the preview)
@@ -235,6 +241,7 @@ namespace DreamMovers
                     DMMotion.Hide(entry.Value);
                 }
             }
+            photo?.SetOpen(screen == DMOutGameScreen.Photo);
             switch (screen)
             {
                 case DMOutGameScreen.Title:
@@ -378,11 +385,11 @@ namespace DreamMovers
 
             // Menus close once a room is asked for; the pause menu only exists in a room.
             if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings
-                && current != DMOutGameScreen.Outfit)
+                && current != DMOutGameScreen.Outfit && current != DMOutGameScreen.Photo)
             {
                 Show(DMOutGameScreen.None);
             }
-            else if (!inRoom && (current == DMOutGameScreen.None || current == DMOutGameScreen.Pause))
+            else if (!inRoom && (current == DMOutGameScreen.None || current == DMOutGameScreen.Pause || current == DMOutGameScreen.Photo))
             {
                 Show(titleShown ? DMOutGameScreen.Menu : DMOutGameScreen.Title);
             }
@@ -393,6 +400,7 @@ namespace DreamMovers
             }
             loading.Tick();
             UpdateOutfit(inRoom);
+            UpdatePhoto();
             if (current == DMOutGameScreen.Pause)
             {
                 pause?.Tick();
@@ -403,7 +411,7 @@ namespace DreamMovers
             }
             HandleKeys();
 
-            DMMenuCursor.Tick(Blocking, LoadingVisible, current != DMOutGameScreen.None || PopupOpen);
+            DMMenuCursor.Tick(Blocking && current != DMOutGameScreen.Photo, LoadingVisible, current != DMOutGameScreen.None || PopupOpen);
         }
 
         void UpdateOutfit(bool inRoom)
@@ -413,6 +421,21 @@ namespace DreamMovers
             {
                 CloseOutfit();
             }
+        }
+
+        void UpdatePhoto()
+        {
+            if (current != DMOutGameScreen.Photo)
+            {
+                return;
+            }
+            if (LoadingVisible)
+            {
+                // The round goes on without waiting for a picture.
+                Show(DMOutGameScreen.None);
+                return;
+            }
+            photo.Tick();
         }
 
         void HandleKeys()
@@ -485,6 +508,9 @@ namespace DreamMovers
                     break;
                 case DMOutGameScreen.Pause:
                     Resume();
+                    break;
+                case DMOutGameScreen.Photo:
+                    OpenPause();
                     break;
                 case DMOutGameScreen.Outfit:
                     CloseOutfit();

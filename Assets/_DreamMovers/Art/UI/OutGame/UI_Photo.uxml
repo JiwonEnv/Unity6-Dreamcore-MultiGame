@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="UI_OutGame.uss" />
+    <!-- 사진 찍기: 아래쪽 한 줄만. 찍히는 사진에는 이 줄도 나오지 않는다. 코드는 DMPhotoView. -->
+    <ui:VisualElement name="photo-screen" class="dm-safe-inside screen photo-screen">
+        <ui:Label name="photo-note" text="사진을 저장했어요. F를 누르면 폴더가 열려요." class="photo-line photo-note" />
+        <ui:Label name="photo-hint" text="찍기    위아래    당기기    돌아가기" class="photo-line" />
+    </ui:VisualElement>
+</ui:UXML>

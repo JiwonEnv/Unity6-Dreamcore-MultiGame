@@ -12,6 +12,8 @@ namespace DreamMovers
         Credits,
         Pause,
         /// <summary>At the wardrobe between dreams: clothes, color, hat and name (<see cref="DMOutfitView"/>).</summary>
-        Outfit
+        Outfit,
+        /// <summary>The camera flies for a picture (<see cref="DMPhotoView"/>).</summary>
+        Photo
     }
 }

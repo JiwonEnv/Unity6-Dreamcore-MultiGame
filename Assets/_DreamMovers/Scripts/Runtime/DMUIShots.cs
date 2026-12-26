@@ -106,6 +106,15 @@ namespace DreamMovers
             yield return Dream();
             DMOutGameUI.Instance.OpenPause();
             yield return Capture("11_pause");
+            DMPhotoFiles.Folder = Path.Combine(folder, "photos");
+            DMOutGameUI.Instance.Show(DMOutGameScreen.Photo);
+            DMViewCamera.Instance.Photo.Scripted = new DMPhotoInput { Move = new Vector2(0.3f, -1f), Rise = 0.4f, Fast = true };
+            yield return new WaitForSecondsRealtime(0.5f);
+            DMViewCamera.Instance.Photo.Scripted = default(DMPhotoInput);
+            DMOutGameUI.Instance.PhotoView.Shoot();
+            yield return new WaitUntil(() => DMOutGameUI.Instance.PhotoView.LastPath != null);
+            yield return Capture("11a_photo");
+            DMViewCamera.Instance.Photo.Scripted = null;
             DMOutGameUI.Instance.Show(DMOutGameScreen.None);
             // The longest words there are for being caught, first in the dream, then under the verdict.
             DMGameMode.Instance.IgnoreAllDown = true;

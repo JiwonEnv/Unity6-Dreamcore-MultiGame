@@ -94,7 +94,7 @@ namespace DreamMovers
         bool IsInView(DMMonster monster)
         {
             DMViewCamera view = DMViewCamera.Instance;
-            if (view == null || view.Camera == null || DMOutGameUI.CoversScreen || (monster.Health != null && monster.Health.IsDefeated))
+            if (view == null || view.Camera == null || view.Photo.IsOpen || DMOutGameUI.CoversScreen || (monster.Health != null && monster.Health.IsDefeated))
             {
                 return false;
             }

@@ -295,6 +295,12 @@
 .pause-scroll .unity-scroll-view__content-container { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 6%; }
 .pause-menu { width: 480px; flex-shrink: 0; }
 .pause-people { width: 920px; max-width: 920px; min-width: 0; flex-shrink: 1; }
+/* ---- 사진 찍기 ---- */
+
+.photo-screen { justify-content: flex-end; align-items: center; padding-bottom: 40px; }
+.photo-line { font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; padding: 6px 22px; margin: 6px 0 0 0; max-width: 92%; white-space: normal; -unity-text-align: middle-center; }
+.photo-note { color: var(--dm-accent); }
+
 .pause-keys { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 4px 0 12px 0; }
 
 /* 로딩 화면의 말은 게임 이름보다 작게 */
