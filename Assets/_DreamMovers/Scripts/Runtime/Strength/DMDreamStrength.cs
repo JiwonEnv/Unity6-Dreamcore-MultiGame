@@ -1,0 +1,21 @@
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>How hard the monsters of a dream are, chosen by the host on the quest board. 1 is "as in their own settings".</summary>
+    [CreateAssetMenu(menuName = "Dream Movers/Workshop/Dream Strength (꿈의 세기)", fileName = "DMStrength_New")]
+    public class DMDreamStrength : ScriptableObject
+    {
+        public string displayName = "보통";
+        [Tooltip("게시판에 보이는 한 줄. 스무 글자쯤으로 짧게.")]
+        public string effect = "";
+        [Tooltip("의뢰 보수가 이만큼(%) 달라진다. 쉬우면 음수.")]
+        [Range(-90, 200)] public int extraReward;
+
+        [Header("몬스터 (1이면 평소 그대로)")]
+        [Tooltip("걷고 쫓고 달려드는 빠르기의 배수.")]
+        [Range(0.5f, 1.5f)] public float speed = 1f;
+        [Tooltip("인형을 알아채는 빠르기의 배수.")]
+        [Range(0.3f, 3f)] public float notice = 1f;
+    }
+}

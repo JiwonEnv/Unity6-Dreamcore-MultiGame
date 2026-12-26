@@ -32,6 +32,7 @@ MonoBehaviour:
   repairFee: 0
   keepsDeliveredOnFailure: 1
   losesEquipmentOnFailure: 0
+  strengths: {fileID: 11400000, guid: 9cfdffa818d14f44baedd09980534313, type: 2}
   facilities:
   - {fileID: 11400000, guid: 05f270f971d09a84f8eb992a4f349bca, type: 2}
   - {fileID: 11400000, guid: 95654f559bd8b2047bc6799e5db3bb21, type: 2}

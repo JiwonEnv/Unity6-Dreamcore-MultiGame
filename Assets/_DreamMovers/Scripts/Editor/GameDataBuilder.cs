@@ -628,10 +628,35 @@ namespace DreamMovers.Editor
                 rules.equipment = Equipment();
                 EditorUtility.SetDirty(rules);
             }
+            if (rules.strengths == null)
+            {
+                rules.strengths = Strengths();
+                EditorUtility.SetDirty(rules);
+            }
             Effects();
             WornSet(rules);
             return rules;
         }
+
+        const string StrengthData = Folder + "/Strength";
+
+        /// <summary>First values for testing. Even the strongest stays slower than a walking doll (3.3): a chase can always be won.</summary>
+        static DMDreamStrengthSet Strengths() => Get<DMDreamStrengthSet>(StrengthData + "/DMStrengthSet_Default.asset", set =>
+        {
+            set.strengths.Add(Strength("Calm", "잔잔한 꿈", "몬스터가 느리고 늦게 알아챈다.", -20, 0.85f, 0.7f));
+            set.strengths.Add(set.usual = Strength("Usual", "보통 꿈", "몬스터가 평소 그대로다.", 0, 1f, 1f));
+            set.strengths.Add(Strength("Fierce", "사나운 꿈", "몬스터가 빠르고 금방 알아챈다.", 40, 1.15f, 1.4f));
+        });
+
+        static DMDreamStrength Strength(string file, string name, string effect, int extraReward, float speed, float notice) =>
+            Get<DMDreamStrength>($"{StrengthData}/DMStrength_{file}.asset", strength =>
+            {
+                strength.displayName = name;
+                strength.effect = effect;
+                strength.extraReward = extraReward;
+                strength.speed = speed;
+                strength.notice = notice;
+            });
 
         static DMWorkshopRules NewWorkshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>
         {

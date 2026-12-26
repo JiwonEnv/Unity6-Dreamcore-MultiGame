@@ -163,7 +163,7 @@ namespace DreamMovers
             bool walking = agent.hasPath && going.sqrMagnitude > 0.01f;
             float pace = Gaze.Turn(transform, walking ? going : (Vector3?)null, State == DMMonsterState.Chase ? Own.chaseTurnBoost : 1f, deltaTime);
             ShowHead();
-            agent.speed = walkSpeed * pace;
+            agent.speed = walkSpeed * pace * DMStrength.Speed;
         }
 
         /// <summary>Walk there; see <see cref="DMButlerGaze"/> for the turning.</summary>

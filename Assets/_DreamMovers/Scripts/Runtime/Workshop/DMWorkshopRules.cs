@@ -41,6 +41,10 @@ namespace DreamMovers
         [Tooltip("켜면 실패했을 때 챙겨 간 장비를 잃는다 (장비마다 '실패해도 잃지 않는다'가 켜진 것은 빼고).")]
         public bool losesEquipmentOnFailure = true;
 
+        [Header("꿈의 세기")]
+        [Tooltip("방장이 의뢰 게시판에서 고르는 몬스터의 세기. 비우면 고르는 단추가 없고 늘 보통이다.")]
+        public DMDreamStrengthSet strengths;
+
         [Header("시설, 의뢰, 장비")]
         public List<DMFacilityData> facilities = new List<DMFacilityData>();
         public DMQuestBoardSettings questBoard;

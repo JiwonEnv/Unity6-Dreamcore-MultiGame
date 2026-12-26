@@ -66,6 +66,10 @@ namespace DreamMovers
         public int Reputation => status.Value.Reputation;
         public int PlayerCount => DMGameState.Instance != null ? DMGameState.Instance.Players.Count : 1;
 
+        /// <summary>How hard the dreams are; null when the rules have no such list.</summary>
+        public DMDreamStrength Strength => rules.strengths != null ? rules.strengths.At(status.Value.Strength) : null;
+        public bool HasStrengthChoice => rules.strengths != null && rules.strengths.HasChoice;
+
         public int LevelOf(DMFacilityData facility)
         {
             int index = rules.facilities.IndexOf(facility);
@@ -409,6 +413,16 @@ namespace DreamMovers
             }
             ActiveQuest = null;
             return false;
+        }
+
+        /// <summary>Host: the next strength for the dreams to come.</summary>
+        public void NextStrength()
+        {
+            if (IsServer && Trading && HasStrengthChoice)
+            {
+                book.NextStrength();
+                Commit();
+            }
         }
 
         /// <summary>Host: throw this run away and begin again.</summary>

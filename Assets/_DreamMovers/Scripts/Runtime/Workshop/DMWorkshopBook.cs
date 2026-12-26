@@ -30,7 +30,7 @@ namespace DreamMovers
         /// <summary>A fresh run. Clothes and names are not in here, so they stay.</summary>
         public void StartOver()
         {
-            Save = new DMWorkshopSave { started = true, money = rules.startMoney };
+            Save = new DMWorkshopSave { started = true, money = rules.startMoney, strength = Save.strength };
             foreach (DMStartEquipment start in rules.startEquipment)
             {
                 for (int i = 0; start.item != null && i < start.count; i++)
@@ -80,7 +80,7 @@ namespace DreamMovers
             {
                 if (quest != null)
                 {
-                    result.Reward = quest.RewardIn(weather);
+                    result.Reward = quest.RewardIn(weather, Strength);
                     result.FavorReward = keptFavor != null ? keptFavor.RewardOn(quest.reward) : 0;
                     Save.money += result.Reward + result.FavorReward;
                     Save.reputation += quest.reputationOnSuccess;
@@ -296,6 +296,15 @@ namespace DreamMovers
 
         static int RoundsUntil(int every, int played) => every - played % every;
 
+        public DMDreamStrength Strength => rules.strengths != null ? rules.strengths.At(rules.strengths.IndexOf(Save.strength)) : null;
+
+        /// <summary>The next in the list, after the last the first again.</summary>
+        public void NextStrength()
+        {
+            DMDreamStrengthSet set = rules.strengths;
+            Save.strength = set.At((set.IndexOf(Save.strength) + 1) % set.strengths.Count).name;
+        }
+
         public DMWorkshopStatus Status(bool open) => new DMWorkshopStatus
         {
             Open = open,
@@ -310,7 +319,8 @@ namespace DreamMovers
             // On the day itself the bill says what is due; this is the one after.
             NextPayment = rules.paymentsOn ? rules.PaymentAmount(Save.paymentsMade + (Save.paymentDay ? 1 : 0)) : 0,
             RoundsToPayment = rules.paymentsOn ? RoundsUntil(rules.paymentEveryRounds, Save.roundsPlayed) : 0,
-            RoundsToMerchant = RoundsUntil(rules.merchantEveryRounds, Save.roundsPlayed)
+            RoundsToMerchant = RoundsUntil(rules.merchantEveryRounds, Save.roundsPlayed),
+            Strength = (byte)(rules.strengths != null ? rules.strengths.IndexOf(Save.strength) : 0)
         };
     }
 }

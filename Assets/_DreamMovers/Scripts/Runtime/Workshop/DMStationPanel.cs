@@ -20,6 +20,7 @@ namespace DreamMovers
         VisualElement panel;
         Label title;
         Label body;
+        Button option;
         DMCountUp money;
 
         /// <summary>The player pressed the close button.</summary>
@@ -39,6 +40,8 @@ namespace DreamMovers
             title = root.Q<Label>("station-title");
             body = root.Q<Label>("station-body");
             money = new DMCountUp(root.Q<Label>("station-money"), amount => DMWorkshop.Instance != null ? DMWorkshop.Instance.Rules.Money(amount) : string.Empty);
+            option = root.Q<Button>("station-option");
+            option.clicked += () => Page?.PressOption();
             root.Q<Button>("station-close").clicked += () => CloseAsked?.Invoke();
             root.style.display = DisplayStyle.None;
         }
@@ -81,6 +84,9 @@ namespace DreamMovers
             }
             title.text = Page.Title;
             body.text = Page.Body;
+            option.text = Page.Option ?? string.Empty;
+            option.style.display = Page.Option != null ? DisplayStyle.Flex : DisplayStyle.None;
+            option.SetEnabled(Page.CanPressOption);
             money.Set(DMWorkshop.Instance != null ? DMWorkshop.Instance.Money : 0);
             cards.Clear();
             Page.GetCards(cards);

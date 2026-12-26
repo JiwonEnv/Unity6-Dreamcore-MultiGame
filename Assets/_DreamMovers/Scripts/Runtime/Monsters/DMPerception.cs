@@ -185,7 +185,7 @@ namespace DreamMovers
                 Memory memory = Of(doll);
                 memory.InSight = true;
                 memory.Rising = glimpse.Rate > 0f
-                    ? glimpse.Rate * doll.SpotScale * alertness * (1f + SuspectBonus(doll.transform.position)) / settings.spotSeconds
+                    ? glimpse.Rate * doll.SpotScale * alertness * DMStrength.Notice * (1f + SuspectBonus(doll.transform.position)) / settings.spotSeconds
                     : 0f;
                 KeepSeeing(doll, memory);
             }
