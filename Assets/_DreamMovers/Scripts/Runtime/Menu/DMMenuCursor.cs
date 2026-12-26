@@ -43,9 +43,14 @@ namespace DreamMovers
         }
 
         /// <summary>False when there is no doll to play yet or the window is not in front.</summary>
-        public static bool GiveToPlay()
+        public static bool GiveToPlay() => DMDoll.Local != null && Lock();
+
+        /// <summary>For flying the camera (<see cref="DMPhotoView"/>), with or without a doll.</summary>
+        public static bool GiveToCamera() => Lock();
+
+        static bool Lock()
         {
-            if (DMDoll.Local == null || !Application.isFocused)
+            if (!Application.isFocused)
             {
                 return false;
             }

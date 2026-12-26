@@ -400,6 +400,11 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 혼자 하는 중이라 시간도 같이 멈춰 있습니다.,,DMPauseView.cs
 인원 명단 보기,,DMPeopleBoard.cs
 혼자 하는 중이라 명단에 다른 사람이 없다,,DMPeopleBoard.cs
+{0} 찍기    {1} {2} 위아래    {3} {4} 당기기    {5} 돌아가기,,DMPhotoKeys.cs
+{0} 찍기    {1} {2} 위아래    휠 당기기    {3} 돌아가기,,DMPhotoKeys.cs
+사진을 저장하지 못했어요. 디스크에 자리가 있는지 봐 주세요.,,DMPhotoView.cs
+사진을 저장했어요,,DMPhotoView.cs
+사진을 저장했어요. F를 누르면 폴더가 열려요.,,DMPhotoView.cs UI_Photo.uxml
 같이 들자,,DMPhraseSet_Default.asset
 고마워!,,DMPhraseSet_Default.asset
 기다려,,DMPhraseSet_Default.asset
@@ -777,8 +782,10 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 이름 (방장),,UI_Participant.uxml
 계속하기,,UI_Pause.uxml
 방에 있는 사람 2/4,,UI_Pause.uxml UI_People.uxml
+사진 찍기,,UI_Pause.uxml
 일시정지,,UI_Pause.uxml
 조작 키 보기,,UI_Pause.uxml
+찍기    위아래    당기기    돌아가기,,UI_Photo.uxml
 첫 번째 꿈,,UI_Result.uxml
 1초에 그리는 장면 수의 끝. 컴퓨터가 뜨겁거나 시끄러우면 낮추세요.,,UI_Settings.uxml
 가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다.,,UI_Settings.uxml

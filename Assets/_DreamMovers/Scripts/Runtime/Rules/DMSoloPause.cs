@@ -22,7 +22,7 @@ namespace DreamMovers
         void Update()
         {
             DMOutGameUI ui = DMOutGameUI.Instance;
-            bool menu = ui != null && (ui.Current == DMOutGameScreen.Pause || ui.Current == DMOutGameScreen.Settings || ui.PopupOpen);
+            bool menu = ui != null && (ui.Current == DMOutGameScreen.Pause || ui.Current == DMOutGameScreen.Settings || ui.Current == DMOutGameScreen.Photo || ui.PopupOpen);
             Set(StopsTime && (menu || lostFocus));
         }
 

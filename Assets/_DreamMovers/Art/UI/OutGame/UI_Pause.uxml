@@ -9,6 +9,7 @@
                 <ui:Button name="resume" text="계속하기" class="menu-item" />
                 <ui:Button name="settings" text="설정" class="menu-item" />
                 <ui:Button name="show-keys" text="조작 키 보기" class="menu-item" />
+                <ui:Button name="take-photo" text="사진 찍기" class="menu-item" />
                 <ui:Label name="keys" class="pause-keys" />
                 <ui:Button name="leave" text="방 나가기" class="menu-item" />
             </ui:VisualElement>

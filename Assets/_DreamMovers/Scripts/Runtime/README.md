@@ -42,6 +42,7 @@
 | `Weather` | 꿈의 날씨: 뽑기, 모습, 바뀌는 숫자 | `DMDreamWeather` |
 | `Pointing` | 친구에게 가리키기: 누르기, 무엇인지 찾기, 화면의 표시 | `DMPointer` |
 | `Places` | 꿈속 방의 이름: 어느 방인지 찾기, 들어갔을 때 잠깐 보여 주기 | `DMPlaces` |
+| `Photo` | 사진 찍기: 멈춤 화면에서 카메라를 움직이고 UI 없이 저장 | `DMPhotoView` |
 | `Throwing` | 잡은 물건을 누른 만큼 세게 던지기 | `DMThrow` |
 | `Pocket` | 인형의 주머니: 도구와 작은 골동품을 넣고 꺼내기 | `DMPocket` |
 | `Environment` | 하늘과 시간대 | `DMSkyWorld` |

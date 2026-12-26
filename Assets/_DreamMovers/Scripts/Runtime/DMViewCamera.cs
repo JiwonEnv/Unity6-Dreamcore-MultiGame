@@ -38,8 +38,10 @@ namespace DreamMovers
         public Camera Camera => view;
         /// <summary>Whose eyes a caught player looks out of.</summary>
         public DMSpectator Spectator { get; } = new DMSpectator();
+        /// <summary>Flies off for a picture.</summary>
+        public DMPhotoCamera Photo { get; } = new DMPhotoCamera();
         /// <summary>It stands where the own doll's eyes are: what the doll holds is drawn right in front of it, and aiming is along the view.</summary>
-        public bool InOwnEyes => DMDoll.Local != null && !emoteView.IsOut;
+        public bool InOwnEyes => DMDoll.Local != null && !emoteView.IsOut && !Photo.IsOpen;
         /// <summary>The cotton ball this camera follows (this player is caught and watches nobody else), or null.</summary>
         public DMCottonBall FollowedBall { get; private set; }
 
@@ -70,6 +72,11 @@ namespace DreamMovers
         bool Follow()
         {
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(DMSettings.Current.fieldOfView, Mathf.Max(0.1f, view.aspect));
+            if (Photo.IsOpen)
+            {
+                Photo.Step(view);
+                return true;
+            }
             FollowedBall = null;
             DMDoll doll = DMDoll.Local;
             if (doll != null)
