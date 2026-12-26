@@ -12,6 +12,8 @@ namespace DreamMovers
         static readonly Color Bronze = new Color(0.45f, 0.3f, 0.16f);
         static readonly Color BellBrass = new Color(0.85f, 0.62f, 0.26f);
 
+        static readonly Color Cotton = new Color(0.86f, 0.83f, 0.74f);
+
         public Transform Neck { get; }
 
         readonly DMBellHorseProfile profile;
@@ -50,6 +52,14 @@ namespace DreamMovers
             Neck = new GameObject("Neck").transform;
             Neck.SetParent(horse.BodyRoot, false);
             Neck.localPosition = new Vector3(0f, 1.15f, 0.7f);
+            // Once it knows a trick: a padded blanket, cotton in its ears.
+            DMShowWhenLearned.On(horse.AddPart("Blanket", DMShape.Cube, new Vector3(-8f, 0f, 33f), new Vector3(1f, 0.68f, 0.6f), Cotton, 0.95f).gameObject, DMTrick.Striking);
+            foreach (float side in new[] { -17f, 17f })
+            {
+                MeshRenderer ear = horse.AddPart("EarCotton", DMShape.Sphere, new Vector3(118f, side, 10f), Vector3.one * 0.17f, Cotton, 0.95f);
+                ear.transform.SetParent(Neck, true);
+                DMShowWhenLearned.On(ear.gameObject, DMTrick.Decoy);
+            }
             neck.SetParent(Neck, true);
             head.SetParent(Neck, true);
         }

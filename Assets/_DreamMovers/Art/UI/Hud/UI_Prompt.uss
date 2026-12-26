@@ -55,3 +55,9 @@
 .dm-compact .prompt-bottom { bottom: 240px; }
 .dm-compact .prompt-middle { top: 46%; }
 .dm-compact .prompt-line { margin: 2px 0; padding: 2px 12px; }
+
+/* 위쪽 알림: 글자가 줄 안에서 위로 붙어 있어 위쪽을 더 띄워야 가운데로 보인다. */
+.prompt-top .prompt-line { padding: 7px 18px 3px 18px; }
+.prompt-message .prompt-line { padding: 10px 20px 6px 20px; }
+
+.dm-compact .prompt-message .prompt-line { padding: 7px 14px 4px 14px; }

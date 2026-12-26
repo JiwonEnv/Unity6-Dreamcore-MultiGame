@@ -248,16 +248,16 @@ namespace DreamMovers.Editor
         /// <summary>First values for testing. Counted per dream: a trick used now and then is never learned.</summary>
         public static DMLearningSettings Learning() => Get<DMLearningSettings>(Monsters + "/DMLearning_Default.asset", l =>
         {
-            l.lessons.Add(Lesson(DMTrick.Hiding, 10f, 0f, (3, 7f, "집사가 배웠다\n가까운 서랍장을 열어 본다"), (5, 14f, "집사가 더 배웠다\n먼 서랍장까지 열어 본다")));
-            l.lessons.Add(Lesson(DMTrick.Sneaking, 10f, 0f, (3, 1.3f, "집사가 배웠다\n아래쪽도 살핀다"), (6, 1.6f, "집사가 더 배웠다\n웅크려도 금방 알아챈다")));
-            l.lessons.Add(Lesson(DMTrick.Decoy, 20f, 0f, (2, 15f, "말이 배웠다\n미끼에 덜 속는다"), (4, 40f, "말이 더 배웠다\n미끼에 거의 안 속는다")));
-            l.lessons.Add(Lesson(DMTrick.Striking, 0f, 0f, (4, 1.6f, "몬스터가 배웠다\n맞아도 덜 비틀거린다")));
-            l.lessons.Add(Lesson(DMTrick.Losing, 8f, 8f, (2, 45f, "집사가 배웠다\n자주 놓친 곳에 또 간다")));
+            l.lessons.Add(Lesson(DMTrick.Hiding, "집사가 잊었다\n서랍장을 덜 뒤진다", 10f, 0f, (3, 7f, "집사가 배웠다\n가까운 서랍장을 열어 본다"), (5, 14f, "집사가 더 배웠다\n먼 서랍장까지 열어 본다")));
+            l.lessons.Add(Lesson(DMTrick.Sneaking, "집사가 잊었다\n아래쪽을 덜 살핀다", 10f, 0f, (3, 1.3f, "집사가 배웠다\n아래쪽도 살핀다"), (6, 1.6f, "집사가 더 배웠다\n웅크려도 금방 알아챈다")));
+            l.lessons.Add(Lesson(DMTrick.Decoy, "말이 잊었다\n미끼에 더 잘 속는다", 20f, 0f, (2, 15f, "말이 배웠다\n미끼에 덜 속는다"), (4, 40f, "말이 더 배웠다\n미끼에 거의 안 속는다")));
+            l.lessons.Add(Lesson(DMTrick.Striking, "몬스터가 잊었다\n다시 잘 비틀거린다", 0f, 0f, (4, 1.6f, "몬스터가 배웠다\n맞아도 덜 비틀거린다")));
+            l.lessons.Add(Lesson(DMTrick.Losing, "집사가 잊었다\n놓친 곳에 덜 간다", 8f, 8f, (2, 45f, "집사가 배웠다\n자주 놓친 곳에 또 간다")));
         });
 
-        static DMLesson Lesson(DMTrick trick, float rest, float samePlace, params (int times, float amount, string words)[] steps)
+        static DMLesson Lesson(DMTrick trick, string forgotten, float rest, float samePlace, params (int times, float amount, string words)[] steps)
         {
-            var lesson = new DMLesson { trick = trick, restSeconds = rest, samePlace = samePlace };
+            var lesson = new DMLesson { trick = trick, restSeconds = rest, samePlace = samePlace, forgotten = forgotten };
             foreach ((int times, float amount, string words) in steps)
             {
                 lesson.steps.Add(new DMLesson.Step { times = times, amount = amount, words = words });

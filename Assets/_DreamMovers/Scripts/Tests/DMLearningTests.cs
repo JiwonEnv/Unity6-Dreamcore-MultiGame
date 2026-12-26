@@ -125,6 +125,41 @@ namespace DreamMovers.Tests
             Assert.AreEqual(0, DMLearning.Level(DMTrick.Striking), "switched off");
         }
 
+        /// <summary>Left alone, a trick slips their minds a level at a time; what they wear for it comes and goes with it.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ForgetsWhatIsLeftAlone()
+        {
+            yield return StartDream();
+            NoRests();
+            float before = Settings.forgetSeconds;
+            Vector3 here = Doll.transform.position;
+            DMShowWhenLearned[] worn = DMMonster.All.SelectMany(m => m.GetComponentsInChildren<DMShowWhenLearned>()).ToArray();
+            Assert.IsTrue(Settings.lessons.All(l => worn.Any(w => w.Trick == l.trick)), "something to see for every trick");
+            Assert.IsFalse(worn.Any(w => w.IsShown), "nothing at first");
+            try
+            {
+                Learn(DMTrick.Hiding, 2, here);
+                Learn(DMTrick.Losing, 1, here);
+                yield return null;
+                yield return null;
+                Assert.IsTrue(worn.All(w => w.IsShown == (DMLearning.Level(w.Trick) > 0)), "worn once known");
+                yield return new WaitForSeconds(1.2f);
+                Assert.AreEqual(2, DMLearning.Level(DMTrick.Hiding), "not so soon");
+                Settings.forgetSeconds = 2f;
+                yield return Until(() => DMLearning.Level(DMTrick.Hiding) == 1, 5f, "one level less");
+                yield return Until(() => DMLearning.Level(DMTrick.Hiding) == 0 && DMLearning.Level(DMTrick.Losing) == 0, 6f, "all gone");
+                yield return null;
+                yield return null;
+                Assert.IsFalse(worn.Any(w => w.IsShown), "taken off");
+                DMLearning.Saw(DMTrick.Hiding, here);
+                Assert.AreEqual(1, DMLearning.Level(DMTrick.Hiding), "used again, soon known again");
+            }
+            finally
+            {
+                Settings.forgetSeconds = before;
+            }
+        }
+
         [UnityTest, Timeout(180000)]
         public IEnumerator LooksIntoTheFavoriteWardrobe()
         {

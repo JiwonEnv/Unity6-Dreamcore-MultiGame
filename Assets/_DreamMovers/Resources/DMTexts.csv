@@ -300,8 +300,12 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 미끼에 거의 안 속는다",,DMLearning_Default.asset
 "말이 배웠다
 미끼에 덜 속는다",,DMLearning_Default.asset
+"말이 잊었다
+미끼에 더 잘 속는다",,DMLearning_Default.asset
 "몬스터가 배웠다
 맞아도 덜 비틀거린다",,DMLearning_Default.asset
+"몬스터가 잊었다
+다시 잘 비틀거린다",,DMLearning_Default.asset
 "집사가 더 배웠다
 먼 서랍장까지 열어 본다",,DMLearning_Default.asset
 "집사가 더 배웠다
@@ -312,6 +316,12 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 아래쪽도 살핀다",,DMLearning_Default.asset
 "집사가 배웠다
 자주 놓친 곳에 또 간다",,DMLearning_Default.asset
+"집사가 잊었다
+놓친 곳에 덜 간다",,DMLearning_Default.asset
+"집사가 잊었다
+서랍장을 덜 뒤진다",,DMLearning_Default.asset
+"집사가 잊었다
+아래쪽을 덜 살핀다",,DMLearning_Default.asset
 {0}을(를) 내야 다음 꿈으로 갈 수 있다.,,DMLedgerPage.cs
 골동품 도감 보기 ({0} / {1}),,DMLedgerPage.cs
 공방의 돈,,DMLedgerPage.cs

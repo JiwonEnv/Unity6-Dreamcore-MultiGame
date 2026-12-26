@@ -12,6 +12,7 @@ namespace DreamMovers
         static readonly Color Brass = new Color(0.85f, 0.62f, 0.28f);
         static readonly Color Wax = new Color(0.95f, 0.92f, 0.82f);
         static readonly Color Shadow = new Color(0.07f, 0.06f, 0.06f);
+        static readonly Color Quilt = new Color(0.82f, 0.78f, 0.66f);
         static readonly Color CalmLight = new Color(1f, 0.72f, 0.42f);
         static readonly Color AlarmLight = new Color(1f, 0.3f, 0.15f);
         /// <summary>The light leans this far down from where the head looks.</summary>
@@ -53,6 +54,17 @@ namespace DreamMovers
             butler.AddPart("Cup", DMShape.Cylinder, new Vector3(0f, 0f, 78f), new Vector3(0.18f, 0.18f, 0.25f), Brass, 0.2f, 1f).transform.SetParent(Head, true);
             butler.AddPart("Candle", DMShape.Cylinder, new Vector3(0f, 0f, 100f), new Vector3(0.1f, 0.1f, 0.25f), Wax, 0.5f).transform.SetParent(Head, true);
             butler.AddPart("Flame", DMShape.Sphere, new Vector3(0f, 0f, 118f), new Vector3(0.07f, 0.07f, 0.13f), new Color(1f, 0.65f, 0.2f), 0.9f).transform.SetParent(Head, true);
+
+            // What it puts on once it knows a trick: a padded vest, keys to the wardrobes, an eyeglass, a map on its back.
+            Vector3 lens = new Vector3(37f, 0f, 78f);
+            DMShowWhenLearned.On(butler.AddPart("Vest", DMShape.Cylinder, new Vector3(0f, 0f, 26f), new Vector3(0.52f, 0.46f, 0.4f), Quilt, 0.95f).gameObject, DMTrick.Striking);
+            DMShowWhenLearned.On(butler.AddPart("Key0", DMShape.Cube, new Vector3(20f, 9f, -8f), new Vector3(0.03f, 0.05f, 0.2f), Brass, 0.2f, 1f).gameObject, DMTrick.Hiding);
+            DMShowWhenLearned.On(butler.AddPart("Key1", DMShape.Cube, new Vector3(20f, 15f, -10f), new Vector3(0.03f, 0.05f, 0.24f), Brass, 0.2f, 1f).gameObject, DMTrick.Hiding);
+            DMShowWhenLearned.On(butler.AddPart("Key2", DMShape.Cube, new Vector3(19f, 3f, -7f), new Vector3(0.03f, 0.05f, 0.18f), Brass, 0.2f, 1f).gameObject, DMTrick.Hiding);
+            MeshRenderer glass = butler.AddPart("Eyeglass", DMShape.Cylinder, lens, new Vector3(0.2f, 0.2f, 0.03f), new Color(0.7f, 0.9f, 1f), 0.05f, 0.2f, new Vector3(90f, 0f, 0f));
+            glass.transform.SetParent(Head, true);
+            DMShowWhenLearned.On(glass.gameObject, DMTrick.Sneaking);
+            DMShowWhenLearned.On(butler.AddPart("Map", DMShape.Cylinder, new Vector3(-24f, 0f, 38f), new Vector3(0.12f, 0.12f, 0.8f), Wax, 0.9f, 0f, new Vector3(0f, 0f, 35f)).gameObject, DMTrick.Losing);
 
             // A stand-in until the model brings its own socket (an "Eyes" bone or empty on the head).
             Eyes = new GameObject("Eyes").transform;

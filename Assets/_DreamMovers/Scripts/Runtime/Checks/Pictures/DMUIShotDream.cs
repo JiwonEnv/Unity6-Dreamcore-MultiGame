@@ -229,6 +229,31 @@ namespace DreamMovers
                 DMLearning.Saw(DMTrick.Striking, doll.transform.position);
             }
             yield return Capture("10w_learned");
+            // Knowing them all, and wearing what goes with it.
+            foreach (DMLesson lesson in DMLearning.Instance.Settings.lessons)
+            {
+                float rest = lesson.restSeconds;
+                lesson.restSeconds = 0f;
+                for (int i = 0; i < 20 && DMLearning.Level(lesson.trick) == 0; i++)
+                {
+                    DMLearning.Saw(lesson.trick, doll.transform.position);
+                }
+                lesson.restSeconds = rest;
+            }
+            DMMonster butler = DMMonster.All.OfType<DMButler>().First();
+            DMMonster horse = DMMonster.All.OfType<DMBellHorse>().First();
+            Vector3 horseHome = horse.transform.position;
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            // In the butler's own room: the entrance is out of bounds for it.
+            Transform stage = butler.transform;
+            horse.ServerPlace(stage.position + stage.right * 1.7f, stage.eulerAngles.y - 50f);
+            doll.OwnerTeleport(stage.position + stage.forward * 2.8f + stage.right * 0.8f, stage.eulerAngles.y + 180f);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("10x_worn");
+            doll.OwnerTeleport(before, facing);
+            horse.ServerPlace(horseHome, facing);
+            yield return new WaitForSecondsRealtime(0.3f);
         }
     }
 }
