@@ -69,7 +69,8 @@ namespace DreamMovers.Tests
             List<string> padActions = buttons.Select(b => b.Action.name).ToList();
             foreach (DMControls.Rebindable key in DMControls.Rebindables())
             {
-                if (key.Action != DMControls.Move && !key.Action.name.StartsWith("Pocket"))
+                // Pointing is on the button that turns things (DMDollControls).
+                if (key.Action != DMControls.Move && key.Action != DMControls.Point && !key.Action.name.StartsWith("Pocket"))
                 {
                     CollectionAssert.Contains(padActions, key.Action.name);
                 }

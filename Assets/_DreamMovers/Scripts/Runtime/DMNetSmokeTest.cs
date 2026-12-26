@@ -254,6 +254,8 @@ namespace DreamMovers
                 DMDoll.Local.OwnerTeleport(DMDoll.Local.transform.position, facing);
             }
 
+            yield return WaitFor(() => RemoteDoll.Pointer.Pointed != null, 10f);
+            Check(RemoteDoll.Pointer.Pointed != null && RemoteDoll.Pointer.Pointed.Name == heavy.Title, "host_sees_what_client_points_at", RemoteDoll.Pointer.Pointed?.Name ?? "nothing");
             yield return CheckHears(RemoteDoll.OwnerClientId, "host_hears_client");
             yield return Shots();
             bool pinged = DMConnectionWatch.Instance.TryGetPing(RemoteDoll.OwnerClientId, out int ping);
@@ -380,6 +382,8 @@ namespace DreamMovers
             doll.OwnerTeleport(doll.transform.position, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             doll.OwnerSetPitch(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
             yield return new WaitForSeconds(0.3f);
+            doll.ScriptedInput = new DMDollInput { Point = true };
+            yield return null;
             doll.ScriptedInput = new DMDollInput { UseSlot = 1 };
             yield return null;
             doll.ScriptedInput = new DMDollInput();

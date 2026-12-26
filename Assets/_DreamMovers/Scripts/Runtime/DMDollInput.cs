@@ -29,6 +29,8 @@ namespace DreamMovers
         /// <summary>Winds up to throw what hangs on the thread, and throws it.</summary>
         public bool ThrowPressed;
         public bool ThrowReleased;
+        /// <summary>Show the friends what it looks at.</summary>
+        public bool Point;
         /// <summary>Lay what is in the hand on the floor.</summary>
         public bool Drop;
     }

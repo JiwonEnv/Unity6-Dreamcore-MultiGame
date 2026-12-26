@@ -162,7 +162,7 @@ namespace DreamMovers
         {
             for (VisualElement e = element; e != null; e = e.hierarchy.parent)
             {
-                if (e.name == "tags" || e.name == "notes" || e.name == "name-tags")
+                if (e.name == "tags" || e.name == "notes" || e.name == "name-tags" || e.name == "point-marks")
                 {
                     return true;
                 }

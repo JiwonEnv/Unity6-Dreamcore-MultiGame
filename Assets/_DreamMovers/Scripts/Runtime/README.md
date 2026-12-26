@@ -34,6 +34,7 @@
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
 | `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
 | `Weather` | 꿈의 날씨: 뽑기, 모습, 바뀌는 숫자 | `DMDreamWeather` |
+| `Pointing` | 친구에게 가리키기: 누르기, 무엇인지 찾기, 화면의 표시 | `DMPointer` |
 | `Throwing` | 잡은 물건을 누른 만큼 세게 던지기 | `DMThrow` |
 | `Pocket` | 인형의 주머니: 도구와 작은 골동품을 넣고 꺼내기 | `DMPocket` |
 | `Environment` | 하늘과 시간대 | `DMSkyWorld` |
@@ -58,6 +59,7 @@
 | 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 거미줄로 잡고 들고 돌리기 | `DMGrab` |
 | 꿈의 날씨: 언제 무엇이 나오는지 / 빛 · 안개 · 중력을 바꾸고 되돌리기 / 규칙이 물어보는 곳 | `Weather/DMDreamWeatherSet` / `DMWeatherSky` / `DMWeather` |
+| 가리키기 표시 | `Pointing/DMPointer`(누르기), `DMPointed`(이름), `DMPointMark`(화면), 숫자는 `DMPointSettings` |
 | 잡은 물건 던지기 | `Throwing/DMThrow`, 숫자는 `DMThrowSettings` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |

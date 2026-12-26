@@ -107,6 +107,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 주머니 앞 칸 · 실 짧게,,DMControls.cs
 주머니에 넣기 · 서랍장 숨기 · 나오기 / 대기실에서 꿈 시작 (방장),,DMControls.cs
 참가자 목록 (Esc 화면),,DMControls.cs
+친구에게 가리키기,,DMControls.cs
+친구에게 가리키기 · 잡은 물건 돌리기,,DMControls.cs
 휠,,DMControls.cs
 골동품상이 가끔 판다,,DMCosmetic.cs
 꿈속 꾸러미,,DMCosmetic.cs
@@ -289,6 +291,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 " · 나",,DMLineupView.cs
 " · 방장",,DMLineupView.cs
 초대 대기,,DMLineupView.cs UI_LineupPlace.uxml UI_Participant.uxml
+말하지 않아도 가리킬 수 있다. 가리키면 친구 모두에게 표시가 보인다,,DMLoadingTips.cs
 무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
 작은 물건과 도구는 주머니에 넣을 수 있다,,DMLoadingTips.cs
 잡은 물건은 돌려서 좁은 곳을 지날 수 있다,,DMLoadingTips.cs
@@ -382,6 +385,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 앞이 막혀 꺼낼 수 없다,,DMPocket.cs DMWeaponEffect.cs
 주머니가 꽉 찼다,,DMPocket.cs DMWeaponEffect.cs
 주머니에 넣기에는 너무 크다,,DMPocket.cs
+서랍장,,DMPointed.cs
+여기,,DMPointed.cs
+오르골,,DMPointed.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
 자장가 태엽통,,DMPurifier_LullabyBox.asset

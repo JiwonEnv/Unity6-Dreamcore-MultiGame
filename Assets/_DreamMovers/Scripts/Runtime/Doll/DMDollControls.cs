@@ -78,11 +78,13 @@ namespace DreamMovers
                 Pocket = PocketKey(),
                 ThrowPressed = DMControls.Throw.WasPressedThisFrame(),
                 ThrowReleased = DMControls.Throw.WasReleasedThisFrame(),
+                Point = DMControls.Point.WasPressedThisFrame(),
                 Drop = DMControls.Drop.WasPressedThisFrame()
             };
             if (wasPad)
             {
                 pad.Step(ref input);
+                input.Point = DMControls.Rotate.WasPressedThisFrame() && !doll.Grab.CanRotateHeld;
             }
             return input;
         }
