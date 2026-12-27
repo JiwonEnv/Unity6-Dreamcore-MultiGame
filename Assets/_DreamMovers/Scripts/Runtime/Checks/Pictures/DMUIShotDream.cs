@@ -270,6 +270,15 @@ namespace DreamMovers
             yield return new WaitUntil(() => butler.NoticeOf(doll.OwnerClientId) > 0.4f || Time.realtimeSinceStartup > until);
             butler.ThinkPaused = true;
             yield return Capture("10x_noticed");
+            // It forgets about it again, or its mark stays in every picture from here on.
+            Vector3 stood = butler.transform.position;
+            float faced = butler.transform.eulerAngles.y;
+            doll.OwnerTeleport(DMGameMode.Instance.Generator.transform.position + Vector3.up * 0.05f, 0f);
+            butler.ThinkPaused = false;
+            until = Time.realtimeSinceStartup + 20f;
+            yield return new WaitUntil(() => ((DMButler)butler).Suspicion <= 0f || Time.realtimeSinceStartup > until);
+            butler.ThinkPaused = true;
+            butler.ServerPlace(stood, faced);
         }
     }
 }
