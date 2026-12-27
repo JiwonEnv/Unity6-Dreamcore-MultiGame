@@ -38,3 +38,9 @@ crashlytics-build.properties
 
 # 블로그 원고·자료는 공개 저장소에 올리지 않음 (12/27 사용자 결정)
 Docs/Blog/
+
+# 게임에 필요 없는 임시·기록 파일 (파일은 PC에 그대로 둠)
+ArtSource/**/task.json
+__pycache__/
+*.pyc
+/Temp_SkyBackup_*/
