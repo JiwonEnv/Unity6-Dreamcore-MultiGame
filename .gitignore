@@ -35,3 +35,6 @@ crashlytics-build.properties
 *.aab
 *.unitypackage
 *.blend1
+
+# 블로그 원고·자료는 공개 저장소에 올리지 않음 (12/27 사용자 결정)
+Docs/Blog/
