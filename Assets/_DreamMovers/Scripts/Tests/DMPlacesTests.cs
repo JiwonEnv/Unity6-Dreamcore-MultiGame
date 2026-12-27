@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -105,7 +106,35 @@ namespace DreamMovers.Tests
             Assert.Less(dark, open * 0.6f, "the chapel is lit too well to hide in");
             DMDarkRoom.PutIn(map, round.darkRoom);
 
+            AntiquesGoHome(map);
+
             yield return TheCarouselTurnsAndShoves(map);
+        }
+
+        /// <summary>Always, by chance or never: the same spots, only in another order.</summary>
+        static void AntiquesGoHome(PLGGenerator map)
+        {
+            List<PLGSpawnSlot> spots = map.GetSpawnSlots("Item");
+            var watch = ScriptableObject.CreateInstance<DMValuableData>();
+            watch.homeRoom = "ClockStudy";
+            var antiques = new List<DMValuableData>();
+            for (int i = 0; i < spots.Count; i++)
+            {
+                antiques.Add(watch);
+            }
+            int room = spots.FindAll(spot => DMPlaces.KeyOf(map, spot.Module) == watch.homeRoom).Count;
+            Assert.Greater(room, 0);
+            var sorted = new List<PLGSpawnSlot>(spots);
+            DMHomeRooms.Sort(sorted, antiques, map, 1f, new System.Random(1));
+            CollectionAssert.AreEquivalent(spots, sorted);
+            for (int i = 0; i < room; i++)
+            {
+                Assert.AreEqual(watch.homeRoom, DMPlaces.KeyOf(map, sorted[i].Module));
+            }
+            var left = new List<PLGSpawnSlot>(spots);
+            DMHomeRooms.Sort(left, antiques, map, 0f, new System.Random(1));
+            CollectionAssert.AreEqual(spots, left);
+            Object.Destroy(watch);
         }
 
         static IEnumerator TheCarouselTurnsAndShoves(PLGGenerator map)

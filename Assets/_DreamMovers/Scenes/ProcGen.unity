@@ -1328,6 +1328,95 @@ MonoBehaviour:
   - Name: TeacupParlor
     FloorColor: {r: 0.75, g: 0.55, b: 0.6, a: 1}
     WallColor: {r: 0.98, g: 0.88, b: 0.9, a: 1}
+    Props:
+    - Module: RoomSmall
+      Box:
+        Center: {x: 0, y: 190, z: 134}
+        Size: {x: 180, y: 100, z: 8}
+    - Module: RoomSmall
+      Box:
+        Center: {x: -84, y: 146, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomSmall
+      Box:
+        Center: {x: -84, y: 234, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 84, y: 146, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 84, y: 234, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 0, y: 90, z: 83}
+        Size: {x: 60, y: 60, z: 6}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 0, y: 63, z: 131}
+        Size: {x: 60, y: 6, z: 90}
+    - Module: RoomSmall
+      Box:
+        Center: {x: -26, y: 64, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomSmall
+      Box:
+        Center: {x: -26, y: 116, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 26, y: 64, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 26, y: 116, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 210, y: -40, z: 134}
+        Size: {x: 180, y: 100, z: 8}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 126, y: -84, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 126, y: 4, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 294, y: -84, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 294, y: 4, z: 65}
+        Size: {x: 12, y: 12, z: 130}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 210, y: 60, z: 83}
+        Size: {x: 60, y: 60, z: 6}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 210, y: 87, z: 131}
+        Size: {x: 60, y: 6, z: 90}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 184, y: 34, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 184, y: 86, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 236, y: 34, z: 40}
+        Size: {x: 8, y: 8, z: 80}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 236, y: 86, z: 40}
+        Size: {x: 8, y: 8, z: 80}
   - Name: GlassGallery
     FloorColor: {r: 0.45, g: 0.6, b: 0.75, a: 1}
     WallColor: {r: 0.85, g: 0.93, b: 1, a: 1}

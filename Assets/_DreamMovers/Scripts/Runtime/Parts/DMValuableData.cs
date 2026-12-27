@@ -16,6 +16,9 @@ namespace DreamMovers
         [Tooltip("이 속도(m/s) 이상으로 부딪히면 금이 간다. 낮을수록 약하다.")]
         [Min(0.5f)] public float crackSpeed = 3.5f;
 
+        [Tooltip("어울리는 방. 맵 생성기에 적힌 이름(ClockStudy 등, 방 이름 목록과 같은 이름). 여기에 놓일 때가 많다. 비우면 어디에나 놓인다.")]
+        public string homeRoom = "";
+
         [Header("모양 (모델이 생기기 전까지 쓰는 도형)")]
         public DMShape shape = DMShape.Cube;
         [Tooltip("전체 크기(m): 너비, 높이, 깊이.")]

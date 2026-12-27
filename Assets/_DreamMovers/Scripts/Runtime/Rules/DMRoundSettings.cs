@@ -33,6 +33,8 @@ namespace DreamMovers
         public DMCarouselSettings carousel;
         [Tooltip("지붕이 덮여 어둡고 촛불이 켜진 방. 비우면 다른 방처럼 밝다.")]
         public DMDarkRoomSettings darkRoom;
+        [Tooltip("골동품이 어울리는 방(골동품 에셋의 Home Room)에 놓일 확률. 0이면 어디에나 고르게 놓인다. 그 방에 자리가 없으면 다른 방에 놓인다.")]
+        [Range(0f, 1f)] public float homeRoomChance = 0.6f;
 
         [Header("판 기록")]
         [Tooltip("몬스터를 숫자로 조절하려고 판마다 있었던 일을 적는 것.")]

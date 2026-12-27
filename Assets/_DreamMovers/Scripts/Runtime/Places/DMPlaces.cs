@@ -52,6 +52,10 @@ namespace DreamMovers
             return null;
         }
 
+        /// <summary>What the generator calls this room (its number in the layout).</summary>
+        public static string KeyOf(PLGGenerator map, int module) =>
+            module >= 0 && module < map.Layout.Modules.Count ? KeyOf(map, map.Layout.Modules[module]) : null;
+
         static string KeyOf(PLGGenerator map, PLGPlacedModule placed)
         {
             bool themed = placed.Theme >= 0 && placed.Theme < map.Themes.Count;
