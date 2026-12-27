@@ -20,15 +20,15 @@ MonoBehaviour:
     bumpNoise: 1
   - room: CarouselHall
     displayName: "\uD68C\uC804\uBAA9\uB9C8 \uD640"
-    note: 
+    note: "\uB3C4\uB294 \uB9D0\uC5D0 \uBD80\uB52A\uD788\uBA74 \uBC00\uB824\uB098\uC694"
     bumpNoise: 1
   - room: AtticBedroom
     displayName: "\uB2E4\uB77D \uCE68\uC2E4"
-    note: 
+    note: "\uACC4\uB2E8\uC73C\uB85C\uB9CC \uC624\uB974\uB0B4\uB9B4 \uC218 \uC788\uC5B4\uC694"
     bumpNoise: 1
   - room: TeacupParlor
     displayName: "\uCC3B\uC794 \uC751\uC811\uC2E4"
-    note: 
+    note: "\uD0C1\uC790 \uBC11\uC740 \uBAAC\uC2A4\uD130\uB3C4 \uC9C0\uB098\uAC00\uC694"
     bumpNoise: 1
   - room: GlassGallery
     displayName: "\uC720\uB9AC \uC9C4\uC5F4\uC2E4"
