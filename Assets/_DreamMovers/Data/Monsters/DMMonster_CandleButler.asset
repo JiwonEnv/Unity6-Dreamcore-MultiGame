@@ -22,6 +22,7 @@ MonoBehaviour:
   pausePerPoint: 1.5
   investigateSpeed: 1.1
   warySpeed: 1.9
+  traces: {fileID: 11400000, guid: f13ce7a6566741c1a31418de9096589a, type: 2}
   stareSeconds: 1.2
   investigateSeconds: 2.6
   investigateMaxSeconds: 14

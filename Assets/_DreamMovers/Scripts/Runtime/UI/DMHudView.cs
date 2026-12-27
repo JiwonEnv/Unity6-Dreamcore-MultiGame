@@ -68,7 +68,7 @@ namespace DreamMovers
             brokenText = root.Q<Label>("broken-text");
             weatherName = root.Q<Label>("weather");
             favorLine = new DMFavorLine(root.Q<Label>("favor"));
-            placeLine = new DMPlaceLine(root.Q<Label>("place"));
+            placeLine = new DMPlaceLine(root.Q<Label>("place"), root.Q<Label>("place-about"));
             escapePanel = root.Q("escape");
             escapeText = root.Q<Label>("escape-text");
             tagLayer = root.Q("tags");

@@ -45,7 +45,22 @@ namespace DreamMovers
         }
 
         /// <summary>Server: its own generation finished (successful or not).</summary>
-        public void MarkServerBuilt(bool built) => serverReady = built;
+        public void MarkServerBuilt(bool built)
+        {
+            serverReady = built;
+            PutThingsIn();
+        }
+
+        /// <summary>What every machine adds to its own map by itself.</summary>
+        void PutThingsIn()
+        {
+            if (generator.IsGenerated)
+            {
+                DMRoundSettings round = DMGameState.Instance.Settings;
+                DMCarousel.PutIn(generator, round.carousel);
+                DMDarkRoom.PutIn(generator, round.darkRoom);
+            }
+        }
 
         void Update()
         {
@@ -62,6 +77,7 @@ namespace DreamMovers
             }
             builtBuild = state.LevelBuild;
             generator.ApplyServerSeed(state.LevelSeed);
+            PutThingsIn();
             if (DMConnectionWatch.Instance != null)
             {
                 DMConnectionWatch.Instance.ReportMapBuilt(builtBuild);

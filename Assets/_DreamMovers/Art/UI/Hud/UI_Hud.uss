@@ -242,7 +242,7 @@
 .escape.moves--from { translate: 0 -20px; scale: 1.08 1.08; }
 
 /* 방에 막 들어왔을 때 잠깐 보이는 이름. 화면 가운데 위. */
-.place-anchor { position: absolute; top: 40px; left: 42%; right: 42%; align-items: center; }
+.place-anchor { position: absolute; top: 40px; left: 34%; right: 34%; align-items: center; }
 .place {
     font-size: var(--dm-size-title);
     color: var(--dm-text);
@@ -252,6 +252,7 @@
     white-space: normal;
     -unity-text-align: middle-center;
 }
+.place--about { font-size: var(--dm-size-body); margin-top: 6px; }
 .place.moves--from { translate: 0 -16px; }
 .place.moves--to { translate: 0 -8px; }
 

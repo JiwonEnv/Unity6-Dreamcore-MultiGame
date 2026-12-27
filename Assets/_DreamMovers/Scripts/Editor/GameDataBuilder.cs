@@ -81,6 +81,16 @@ namespace DreamMovers.Editor
                 round.roomNames = RoomNames();
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMCarouselSettings>(CarouselPath) == null)
+            {
+                round.carousel = Get<DMCarouselSettings>(CarouselPath);
+                EditorUtility.SetDirty(round);
+            }
+            if (AssetDatabase.LoadAssetAtPath<DMDarkRoomSettings>(DarkRoomPath) == null)
+            {
+                round.darkRoom = Get<DMDarkRoomSettings>(DarkRoomPath);
+                EditorUtility.SetDirty(round);
+            }
             if (AssetDatabase.LoadAssetAtPath<DMRescueSettings>(RescuePath) == null)
             {
                 round.rescue = Get<DMRescueSettings>(RescuePath);
@@ -90,19 +100,22 @@ namespace DreamMovers.Editor
         }
 
         const string RescuePath = Rules + "/DMRescue_Default.asset";
+        const string CarouselPath = Folder + "/Rooms/DMCarousel_Default.asset";
+        const string DarkRoomPath = Folder + "/Rooms/DMDarkRoom_Default.asset";
         const string RoomNamesPath = Rules + "/DMRoomNames_Default.asset";
 
         /// <summary>GDD 6.2 and 6.3. Corridors have no name.</summary>
         static DMRoomNames RoomNames() => Get<DMRoomNames>(RoomNamesPath, names =>
         {
-            void Name(string room, string displayName) => names.names.Add(new DMRoomNames.Entry { room = room, displayName = displayName });
+            void Name(string room, string displayName, string note = "", float bumpNoise = 1f) =>
+                names.names.Add(new DMRoomNames.Entry { room = room, displayName = displayName, note = note, bumpNoise = bumpNoise });
             Name("EntranceHall", "현관 홀");
             Name("CarouselHall", "회전목마 홀");
             Name("AtticBedroom", "다락 침실");
             Name("TeacupParlor", "찻잔 응접실");
-            Name("GlassGallery", "유리 진열실");
+            Name("GlassGallery", "유리 진열실", "부딪히는 소리가 크게 울려요", 1.6f);
             Name("ClockStudy", "시계 서재");
-            Name("Chapel", "성물 예배실");
+            Name("Chapel", "성물 예배실", "어두워서 눈에 덜 띄어요");
         });
 
         const string FavorData = Folder + "/Favors";
@@ -243,6 +256,7 @@ namespace DreamMovers.Editor
             p.sight = Get<DMSightSettings>(Monsters + "/DMSight_Butler.asset");
             p.awareness = Get<DMAwarenessSettings>(Monsters + "/DMAwareness_Butler.asset");
             p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
+            p.traces = Get<DMTraceSettings>(Monsters + "/DMTraces_Butler.asset");
         }), Get<DMGaitSettings>(Monsters + "/DMGait_Butler.asset"));
 
         /// <summary>First values for testing. Counted per dream: a trick used now and then is never learned.</summary>

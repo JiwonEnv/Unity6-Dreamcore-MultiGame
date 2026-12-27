@@ -25,6 +25,7 @@
         </ui:VisualElement>
         <ui:VisualElement class="place-anchor">
             <ui:Label name="place" text="찻잔 응접실" class="place" />
+            <ui:Label name="place-about" text="부딪히는 소리가 크게 울려요" class="place place--about" />
         </ui:VisualElement>
         <ui:VisualElement class="card-anchor">
             <ui:VisualElement name="card" class="dm-label">

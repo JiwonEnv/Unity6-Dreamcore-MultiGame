@@ -199,6 +199,38 @@ namespace DreamMovers.Tests
             Assert.AreEqual(0, ring.Count, "switched off");
         }
 
+        /// <summary>Something it knows lies elsewhere: it comes to look, about nobody in particular, and then knows the new place.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheButlerMindsWhatWasMoved()
+        {
+            yield return StartDream();
+            DMButler butler = Butler;
+            Assert.IsNotNull(((DMButlerProfile)butler.Profile).traces, "without it things may lie anywhere");
+            // The doll is rooms away. One look at the house as it is.
+            Doll.OwnerTeleport(DMGameMode.Instance.Generator.GetSpawnSlots("Item").OrderByDescending(s => s.Pose.position.sqrMagnitude).First().Pose.position + Vector3.up * 0.05f, 0f);
+            butler.ServerPlace(Plan(-300f, 0f), Yaw(0f));
+            butler.ThinkPaused = false;
+            yield return null;
+            yield return null;
+            butler.ThinkPaused = true;
+            DMValuable thing = DMValuable.All.Where(v => v.CanExtract && !v.IsPocketed && v.Quirk == null
+                && Vector3.Distance(v.transform.position, Plan(100f, 0f)) > 4f).OrderBy(v => v.MassKg).First();
+            thing.ServerPlace(Plan(100f, 0f) + Vector3.up * 0.3f, Quaternion.identity);
+            yield return new WaitForSeconds(1.2f);
+            butler.ServerPlace(Plan(-300f, 0f), Yaw(0f));
+            butler.ThinkPaused = false;
+            yield return Until(() => butler.State == DMMonsterState.Suspicious, 8f, "it sees that something is not in its place");
+            Assert.IsNull(butler.Attention, "it does not know who it was");
+            Assert.AreEqual(0f, butler.NoticeOf(Doll.OwnerClientId));
+            float nearest = float.MaxValue;
+            yield return Until(() =>
+            {
+                nearest = Mathf.Min(nearest, Vector3.Distance(butler.transform.position, thing.transform.position));
+                return butler.State == DMMonsterState.Patrol;
+            }, 18f, "it goes back to its rounds");
+            Assert.Less(nearest, 2.5f, "it went there to look");
+        }
+
         [UnityTest, Timeout(180000)]
         public IEnumerator TheHorseLooksAroundWhereItHeardSomething()
         {
