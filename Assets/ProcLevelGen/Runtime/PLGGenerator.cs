@@ -566,14 +566,16 @@ namespace ProcLevelGen
 
             Color floorColor = fixedFloorColor;
             Color wallColor = defaultWallColor;
+            PLGTheme theme = null;
             if (def.Role == PLGRole.Corridor)
             {
                 floorColor = corridorFloorColor;
             }
             else if (def.Role == PLGRole.Room && placed.Theme >= 0 && placed.Theme < themes.Count)
             {
-                floorColor = themes[placed.Theme].FloorColor;
-                wallColor = themes[placed.Theme].WallColor;
+                theme = themes[placed.Theme];
+                floorColor = theme.FloorColor;
+                wallColor = theme.WallColor;
             }
             Material floor = GetMaterial(floorColor);
             Material walls = GetMaterial(wallColor);
@@ -598,6 +600,16 @@ namespace ProcLevelGen
                 foreach (PLGPropBox prop in def.Props)
                 {
                     AddBox(props, prop.Center, prop.Size, "Prop");
+                }
+            }
+            if (theme != null)
+            {
+                foreach (PLGThemeProp prop in theme.Props)
+                {
+                    if (prop.Module == def.Name)
+                    {
+                        AddBox(GetMaterial(propColor), prop.Box.Center, prop.Box.Size, "ThemeProp");
+                    }
                 }
             }
 

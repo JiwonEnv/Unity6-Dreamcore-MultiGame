@@ -32,6 +32,20 @@ namespace DreamMovers.Editor
             (PLGRole.Hub, "CarouselHall"),
             (PLGRole.End, "AtticBedroom"),
         };
+        /// <summary>The book shelves of the clock study (GDD 6.3), in cm on the plan: which room frame, middle, width and depth. Higher than any monster sees over.</summary>
+        static readonly (string Module, float X, float Y, float Width, float Depth)[] Shelves =
+        {
+            ("RoomSmall", -150f, 60f, 160f, 40f),
+            ("RoomSmall", 150f, 60f, 160f, 40f),
+            ("RoomSmall", -150f, -160f, 40f, 140f),
+            ("RoomSmall", 110f, -190f, 40f, 140f),
+            ("RoomLarge", -220f, 220f, 40f, 200f),
+            ("RoomLarge", 170f, 250f, 40f, 200f),
+            ("RoomLarge", -150f, -250f, 40f, 200f),
+            ("RoomLarge", 235f, -130f, 200f, 40f),
+        };
+        const float ShelfHeight = 220f;
+
         static readonly string[] ThemeNames = { "TeacupParlor", "GlassGallery", "ClockStudy", "Chapel" };
 
         [MenuItem("Dream Movers/Build ProcGen Scene")]
@@ -71,6 +85,15 @@ namespace DreamMovers.Editor
             for (int i = 0; i < themes.arraySize && i < ThemeNames.Length; ++i)
             {
                 themes.GetArrayElementAtIndex(i).FindPropertyRelative("Name").stringValue = ThemeNames[i];
+            }
+            SerializedProperty shelves = themes.GetArrayElementAtIndex(System.Array.IndexOf(ThemeNames, "ClockStudy")).FindPropertyRelative("Props");
+            shelves.arraySize = Shelves.Length;
+            for (int i = 0; i < Shelves.Length; ++i)
+            {
+                SerializedProperty shelf = shelves.GetArrayElementAtIndex(i);
+                shelf.FindPropertyRelative("Module").stringValue = Shelves[i].Module;
+                shelf.FindPropertyRelative("Box.Center").vector3Value = new Vector3(Shelves[i].X, Shelves[i].Y, ShelfHeight * 0.5f);
+                shelf.FindPropertyRelative("Box.Size").vector3Value = new Vector3(Shelves[i].Width, Shelves[i].Depth, ShelfHeight);
             }
             serialized.FindProperty("grayboxMaterial").objectReferenceValue = GrayboxMaterial();
             serialized.ApplyModifiedPropertiesWithoutUndo();

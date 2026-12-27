@@ -1,5 +1,6 @@
 using ProcLevelGen;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace DreamMovers
@@ -79,15 +80,17 @@ namespace DreamMovers
             candle.SetPositionAndRotation(wall.point - way * 0.12f, Quaternion.LookRotation(-way));
             DMShapes.AddPart(candle, "Holder", DMShape.Cube, new Vector3(0f, -0.12f, -0.04f), new Vector3(0.14f, 0.04f, 0.16f), new Color(0.4f, 0.32f, 0.2f), 0.4f, 0.7f);
             DMShapes.AddPart(candle, "Wax", DMShape.Cylinder, Vector3.zero, new Vector3(0.06f, 0.2f, 0.06f), Wax);
-            DMShapes.AddPart(candle, "Flame", DMShape.Sphere, Vector3.up * 0.15f, new Vector3(0.05f, 0.1f, 0.05f), settings.light);
+            MeshRenderer flame = DMShapes.AddPart(candle, "Flame", DMShape.Sphere, Vector3.up * 0.16f, new Vector3(0.07f, 0.13f, 0.07f), settings.light);
+            flame.sharedMaterial = DMShapes.GlowingMaterial;
+            flame.shadowCastingMode = ShadowCastingMode.Off;
             // Into the room and down, so that it does not shine through the wall into the next one.
             var shine = new GameObject("Light").AddComponent<Light>();
             shine.transform.SetParent(candle, false);
             shine.transform.localPosition = new Vector3(0f, 0.2f, 0.1f);
-            shine.transform.localRotation = Quaternion.Euler(40f, 0f, 0f);
+            shine.transform.localRotation = Quaternion.Euler(25f, 0f, 0f);
             shine.type = LightType.Spot;
-            shine.spotAngle = 140f;
-            shine.innerSpotAngle = 60f;
+            shine.spotAngle = 165f;
+            shine.innerSpotAngle = 80f;
             shine.color = settings.light;
             shine.intensity = settings.intensity;
             shine.range = settings.range;

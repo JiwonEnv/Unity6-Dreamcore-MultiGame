@@ -102,7 +102,7 @@ namespace DreamMovers.Tests
             DMBrightness.Refresh();
             float open = DMBrightness.At(chapel.position + Vector3.up, null);
             Debug.Log($"[Test] chapel: {dark:0.00} under its roof, {open:0.00} without");
-            Assert.Less(dark, open);
+            Assert.Less(dark, open * 0.6f, "the chapel is lit too well to hide in");
             DMDarkRoom.PutIn(map, round.darkRoom);
 
             yield return TheCarouselTurnsAndShoves(map);

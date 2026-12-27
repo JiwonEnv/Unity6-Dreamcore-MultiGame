@@ -97,6 +97,15 @@ namespace ProcLevelGen
         public List<PLGPropBox> Props = new List<PLGPropBox>();
     }
 
+    /// <summary>Furniture a theme adds to one of the room frames.</summary>
+    [Serializable]
+    public struct PLGThemeProp
+    {
+        [Tooltip("Name of the module (room frame) it stands in.")]
+        public string Module;
+        public PLGPropBox Box;
+    }
+
     /// <summary>Look of a general room. Graybox only tints; real themes will swap wall and floor materials and contents.</summary>
     [Serializable]
     public class PLGTheme
@@ -104,6 +113,9 @@ namespace ProcLevelGen
         public string Name;
         public Color FloorColor = new Color(0.5f, 0.4f, 0.3f);
         public Color WallColor = new Color(0.9f, 0.85f, 0.75f);
+
+        [Tooltip("Furniture only this theme has. Keep it off the doors, the middle and the spawn points of the frame.")]
+        public List<PLGThemeProp> Props = new List<PLGThemeProp>();
     }
 
     [Serializable]
