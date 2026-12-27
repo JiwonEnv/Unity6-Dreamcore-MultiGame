@@ -35,6 +35,8 @@ namespace DreamMovers
         public DMDarkRoomSettings darkRoom;
         [Tooltip("시계들이 가끔 한꺼번에 울려서 소리를 묻어 주는 방. 비우면 시계가 없다.")]
         public DMClockRoomSettings clockRoom;
+        [Tooltip("집사가 순찰하다 다락 침실에도 들른다. 끄면 다락은 쫓길 때 말고는 집사가 오지 않는 곳이다.")]
+        public bool butlerVisitsAttic = true;
         [Tooltip("골동품이 어울리는 방(골동품 에셋의 Home Room)에 놓일 확률. 0이면 어디에나 고르게 놓인다. 그 방에 자리가 없으면 다른 방에 놓인다.")]
         [Range(0f, 1f)] public float homeRoomChance = 0.6f;
 

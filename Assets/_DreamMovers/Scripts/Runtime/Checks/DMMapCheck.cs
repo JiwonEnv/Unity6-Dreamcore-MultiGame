@@ -103,7 +103,7 @@ namespace DreamMovers
             {
                 PLGPlacedModule module = Map.Layout.Modules[i];
                 PLGRole role = Map.Modules[module.Def].Role;
-                if (module.Removed || (role != PLGRole.Room && role != PLGRole.Hub))
+                if (module.Removed || (role != PLGRole.Room && role != PLGRole.Hub && role != PLGRole.End))
                 {
                     continue;
                 }
