@@ -350,6 +350,26 @@
 
 장면의 `Growth` 아래에 단계마다 오브젝트가 하나씩 있다(부품 `DMShowWithLevel`). 보여 줄 모델을 그 밑에 넣기만 하면 그 단계에 나타난다. 새 단계는 오브젝트를 하나 복사해 시설과 단계를 고른다. 장면을 다시 만들 때도 남기려면 `Editor/WorkshopGrowth`에도 적는다.
 
+## 꿈속 방의 규칙
+
+방마다 하는 일이 다르다. 모두 `Data/Rules/DMRoundSettings_Default`에서 연결하고, 칸을 비우면 그 규칙만 꺼진다.
+
+| 방 | 하는 일 | 고치는 곳 |
+|---|---|---|
+| 회전목마 홀 | 도는 말이 밀어낸다 | `carousel` → `Data/Rooms/DMCarousel_Default` (빠르기, 수, 크기) |
+| 성물 예배실 | 어두워서 눈에 덜 띈다 | `darkRoom` → `Data/Rooms/DMDarkRoom_Default` (촛불의 수, 밝기) |
+| 시계 서재 | 시계가 울리는 동안 소리가 묻힌다 | `clockRoom` → `Data/Rooms/DMClockRoom_Default` (간격, 길이, 묻히는 정도) |
+| 유리 진열실 | 부딪히는 소리가 멀리 퍼진다 | `DMRoomNames_Default`의 `bumpNoise` |
+| 다락 침실 | 집사가 순찰하다 들른다 | `butlerVisitsAttic` |
+
+- **방의 특징 한 줄 (코드 없음)**: `Data/Rules/DMRoomNames_Default`의 `note`. 규칙을 바꾸면 이 말도 함께 고친다. 현관 말고 비어 있는 방이 있으면 `DMPlacesTests`가 알려 준다.
+- **규칙을 다른 방으로 옮기기 (코드 없음)**: 그 에셋의 `room`에 다른 방 이름을 적는다. 이름은 `DMRoomNames_Default`에 있는 `room`과 같다.
+- **테마의 가구 (코드 없음)**: `ProcGen` 씬의 생성기 → Themes → 테마 → Props. `Module`에는 방 틀(`RoomSmall`, `RoomLarge`)을 적고, 자리와 크기는 cm다. 문 앞, 한가운데, 물건이 놓이는 자리는 비워 둔다. 씬을 새로 만들어도 남게 하려면 `ProcGenSceneBuilder`의 `ThemeProps`에도 같은 줄을 적는다.
+- **골동품이 어울리는 방 (코드 없음)**: 골동품 에셋의 `homeRoom`. 그 방에 놓일 확률은 `homeRoomChance`다. 0이면 어디에나 놓인다.
+- **새 규칙 만들기**: `Places/DMClockRoom`과 `DMClockRoomSettings`를 본보기로 삼는다. `DMRoundSettings`에 칸을 하나 만들고, `DMLevelSync.PutThingsIn`에 한 줄을 더한다. 모든 컴퓨터가 제 맵에 스스로 놓고 서버 시계로 맞추므로 네트워크로 보낼 것이 없다. 벽에 거는 것은 `DMWallSpots.Find`가 자리를 찾아 준다.
+
+가구나 규칙을 바꾼 뒤에는 아래 "맵 검사"를 돌린다. 확인: `DMPlacesTests`.
+
 ## 맵 검사
 
 맵 조각이나 놓는 물건을 바꾸면 빌드로 돌려 본다. 끼이거나 막힌 곳이 있으면 `FAIL`과 씨앗 번호가 적힌다.
