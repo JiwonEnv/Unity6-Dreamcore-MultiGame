@@ -59,6 +59,7 @@ namespace DreamMovers
                 DMRoundSettings round = DMGameState.Instance.Settings;
                 DMCarousel.PutIn(generator, round.carousel);
                 DMDarkRoom.PutIn(generator, round.darkRoom);
+                DMClockRoom.PutIn(generator, round.clockRoom);
             }
         }
 

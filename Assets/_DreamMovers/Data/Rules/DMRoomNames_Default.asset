@@ -36,7 +36,7 @@ MonoBehaviour:
     bumpNoise: 1.6
   - room: ClockStudy
     displayName: "\uC2DC\uACC4 \uC11C\uC7AC"
-    note: "\uCC45\uC7A5\uC774 \uBAB8\uC744 \uAC00\uB824 \uC918\uC694"
+    note: "\uC2DC\uACC4\uAC00 \uC6B8\uB9AC\uB294 \uB3D9\uC548 \uC18C\uB9AC\uAC00 \uBB3B\uD600\uC694"
     bumpNoise: 1
   - room: Chapel
     displayName: "\uC131\uBB3C \uC608\uBC30\uC2E4"

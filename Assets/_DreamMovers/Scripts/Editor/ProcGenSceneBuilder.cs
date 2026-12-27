@@ -33,7 +33,8 @@ namespace DreamMovers.Editor
             (PLGRole.End, "AtticBedroom"),
         };
         /// <summary>
-        /// What only some themes have (GDD 6.3): shelves no monster sees over in the clock study, a table and a chair for
+        /// What only some themes have (GDD 6.3): shelves no monster sees over in the clock study, show cases
+        /// with narrow ways between them in the glass gallery (a crouching doll is behind them, a standing one is not), a table and a chair for
         /// somebody big in the tea parlor (monsters walk under the table, too). Plan space (cm), Z = 0 is the floor.
         /// </summary>
         static readonly (string Theme, string Module, Vector3 Center, Vector3 Size)[] ThemeProps =
@@ -46,6 +47,15 @@ namespace DreamMovers.Editor
             ("ClockStudy", "RoomLarge", new Vector3(170f, 250f, 110f), new Vector3(40f, 200f, 220f)),
             ("ClockStudy", "RoomLarge", new Vector3(-150f, -250f, 110f), new Vector3(40f, 200f, 220f)),
             ("ClockStudy", "RoomLarge", new Vector3(235f, -130f, 110f), new Vector3(200f, 40f, 220f)),
+            ("GlassGallery", "RoomSmall", new Vector3(-125f, 200f, 45f), new Vector3(50f, 160f, 90f)),
+            ("GlassGallery", "RoomSmall", new Vector3(125f, 200f, 45f), new Vector3(50f, 160f, 90f)),
+            ("GlassGallery", "RoomSmall", new Vector3(-170f, -120f, 45f), new Vector3(140f, 50f, 90f)),
+            ("GlassGallery", "RoomSmall", new Vector3(110f, -60f, 45f), new Vector3(50f, 120f, 90f)),
+            ("GlassGallery", "RoomLarge", new Vector3(-230f, 180f, 45f), new Vector3(50f, 160f, 90f)),
+            ("GlassGallery", "RoomLarge", new Vector3(150f, 180f, 45f), new Vector3(50f, 180f, 90f)),
+            ("GlassGallery", "RoomLarge", new Vector3(-80f, -190f, 45f), new Vector3(50f, 160f, 90f)),
+            ("GlassGallery", "RoomLarge", new Vector3(220f, -150f, 45f), new Vector3(50f, 180f, 90f)),
+            ("GlassGallery", "RoomLarge", new Vector3(-400f, 50f, 45f), new Vector3(120f, 50f, 90f)),
             ("TeacupParlor", "RoomSmall", new Vector3(0f, 200f, 215f), new Vector3(220f, 120f, 10f)),
             ("TeacupParlor", "RoomSmall", new Vector3(-102f, 148f, 105f), new Vector3(16f, 16f, 210f)),
             ("TeacupParlor", "RoomSmall", new Vector3(-102f, 252f, 105f), new Vector3(16f, 16f, 210f)),
@@ -75,6 +85,8 @@ namespace DreamMovers.Editor
         const float LoftFrom = 50f;
         const float StepHeight = 15f;
         const float StepDepth = 30f;
+
+        static readonly Color ShowCase = new Color(0.62f, 0.78f, 0.86f);
 
         static readonly string[] ThemeNames = { "TeacupParlor", "GlassGallery", "ClockStudy", "Chapel" };
 
@@ -155,6 +167,7 @@ namespace DreamMovers.Editor
                 SerializedProperty props = themes.GetArrayElementAtIndex(System.Array.IndexOf(ThemeNames, theme)).FindPropertyRelative("Props");
                 SerializedProperty prop = props.GetArrayElementAtIndex(props.arraySize++);
                 prop.FindPropertyRelative("Module").stringValue = module;
+                prop.FindPropertyRelative("Tint").colorValue = theme == "GlassGallery" ? ShowCase : Color.clear;
                 prop.FindPropertyRelative("Box.Center").vector3Value = center;
                 prop.FindPropertyRelative("Box.Size").vector3Value = size;
             }

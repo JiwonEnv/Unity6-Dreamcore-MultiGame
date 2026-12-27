@@ -351,6 +351,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
 버릇 있는 골동품은 까다로운 만큼 비싸다,,DMLoadingTips.cs
 솜에 눌린 듯한 목소리는 친구가 아닐 수도 있다,,DMLoadingTips.cs
+시계 서재의 시계가 울리는 동안에는 소리가 묻힌다. 무거운 물건은 그때 옮기자,,DMLoadingTips.cs
 작은 물건과 도구는 주머니에 넣을 수 있다,,DMLoadingTips.cs
 잡은 물건은 돌려서 좁은 곳을 지날 수 있다,,DMLoadingTips.cs
 잡혀서 기다리는 동안 친구의 화면을 넘겨 볼 수 있다,,DMLoadingTips.cs
@@ -541,10 +542,10 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 부딪히는 소리가 크게 울려요,,DMRoomNames_Default.asset UI_Hud.uxml
 성물 예배실,,DMRoomNames_Default.asset
 시계 서재,,DMRoomNames_Default.asset
+시계가 울리는 동안 소리가 묻혀요,,DMRoomNames_Default.asset
 어두워서 눈에 덜 띄어요,,DMRoomNames_Default.asset
 유리 진열실,,DMRoomNames_Default.asset
 찻잔 응접실,,DMRoomNames_Default.asset UI_Hud.uxml
-책장이 몸을 가려 줘요,,DMRoomNames_Default.asset
 현관 홀,,DMRoomNames_Default.asset
 회전목마 홀,,DMRoomNames_Default.asset
 {0} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다,,DMRoomPrompts.cs
@@ -608,6 +609,7 @@ Steam 필요,,DMRoomQuestions.cs
 집사가 종을 울린다,,DMSound_ButlerBell.asset
 무거운 발소리,,DMSound_ButlerStep.asset
 솜이 터지는 소리,,DMSound_Caught.asset
+시계들이 울린다. 소리가 묻힌다,,DMSound_ClockStrike.asset
 금 가는 소리,,DMSound_Crack.asset
 미끼 오르골 소리,,DMSound_Decoy.asset
 오르골이 열렸다,,DMSound_EscapeOpens.asset

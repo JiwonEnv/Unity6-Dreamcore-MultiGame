@@ -91,6 +91,11 @@ namespace DreamMovers.Editor
                 round.darkRoom = Get<DMDarkRoomSettings>(DarkRoomPath);
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMClockRoomSettings>(ClockRoomPath) == null)
+            {
+                round.clockRoom = Get<DMClockRoomSettings>(ClockRoomPath);
+                EditorUtility.SetDirty(round);
+            }
             if (AssetDatabase.LoadAssetAtPath<DMRescueSettings>(RescuePath) == null)
             {
                 round.rescue = Get<DMRescueSettings>(RescuePath);
@@ -102,6 +107,7 @@ namespace DreamMovers.Editor
         const string RescuePath = Rules + "/DMRescue_Default.asset";
         const string CarouselPath = Folder + "/Rooms/DMCarousel_Default.asset";
         const string DarkRoomPath = Folder + "/Rooms/DMDarkRoom_Default.asset";
+        const string ClockRoomPath = Folder + "/Rooms/DMClockRoom_Default.asset";
         const string RoomNamesPath = Rules + "/DMRoomNames_Default.asset";
 
         /// <summary>GDD 6.2 and 6.3. Corridors have no name.</summary>
@@ -114,7 +120,7 @@ namespace DreamMovers.Editor
             Name("AtticBedroom", "다락 침실");
             Name("TeacupParlor", "찻잔 응접실");
             Name("GlassGallery", "유리 진열실", "부딪히는 소리가 크게 울려요", 1.6f);
-            Name("ClockStudy", "시계 서재", "책장이 몸을 가려 줘요");
+            Name("ClockStudy", "시계 서재", "시계가 울리는 동안 소리가 묻혀요");
             Name("Chapel", "성물 예배실", "어두워서 눈에 덜 띄어요");
         });
 

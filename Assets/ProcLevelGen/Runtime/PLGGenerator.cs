@@ -608,7 +608,7 @@ namespace ProcLevelGen
                 {
                     if (prop.Module == def.Name)
                     {
-                        AddBox(GetMaterial(propColor), prop.Box.Center, prop.Box.Size, "ThemeProp");
+                        AddBox(GetMaterial(prop.Tint.a > 0f ? prop.Tint : propColor), prop.Box.Center, prop.Box.Size, "ThemeProp");
                     }
                 }
             }

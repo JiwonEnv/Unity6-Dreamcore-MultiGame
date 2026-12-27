@@ -107,10 +107,38 @@ namespace DreamMovers.Tests
             Assert.Less(dark, open * 0.6f, "the chapel is lit too well to hide in");
             DMDarkRoom.PutIn(map, round.darkRoom);
 
+            yield return TheClocksCoverNoise(map);
             AntiquesGoHome(map);
             TheAtticHasAStair(map);
 
             yield return TheCarouselTurnsAndShoves(map);
+        }
+
+        /// <summary>Only while they strike, only there, and never the butler's bell.</summary>
+        static IEnumerator TheClocksCoverNoise(PLGGenerator map)
+        {
+            DMClockRoomSettings usual = DMGameState.Instance.Settings.clockRoom;
+            Assert.Greater(DMClockRoom.Current.Clocks, 4);
+            Assert.IsTrue(DMPlaces.TryFindRoom(map, usual.room, out Pose study));
+            Assert.IsTrue(DMPlaces.TryFindRoom(map, "Chapel", out Pose elsewhere));
+            DMClockRoomSettings always = Object.Instantiate(usual);
+            always.seconds = always.every;
+            float heard = 0f;
+            void Hear(Vector3 at, float radius, GameObject source, DMNoiseKind kind) => heard = radius;
+            DMNoise.Heard += Hear;
+            DMClockRoom.PutIn(map, always);
+            yield return null;
+            DMNoise.Report(study.position, 10f, null, DMNoiseKind.Bump);
+            float covered = heard;
+            DMNoise.Report(study.position, 10f, null, DMNoiseKind.Bell);
+            float bell = heard;
+            DMNoise.Report(elsewhere.position, 10f, null, DMNoiseKind.Bump);
+            float outside = heard;
+            DMNoise.Heard -= Hear;
+            DMClockRoom.PutIn(map, usual);
+            Object.Destroy(always);
+            Assert.AreEqual(outside * usual.noise, covered, 0.01f);
+            Assert.AreEqual(outside, bell, 0.01f);
         }
 
         /// <summary>What lies up there can be walked to and carried down, by monsters as well.</summary>
