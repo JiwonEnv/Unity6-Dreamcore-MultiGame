@@ -31,6 +31,14 @@ namespace DreamMovers
             doll.OwnerTeleport(study.position + study.rotation * new Vector3(0f, 0.05f, 0f), study.rotation.eulerAngles.y + 20f);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10z_room_study");
+            DMClockRoomSettings usual = DMGameState.Instance.Settings.clockRoom;
+            DMClockRoomSettings striking = Object.Instantiate(usual);
+            striking.seconds = striking.every;
+            DMClockRoom.PutIn(DMLevelSync.Map, striking);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("10z_room_striking");
+            DMClockRoom.PutIn(DMLevelSync.Map, usual);
+            Object.Destroy(striking);
             DMPlaces.TryFindRoom(DMLevelSync.Map, "TeacupParlor", out Pose parlor);
             doll.OwnerTeleport(parlor.position + parlor.rotation * new Vector3(-2f, 0.05f, -2f), parlor.rotation.eulerAngles.y + 45f);
             yield return new WaitForSecondsRealtime(1f);

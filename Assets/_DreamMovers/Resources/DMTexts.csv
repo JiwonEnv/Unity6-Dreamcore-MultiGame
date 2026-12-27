@@ -538,7 +538,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0}명,,DMRoomForms.cs
 초대만,,DMRoomForms.cs
 친구만,,DMRoomForms.cs
+계단으로만 오르내릴 수 있어요,,DMRoomNames_Default.asset
 다락 침실,,DMRoomNames_Default.asset
+도는 말에 부딪히면 밀려나요,,DMRoomNames_Default.asset
 부딪히는 소리가 크게 울려요,,DMRoomNames_Default.asset UI_Hud.uxml
 성물 예배실,,DMRoomNames_Default.asset
 시계 서재,,DMRoomNames_Default.asset
@@ -546,6 +548,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 어두워서 눈에 덜 띄어요,,DMRoomNames_Default.asset
 유리 진열실,,DMRoomNames_Default.asset
 찻잔 응접실,,DMRoomNames_Default.asset UI_Hud.uxml
+탁자 밑은 몬스터도 지나가요,,DMRoomNames_Default.asset
 현관 홀,,DMRoomNames_Default.asset
 회전목마 홀,,DMRoomNames_Default.asset
 {0} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다,,DMRoomPrompts.cs

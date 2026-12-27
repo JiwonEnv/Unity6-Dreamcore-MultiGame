@@ -116,9 +116,9 @@ namespace DreamMovers.Editor
             void Name(string room, string displayName, string note = "", float bumpNoise = 1f) =>
                 names.names.Add(new DMRoomNames.Entry { room = room, displayName = displayName, note = note, bumpNoise = bumpNoise });
             Name("EntranceHall", "현관 홀");
-            Name("CarouselHall", "회전목마 홀");
-            Name("AtticBedroom", "다락 침실");
-            Name("TeacupParlor", "찻잔 응접실");
+            Name("CarouselHall", "회전목마 홀", "도는 말에 부딪히면 밀려나요");
+            Name("AtticBedroom", "다락 침실", "계단으로만 오르내릴 수 있어요");
+            Name("TeacupParlor", "찻잔 응접실", "탁자 밑은 몬스터도 지나가요");
             Name("GlassGallery", "유리 진열실", "부딪히는 소리가 크게 울려요", 1.6f);
             Name("ClockStudy", "시계 서재", "시계가 울리는 동안 소리가 묻혀요");
             Name("Chapel", "성물 예배실", "어두워서 눈에 덜 띄어요");

@@ -64,6 +64,7 @@ namespace DreamMovers.Tests
                 Pose room = map.GetModulePose(i);
                 string name = DMPlaces.NameAt(room.position);
                 Assert.AreEqual(def.Role == PLGRole.Corridor, name == null, $"{def.Name}: {name}");
+                Assert.AreEqual(def.Role != PLGRole.Corridor && def.Name != "EntranceHall", DMPlaces.NoteAt(room.position) != null, $"what is special about {def.Name}");
                 // Almost at the end of its longer side, however it was turned.
                 Vector3 inside = PLGSpace.ToUnity(new Vector2(def.Size.x * 0.49f, 0f));
                 Assert.AreEqual(name, DMPlaces.NameAt(room.position + room.rotation * inside), $"{def.Name}, at its edge");
