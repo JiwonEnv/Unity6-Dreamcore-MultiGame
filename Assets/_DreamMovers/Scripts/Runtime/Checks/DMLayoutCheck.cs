@@ -51,6 +51,11 @@ namespace DreamMovers
                     }
                     if (IsInWorld(text))
                     {
+                        VisualElement tasks = root.Q("tasks");
+                        if (tasks != null && text.name == "tag-text" && Overlap(box, tasks.parent.worldBound))
+                        {
+                            problems += Say(shot, "shows through the task list", text, box);
+                        }
                         return;
                     }
                     ScrollView scroll = text.GetFirstAncestorOfType<ScrollView>();
@@ -157,7 +162,7 @@ namespace DreamMovers
             return true;
         }
 
-        /// <summary>Price tags, names over heads and rising numbers follow the world and may lie over anything.</summary>
+        /// <summary>Price tags, names over heads and rising numbers follow the world and may lie over anything but, for the tags, the task list.</summary>
         static bool IsInWorld(VisualElement element)
         {
             for (VisualElement e = element; e != null; e = e.hierarchy.parent)
