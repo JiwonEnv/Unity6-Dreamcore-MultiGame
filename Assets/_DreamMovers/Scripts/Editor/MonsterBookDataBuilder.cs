@@ -38,9 +38,11 @@ namespace DreamMovers.Editor
                     page.abilities.Add("소리가 난 곳으로 세게 달려든다. 그 전에 잠깐 멈춰 서서 종을 요란하게 울린다.");
                     page.abilities.Add("집사의 종소리는 아주 멀리서도 듣고 온다.");
                     page.abilities.Add("달린 다음에는 숨이 차서 잠깐 아무도 잡지 못한다.");
+                    page.abilities.Add("소리가 난 곳에 아무도 없으면 그 둘레를 두어 군데 더 찾아본다.");
                     page.answers.Add("웅크려 걸으면 발소리가 나지 않는다.");
                     page.answers.Add("종이 요란하게 울리면 그 자리를 떠난다. 소리가 난 곳으로 올 뿐이다.");
                     page.answers.Add("물건을 멀리 던져 다른 곳으로 꾀어낸다.");
+                    page.answers.Add("소리를 냈으면 멀리 비켜서 말이 제자리로 돌아갈 때까지 조용히 있는다.");
                     page.answers.Add("숨이 찬 동안 지나가거나 맞힌다.");
                 }));
             });

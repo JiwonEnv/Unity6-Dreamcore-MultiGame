@@ -25,6 +25,7 @@ namespace DreamMovers
         readonly List<DMPromptLine> lines = new List<DMPromptLine>();
         VisualElement root;
         VisualElement crosshair;
+        DMNoticeRing notice;
         VisualElement marks;
         VisualElement overBar;
         DMRoomPrompts room;
@@ -50,12 +51,13 @@ namespace DreamMovers
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
             crosshair = root.Q("crosshair");
             marks = root.Q("marks");
+            notice = root.Q<DMNoticeRing>();
             overBar = root.Q("over-bar");
             lines.Clear();
             root.Query<DMPromptLine>().ForEach(lines.Add);
             room = new DMRoomPrompts(this);
             dream = new DMDreamPrompts(this);
-            monsters = new DMMonsterCues(this, marks, jingleDistance);
+            monsters = new DMMonsterCues(this, marks, notice, jingleDistance);
         }
 
         void OnDisable()
@@ -103,6 +105,7 @@ namespace DreamMovers
             // The wheel of emotes stands in the middle, too, and from behind the own doll does.
             bool ownEyes = DMViewCamera.Instance == null ? DMDoll.Local != null : DMViewCamera.Instance.InOwnEyes;
             crosshair.style.display = inHand && ownEyes && !DMWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            notice.style.display = crosshair.style.display;
             marks.style.display = inHand ? DisplayStyle.Flex : DisplayStyle.None;
             if (visible)
             {

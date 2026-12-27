@@ -10,7 +10,9 @@ namespace DreamMovers
         [Min(0f)] public float returnSpeed = 1.7f;
         [Tooltip("작은 소리 쪽으로 고개를 돌리는 속도(도/초).")]
         [Min(0f)] public float turnSpeed = 240f;
-        [Tooltip("소리 난 곳에서 둘러보는 시간(초).")]
+        [Tooltip("소리 난 곳 둘레를 찾아다니는 속도(m/s). 어디를 얼마나 찾는지는 위의 search 에셋. 비워 두면 그 자리에서만 둘러본다.")]
+        [Min(0f)] public float searchSpeed = 1.4f;
+        [Tooltip("소리 난 곳에서 둘러보는 시간(초). search 에셋이 있으면 그 안의 시간을 쓴다.")]
         [Min(0f)] public float searchSeconds = 3f;
         [Tooltip("작은 소리 쪽으로 고개를 돌리고 서 있는 시간(초).")]
         [Min(0f)] public float alertSeconds = 2.5f;

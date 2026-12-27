@@ -4,6 +4,7 @@
     <ui:VisualElement name="marks" class="prompt-layer" />
     <ui:VisualElement class="prompt-layer prompt-aim">
         <ui:VisualElement name="crosshair" class="crosshair" />
+        <dm:DMNoticeRing name="notice" class="notice-ring" />
     </ui:VisualElement>
     <ui:VisualElement class="dm-safe">
         <ui:VisualElement class="prompt-stack prompt-top">

@@ -61,6 +61,8 @@ namespace DreamMovers
 
         /// <summary>Reaching for this player's doll.</summary>
         public bool IsReachingFor(ulong clientId) => Catch != null && Catch.IsReachingFor(clientId);
+        /// <summary>0..1, how close it is to having noticed this player; everyone's own (synced). Blind ones: nothing.</summary>
+        public virtual float NoticeOf(ulong clientId) => 0f;
         public abstract string DisplayName { get; }
         /// <summary>Capsule radius and height (m); the collider and the agent use them.</summary>
         public abstract float Radius { get; }

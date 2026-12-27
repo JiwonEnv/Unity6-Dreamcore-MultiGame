@@ -168,6 +168,59 @@ namespace DreamMovers.Tests
             yield return Until(() => horse.IsRearing, 1.5f, "then it goes for the sound it heard meanwhile");
         }
 
+        /// <summary>The bow around the crosshair points at who notices this player, also behind its back, and only if wanted.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheRingPointsAtWhoNoticesMe()
+        {
+            yield return StartDream();
+            DMButler butler = Butler;
+            DMNoticeRing ring = DMPrompts.Instance.Root.Q<DMNoticeRing>();
+            ulong me = Doll.OwnerClientId;
+            Doll.OwnerTeleport(Plan(300f, 0f) + Vector3.up * 0.05f, Yaw(0f));
+            butler.ServerPlace(Plan(-200f, 0f), Yaw(0f));
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(0f, butler.NoticeOf(me));
+            Assert.AreEqual(0, ring.Count, "nobody notices anything");
+            Assert.IsNull(ring.Turn);
+            butler.ThinkPaused = false;
+            yield return Until(() => butler.NoticeOf(me) > 0.15f, 12f, "it notices the doll");
+            butler.ThinkPaused = true;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0f, butler.NoticeOf(me + 1), "nobody else");
+            Assert.AreEqual(0f, Horse.NoticeOf(me), "the blind one never");
+            Assert.AreEqual(1, ring.Count);
+            Assert.Greater(Mathf.Abs(ring.Turn.Value), 140f, "behind the back");
+            bool wanted = DMSettings.Current.noticeRing;
+            DMSettings.Current.noticeRing = false;
+            yield return null;
+            yield return null;
+            DMSettings.Current.noticeRing = wanted;
+            Assert.AreEqual(0, ring.Count, "switched off");
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator TheHorseLooksAroundWhereItHeardSomething()
+        {
+            yield return StartDream();
+            DMBellHorse horse = Horse;
+            Assert.IsNotNull(horse.Profile.search, "without it the horse only stands there");
+            Doll.OwnerTeleport(Plan(300f, 300f) + Vector3.up * 0.05f, Yaw(180f));
+            horse.ServerPlace(Plan(-300f, 0f), Yaw(0f));
+            yield return new WaitForSeconds(0.3f);
+            horse.ThinkPaused = false;
+            DMNoise.Report(Plan(0f, 0f), 20f, null);
+            yield return Until(() => horse.State == DMMonsterState.Search, 8f, "it ran there");
+            Vector3 ranTo = horse.transform.position;
+            float farthest = 0f;
+            yield return Until(() =>
+            {
+                farthest = Mathf.Max(farthest, horse.State == DMMonsterState.Search ? Vector3.Distance(horse.transform.position, ranTo) : 0f);
+                return horse.State == DMMonsterState.Return;
+            }, 20f, "it gives up and goes home");
+            Assert.Greater(farthest, 1f, "it did not only stand there");
+        }
+
         [UnityTest, Timeout(180000)]
         public IEnumerator TheHorseTurnsItsNeckAndItsLegsWalk()
         {

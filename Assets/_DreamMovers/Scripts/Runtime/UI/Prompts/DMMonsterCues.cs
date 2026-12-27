@@ -10,21 +10,26 @@ namespace DreamMovers
     {
         readonly DMPrompts prompts;
         readonly VisualElement layer;
+        readonly DMNoticeRing ring;
         readonly float jingleDistance;
         readonly List<DMMonsterMark> marks = new List<DMMonsterMark>();
 
         /// <param name="layer">The marks are put here.</param>
         /// <param name="jingleDistance">The bells are told of within this distance (m).</param>
-        public DMMonsterCues(DMPrompts prompts, VisualElement layer, float jingleDistance)
+        /// <param name="ring">Which of them notice this player.</param>
+        public DMMonsterCues(DMPrompts prompts, VisualElement layer, DMNoticeRing ring, float jingleDistance)
         {
             this.prompts = prompts;
             this.layer = layer;
+            this.ring = ring;
             this.jingleDistance = jingleDistance;
         }
 
         public void Fill(Camera view)
         {
             int used = 0;
+            ring.Begin();
+            bool showsNotice = DMSettings.Current.noticeRing && DMDoll.Local != null && !DMDoll.Local.IsHiding && !DMResultView.IsShowing;
             bool jingles = false;
             bool charging = false;
             bool grabbing = false;
@@ -36,6 +41,10 @@ namespace DreamMovers
                 }
                 // Reaching for this player's doll: the moment to get away.
                 grabbing |= NetworkManager.Singleton != null && monster.IsReachingFor(NetworkManager.Singleton.LocalClientId);
+                if (showsNotice)
+                {
+                    ring.Point(view.transform, monster.transform.position, monster.NoticeOf(DMDoll.Local.OwnerClientId));
+                }
                 if (used == marks.Count)
                 {
                     marks.Add(new DMMonsterMark());

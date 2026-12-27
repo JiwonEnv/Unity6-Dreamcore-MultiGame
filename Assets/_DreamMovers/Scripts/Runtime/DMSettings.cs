@@ -83,6 +83,8 @@ namespace DreamMovers
         public float collapseIntensity = 1f;
         /// <summary>Writes down what is heard and from where (<see cref="DMSoundCaptions"/>).</summary>
         public bool soundCaptions;
+        /// <summary>Which way the monster is that is noticing this player (<see cref="DMNoticeRing"/>).</summary>
+        public bool noticeRing = true;
         /// <summary>How large the UI is drawn, 1..2 (<see cref="DMScreenScale"/>).</summary>
         public float uiSize = 1f;
         /// <summary>How large its texts are on top of that, 1..2.</summary>
