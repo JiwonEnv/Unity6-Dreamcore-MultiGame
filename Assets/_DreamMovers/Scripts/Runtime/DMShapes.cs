@@ -13,6 +13,7 @@ namespace DreamMovers
     {
         static readonly Dictionary<DMShape, Mesh> Meshes = new Dictionary<DMShape, Mesh>();
         static Material shared;
+        static Material glowing;
         static MaterialPropertyBlock block;
 
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
@@ -89,6 +90,19 @@ namespace DreamMovers
                     shared = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "DM Shapes", enableInstancing = true };
                 }
                 return shared;
+            }
+        }
+
+        /// <summary>For flames and the like: its own colour whatever the light. Goes on a part from <see cref="AddPart"/>, which keeps its tint.</summary>
+        public static Material GlowingMaterial
+        {
+            get
+            {
+                if (glowing == null)
+                {
+                    glowing = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "DM Shapes Glowing", enableInstancing = true };
+                }
+                return glowing;
             }
         }
 

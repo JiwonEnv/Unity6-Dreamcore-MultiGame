@@ -19,8 +19,8 @@ namespace DreamMovers
         [Min(0.5f)] public float candleHeight = 1.9f;
         [ColorUsage(false)] public Color light = new Color(1f, 0.72f, 0.4f);
         [Tooltip("촛불의 밝기. 밝은 곳에 선 인형은 집사 눈에 더 잘 띈다.")]
-        [Min(0f)] public float intensity = 5f;
+        [Min(0f)] public float intensity = 6f;
         [Tooltip("촛불이 닿는 거리(m).")]
-        [Min(0.5f)] public float range = 4.5f;
+        [Min(0.5f)] public float range = 4f;
     }
 }

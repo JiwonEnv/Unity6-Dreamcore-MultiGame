@@ -1334,6 +1334,39 @@ MonoBehaviour:
   - Name: ClockStudy
     FloorColor: {r: 0.45, g: 0.32, b: 0.2, a: 1}
     WallColor: {r: 0.8, g: 0.72, b: 0.55, a: 1}
+    Props:
+    - Module: RoomSmall
+      Box:
+        Center: {x: -150, y: 60, z: 110}
+        Size: {x: 160, y: 40, z: 220}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 150, y: 60, z: 110}
+        Size: {x: 160, y: 40, z: 220}
+    - Module: RoomSmall
+      Box:
+        Center: {x: -150, y: -160, z: 110}
+        Size: {x: 40, y: 140, z: 220}
+    - Module: RoomSmall
+      Box:
+        Center: {x: 110, y: -190, z: 110}
+        Size: {x: 40, y: 140, z: 220}
+    - Module: RoomLarge
+      Box:
+        Center: {x: -220, y: 220, z: 110}
+        Size: {x: 40, y: 200, z: 220}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 170, y: 250, z: 110}
+        Size: {x: 40, y: 200, z: 220}
+    - Module: RoomLarge
+      Box:
+        Center: {x: -150, y: -250, z: 110}
+        Size: {x: 40, y: 200, z: 220}
+    - Module: RoomLarge
+      Box:
+        Center: {x: 235, y: -130, z: 110}
+        Size: {x: 200, y: 40, z: 220}
   - Name: Chapel
     FloorColor: {r: 0.2, g: 0.18, b: 0.25, a: 1}
     WallColor: {r: 0.45, g: 0.4, b: 0.5, a: 1}
