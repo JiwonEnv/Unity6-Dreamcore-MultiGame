@@ -7,6 +7,7 @@ using NUnit.Framework;
 using ProcLevelGen;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -107,8 +108,26 @@ namespace DreamMovers.Tests
             DMDarkRoom.PutIn(map, round.darkRoom);
 
             AntiquesGoHome(map);
+            TheAtticHasAStair(map);
 
             yield return TheCarouselTurnsAndShoves(map);
+        }
+
+        /// <summary>What lies up there can be walked to and carried down, by monsters as well.</summary>
+        static void TheAtticHasAStair(PLGGenerator map)
+        {
+            Assert.IsTrue(DMPlaces.TryFindRoom(map, "AtticBedroom", out Pose attic));
+            List<PLGSpawnSlot> up = map.GetSpawnSlots("Item").FindAll(spot => spot.Role == PLGRole.End);
+            Assert.AreEqual(3, up.Count);
+            Assert.IsTrue(NavMesh.SamplePosition(attic.position, out NavMeshHit floor, 1f, NavMesh.AllAreas));
+            foreach (PLGSpawnSlot spot in up)
+            {
+                Assert.Greater(spot.Pose.position.y, attic.position.y + 1f);
+                Assert.IsTrue(NavMesh.SamplePosition(spot.Pose.position, out NavMeshHit there, 1f, NavMesh.AllAreas));
+                var way = new NavMeshPath();
+                NavMesh.CalculatePath(floor.position, there.position, NavMesh.AllAreas, way);
+                Assert.AreEqual(NavMeshPathStatus.PathComplete, way.status, $"no way up to {spot.Pose.position}");
+            }
         }
 
         /// <summary>Always, by chance or never: the same spots, only in another order.</summary>

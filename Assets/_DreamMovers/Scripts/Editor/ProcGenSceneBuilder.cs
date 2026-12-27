@@ -34,7 +34,7 @@ namespace DreamMovers.Editor
         };
         /// <summary>
         /// What only some themes have (GDD 6.3): shelves no monster sees over in the clock study, a table and a chair for
-        /// somebody big in the tea parlor. Plan space (cm), Z = 0 is the floor.
+        /// somebody big in the tea parlor (monsters walk under the table, too). Plan space (cm), Z = 0 is the floor.
         /// </summary>
         static readonly (string Theme, string Module, Vector3 Center, Vector3 Size)[] ThemeProps =
         {
@@ -46,31 +46,67 @@ namespace DreamMovers.Editor
             ("ClockStudy", "RoomLarge", new Vector3(170f, 250f, 110f), new Vector3(40f, 200f, 220f)),
             ("ClockStudy", "RoomLarge", new Vector3(-150f, -250f, 110f), new Vector3(40f, 200f, 220f)),
             ("ClockStudy", "RoomLarge", new Vector3(235f, -130f, 110f), new Vector3(200f, 40f, 220f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(0f, 190f, 134f), new Vector3(180f, 100f, 8f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(-84f, 146f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(-84f, 234f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(84f, 146f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(84f, 234f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(0f, 90f, 83f), new Vector3(60f, 60f, 6f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(0f, 63f, 131f), new Vector3(60f, 6f, 90f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(-26f, 64f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(-26f, 116f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(26f, 64f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomSmall", new Vector3(26f, 116f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(210f, -40f, 134f), new Vector3(180f, 100f, 8f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(126f, -84f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(126f, 4f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(294f, -84f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(294f, 4f, 65f), new Vector3(12f, 12f, 130f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(210f, 60f, 83f), new Vector3(60f, 60f, 6f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(210f, 87f, 131f), new Vector3(60f, 6f, 90f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(184f, 34f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(184f, 86f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(236f, 34f, 40f), new Vector3(8f, 8f, 80f)),
-            ("TeacupParlor", "RoomLarge", new Vector3(236f, 86f, 40f), new Vector3(8f, 8f, 80f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(0f, 200f, 215f), new Vector3(220f, 120f, 10f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(-102f, 148f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(-102f, 252f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(102f, 148f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(102f, 252f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(0f, 95f, 104f), new Vector3(70f, 70f, 8f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(0f, 63f, 163f), new Vector3(70f, 6f, 110f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(-30f, 65f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(-30f, 125f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(30f, 65f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomSmall", new Vector3(30f, 125f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(210f, -50f, 215f), new Vector3(220f, 120f, 10f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(108f, -102f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(108f, 2f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(312f, -102f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(312f, 2f, 105f), new Vector3(16f, 16f, 210f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(210f, 55f, 104f), new Vector3(70f, 70f, 8f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(210f, 87f, 163f), new Vector3(70f, 6f, 110f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(180f, 25f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(180f, 85f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(240f, 25f, 50f), new Vector3(10f, 10f, 100f)),
+            ("TeacupParlor", "RoomLarge", new Vector3(240f, 85f, 50f), new Vector3(10f, 10f, 100f)),
         };
 
+        // The attic bedroom's floor lies higher, with a stair along one wall: its big antiques have to come down (GDD 6.2). In cm.
+        const float LoftHeight = 150f;
+        const float LoftFrom = 50f;
+        const float StepHeight = 15f;
+        const float StepDepth = 30f;
+
         static readonly string[] ThemeNames = { "TeacupParlor", "GlassGallery", "ClockStudy", "Chapel" };
+
+        /// <summary>One solid step: there is no room under it where a monster could not follow.</summary>
+        static void AddLoft(SerializedProperty module)
+        {
+            Vector2 half = module.FindPropertyRelative("Size").vector2Value * 0.5f - Vector2.one * 10f;
+            SerializedProperty props = module.FindPropertyRelative("Props");
+            void Box(float fromX, float toX, float fromY, float toY, float height)
+            {
+                SerializedProperty box = props.GetArrayElementAtIndex(props.arraySize++);
+                box.FindPropertyRelative("Center").vector3Value = new Vector3((fromX + toX) * 0.5f, (fromY + toY) * 0.5f, height * 0.5f);
+                box.FindPropertyRelative("Size").vector3Value = new Vector3(toX - fromX, toY - fromY, height);
+            }
+
+            Box(LoftFrom, half.x, -half.y, half.y, LoftHeight);
+            float from = LoftFrom;
+            for (float top = LoftHeight - StepHeight; top > 0f; top -= StepHeight)
+            {
+                Box(from - StepDepth, from, half.y - 200f, half.y, top);
+                from -= StepDepth;
+            }
+            SerializedProperty spots = module.FindPropertyRelative("SpawnPoints");
+            for (int i = 0; i < spots.arraySize; ++i)
+            {
+                SerializedProperty at = spots.GetArrayElementAtIndex(i).FindPropertyRelative("Location");
+                if (at.vector3Value.x > LoftFrom)
+                {
+                    at.vector3Value += Vector3.forward * LoftHeight;
+                }
+            }
+        }
 
         [MenuItem("Dream Movers/Build ProcGen Scene")]
         public static void Build()
@@ -102,6 +138,10 @@ namespace DreamMovers.Editor
                     if (entry.Role == role)
                     {
                         module.FindPropertyRelative("Name").stringValue = entry.Name;
+                        if (role == PLGRole.End)
+                        {
+                            AddLoft(module);
+                        }
                     }
                 }
             }

@@ -1166,18 +1166,38 @@ MonoBehaviour:
     Weight: 1
     SpawnPoints:
     - Tag: Item
-      Location: {x: 200, y: 200, z: 0}
+      Location: {x: 200, y: 200, z: 150}
       Yaw: 0
     - Tag: Item
-      Location: {x: 200, y: -200, z: 0}
+      Location: {x: 200, y: -200, z: 150}
       Yaw: 0
     - Tag: Item
-      Location: {x: 250, y: 0, z: 0}
+      Location: {x: 250, y: 0, z: 150}
       Yaw: 0
     - Tag: HideSmall
       Location: {x: 0, y: -355, z: 0}
       Yaw: 90
-    Props: []
+    Props:
+    - Center: {x: 220, y: 0, z: 75}
+      Size: {x: 340, y: 780, z: 150}
+    - Center: {x: 35, y: 290, z: 67.5}
+      Size: {x: 30, y: 200, z: 135}
+    - Center: {x: 5, y: 290, z: 60}
+      Size: {x: 30, y: 200, z: 120}
+    - Center: {x: -25, y: 290, z: 52.5}
+      Size: {x: 30, y: 200, z: 105}
+    - Center: {x: -55, y: 290, z: 45}
+      Size: {x: 30, y: 200, z: 90}
+    - Center: {x: -85, y: 290, z: 37.5}
+      Size: {x: 30, y: 200, z: 75}
+    - Center: {x: -115, y: 290, z: 30}
+      Size: {x: 30, y: 200, z: 60}
+    - Center: {x: -145, y: 290, z: 22.5}
+      Size: {x: 30, y: 200, z: 45}
+    - Center: {x: -175, y: 290, z: 15}
+      Size: {x: 30, y: 200, z: 30}
+    - Center: {x: -205, y: 290, z: 7.5}
+      Size: {x: 30, y: 200, z: 15}
   - Name: RoomSmall
     Role: 3
     Size: {x: 800, y: 800}
@@ -1331,92 +1351,92 @@ MonoBehaviour:
     Props:
     - Module: RoomSmall
       Box:
-        Center: {x: 0, y: 190, z: 134}
-        Size: {x: 180, y: 100, z: 8}
+        Center: {x: 0, y: 200, z: 215}
+        Size: {x: 220, y: 120, z: 10}
     - Module: RoomSmall
       Box:
-        Center: {x: -84, y: 146, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: -102, y: 148, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomSmall
       Box:
-        Center: {x: -84, y: 234, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: -102, y: 252, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomSmall
       Box:
-        Center: {x: 84, y: 146, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: 102, y: 148, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomSmall
       Box:
-        Center: {x: 84, y: 234, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: 102, y: 252, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomSmall
       Box:
-        Center: {x: 0, y: 90, z: 83}
-        Size: {x: 60, y: 60, z: 6}
+        Center: {x: 0, y: 95, z: 104}
+        Size: {x: 70, y: 70, z: 8}
     - Module: RoomSmall
       Box:
-        Center: {x: 0, y: 63, z: 131}
-        Size: {x: 60, y: 6, z: 90}
+        Center: {x: 0, y: 63, z: 163}
+        Size: {x: 70, y: 6, z: 110}
     - Module: RoomSmall
       Box:
-        Center: {x: -26, y: 64, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: -30, y: 65, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomSmall
       Box:
-        Center: {x: -26, y: 116, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: -30, y: 125, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomSmall
       Box:
-        Center: {x: 26, y: 64, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: 30, y: 65, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomSmall
       Box:
-        Center: {x: 26, y: 116, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: 30, y: 125, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomLarge
       Box:
-        Center: {x: 210, y: -40, z: 134}
-        Size: {x: 180, y: 100, z: 8}
+        Center: {x: 210, y: -50, z: 215}
+        Size: {x: 220, y: 120, z: 10}
     - Module: RoomLarge
       Box:
-        Center: {x: 126, y: -84, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: 108, y: -102, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomLarge
       Box:
-        Center: {x: 126, y: 4, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: 108, y: 2, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomLarge
       Box:
-        Center: {x: 294, y: -84, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: 312, y: -102, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomLarge
       Box:
-        Center: {x: 294, y: 4, z: 65}
-        Size: {x: 12, y: 12, z: 130}
+        Center: {x: 312, y: 2, z: 105}
+        Size: {x: 16, y: 16, z: 210}
     - Module: RoomLarge
       Box:
-        Center: {x: 210, y: 60, z: 83}
-        Size: {x: 60, y: 60, z: 6}
+        Center: {x: 210, y: 55, z: 104}
+        Size: {x: 70, y: 70, z: 8}
     - Module: RoomLarge
       Box:
-        Center: {x: 210, y: 87, z: 131}
-        Size: {x: 60, y: 6, z: 90}
+        Center: {x: 210, y: 87, z: 163}
+        Size: {x: 70, y: 6, z: 110}
     - Module: RoomLarge
       Box:
-        Center: {x: 184, y: 34, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: 180, y: 25, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomLarge
       Box:
-        Center: {x: 184, y: 86, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: 180, y: 85, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomLarge
       Box:
-        Center: {x: 236, y: 34, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: 240, y: 25, z: 50}
+        Size: {x: 10, y: 10, z: 100}
     - Module: RoomLarge
       Box:
-        Center: {x: 236, y: 86, z: 40}
-        Size: {x: 8, y: 8, z: 80}
+        Center: {x: 240, y: 85, z: 50}
+        Size: {x: 10, y: 10, z: 100}
   - Name: GlassGallery
     FloorColor: {r: 0.45, g: 0.6, b: 0.75, a: 1}
     WallColor: {r: 0.85, g: 0.93, b: 1, a: 1}
