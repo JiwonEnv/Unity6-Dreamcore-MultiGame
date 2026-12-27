@@ -74,13 +74,12 @@ namespace DreamMovers.Editor
             foreach (RunLogGoal goal in RunLogGoal.All)
             {
                 float? value = goal.Of(wanted);
-                bool met = value.HasValue && goal.IsMet(value.Value);
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     GUILayout.Label(goal.Name, GUILayout.Width(170f));
                     GUILayout.Label(value.HasValue ? goal.Show(value.Value) : "기록 없음", EditorStyles.boldLabel, GUILayout.Width(70f));
                     GUILayout.Label($"목표 {goal.Wanted}", GUILayout.Width(120f));
-                    GUILayout.Label(!value.HasValue ? string.Empty : met ? "알맞음" : goal.Advice);
+                    GUILayout.Label(value.HasValue ? goal.Verdict(value.Value) : string.Empty);
                 }
             }
             EditorGUILayout.Space();

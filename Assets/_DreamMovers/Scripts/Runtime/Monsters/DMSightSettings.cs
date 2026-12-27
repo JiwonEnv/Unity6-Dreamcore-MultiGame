@@ -43,6 +43,21 @@ namespace DreamMovers
         [Tooltip("가로: 보이는 몸의 비율(0~1).")]
         public AnimationCurve visibleRate = Line(0f, 0f, 0.15f, 0.35f, 0.5f, 0.65f, 1f, 1f);
 
+        /// <summary>Is this far to the side still in its view at that distance? edge: 0 straight ahead, 1 at the very edge.</summary>
+        /// <param name="aside">Degrees from where it looks.</param>
+        public bool IsWithin(float distance, float aside, out float edge)
+        {
+            float wide = halfAngle.Evaluate(distance);
+            edge = wide > 0f ? aside / wide : 1f;
+            return aside <= wide;
+        }
+
+        /// <summary>How fast it notices what is in view: 1 is an ordinary look at 3 m or so.</summary>
+        /// <param name="atEdge">From <see cref="edgeRate"/>, of the part of the body nearest to the middle of its view.</param>
+        /// <param name="visible">0..1, how much of the body is in view.</param>
+        public float Rate(float distance, float atEdge, float visible) =>
+            distanceRate.Evaluate(distance) * atEdge * (partialBody ? visibleRate.Evaluate(visible) : 1f);
+
         /// <summary>Straight lines between the points: what is written is what happens, no overshoot.</summary>
         public static AnimationCurve Line(params float[] timesAndValues)
         {

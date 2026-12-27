@@ -184,6 +184,8 @@
 
 **목소리 흉내 (코드 없음)**: 흉내 내는 몬스터는 프리팹에 `DMMimicAbility`가 붙은 몬스터예요. 지금은 촛대 집사만 있어요. 얼마나 자주, 얼마나 떨어져서 말하는지는 `Data/Monsters/Abilities/DMAbility_ButlerMimic`, 얼마나 모으는지와 전체 스위치는 `Data/Rules/DMVoiceMemory_Default`, 솜에 눌린 듯한 정도는 `DMVoiceSettings_Default`의 `cottonCutoff`예요. 다른 몬스터에게 주려면 부품을 붙이고 그 두뇌의 평온한 순간에 `TrySpeak`를 불러요. 허락하지 않은 사람의 목소리는 모으지 않아요. 파일로 저장하는 코드는 넣지 않아요.
 
+**눈과 귀의 숫자 바꾸면서 보기 (코드 없음)**: 유니티 메뉴 **Dream Movers > 감지 지도**를 열어 두고 `DMSight_…`, `DMHearing_…`, `DMAwareness_…`, `DMExposure_Doll`의 숫자를 바꾸면, 몇 초 만에 들키고 어디까지 들리는지가 바로 색으로 바뀌어요. 게임과 같은 계산을 쓰니 그림과 게임이 어긋나지 않아요. 벽과 가림은 없는 것으로 치고, 위아래 각도도 빼고 그려요.
+
 **판 기록 보고 숫자 조절하기 (코드 없음)**: 방장이 한 판을 끝내면 그 컴퓨터의 `RunLogs` 폴더에 두 가지가 적혀요. `runs.csv`에는 판마다 한 줄, `run_날짜.csv`에는 그 판에서 있었던 일이 시간과 자리까지 적혀요. 유니티 메뉴 **Dream Movers > 판 기록 보기**에서 목표와 비교하고, 판 앞의 "맵"을 누르면 어디서 들키고 잡혔는지 보여요. 이름은 적지 않고 어디로도 보내지 않아요. 켜고 끄기는 `Data/Rules/DMRoundSettings_Default`의 "판 기록"이고, 지금은 개발용 빌드와 에디터에서만 적어요. 목표 숫자는 `RunLogGoal`, 적는 곳은 `DMRunRecorder` 하나예요. 새로 적을 일은 `DMRunEvent`에 더하고 `DMRunRecorder`에서만 적어요(다른 코드는 기록이 있는 줄 몰라요). 자동 점검은 `-dmrunlog=폴더`를 줄 때만 적어요.
 
 **능력 바꾸기 (코드 없음)**: `Data/Monsters/Abilities`의 `DMAbility_…` 하나에 예고 · 실행 · 빈틈 · 쉬는 시간, 소리, 몸짓이 다 있어요. 복제해서 다른 몬스터 프리팹의 능력 부품에 끼워도 돼요.

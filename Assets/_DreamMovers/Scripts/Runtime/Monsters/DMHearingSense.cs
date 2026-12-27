@@ -42,19 +42,20 @@ namespace DreamMovers
             {
                 return;
             }
-            DMHearingSettings.Rule rule = settings.RuleFor(kind);
-            radius *= rule.reach;
             float distance = Vector3.Distance(location, transform.position);
-            if (rule.ignored || distance > radius || (distance < settings.ignoreWithin && !rule.evenWhenClose))
+            DMLoudness loudness = settings.InTheOpen(kind, radius, distance);
+            if (loudness == DMLoudness.Unheard)
             {
                 return;
             }
+            DMHearingSettings.Rule rule = settings.RuleFor(kind);
+            radius *= rule.reach;
             float heard = rule.throughWalls ? distance : HeardDistance(location, distance, radius, source);
             if (heard > radius)
             {
                 return;
             }
-            bool loud = rule.alwaysLoud || radius >= settings.loudRadius || Time.time - lastFaintTime <= settings.faintMemorySeconds;
+            bool loud = loudness == DMLoudness.Loud || Time.time - lastFaintTime <= settings.faintMemorySeconds;
             lastFaintTime = loud ? -100f : Time.time;
             Vector2 off = UnityEngine.Random.insideUnitCircle * Mathf.Min(settings.maxAimError, heard * settings.aimErrorShare);
             Heard?.Invoke(new DMHeardNoise(kind, location + new Vector3(off.x, 0f, off.y), loud));

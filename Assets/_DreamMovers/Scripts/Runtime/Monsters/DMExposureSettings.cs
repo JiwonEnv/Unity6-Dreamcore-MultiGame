@@ -35,5 +35,14 @@ namespace DreamMovers
         [Header("기준")]
         [Tooltip("이 무게(kg) 이상이면 큰 물건이다.")]
         [Min(0f)] public float heavyKg = 20f;
+
+        /// <summary>How easily a doll is noticed: 1 is one that walks in good light.</summary>
+        /// <param name="crouch">What keeping low makes of it (<see cref="crouchedSpot"/>); 1 when it stands.</param>
+        /// <param name="brightness">Where it stands, 0..1.</param>
+        public float Spot(float speed, float crouch, bool heavy, float brightness) =>
+            (useMotion ? speedSpot.Evaluate(speed) : 1f)
+            * (usePosture ? crouch : 1f)
+            * (usePosture && heavy ? heavySpot : 1f)
+            * (useLight ? lightSpot.Evaluate(brightness) : 1f);
     }
 }

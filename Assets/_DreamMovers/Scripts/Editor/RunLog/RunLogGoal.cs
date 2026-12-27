@@ -9,26 +9,29 @@ namespace DreamMovers.Editor
         public readonly string Name;
         public readonly float Least;
         public readonly float Most;
-        public readonly string Advice;
+        /// <summary>What to change when it is too low, and when it is too high.</summary>
+        readonly string tooLow;
+        readonly string tooHigh;
         readonly bool percent;
         readonly Func<IReadOnlyList<RunLogRow>, float?> count;
 
         /// <summary>The goals decided for the game (Notion, 구현 17, 12.4). Another one is another line.</summary>
         public static readonly RunLogGoal[] All =
         {
-            new RunLogGoal("판마다 의심받은 횟수", 3f, float.PositiveInfinity, false, "적으면 몬스터가 너무 둔하거나 멀리 있다", rows => Average(rows, "suspected")),
-            new RunLogGoal("판마다 들켜서 쫓긴 횟수", 1f, 3f, false, "많으면 DMAwareness_Butler의 spotSeconds를 올린다", rows => Average(rows, "chases")),
-            new RunLogGoal("쫓기다 벗어난 비율", 0.5f, 0.7f, true, "낮으면 추격 속도를 낮추고, 높으면 찾는 시간을 늘린다", rows => 1f - Part(rows, "chaseCatches", "chases")),
-            new RunLogGoal("돌진에 잡힌 비율", 0f, 0.3f, true, "높으면 돌진의 예고를 늘린다", rows => Part(rows, "chargeCatches", "charges")),
-            new RunLogGoal("판에서 쫓긴 시간", 0.2f, 0.35f, true, "낮으면 심심하고 높으면 지친다", rows => Average(rows, "chasedPart")),
+            new RunLogGoal("판마다 의심받은 횟수", 3f, float.PositiveInfinity, false, "몬스터가 둔하거나 멀리 있다: DMAwareness_Butler의 spotSeconds를 낮춘다", "", rows => Average(rows, "suspected")),
+            new RunLogGoal("판마다 들켜서 쫓긴 횟수", 1f, 3f, false, "DMAwareness_Butler의 spotSeconds를 낮춘다", "DMAwareness_Butler의 spotSeconds를 올린다", rows => Average(rows, "chases")),
+            new RunLogGoal("쫓기다 벗어난 비율", 0.5f, 0.7f, true, "DMMonster_CandleButler의 추격 속도를 낮춘다", "DMSearch_Butler의 찾는 시간을 늘린다", rows => 1f - Part(rows, "chaseCatches", "chases")),
+            new RunLogGoal("돌진에 잡힌 비율", 0f, 0.3f, true, "", "DMAbility_BellHorseCharge의 예고를 늘린다", rows => Part(rows, "chargeCatches", "charges")),
+            new RunLogGoal("판에서 쫓긴 시간", 0.2f, 0.35f, true, "심심하다: 들키는 횟수부터 늘린다", "지친다: 집사가 쉬는 시간을 늘린다", rows => Average(rows, "chasedPart")),
         };
 
-        RunLogGoal(string name, float least, float most, bool percent, string advice, Func<IReadOnlyList<RunLogRow>, float?> count)
+        RunLogGoal(string name, float least, float most, bool percent, string tooLow, string tooHigh, Func<IReadOnlyList<RunLogRow>, float?> count)
         {
             Name = name;
             Least = least;
             Most = most;
-            Advice = advice;
+            this.tooLow = tooLow;
+            this.tooHigh = tooHigh;
             this.percent = percent;
             this.count = count;
         }
@@ -36,7 +39,7 @@ namespace DreamMovers.Editor
         /// <summary>Null when the runs say nothing about it (nobody was ever chased).</summary>
         public float? Of(IReadOnlyList<RunLogRow> rows) => count(rows);
 
-        public bool IsMet(float value) => value >= Least && value <= Most;
+        public string Verdict(float value) => value < Least ? tooLow : value > Most ? tooHigh : "알맞음";
 
         public string Wanted => float.IsPositiveInfinity(Most) ? $"{Show(Least)} 이상" : $"{Show(Least)} ~ {Show(Most)}";
 
