@@ -327,7 +327,8 @@ namespace DreamMovers
                 Object.Instantiate(prefabs.BellHorse, posts[0].Pose.position, posts[0].Pose.rotation).Spawn(true);
             }
 
-            // Butler: starts in the chapel and walks a loop through every general room and the hub.
+            // Butler: starts in the chapel and walks a loop through every general room and the hub, and the attic if it is told to.
+            bool toAttic = DMGameState.Instance.Settings.butlerVisitsAttic;
             PLGLayout layout = generator.Layout;
             IReadOnlyList<PLGModuleDef> defs = generator.Modules;
             IReadOnlyList<PLGTheme> themes = generator.Themes;
@@ -344,7 +345,7 @@ namespace DreamMovers
                     continue;
                 }
                 PLGRole role = defs[placed.Def].Role;
-                if (role == PLGRole.Room || role == PLGRole.Hub)
+                if (role == PLGRole.Room || role == PLGRole.Hub || (toAttic && role == PLGRole.End))
                 {
                     route.Add(i);
                 }
