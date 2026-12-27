@@ -44,7 +44,7 @@ namespace DreamMovers
             for (int i = 0; map != null && i < map.Layout.Modules.Count; i++)
             {
                 PLGPlacedModule placed = map.Layout.Modules[i];
-                if (!placed.Removed && IsIn(map.GetModulePose(i), map.Modules[placed.Def].Size, point))
+                if (!placed.Removed && IsIn(map.GetModulePose(i), Size(map.Modules[placed.Def].Size), point))
                 {
                     return KeyOf(map, placed);
                 }
@@ -63,10 +63,11 @@ namespace DreamMovers
         }
 
         /// <summary>Seen from above.</summary>
-        static bool IsIn(Pose room, Vector2 planSize, Vector3 point)
+        /// <param name="size">Along the room's own x and z (m).</param>
+        public static bool IsIn(Pose room, Vector3 size, Vector3 point)
         {
             Vector3 local = Quaternion.Inverse(room.rotation) * (point - room.position);
-            Vector3 half = Size(planSize) * 0.5f;
+            Vector3 half = size * 0.5f;
             return Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.z) <= half.z;
         }
 

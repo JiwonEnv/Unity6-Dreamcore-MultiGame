@@ -104,6 +104,9 @@ namespace ProcLevelGen
         [Tooltip("Name of the module (room frame) it stands in.")]
         public string Module;
         public PLGPropBox Box;
+
+        [Tooltip("Colour of its own. Clear (alpha 0): the generator's prop colour.")]
+        public Color Tint;
     }
 
     /// <summary>Look of a general room. Graybox only tints; real themes will swap wall and floor materials and contents.</summary>

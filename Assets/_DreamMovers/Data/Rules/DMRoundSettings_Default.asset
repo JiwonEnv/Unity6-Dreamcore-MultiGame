@@ -22,6 +22,7 @@ MonoBehaviour:
   roomNames: {fileID: 11400000, guid: 46a3488df831a7d4aaf79486c3ac02e3, type: 2}
   carousel: {fileID: 11400000, guid: eb7d22f277e64fec86a1a69df3d10dda, type: 2}
   darkRoom: {fileID: 11400000, guid: 1f7667c4f5624d8a9b8d76545745fac5, type: 2}
+  clockRoom: {fileID: 11400000, guid: d4edcba1d12c463f8ff605927d531386, type: 2}
   homeRoomChance: 0.6
   summarySeconds: 8
   navReadyTimeoutSeconds: 30
