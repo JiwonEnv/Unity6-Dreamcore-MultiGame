@@ -6,7 +6,7 @@ namespace DreamMovers
     /// <summary>
     /// Bell Horse: blind, hunts by sound. It stands at its post until a noise reaches it (a bumped antique, sprinting,
     /// the butler's bell, wardrobe doors), then charges to where the sound came from, faster than a sprinting doll.
-    /// There it searches for a few seconds and walks back. A doll that keeps still is safe even right beside it.
+    /// There it listens for a few seconds, tries a spot or two around it (<see cref="DMSpotSearch"/>) and walks back. A doll that keeps still is safe even right beside it.
     /// Its own bells jingle while it runs, which is the players' warning (shown on the HUD until there is audio).
     /// Its ears are a <see cref="DMHearingSense"/> with the hearing asset of its profile. Faint sounds (landings, light
     /// bumps) only turn its head; a second one soon after, or any loud one (sprinting, wardrobe doors, hard bumps,
@@ -29,6 +29,9 @@ namespace DreamMovers
         float doubtsDecoysUntil;
         /// <summary>The sound it is minding, for telling whoever it catches.</summary>
         DMNoiseKind noiseKind;
+        readonly DMSpotSearch search = new DMSpotSearch();
+        /// <summary>Where it began to run, so it looks on the way the sound was going away from it.</summary>
+        Vector3 ranFrom;
         /// <summary>Null for one that cannot charge: it only turns its head.</summary>
         DMChargeAbility charge;
 
@@ -118,6 +121,7 @@ namespace DreamMovers
             }
             if (charge.TryCharge(goal))
             {
+                ranFrom = transform.position;
                 SetState(DMMonsterState.Charge);
             }
             else
@@ -150,6 +154,22 @@ namespace DreamMovers
             SetState(DMMonsterState.Idle);
         }
 
+        /// <summary>Listens at one spot after the other, then goes home.</summary>
+        void LookAround()
+        {
+            DMSearchStep step = Own.search != null ? search.Step(IsMoveDone(), Time.time, StateAge)
+                : StateAge > Own.searchSeconds ? DMSearchStep.InVain : DMSearchStep.Stay;
+            if (step == DMSearchStep.Next)
+            {
+                MoveTo(search.Spot, Own.searchSpeed);
+            }
+            else if (step != DMSearchStep.Stay)
+            {
+                SetState(DMMonsterState.Return);
+                MoveTo(post, Own.returnSpeed);
+            }
+        }
+
         protected override void ServerThink(float deltaTime)
         {
             if (calledTo.HasValue && !IsWinded)
@@ -175,17 +195,18 @@ namespace DreamMovers
                     if (IsWinded || !charge.IsBusy)
                     {
                         SetState(DMMonsterState.Search);
+                        if (Own.search != null)
+                        {
+                            Vector3 here = transform.position;
+                            search.Plan(Own.search, here, ReachablePoint(here), (here - ranFrom).normalized, AreaMask);
+                        }
                     }
                     break;
 
                 case DMMonsterState.Search:
-                    // Standing where the sound was; anyone who bumps into it now is caught.
+                    // Where the sound was, and around it; anyone who bumps into it now is caught.
                     Watch();
-                    if (StateAge > Own.searchSeconds)
-                    {
-                        SetState(DMMonsterState.Return);
-                        MoveTo(post, Own.returnSpeed);
-                    }
+                    LookAround();
                     break;
 
                 case DMMonsterState.Return:

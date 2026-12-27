@@ -25,6 +25,8 @@ namespace DreamMovers
         [SerializeField] List<Vector3> patrolPoints = new List<Vector3>();
 
         readonly NetworkVariable<byte> suspicion = new NetworkVariable<byte>();
+        /// <summary>Whom <see cref="suspicion"/> is about.</summary>
+        readonly NetworkVariable<ulong> noticing = new NetworkVariable<ulong>(ulong.MaxValue);
         /// <summary>Head (and candle) yaw against the body, degrees; the server turns it, everyone shows it.</summary>
         readonly NetworkVariable<float> lookYaw = new NetworkVariable<float>();
 
@@ -70,6 +72,7 @@ namespace DreamMovers
         public override float Height => 1.9f;
         /// <summary>0..1, how close it is to spotting someone. Drives the "?" over its head.</summary>
         public float Suspicion => suspicion.Value / 255f;
+        public override float NoticeOf(ulong clientId) => noticing.Value == clientId ? Suspicion : 0f;
         public Light Candlelight => body.Candlelight;
         /// <summary>Director pressure, 0..1 (tests and traces).</summary>
         public float Menace => director.Menace;
@@ -462,6 +465,8 @@ namespace DreamMovers
             Turn(deltaTime);
             // In sixteenths: enough for a mark over its head, and not a message every tick.
             suspicion.Value = State == DMMonsterState.Chase || IsInspecting ? (byte)255 : (byte)(Mathf.RoundToInt(Perception.Suspicion * 15f) * 17);
+            DMDoll about = State == DMMonsterState.Chase ? target : Perception.MostNoticed;
+            noticing.Value = about != null ? about.OwnerClientId : ulong.MaxValue;
             Trace(now);
         }
 

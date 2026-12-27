@@ -385,7 +385,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 달린 다음에는 숨이 차서 잠깐 아무도 잡지 못한다.,,DMMonsterPage_BellHorse.asset
 물건을 멀리 던져 다른 곳으로 꾀어낸다.,,DMMonsterPage_BellHorse.asset
 발소리나 살짝 부딪힌 소리에는 고개를 돌린다. 곧 또 들리면 달려온다.,,DMMonsterPage_BellHorse.asset
+소리가 난 곳에 아무도 없으면 그 둘레를 두어 군데 더 찾아본다.,,DMMonsterPage_BellHorse.asset
 소리가 난 곳으로 세게 달려든다. 그 전에 잠깐 멈춰 서서 종을 요란하게 울린다.,,DMMonsterPage_BellHorse.asset
+소리를 냈으면 멀리 비켜서 말이 제자리로 돌아갈 때까지 조용히 있는다.,,DMMonsterPage_BellHorse.asset
 숨이 찬 동안 지나가거나 맞힌다.,,DMMonsterPage_BellHorse.asset
 웅크려 걸으면 발소리가 나지 않는다.,,DMMonsterPage_BellHorse.asset
 종이 요란하게 울리면 그 자리를 떠난다. 소리가 난 곳으로 올 뿐이다.,,DMMonsterPage_BellHorse.asset
@@ -879,6 +881,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 다른 창을 볼 때 천천히 그리기,,UI_Settings.uxml
 달리기 켜고 끄기,,UI_Settings.uxml
 둘을 합쳐 200%까지 커집니다.,,UI_Settings.uxml
+들키는 방향 표시,,UI_Settings.uxml
 마우스 Y축 반전,,UI_Settings.uxml
 마우스 감도,,UI_Settings.uxml
 마우스를 움직일 때 시선이 도는 빠르기.,,UI_Settings.uxml
@@ -890,6 +893,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 막대를 이만큼 밀 때까지는 움직이지 않습니다. 손을 뗐는데 저절로 움직이면 올리세요.,,UI_Settings.uxml
 말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다.,,UI_Settings.uxml
 모든 소리의 크기.,,UI_Settings.uxml
+몬스터가 나를 알아채기 시작하면 조준점 둘레에 그쪽을 가리키는 활이 나옵니다. 다 차면 들킨 것입니다.,,UI_Settings.uxml
 바꾸면 바로 한 번 떨어서 세기를 알려 줍니다.,,UI_Settings.uxml
 바꿀 키를 누르세요. Esc는 취소,,UI_Settings.uxml
 "발소리, 물건 소리, 몬스터 소리의 크기. 몬스터는 소리로도 알아챌 수 있습니다.",,UI_Settings.uxml

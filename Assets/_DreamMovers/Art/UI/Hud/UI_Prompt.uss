@@ -15,6 +15,16 @@
 .crosshair--aim { scale: 1.6 1.6; background-color: var(--dm-accent); }
 .crosshair--held { opacity: 0.45; }
 
+/* ---- 나를 알아채는 몬스터가 있는 쪽: 조준점 둘레의 활. 다 차면 들킨 것 ---- */
+.notice-ring {
+    position: absolute;
+    width: 300px; height: 300px;
+    --notice-thickness: 9;
+    --notice-track: var(--dm-shade);
+    --notice-fill: var(--dm-accent);
+    --notice-alarm: var(--dm-warn);
+}
+
 /* ---- 자리: 줄이 쌓여도 겹치지 않는다 ---- */
 .prompt-stack { position: absolute; left: 0; right: 0; align-items: center; }
 .prompt-top { top: 34px; }

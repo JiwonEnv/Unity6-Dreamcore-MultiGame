@@ -251,9 +251,21 @@ namespace DreamMovers
             doll.OwnerTeleport(stage.position + stage.forward * 2.8f + stage.right * 0.8f, stage.eulerAngles.y + 180f);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10x_worn");
+            yield return Noticed(doll, butler);
             doll.OwnerTeleport(before, facing);
             horse.ServerPlace(horseHome, facing);
             yield return new WaitForSecondsRealtime(0.3f);
+        }
+
+        /// <summary>The butler behind the doll is about to spot it: which way that is, around the crosshair.</summary>
+        IEnumerator Noticed(DMDoll doll, DMMonster butler)
+        {
+            doll.OwnerTeleport(doll.transform.position, butler.transform.eulerAngles.y + 50f);
+            butler.ThinkPaused = false;
+            float until = Time.realtimeSinceStartup + 6f;
+            yield return new WaitUntil(() => butler.NoticeOf(doll.OwnerClientId) > 0.4f || Time.realtimeSinceStartup > until);
+            butler.ThinkPaused = true;
+            yield return Capture("10x_noticed");
         }
     }
 }

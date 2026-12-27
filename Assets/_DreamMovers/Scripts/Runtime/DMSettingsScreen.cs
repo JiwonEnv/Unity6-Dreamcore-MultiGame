@@ -54,6 +54,7 @@ namespace DreamMovers
         Toggle showRoomBar;
         Slider collapseIntensity;
         Toggle soundCaptions;
+        Toggle noticeRing;
         Toggle sprintToggle;
         Toggle crouchToggle;
         Toggle grabToggle;
@@ -149,6 +150,7 @@ namespace DreamMovers
             sprintToggle = Bind<Toggle, bool>("sprint-toggle", v => { Settings.sprintToggle = v; Changed(); keys.Fill(); });
             crouchToggle = Bind<Toggle, bool>("crouch-toggle", v => { Settings.crouchToggle = v; Changed(); keys.Fill(); });
             grabToggle = Bind<Toggle, bool>("grab-toggle", v => { Settings.grabToggle = v; Changed(); keys.Fill(); });
+            noticeRing = Bind<Toggle, bool>("notice-ring", v => { Settings.noticeRing = v; Changed(); });
             soundCaptions = Bind<Toggle, bool>("sound-captions", v => { Settings.soundCaptions = v; Changed(); });
 
             for (float size = 1f; size < DMScreenSettings.Current.largest + 0.001f; size += DMScreenSettings.Current.step)
@@ -313,6 +315,7 @@ namespace DreamMovers
             sprintToggle?.SetValueWithoutNotify(settings.sprintToggle);
             crouchToggle?.SetValueWithoutNotify(settings.crouchToggle);
             grabToggle?.SetValueWithoutNotify(settings.grabToggle);
+            noticeRing?.SetValueWithoutNotify(settings.noticeRing);
             soundCaptions?.SetValueWithoutNotify(settings.soundCaptions);
             List<string> percents = sizes.Select(s => $"{s * 100f:0}%").ToList();
             SetChoices(uiSize, percents, Nearest(settings.uiSize));

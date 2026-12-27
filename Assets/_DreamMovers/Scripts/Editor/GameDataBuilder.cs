@@ -267,7 +267,18 @@ namespace DreamMovers.Editor
 
         public static DMExposureSettings Exposure() => Get<DMExposureSettings>(Monsters + "/DMExposure_Doll.asset");
 
+        /// <summary>Blind, so it only tries a little further on and to one side.</summary>
+        static DMSearchSettings HorseSearch() => Get<DMSearchSettings>(Monsters + "/DMSearch_BellHorse.asset", s =>
+        {
+            s.nextSpotSeconds = 1.6f;
+            s.nextSpots = new List<Vector2> { new Vector2(0.5f, 3f), new Vector2(2.5f, 0.5f) };
+            s.minSpots = 3;
+            s.maxSeconds = 14f;
+        });
+
         public static DMBellHorseProfile BellHorse() => WithGait(Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
+        {
+            p.search = HorseSearch();
             p.hearing = Get<DMHearingSettings>(Monsters + "/DMHearing_BellHorse.asset", h =>
             {
                 // A doll's own steps count however close: walking right past it is the last thing to get away with.
@@ -275,7 +286,8 @@ namespace DreamMovers.Editor
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Landing, evenWhenClose = true });
                 // The butler's bell is the call it waits for.
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Bell, throughWalls = true, alwaysLoud = true });
-            })), Get<DMGaitSettings>(Monsters + "/DMGait_BellHorse.asset", g =>
+            });
+        }), Get<DMGaitSettings>(Monsters + "/DMGait_BellHorse.asset", g =>
             {
                 g.stride = 1.4f;
                 g.legSwing = 34f;
