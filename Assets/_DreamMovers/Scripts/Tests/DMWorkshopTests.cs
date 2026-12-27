@@ -544,7 +544,7 @@ namespace DreamMovers.Tests
             workshop.DebugBook.Save.offers[0] = new DMSavedOffer { quest = "DMQuest_StainedManor", seed = seed };
             workshop.DebugCommit();
             yield return Use(DMStationKind.QuestBoard);
-            Assert.IsTrue(screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("나르기: ")) && screens.Panel.Cards[0].Notes.Any(n => n.StartsWith("청소: ")), "the board lists the tasks");
+            Assert.IsTrue(screens.Panel.Cards[0].Lines.Any(line => line.Value.EndsWith("개")) && screens.Panel.Cards[0].Lines.Any(line => line.Text == "얼룩 지우기" && line.Value.EndsWith("%")), "the board lists the tasks");
             screens.Panel.Page.Press(0);
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the quest's dream starts");
             DMQuestData stained = workshop.Rules.questBoard.Find("DMQuest_StainedManor");

@@ -103,8 +103,7 @@ namespace DreamMovers
             glimpse.AnyPart = glimpse.Visible > 0f;
             if (glimpse.AnyPart && (!settings.partialBody || glimpse.Visible >= settings.minVisible))
             {
-                glimpse.Rate = settings.distanceRate.Evaluate(Seems(glimpse.Distance)) * bestEdge
-                    * (settings.partialBody ? settings.visibleRate.Evaluate(glimpse.Visible) : 1f);
+                glimpse.Rate = settings.Rate(Seems(glimpse.Distance), bestEdge, glimpse.Visible);
             }
             if (explain)
             {
@@ -139,10 +138,7 @@ namespace DreamMovers
             {
                 return true;
             }
-            float wide = settings.halfAngle.Evaluate(Seems(distance));
-            float aside = Vector3.Angle(fromFeet, look);
-            edge = wide > 0f ? aside / wide : 1f;
-            return aside <= wide;
+            return settings.IsWithin(Seems(distance), Vector3.Angle(fromFeet, look), out edge);
         }
 
         /// <summary>Outline of the shape on the floor, from where it looks.</summary>

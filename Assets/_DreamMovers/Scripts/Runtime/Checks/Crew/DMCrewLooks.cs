@@ -46,7 +46,8 @@ namespace DreamMovers
         IEnumerator LookAtTagBehind(DMDoll friend, Transform hall)
         {
             var hud = Object.FindAnyObjectByType<DMHudView>();
-            DMValuable item = DMValuable.All.First(v => v.CanExtract && !(v is DMCottonBall) && v.NumHolders == 0);
+            // The smallest: a tall one stands under the crosshair, and what is aimed at has the card instead of a tag.
+            DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.NumHolders == 0).OrderBy(v => v.Size.y).First();
             item.Body.position = hall.TransformPoint(new Vector3(0f, item.Size.y * 0.5f + 0.02f, 2.6f));
             item.Body.linearVelocity = Vector3.zero;
             friend.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 1.6f)), hall.eulerAngles.y + 180f);

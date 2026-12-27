@@ -12,13 +12,16 @@ namespace DreamMovers
         const int Voices = 24;
 
         readonly AudioSource[] sources = new AudioSource[Voices];
+        /// <summary>One for each source, on while it plays from behind a wall.</summary>
+        readonly AudioLowPassFilter[] walls = new AudioLowPassFilter[Voices];
         /// <summary>What each source plays (or played last).</summary>
         readonly DMSound[] playing = new DMSound[Voices];
         readonly Dictionary<DMSound, float> lastPlayed = new Dictionary<DMSound, float>();
-        Transform listener;
 
         /// <summary>Sounds started since the game began (tests).</summary>
         public int Started { get; private set; }
+        /// <summary>Of those, how many came from behind a wall (tests).</summary>
+        public int Muffled { get; private set; }
 
         public static DMSoundPlayer Create()
         {
@@ -36,6 +39,8 @@ namespace DreamMovers
                 source.transform.SetParent(transform, false);
                 source.playOnAwake = false;
                 sources[i] = source;
+                walls[i] = source.gameObject.AddComponent<AudioLowPassFilter>();
+                walls[i].enabled = false;
             }
         }
 
@@ -90,6 +95,15 @@ namespace DreamMovers
             source.transform.position = position;
             Prepare(source, sound);
             source.volume *= Mathf.Clamp01(loudness);
+            // Asked once: these are short.
+            DMWallSound wall = DMSounds.List.BehindWalls;
+            walls[free].enabled = wall.Muffles(sound, position);
+            if (walls[free].enabled)
+            {
+                walls[free].cutoffFrequency = wall.cutoff;
+                source.volume *= wall.volume;
+                Muffled++;
+            }
             source.Play();
             playing[free] = sound;
             lastPlayed[sound] = now;
@@ -97,14 +111,7 @@ namespace DreamMovers
         }
 
         /// <summary>Too far away to be heard is not worth a voice.</summary>
-        bool IsHeard(Vector3 position, float distance)
-        {
-            if (listener == null || !listener.gameObject.activeInHierarchy)
-            {
-                var found = FindFirstObjectByType<AudioListener>();
-                listener = found != null ? found.transform : null;
-            }
-            return listener != null && (listener.position - position).sqrMagnitude < distance * distance;
-        }
+        static bool IsHeard(Vector3 position, float distance) =>
+            DMEars.TryGetPosition(out Vector3 ears) && (ears - position).sqrMagnitude < distance * distance;
     }
 }

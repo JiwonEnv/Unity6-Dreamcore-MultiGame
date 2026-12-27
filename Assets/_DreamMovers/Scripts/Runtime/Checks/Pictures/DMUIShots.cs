@@ -65,7 +65,7 @@ namespace DreamMovers
             // At once, not two frames later like the others: alone the loading is over by then.
             ScreenCapture.CaptureScreenshot(Path.Combine(Folder, "10_loading.png"));
             yield return null;
-            yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
+            yield return UntilInWorkshop();
             yield return Capture("10b_workshop");
             var workshop = new DMUIShotWorkshop(this);
             yield return workshop.Toys();
@@ -74,9 +74,16 @@ namespace DreamMovers
             yield return new DMUIShotDream(this).Dream();
             yield return results.Pause();
             yield return results.Results();
+            // The dream ends by itself after the result: not in the middle of a picture.
+            yield return UntilInWorkshop();
             yield return menu.OpenList();
             Debug.Log($"[DMLayout] {(problems == 0 ? "ALL FINE" : problems + " PROBLEM(S)")}");
             Application.Quit(problems == 0 ? 0 : 1);
+        }
+
+        static IEnumerator UntilInWorkshop()
+        {
+            yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
         }
 
         public void Report(int found) => problems += found;

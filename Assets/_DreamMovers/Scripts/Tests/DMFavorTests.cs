@@ -99,7 +99,7 @@ namespace DreamMovers.Tests
             var cards = new List<DMStationCard>();
             var board = new DMQuestBoardPage(Workshop);
             board.GetCards(cards);
-            Assert.IsTrue(cards[0].Notes.Any(note => note.Contains(extra.Title)), "told before leaving");
+            Assert.IsTrue(cards[0].Lines.Any(line => line.IsExtra && line.Text.Contains(extra.Title)), "told before leaving");
             string failing = DMRunForecast.FailureNote(Workshop.Rules);
             Assert.IsTrue(board.Body.Contains(failing), "what failing costs, once");
             Assert.IsFalse(cards.Any(card => card.Notes.Any(note => note.Contains(failing))), "and not on every card");

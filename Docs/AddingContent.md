@@ -184,6 +184,10 @@
 
 **목소리 흉내 (코드 없음)**: 흉내 내는 몬스터는 프리팹에 `DMMimicAbility`가 붙은 몬스터예요. 지금은 촛대 집사만 있어요. 얼마나 자주, 얼마나 떨어져서 말하는지는 `Data/Monsters/Abilities/DMAbility_ButlerMimic`, 얼마나 모으는지와 전체 스위치는 `Data/Rules/DMVoiceMemory_Default`, 솜에 눌린 듯한 정도는 `DMVoiceSettings_Default`의 `cottonCutoff`예요. 다른 몬스터에게 주려면 부품을 붙이고 그 두뇌의 평온한 순간에 `TrySpeak`를 불러요. 허락하지 않은 사람의 목소리는 모으지 않아요. 파일로 저장하는 코드는 넣지 않아요.
 
+**눈과 귀의 숫자 바꾸면서 보기 (코드 없음)**: 유니티 메뉴 **Dream Movers > 감지 지도**를 열어 두고 `DMSight_…`, `DMHearing_…`, `DMAwareness_…`, `DMExposure_Doll`의 숫자를 바꾸면, 몇 초 만에 들키고 어디까지 들리는지가 바로 색으로 바뀌어요. 게임과 같은 계산을 쓰니 그림과 게임이 어긋나지 않아요. 벽과 가림은 없는 것으로 치고, 위아래 각도도 빼고 그려요.
+
+**판 기록 보고 숫자 조절하기 (코드 없음)**: 방장이 한 판을 끝내면 그 컴퓨터의 `RunLogs` 폴더에 두 가지가 적혀요. `runs.csv`에는 판마다 한 줄, `run_날짜.csv`에는 그 판에서 있었던 일이 시간과 자리까지 적혀요. 유니티 메뉴 **Dream Movers > 판 기록 보기**에서 목표와 비교하고, 판 앞의 "맵"을 누르면 어디서 들키고 잡혔는지 보여요. 이름은 적지 않고 어디로도 보내지 않아요. 켜고 끄기는 `Data/Rules/DMRoundSettings_Default`의 "판 기록"이고, 지금은 개발용 빌드와 에디터에서만 적어요. 목표 숫자는 `RunLogGoal`, 적는 곳은 `DMRunRecorder` 하나예요. 새로 적을 일은 `DMRunEvent`에 더하고 `DMRunRecorder`에서만 적어요(다른 코드는 기록이 있는 줄 몰라요). 자동 점검은 `-dmrunlog=폴더`를 줄 때만 적어요.
+
 **능력 바꾸기 (코드 없음)**: `Data/Monsters/Abilities`의 `DMAbility_…` 하나에 예고 · 실행 · 빈틈 · 쉬는 시간, 소리, 몸짓이 다 있어요. 복제해서 다른 몬스터 프리팹의 능력 부품에 끼워도 돼요.
 
 **걸음새 바꾸기 (코드 없음)**: `Data/Monsters`의 `DMGait_…`에 한 걸음의 길이, 다리 벌림, 들썩임, 숙임, 숨이 있어요. 발소리도 한 걸음의 길이에 맞춰 나요. 말의 목이 돌아가는 각도와 빠르기는 `DMMonster_BellHorse`의 "목"이에요. 모두 보이는 모습이고, 몬스터의 빠르기와 감지는 바뀌지 않아요.
@@ -218,6 +222,7 @@
 - 실 모양: `Data/Doll/DMGrab_Default`의 "모양". 색, 굵기, 처지는 정도, 떨리는 폭. 그리는 것은 `DMThread` 하나예요.
 - 들고 걷는 빠르기: `Data/Doll/DMGrab_Default`의 `walkByLoad` 곡선. 가로가 한 사람이 지는 무게, 세로가 빠르기. 늘 1로 두면 꺼진다. 화면의 "걸음 %"와 발소리도 이 값을 따라간다.
 - 소리 자막: 소리 에셋(`Data/Sounds/DMSound_…`)의 `caption`에 말을 적으면 나온다. 비우면 안 나온다. `captionDanger`는 붉은 글자. 남아 있는 시간과 줄 수는 `GameState` 프리팹의 `DMSoundCaptions`. 플레이어가 설정 > 접근성에서 켠다(처음엔 꺼짐).
+- 벽 너머의 소리: `Resources/DMSoundList`의 `behindWalls`. 먹먹한 정도(`cutoff`)와 크기(`volume`), `enabled`를 끄면 벽이 없는 것처럼 들린다. 목소리는 `DMVoiceSettings_Default`의 "벽"에 따로 있다. 벽인지 보는 곳은 `Sound/DMEars` 하나. 몬스터가 듣는 것(`DMHearingSettings`)과는 상관없다.
 - 누르고 있지 않기: 달리기와 웅크리기는 `Doll/DMLatchedMoves`(게임패드도 같은 것), 잡기는 `Doll/DMLatchedGrab`. 시야각의 끝 값은 `Resources/DMScreen`.
 - 가리키기: `Data/Doll/DMPoint_Default`. 거리, 떠 있는 시간, 다시 할 수 있을 때까지, 소리. `enabled`를 끄면 없어진다. 표시에 나오는 이름은 `Pointing/DMPointed.NameOf`, 모양은 `UI_Friends.uss`의 `.point`.
 - 친구 구하기: `Data/Rules/DMRescue_Default`. 잡힌 친구의 솜뭉치 표시, 솜뭉치를 들었을 때의 오르골 표시를 따로 끌 수 있다. 가까우면 숨기는 거리와 "혼자 남았다!"가 떠 있는 시간(0이면 끔)도 여기서 바꾼다.
@@ -290,6 +295,7 @@
 - 숫자 바꾸기: 그 에셋의 그림자 거리, MSAA(가장자리 다듬기), Render Scale(그리는 크기)을 고쳐요.
 - 단계 더하기: Quality에 단계를 만들고 `DMGraphicsQuality`에 이름과 한글을 한 줄 더해요. 저장은 이름으로 해서 가운데에 끼워 넣어도 돼요.
 - 렌더러는 보통과 높음이 `PC_Renderer`, 낮음이 `PC_Low_Renderer`를 써요. 둘의 차이는 구석 그늘(SSAO)을 끈 것 하나예요. **새 효과는 두 곳에 다 더해요.** 낮음에서 무거우면 더한 뒤 꺼 둬요.
+- 밝기와 뒤에 있을 때의 프레임: 끝 값은 `Resources/DMScreen`의 `darkest`, `brightest`, `framesInBackground`예요. 하는 일은 `Display/DMPictureBrightness`와 `Display/DMFramePace`에 하나씩 있어요. 밝기가 100%면 화면에 아무것도 더하지 않아요.
 
 ## 글과 언어
 

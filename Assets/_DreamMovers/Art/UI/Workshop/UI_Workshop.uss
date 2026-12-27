@@ -29,7 +29,7 @@
 .station-card {
     flex-grow: 1;
     min-height: 340px;
-    padding: 22px 26px;
+    padding: 14px 24px;
     border-radius: 14px;
     border-width: 3px;
     border-color: var(--dm-line);
@@ -40,13 +40,24 @@
 .station-card-photo { width: 128px; height: 128px; align-self: center; flex-shrink: 0; margin-top: 6px; background-size: contain; }
 .station-card-photo--shadow { -unity-background-image-tint-color: var(--dm-black); background-color: var(--dm-row-on); border-radius: 12px; }
 .station-card-title { flex-shrink: 1; font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; }
-.station-card-detail { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 8px 0 12px 0; }
+.station-card-detail { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 4px 0 8px 0; }
+/* 할 일은 왼쪽에 이름, 오른쪽에 개수. 덤(날씨, 특별 부탁)은 아래에 작게. 받을 돈은 단추 바로 위에 크게. */
+.station-card-lines { flex-shrink: 0; margin-bottom: 8px; }
+.station-line { flex-direction: row; justify-content: space-between; align-items: flex-start; padding: 2px 0; border-bottom-width: 2px; border-color: var(--dm-row-on); }
+.station-line-text { flex-shrink: 1; white-space: normal; font-size: var(--dm-size-body); color: var(--dm-text); margin: 0; padding: 0; }
+.station-line-value { flex-shrink: 0; font-size: var(--dm-size-lead); color: var(--dm-accent); margin: 0 0 0 14px; padding: 0; }
+.station-line--extra { border-bottom-width: 0; }
+.station-line--extra > .station-line-text { font-size: var(--dm-size-small); color: var(--dm-text-soft); }
+.station-line--extra > .station-line-value { font-size: var(--dm-size-body); color: var(--dm-good); }
+.station-card-pay-row { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; margin-top: 6px; }
+.station-card-pay { flex-shrink: 1; font-size: var(--dm-size-title); color: var(--dm-accent); margin: 0; padding: 0; }
+.station-card-pay-side { font-size: var(--dm-size-small); color: var(--dm-text-soft); margin: 0 0 0 12px; padding: 0; }
 .station-card-notes { flex-grow: 1; }
 .station-card-buttons { flex-direction: row; }
 .station-card-button { flex-grow: 1; flex-basis: 0; margin-left: 3px; margin-right: 3px; }
 .station-note { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; margin: 2px 0; }
 .station-note--missing { color: var(--dm-warn); }
-.station-button { min-height: 66px; white-space: normal; margin-top: 14px; font-size: var(--dm-size-lead); }
+.station-button { min-height: 60px; white-space: normal; margin-top: 10px; font-size: var(--dm-size-lead); }
 /* 아래 줄: 왼쪽에 화면 전체에 걸리는 선택 하나, 오른쪽에 닫기. */
 .station-foot { flex-direction: row; justify-content: flex-start; flex-shrink: 0; }
 .station-option { flex-shrink: 1; padding-left: 22px; padding-right: 22px; }
@@ -99,6 +110,9 @@
 .dm-compact .station-card-holder, .dm-compact .station-cards--many > .station-card-holder { flex-grow: 0; flex-basis: auto; width: 48%; margin: 0 1% 8px 1%; }
 .dm-compact .station-card, .dm-compact .station-cards--many .station-card { min-height: 0; padding: 10px 14px; }
 .dm-compact .station-card-photo { width: 84px; height: 84px; }
+.dm-compact .station-line { padding: 2px 0; }
+.dm-compact .station-line-text { font-size: var(--dm-size-small); }
+.dm-compact .station-line-value { font-size: var(--dm-size-body); }
 .dm-compact .station-button { min-height: 38px; margin-top: 6px; }
 .dm-compact .workshop-corner { left: 16px; top: 12px; min-width: 0; }
 .dm-compact .workshop-money { font-size: var(--dm-size-title); }

@@ -11,8 +11,7 @@
 종 달린 말,,DMBellHorse.cs DMLearning_Default.asset
 촛대 집사,,DMButler.cs
 집사가 서랍장 문을 열었다!,,DMButlerWardrobe.cs
-{0} {1}개,,DMCarryObjective.cs
-나르기: {0},,DMCarryObjective.cs
+{0}개,,DMCarryObjective.cs DMPurifyObjective.cs
 손수레,,DMCart.cs DMEquipment_Cart.asset
 손수레를 놓을 자리가 없다,,DMCartEffect.cs
 깨지는 소리는 크게 들린다. 깨졌으면 바로 떠나자,,DMCaughtWords.cs
@@ -41,7 +40,6 @@
 "천천히 옮기고, 부딪혔으면 그 자리를 떠나자",,DMCaughtWords.cs
 큰 물건을 들고 가다 눈에 띄었다,,DMCaughtWords.cs
 큰 물건을 들면 빨리 들킨다. 친구가 망을 봐 주면 좋다,,DMCaughtWords.cs
-청소: 얼룩 {0}% 지우기,,DMCleanObjective.cs
 장식품 도감,,DMCollection.cs UI_Collection.uxml Workshop.unity
 거울 보기 · 새 장식품 {0}개,,DMCollectionMirror.cs
 거울 보기 · 장식품 도감,,DMCollectionMirror.cs
@@ -147,7 +145,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 솜뭉치,,DMCottonBall.cs DMParticipantList.cs
 친구의 솜뭉치,,DMCottonBall.cs
 앞이 막혀 던질 수 없다,,DMDecoyEffect.cs
-퇴치: 몬스터 {0}마리,,DMDefeatObjective.cs
+{0}마리,,DMDefeatObjective.cs
 {0}초 뒤 출발,,DMDepartureView.cs
 서랍장 문이 무언가에 막혀 있다,,DMDoll.cs
 {0}: 이번 꿈에서는 다 썼다,,DMDollEquipment.cs
@@ -467,8 +465,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
 자장가 태엽통,,DMPurifier_LullabyBox.asset
-정화: 겁먹은 물건 {0}개,,DMPurifyObjective.cs
-{0} (보수 +{1}%),,DMQuestBoardPage.cs
 가고 싶어요,,DMQuestBoardPage.cs
 가고 싶은 사람: {0},,DMQuestBoardPage.cs
 고른 것 취소,,DMQuestBoardPage.cs
@@ -476,12 +472,12 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 먼저 장부에서 {0}을(를) 내야 출발할 수 있다.,,DMQuestBoardPage.cs
 방장이 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 보수 {0:+0;-0}%,,DMQuestBoardPage.cs
-보수 {0} · 평판 +{1},,DMQuestBoardPage.cs
 보수 그대로,,DMQuestBoardPage.cs
 의뢰 게시판,,DMQuestBoardPage.cs UI_Station.uxml Workshop.unity
 출발,,DMQuestBoardPage.cs
 출발 취소,,DMQuestBoardPage.cs
-특별 부탁 +{0}%: {1},,DMQuestBoardPage.cs
+특별 부탁: {0},,DMQuestBoardPage.cs DMResultView.cs
+평판 +{0},,DMQuestBoardPage.cs
 하나를 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 깊은 저택,,DMQuest_DeepManor.asset
 더 깊은 곳의 저택. 가져와야 할 것이 많다.,,DMQuest_DeepManor.asset
@@ -531,7 +527,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 의뢰 보수,,DMResultView.cs
 인형 수선비,,DMResultView.cs
 잃은 회수품 {0}개,,DMResultView.cs
-특별 부탁: {0},,DMResultView.cs
 평판,,DMResultView.cs
 다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs
 {0}명,,DMRoomForms.cs
@@ -863,6 +858,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 1초에 그리는 장면 수의 끝. 컴퓨터가 뜨겁거나 시끄러우면 낮추세요.,,UI_Settings.uxml
 가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다.,,UI_Settings.uxml
 게임이 뒤에 있는 동안 모든 소리를 끕니다. 친구 목소리도 들리지 않습니다.,,UI_Settings.uxml
+게임이 뒤에 있는 동안 컴퓨터가 덜 뜨거워집니다. 방과 친구들은 그대로 움직입니다.,,UI_Settings.uxml
 게임패드,,UI_Settings.uxml
 고대비,,UI_Settings.uxml
 고른 언어는 게임을 껐다 켜면 적용됩니다.,,UI_Settings.uxml
@@ -880,6 +876,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 누르고 있지 않기,,UI_Settings.uxml
 다른 창과 자주 오가면 '테두리 없는 전체 화면'이 편합니다.,,UI_Settings.uxml
 다른 창을 볼 때 소리 끄기,,UI_Settings.uxml
+다른 창을 볼 때 천천히 그리기,,UI_Settings.uxml
 달리기 켜고 끄기,,UI_Settings.uxml
 둘을 합쳐 200%까지 커집니다.,,UI_Settings.uxml
 마우스 Y축 반전,,UI_Settings.uxml
@@ -896,6 +893,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 바꾸면 바로 한 번 떨어서 세기를 알려 줍니다.,,UI_Settings.uxml
 바꿀 키를 누르세요. Esc는 취소,,UI_Settings.uxml
 "발소리, 물건 소리, 몬스터 소리의 크기. 몬스터는 소리로도 알아챌 수 있습니다.",,UI_Settings.uxml
+밝기 (%),,UI_Settings.uxml
 방에 몇 명이 있는지 화면 아래에 작게 보여 줍니다.,,UI_Settings.uxml
 배경 음악의 크기.,,UI_Settings.uxml
 버튼 모양,,UI_Settings.uxml
@@ -907,6 +905,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 소리 크기,,UI_Settings.uxml
 수직 동기화,,UI_Settings.uxml
 시야각,,UI_Settings.uxml
+"아래 그림에서 왼쪽 인형은 안 보이고, 가운데 인형은 겨우 보이면 알맞습니다. 창과 글자의 밝기는 바뀌지 않습니다.",,UI_Settings.uxml
 안내에 나오는 버튼 그림. PlayStation 패드인데 Xbox 버튼이 나오면 바꾸세요.,,UI_Settings.uxml
 언어,,UI_Settings.uxml
 오디오,,UI_Settings.uxml
@@ -952,7 +951,9 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 효과음,,UI_Settings.uxml
 내 자리로 돌아가기,,UI_Spectate.uxml
 고르는 것,,UI_Station.uxml
+"1,350 재화",,UI_StationCard.uxml
 고르기,,UI_StationCard.uxml
+평판 +12,,UI_StationCard.uxml
 아무 키나 누르세요,,UI_Title.uxml
 골동품상,,UI_WorkshopHud.uxml
 납부일,,UI_WorkshopHud.uxml

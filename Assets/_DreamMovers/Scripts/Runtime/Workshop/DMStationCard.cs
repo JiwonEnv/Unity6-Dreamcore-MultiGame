@@ -11,6 +11,12 @@ namespace DreamMovers
         /// <summary>The photo only shows as a shadow: not found yet.</summary>
         public bool IsShadow;
         public string Detail;
+        /// <summary>What to do and what it asks, one under the other; null: none.</summary>
+        public DMStationLine[] Lines;
+        /// <summary>The big number over the button (what it pays); null: none.</summary>
+        public string Pay;
+        /// <summary>Small, beside <see cref="Pay"/>.</summary>
+        public string PaySide;
         /// <summary>One line each; a line starting with "!" is something still missing (shown in the warning color).</summary>
         public string[] Notes;
         /// <summary>Null: no button.</summary>

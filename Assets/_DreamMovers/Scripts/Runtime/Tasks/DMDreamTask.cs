@@ -20,6 +20,12 @@ namespace DreamMovers
             this.perExtraPlayer = perExtraPlayer;
         }
 
+        /// <summary>What to do, in the same words as in the list inside the dream.</summary>
+        public string Title => DMObjectiveProgress.TitleOf(Objective.Kind, Item != null ? Item.displayName : string.Empty);
+
+        /// <summary>How much of it, with its unit.</summary>
+        public string AmountText(int players) => Objective.AmountText(AmountFor(players));
+
         /// <summary>Pieces, or percent when cleaning.</summary>
         public int AmountFor(int players) => amount + Mathf.FloorToInt(perExtraPlayer * Mathf.Max(0, players - 1) + 0.001f);
     }

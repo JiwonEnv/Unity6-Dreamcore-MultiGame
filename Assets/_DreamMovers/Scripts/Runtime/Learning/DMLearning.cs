@@ -221,7 +221,7 @@ namespace DreamMovers
             }
         }
 
-        static int LevelIn(ulong packed, DMTrick trick) => (int)((packed >> ((int)trick * BitsEach)) & Mask);
+        internal static int LevelIn(ulong packed, DMTrick trick) => (int)((packed >> ((int)trick * BitsEach)) & Mask);
 
         static int CountNear(List<Vector3> places, Vector3 place, float within)
         {

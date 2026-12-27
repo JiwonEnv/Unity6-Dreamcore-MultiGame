@@ -1,22 +1,28 @@
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
     /// <summary>
     /// The settings' right side: what the row under the mouse (or with the keyboard) is for. The words are each row's
-    /// tooltip in UI_Settings.uxml.
+    /// tooltip in UI_Settings.uxml. Something to look at under them is an element in the same place, named after the row with
+    /// "-try" behind it, and only shows with that row.
     /// </summary>
     public class DMOptionNote
     {
+        const string Picture = "-try";
+
         readonly VisualElement pane;
         readonly Label title;
         readonly Label text;
+        readonly List<VisualElement> pictures;
 
         public DMOptionNote(VisualElement root)
         {
             pane = root.Q("about");
             title = root.Q<Label>("about-title");
             text = root.Q<Label>("about-text");
+            pictures = pane?.Query<VisualElement>().Where(element => element.name != null && element.name.EndsWith(Picture, System.StringComparison.Ordinal)).ToList() ?? new List<VisualElement>();
             root.Query(className: "field").ForEach(row =>
             {
                 row.RegisterCallback<PointerEnterEvent>(_ => Show(row));
@@ -40,6 +46,10 @@ namespace DreamMovers
             {
                 title.text = row.Q<Label>(className: "unity-base-field__label")?.text ?? string.Empty;
                 text.text = row.tooltip;
+                foreach (VisualElement picture in pictures)
+                {
+                    DMScreenKit.SetVisible(picture, picture.name == row.name + Picture);
+                }
             }
         }
     }

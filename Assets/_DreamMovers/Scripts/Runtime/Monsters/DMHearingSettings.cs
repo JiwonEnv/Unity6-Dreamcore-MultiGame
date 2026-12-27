@@ -44,6 +44,19 @@ namespace DreamMovers
         [Tooltip("소리 종류마다 다르게 듣는 규칙. 없는 종류는 보통으로 듣는다.")]
         public List<Rule> rules = new List<Rule>();
 
+        /// <summary>How a sound comes across with nothing in between, the first time.</summary>
+        /// <param name="radius">How far the sound carries (m).</param>
+        public DMLoudness InTheOpen(DMNoiseKind kind, float radius, float distance)
+        {
+            Rule rule = RuleFor(kind);
+            radius *= rule.reach;
+            if (rule.ignored || distance > radius || (distance < ignoreWithin && !rule.evenWhenClose))
+            {
+                return DMLoudness.Unheard;
+            }
+            return rule.alwaysLoud || radius >= loudRadius ? DMLoudness.Loud : DMLoudness.Faint;
+        }
+
         static readonly Rule Plain = new Rule();
 
         public Rule RuleFor(DMNoiseKind kind)
