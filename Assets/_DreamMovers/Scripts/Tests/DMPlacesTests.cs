@@ -91,6 +91,20 @@ namespace DreamMovers.Tests
             Assert.Greater(DMPlaces.BumpNoiseAt(gallery.position), 1f);
             Assert.AreEqual(1f, DMPlaces.BumpNoiseAt(map.GetModulePose(0).position));
 
+            // The chapel is dark but for its candles, and the monsters' eyes agree.
+            Assert.IsTrue(DMPlaces.TryFindRoom(map, "Chapel", out Pose chapel));
+            Assert.Greater(DMDarkRoom.Current.Candles, 2);
+            DMBrightness.Refresh();
+            float dark = DMBrightness.At(chapel.position + Vector3.up, null);
+            DMRoundSettings round = DMGameState.Instance.Settings;
+            DMDarkRoom.PutIn(map, null);
+            yield return null;
+            DMBrightness.Refresh();
+            float open = DMBrightness.At(chapel.position + Vector3.up, null);
+            Debug.Log($"[Test] chapel: {dark:0.00} under its roof, {open:0.00} without");
+            Assert.Less(dark, open);
+            DMDarkRoom.PutIn(map, round.darkRoom);
+
             yield return TheCarouselTurnsAndShoves(map);
         }
 

@@ -275,8 +275,8 @@ namespace DreamMovers
             float faced = butler.transform.eulerAngles.y;
             doll.OwnerTeleport(DMGameMode.Instance.Generator.transform.position + Vector3.up * 0.05f, 0f);
             butler.ThinkPaused = false;
-            until = Time.realtimeSinceStartup + 20f;
-            yield return new WaitUntil(() => ((DMButler)butler).Suspicion <= 0f || Time.realtimeSinceStartup > until);
+            until = Time.realtimeSinceStartup + 40f;
+            yield return new WaitUntil(() => (butler.State == DMMonsterState.Patrol && ((DMButler)butler).Suspicion <= 0f) || Time.realtimeSinceStartup > until);
             butler.ThinkPaused = true;
             butler.ServerPlace(stood, faced);
         }

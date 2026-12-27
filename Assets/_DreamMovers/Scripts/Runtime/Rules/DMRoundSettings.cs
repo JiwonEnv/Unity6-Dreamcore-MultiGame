@@ -31,6 +31,8 @@ namespace DreamMovers
         public DMRoomNames roomNames;
         [Tooltip("회전목마 홀에서 저절로 도는 회전목마. 비우면 회전목마가 없다.")]
         public DMCarouselSettings carousel;
+        [Tooltip("지붕이 덮여 어둡고 촛불이 켜진 방. 비우면 다른 방처럼 밝다.")]
+        public DMDarkRoomSettings darkRoom;
 
         [Header("판 기록")]
         [Tooltip("몬스터를 숫자로 조절하려고 판마다 있었던 일을 적는 것.")]

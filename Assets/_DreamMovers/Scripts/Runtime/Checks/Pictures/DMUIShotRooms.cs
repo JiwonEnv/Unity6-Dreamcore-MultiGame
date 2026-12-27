@@ -23,6 +23,10 @@ namespace DreamMovers
             doll.OwnerTeleport(gallery.position + Vector3.up * 0.05f, facing);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10z_room_note");
+            DMPlaces.TryFindRoom(DMLevelSync.Map, "Chapel", out Pose chapel);
+            doll.OwnerTeleport(chapel.position + chapel.rotation * new Vector3(-2.5f, 0.05f, -2.5f), chapel.rotation.eulerAngles.y + 45f);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("10z_room_dark");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(3.5f);
         }

@@ -56,7 +56,9 @@ namespace DreamMovers
         {
             if (generator.IsGenerated)
             {
-                DMCarousel.PutIn(generator, DMGameState.Instance.Settings.carousel);
+                DMRoundSettings round = DMGameState.Instance.Settings;
+                DMCarousel.PutIn(generator, round.carousel);
+                DMDarkRoom.PutIn(generator, round.darkRoom);
             }
         }
 

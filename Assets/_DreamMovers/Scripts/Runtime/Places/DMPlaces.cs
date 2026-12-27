@@ -18,17 +18,22 @@ namespace DreamMovers
         public static float BumpNoiseAt(Vector3 point) => Names != null ? Names.BumpNoiseOf(RoomAt(point)) : 1f;
 
         /// <summary>The middle of the floor of the first room the generator calls this.</summary>
-        public static bool TryFindRoom(PLGGenerator map, string room, out Pose middle)
+        public static bool TryFindRoom(PLGGenerator map, string room, out Pose middle) => TryFindRoom(map, room, out middle, out _);
+
+        /// <param name="size">Along the room's own x and z (m).</param>
+        public static bool TryFindRoom(PLGGenerator map, string room, out Pose middle, out Vector3 size)
         {
             for (int i = 0; i < map.Layout.Modules.Count; i++)
             {
                 if (!map.Layout.Modules[i].Removed && KeyOf(map, map.Layout.Modules[i]) == room)
                 {
                     middle = map.GetModulePose(i);
+                    size = Size(map.Modules[map.Layout.Modules[i].Def].Size);
                     return true;
                 }
             }
             middle = default;
+            size = default;
             return false;
         }
 
@@ -57,8 +62,14 @@ namespace DreamMovers
         static bool IsIn(Pose room, Vector2 planSize, Vector3 point)
         {
             Vector3 local = Quaternion.Inverse(room.rotation) * (point - room.position);
-            Vector3 half = PLGSpace.ToUnity(planSize) * 0.5f;
+            Vector3 half = Size(planSize) * 0.5f;
             return Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.z) <= half.z;
+        }
+
+        static Vector3 Size(Vector2 planSize)
+        {
+            Vector3 size = PLGSpace.ToUnity(planSize);
+            return new Vector3(Mathf.Abs(size.x), 0f, Mathf.Abs(size.z));
         }
     }
 }
