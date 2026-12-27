@@ -35,6 +35,10 @@ namespace DreamMovers
             doll.OwnerTeleport(parlor.position + parlor.rotation * new Vector3(-2f, 0.05f, -2f), parlor.rotation.eulerAngles.y + 45f);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10z_room_parlor");
+            DMPlaces.TryFindRoom(DMLevelSync.Map, "AtticBedroom", out Pose attic);
+            doll.OwnerTeleport(attic.position + attic.rotation * new Vector3(-2f, 0.05f, -3f), attic.rotation.eulerAngles.y + 45f);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("10z_room_attic");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(3.5f);
         }
