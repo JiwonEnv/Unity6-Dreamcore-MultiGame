@@ -17,13 +17,16 @@ namespace DreamMovers
         public bool IsComplete => Target > 0 && Current >= Target;
 
         /// <summary>What to do, in words.</summary>
-        public string Title => Kind switch
+        public string Title => TitleOf(Kind, Name.ToString());
+
+        /// <summary>The same words for a task nobody has begun yet.</summary>
+        public static string TitleOf(DMObjectiveKind kind, string item) => kind switch
         {
             DMObjectiveKind.Clean => DMText.Of("얼룩 지우기"),
             DMObjectiveKind.Defeat => DMText.Of("몬스터 퇴치"),
             DMObjectiveKind.Purify => DMText.Of("겁먹은 물건 정화"),
-            DMObjectiveKind.Carry => DMText.Of(Name.ToString()),
-            _ => Kind.ToString()
+            DMObjectiveKind.Carry => DMText.Of(item),
+            _ => kind.ToString()
         };
 
         public string Count => $"{Current:N0} / {Target:N0}";

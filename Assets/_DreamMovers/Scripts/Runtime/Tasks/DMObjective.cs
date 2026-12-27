@@ -40,7 +40,7 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>For the quest board, all of this kind's lines in one.</summary>
-        public abstract string Describe(IEnumerable<DMDreamTask> lines, int players);
+        /// <summary>How much a line asks for, with its unit (the quest board).</summary>
+        public abstract string AmountText(int amount);
     }
 }

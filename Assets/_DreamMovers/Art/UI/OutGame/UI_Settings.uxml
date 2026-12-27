@@ -22,7 +22,7 @@
                         <ui:Label text="화면" class="group group--first" />
                         <ui:DropdownField name="resolution" label="해상도" tooltip="화면에 그리는 점의 수. 낮추면 흐려지는 대신 빨라집니다." class="field" />
                         <ui:DropdownField name="window-mode" label="화면 모드" tooltip="다른 창과 자주 오가면 '테두리 없는 전체 화면'이 편합니다." class="field" />
-                        <ui:SliderInt name="brightness" label="밝기 (%)" low-value="80" high-value="150" show-input-field="true" fill="true" tooltip="어두운 방의 구석이 겨우 보일 만큼이 알맞습니다. 창과 글자의 밝기는 바뀌지 않습니다." class="field" />
+                        <ui:SliderInt name="brightness" label="밝기 (%)" low-value="80" high-value="150" show-input-field="true" fill="true" tooltip="아래 그림에서 왼쪽 인형은 안 보이고, 가운데 인형은 겨우 보이면 알맞습니다. 창과 글자의 밝기는 바뀌지 않습니다." class="field" />
                         <ui:Label text="성능" class="group" />
                         <ui:DropdownField name="quality" label="품질" tooltip="그림자와 조명의 자세한 정도. 게임이 느리면 낮추세요." class="field" />
                         <ui:Toggle name="vsync" label="수직 동기화" tooltip="화면이 가로로 찢어져 보이는 것을 막습니다. 끄면 반응이 조금 빨라집니다." class="field" />
@@ -98,6 +98,12 @@
                 <ui:VisualElement name="about" class="settings-about">
                     <ui:Label name="about-title" text="해상도" class="settings-about-title" />
                     <ui:Label name="about-text" text="설명" class="hint" />
+                    <!-- 밝기를 고를 때만 보인다. 상자마다 색은 USS, 밝기는 DMBrightnessTry가 입힌다. -->
+                    <ui:VisualElement name="brightness-try" class="brightness-try">
+                        <ui:VisualElement class="try-doll"><ui:VisualElement class="try-head" /><ui:VisualElement class="try-body" /></ui:VisualElement>
+                        <ui:VisualElement class="try-doll"><ui:VisualElement class="try-head" /><ui:VisualElement class="try-body" /></ui:VisualElement>
+                        <ui:VisualElement class="try-doll"><ui:VisualElement class="try-head" /><ui:VisualElement class="try-body" /></ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="settings-foot">

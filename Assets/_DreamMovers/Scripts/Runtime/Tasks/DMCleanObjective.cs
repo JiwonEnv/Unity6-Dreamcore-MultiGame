@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using ProcLevelGen;
 using UnityEngine;
 
@@ -34,6 +33,6 @@ namespace DreamMovers
             return true;
         }
 
-        public override string Describe(IEnumerable<DMDreamTask> lines, int players) => DMText.With($"청소: 얼룩 {lines.First().AmountFor(players)}% 지우기");
+        public override string AmountText(int amount) => $"{amount}%";
     }
 }

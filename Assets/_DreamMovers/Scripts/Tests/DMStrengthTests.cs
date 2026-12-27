@@ -74,7 +74,7 @@ namespace DreamMovers.Tests
             Workshop.DebugCommit();
             int pay = quest.RewardIn(null, fierce);
             Assert.Greater(pay, quest.reward);
-            Assert.IsTrue(Cards(board)[0].Notes.Any(note => note.Contains(Workshop.Rules.Money(pay))), "the board tells what it pays then");
+            Assert.IsTrue(Cards(board)[0].Pay == Workshop.Rules.Money(pay), "the board tells what it pays then");
             Assert.AreEqual(fierce.name, DMWorkshopSaveFile.Load().strength, "saved");
 
             Assert.IsTrue(Workshop.Depart(0));

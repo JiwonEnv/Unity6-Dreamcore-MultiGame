@@ -62,6 +62,11 @@ namespace DreamMovers.Tests
             settings.brightness = 1f;
             settings.Apply();
             Assert.IsFalse(DMPictureBrightness.IsActing, "and nothing left of it");
+
+            var dark = new Color(0.05f, 0.05f, 0.05f);
+            Assert.AreEqual(dark.r, DMPictureBrightness.Seen(dark, 1f).r, 1e-3f, "the picture beside the row: as made");
+            Assert.Greater(DMPictureBrightness.Seen(dark, 1.3f).r, dark.r * 1.3f, "a dark thing comes out");
+            Assert.Less(DMPictureBrightness.Seen(dark, 0.8f).r, dark.r);
         }
 
         [Test]

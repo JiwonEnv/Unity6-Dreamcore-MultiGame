@@ -23,6 +23,7 @@ namespace DreamMovers
 
         readonly VisualElement root;
         readonly DMOptionNote note;
+        readonly DMBrightnessTry brightnessTry;
         string shownTab;
         readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         /// <summary>Something changed since the last save (saved on close, and on scene change or quit if still open).</summary>
@@ -135,7 +136,8 @@ namespace DreamMovers
                 fieldOfView.lowValue = Mathf.RoundToInt(DMScreenSettings.Current.narrowestView);
                 fieldOfView.highValue = Mathf.RoundToInt(DMScreenSettings.Current.widestView);
             }
-            brightness = Bind<SliderInt, int>("brightness", v => { Settings.brightness = v / 100f; Changed(); });
+            brightnessTry = new DMBrightnessTry(root);
+            brightness = Bind<SliderInt, int>("brightness", v => { Settings.brightness = v / 100f; brightnessTry.Show(Settings.brightness); Changed(); });
             if (brightness != null)
             {
                 brightness.lowValue = Mathf.RoundToInt(DMScreenSettings.Current.darkest * 100f);
@@ -305,6 +307,7 @@ namespace DreamMovers
             fieldOfView?.SetValueWithoutNotify(Mathf.RoundToInt(settings.fieldOfView));
             voiceMimic?.SetValueWithoutNotify(settings.LetsVoiceBeMimicked);
             brightness?.SetValueWithoutNotify(Mathf.RoundToInt(settings.brightness * 100f));
+            brightnessTry.Show(settings.brightness);
             slowInBackground?.SetValueWithoutNotify(settings.slowInBackground);
             muteInBackground?.SetValueWithoutNotify(settings.muteInBackground);
             sprintToggle?.SetValueWithoutNotify(settings.sprintToggle);

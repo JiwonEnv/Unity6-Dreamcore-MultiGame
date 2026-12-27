@@ -53,7 +53,6 @@ namespace DreamMovers
             return line.Item.massKg <= context.LiftKg || progress.IsComplete;
         }
 
-        public override string Describe(IEnumerable<DMDreamTask> lines, int players) =>
-            DMText.With($"나르기: {string.Join(", ", lines.Select(line => DMText.With($"{line.Item.displayName} {line.AmountFor(players)}개")))}");
+        public override string AmountText(int amount) => DMText.With($"{amount}개");
     }
 }

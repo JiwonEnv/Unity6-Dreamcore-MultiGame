@@ -37,6 +37,14 @@ namespace DreamMovers
             RenderPipelineManager.beginContextRendering -= LetCamerasShowIt;
         }
 
+        /// <summary>How a color of the game looks at this brightness, for showing it on the UI.</summary>
+        public static Color Seen(Color made, float brightness)
+        {
+            Color light = made.linear;
+            float power = 1f / Mathf.Max(brightness, 0.01f);
+            return new Color(Mathf.Pow(light.r, power), Mathf.Pow(light.g, power), Mathf.Pow(light.b, power), made.a).gamma;
+        }
+
         public static void Apply(float brightness)
         {
             RenderPipelineManager.beginContextRendering -= LetCamerasShowIt;

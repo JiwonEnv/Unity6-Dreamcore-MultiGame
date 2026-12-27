@@ -17,7 +17,7 @@ namespace DreamMovers.Tests
             .Select(guid => AssetDatabase.LoadAssetAtPath<DMQuestData>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
 
         static string Text(List<DMDreamTask> tasks, int players) =>
-            string.Join(" / ", tasks.GroupBy(task => task.Objective).Select(kind => kind.Key.Describe(kind, players)));
+            string.Join(" / ", tasks.Select(task => $"{task.Title} {task.AmountText(players)}"));
 
         [Test]
         public void EveryListCanBeDone()

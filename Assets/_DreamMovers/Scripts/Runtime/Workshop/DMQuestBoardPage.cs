@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Unity.Netcode;
 
 namespace DreamMovers
@@ -51,19 +50,19 @@ namespace DreamMovers
                 {
                     notes.Add(DMText.With($"가고 싶은 사람: {string.Join(", ", wishing)}"));
                 }
-                AddTasks(notes, quest.DrawTasks(workshop.Offers[i].Seed));
+                var lines = new List<DMStationLine>();
+                AddTasks(lines, quest.DrawTasks(workshop.Offers[i].Seed));
                 DMDreamWeather weather = DMWeather.Of(quest, workshop.Offers[i].Seed);
                 int reward = quest.RewardIn(weather, workshop.Strength);
                 if (weather != null)
                 {
-                    notes.Add(weather.extraReward > 0 ? DMText.With($"{weather.Line} (보수 +{weather.extraReward}%)") : weather.Line);
+                    lines.Add(new DMStationLine(weather.Line, Extra(weather.extraReward), true));
                 }
                 DMFavor favor = DMFavors.Of(quest, workshop.Offers[i].Seed);
                 if (favor != null)
                 {
-                    notes.Add(DMText.With($"특별 부탁 +{favor.extraReward}%: {favor.Title}"));
+                    lines.Add(new DMStationLine(DMText.With($"특별 부탁: {favor.Title}"), Extra(favor.extraReward), true));
                 }
-                notes.Add(DMText.With($"보수 {workshop.Rules.Money(reward)} · 평판 +{quest.reputationOnSuccess}"));
                 string risk = workshop.Status.Bill == 0 ? DMRunForecast.QuestNote(workshop, reward) : null;
                 if (risk != null)
                 {
@@ -80,7 +79,10 @@ namespace DreamMovers
                 {
                     Title = $"{DMText.Of(quest.displayName)}  {new string('★', quest.difficulty)}",
                     Detail = DMText.Of(quest.description),
+                    Lines = lines.ToArray(),
                     Notes = notes.ToArray(),
+                    Pay = workshop.Rules.Money(reward),
+                    PaySide = DMText.With($"평판 +{quest.reputationOnSuccess}"),
                     Button = !workshop.IsServer ? null : IsLeavingFor(i) ? DMText.Of("출발 취소") : DMText.Of("출발"),
                     Enabled = workshop.Status.Bill == 0 && open,
                     Second = Wishes == null ? null : wished ? DMText.Of("고른 것 취소") : DMText.Of("가고 싶어요"),
@@ -108,12 +110,15 @@ namespace DreamMovers
 
         static string PayOf(DMDreamStrength strength) => strength.extraReward == 0 ? DMText.Of("보수 그대로") : DMText.With($"보수 {strength.extraReward:+0;-0}%");
 
-        /// <summary>What has to be done there, one line per kind, for as many as there are now.</summary>
-        void AddTasks(List<string> notes, List<DMDreamTask> tasks)
+        /// <summary>What it adds to the pay, or nothing.</summary>
+        static string Extra(int percent) => percent > 0 ? $"+{percent}%" : string.Empty;
+
+        /// <summary>What has to be done there, in the words of the list inside the dream, for as many players as there are now.</summary>
+        void AddTasks(List<DMStationLine> lines, List<DMDreamTask> tasks)
         {
-            foreach (IGrouping<DMObjective, DMDreamTask> kind in tasks.GroupBy(task => task.Objective))
+            foreach (DMDreamTask task in tasks)
             {
-                notes.Add(kind.Key.Describe(kind, workshop.PlayerCount));
+                lines.Add(new DMStationLine(task.Title, task.AmountText(workshop.PlayerCount)));
             }
         }
 

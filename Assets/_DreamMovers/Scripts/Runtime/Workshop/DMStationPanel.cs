@@ -101,6 +101,10 @@ namespace DreamMovers
             photo.style.backgroundImage = card.Photo != null ? Background.FromRenderTexture(card.Photo) : new StyleBackground(StyleKeyword.None);
             photo.style.display = card.Photo != null ? DisplayStyle.Flex : DisplayStyle.None;
             photo.EnableInClassList("station-card-photo--shadow", card.IsShadow);
+            FillLines(element.Q("card-lines"), card.Lines);
+            element.Q("card-pay-row").style.display = card.Pay != null ? DisplayStyle.Flex : DisplayStyle.None;
+            element.Q<Label>("card-pay").text = card.Pay ?? string.Empty;
+            element.Q<Label>("card-pay-side").text = card.PaySide ?? string.Empty;
             VisualElement notes = element.Q("card-notes");
             foreach (string note in card.Notes)
             {
@@ -115,6 +119,31 @@ namespace DreamMovers
             element.Q("card-second").EnableInClassList("dm-primary", card.Button == null || !card.Enabled);
             Fill(element.Q<Button>("card-second"), card.Second, card.SecondEnabled, () => Page?.PressSecond(index));
             return element;
+        }
+
+        static void FillLines(VisualElement holder, DMStationLine[] lines)
+        {
+            holder.style.display = lines != null && lines.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (lines == null)
+            {
+                return;
+            }
+            foreach (DMStationLine line in lines)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("station-line");
+                row.EnableInClassList("station-line--extra", line.IsExtra);
+                row.Add(Text(line.Text, "station-line-text"));
+                row.Add(Text(line.Value, "station-line-value"));
+                holder.Add(row);
+            }
+        }
+
+        static Label Text(string text, string style)
+        {
+            var label = new Label(text);
+            label.AddToClassList(style);
+            return label;
         }
 
         static void Fill(Button button, string text, bool enabled, Action pressed)

@@ -28,6 +28,14 @@ namespace DreamMovers
                 ui.SettingsView.ShowTab(tab);
                 yield return Shot(ui, DMOutGameScreen.Settings, $"05_settings_{tab}");
             }
+            // The row with a picture of its own beside it, at another brightness.
+            DMSettings.Current.brightness = 1.3f;
+            ui.SettingsView.Open();
+            ui.SettingsView.ShowTab(DMSettingsScreen.Tabs[0]);
+            ui.GetComponent<UIDocument>().rootVisualElement.Q<SliderInt>("brightness")?.Focus();
+            yield return Shot(ui, DMOutGameScreen.Settings, "05b_brightness");
+            DMSettings.Current.brightness = 1f;
+            DMSettings.Current.Apply();
             ui.SettingsView.Close();
             yield return Shot(ui, DMOutGameScreen.Credits, "06_credits");
             ui.Show(DMOutGameScreen.Menu);

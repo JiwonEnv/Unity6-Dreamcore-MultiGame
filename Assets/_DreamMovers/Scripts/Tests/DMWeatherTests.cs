@@ -97,7 +97,7 @@ namespace DreamMovers.Tests
             yield return null;
             var cards = new List<DMStationCard>();
             new DMQuestBoardPage(Workshop).GetCards(cards);
-            Assert.IsTrue(cards[0].Notes.Any(note => note.StartsWith(glass.Line)), "told before leaving");
+            Assert.IsTrue(cards[0].Lines.Any(line => line.IsExtra && line.Text == glass.Line), "told before leaving");
             Assert.IsTrue(Workshop.Depart(0));
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the dream");
             Assert.AreSame(glass, DMWeather.Now);

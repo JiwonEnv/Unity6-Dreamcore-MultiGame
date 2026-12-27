@@ -31,6 +31,8 @@ namespace DreamMovers
         [Range(0.5f, 1f)] public float darkest = 0.8f;
         [Tooltip("밝기에서 가장 밝게 고를 수 있는 값. 너무 올리면 어둠이 어둡지 않다.")]
         [Range(1f, 2f)] public float brightest = 1.5f;
+        [Tooltip("밝기 그림의 어두움: 안 보여야 할 인형, 겨우 보여야 할 인형, 잘 보여야 할 인형 (0~255).")]
+        public Vector3Int triedShades = new Vector3Int(3, 13, 34);
         [Tooltip("다른 창을 볼 때 1초에 그리는 장면 수. 방장이 뒤에 두어도 방은 그대로 돈다.")]
         [Range(15, 60)] public int framesInBackground = 30;
 
