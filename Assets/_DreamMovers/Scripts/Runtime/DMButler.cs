@@ -12,6 +12,7 @@ namespace DreamMovers
     /// (Suspicious); nearly sure, or bothered twice by the same place, it looks through the place and is quicker to notice
     /// (Wary); only a full meter is a chase, with its hand bell, which the bell horse hears from far away. It follows slower
     /// than a walking doll. Hiding behind furniture or a carried antique breaks line of sight.
+    /// Things lying where they did not lie before bother it, too (<see cref="DMTraceMemory"/>).
     /// After losing a doll it searches the spots around where it last saw it, the way it was heading first. A doll it
     /// watched climb into a wardrobe is not safe there: it walks up, waits, and opens the doors. A small director in
     /// it keeps the pressure even (as the director in Alien: Isolation does): after a long chase it patrols away from
@@ -53,6 +54,8 @@ namespace DreamMovers
         DMButlerSpots spots;
         DMButlerSuspicion doubt;
         DMButlerWardrobe wardrobe;
+        /// <summary>Null for one that does not care where things lie.</summary>
+        DMTraceMemory traces;
         /// <summary>Keeps the pressure on the players even.</summary>
         DMButlerDirector director;
         float lastTraceTime;
@@ -96,6 +99,7 @@ namespace DreamMovers
             spots = new DMButlerSpots(this);
             doubt = new DMButlerSuspicion(this, spots);
             wardrobe = new DMButlerWardrobe(this);
+            traces = Own.traces != null ? new DMTraceMemory(Own.traces) : null;
             base.Awake();
             bell = GetComponent<DMBellAbility>();
             mimic = GetComponent<DMMimicAbility>();
@@ -370,6 +374,10 @@ namespace DreamMovers
                     if (Profile.awareness.investigates && Perception.Suspicion >= Profile.awareness.suspiciousAt)
                     {
                         doubt.Begin(Perception.MostNoticed);
+                    }
+                    else if (!OnBreather && traces != null && traces.Look(sight, LookDirection, now, out Vector3 place, out Vector3 way))
+                    {
+                        doubt.BeginTrace(place, way);
                     }
                     else if (patrolPoints.Count > 1 && IsMoveDone())
                     {

@@ -61,6 +61,7 @@ namespace DreamMovers
             yield return Views(doll);
             yield return Captions(doll);
             yield return Learned(doll);
+            yield return new DMUIShotRooms(shots).Rooms(doll);
             DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
             box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -261,6 +262,9 @@ namespace DreamMovers
         IEnumerator Noticed(DMDoll doll, DMMonster butler)
         {
             doll.OwnerTeleport(doll.transform.position, butler.transform.eulerAngles.y + 50f);
+            Vector3 toward = doll.transform.position - butler.transform.position;
+            butler.ServerPlace(butler.transform.position, Quaternion.LookRotation(toward).eulerAngles.y);
+            yield return new WaitForSecondsRealtime(0.3f);
             butler.ThinkPaused = false;
             float until = Time.realtimeSinceStartup + 6f;
             yield return new WaitUntil(() => butler.NoticeOf(doll.OwnerClientId) > 0.4f || Time.realtimeSinceStartup > until);

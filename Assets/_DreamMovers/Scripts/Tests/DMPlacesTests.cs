@@ -84,6 +84,40 @@ namespace DreamMovers.Tests
             }
             yield return Stand(map, 0);
             yield return Until(() => DMMotion.IsShown(label) && label.text != parlorName, 5f, "the next room");
+
+            // The glass gallery warns of what is special about it, and it is so.
+            Assert.IsTrue(DMPlaces.TryFindRoom(map, "GlassGallery", out Pose gallery));
+            Assert.IsNotNull(DMPlaces.NoteAt(gallery.position));
+            Assert.Greater(DMPlaces.BumpNoiseAt(gallery.position), 1f);
+            Assert.AreEqual(1f, DMPlaces.BumpNoiseAt(map.GetModulePose(0).position));
+
+            yield return TheCarouselTurnsAndShoves(map);
+        }
+
+        static IEnumerator TheCarouselTurnsAndShoves(PLGGenerator map)
+        {
+            DMCarousel carousel = DMCarousel.Current;
+            DMCarouselSettings settings = DMGameState.Instance.Settings.carousel;
+            Assert.AreEqual(settings.horses, carousel.Horses.Count);
+            DMMonster beast = DMMonster.All.First(m => m is DMBellHorse);
+            // Its post is in the middle, and the horses leave it alone there.
+            Assert.That(carousel.Horses.All(h => h.Lift == 0f), "nobody in their way");
+
+            // A doll that stays in the way is moved along and ends up beside the ring, on the floor and in one piece.
+            DMDoll doll = DMDoll.Local;
+            DMCarouselHorse horse = carousel.Horses[0];
+            Vector3 stood = horse.transform.position + horse.transform.forward * 1.6f + Vector3.up * 0.05f;
+            doll.OwnerTeleport(stood, 0f);
+            yield return new WaitForSeconds(3f);
+            Assert.Greater(Vector3.Distance(stood, doll.transform.position), 0.3f, "shoved");
+            Assert.Less(Mathf.Abs(doll.transform.position.y - carousel.transform.position.y), 0.2f, "on the floor");
+
+            // A monster in the way: up they go, and down again after it.
+            Vector3 post = beast.transform.position;
+            beast.ServerPlace(carousel.transform.position + carousel.transform.forward * settings.radius, 0f);
+            yield return Until(() => carousel.Horses.Any(h => h.Lift >= settings.liftHeight * 0.9f), 6f, "one rises");
+            beast.ServerPlace(post, 0f);
+            yield return Until(() => carousel.Horses.All(h => h.Lift == 0f), 6f, "down again");
         }
 
         /// <summary>Longer than the screen needs to notice.</summary>

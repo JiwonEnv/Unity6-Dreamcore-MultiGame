@@ -1,0 +1,30 @@
+using System.Collections;
+using UnityEngine;
+
+namespace DreamMovers
+{
+    /// <summary>Pictures of what is special about some rooms.</summary>
+    public class DMUIShotRooms : DMUIShotPart
+    {
+        public DMUIShotRooms(DMUIShots uishots) : base(uishots)
+        {
+        }
+
+        /// <summary>The carousel, and a room that says something under its name. The doll comes back afterwards.</summary>
+        public IEnumerator Rooms(DMDoll doll)
+        {
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            Transform carousel = DMCarousel.Current.transform;
+            doll.OwnerTeleport(carousel.position + carousel.rotation * new Vector3(6.2f, 0.05f, 2f), carousel.eulerAngles.y - 108f);
+            yield return new WaitForSecondsRealtime(3.5f);
+            yield return Capture("10y_carousel");
+            DMPlaces.TryFindRoom(DMLevelSync.Map, "GlassGallery", out Pose gallery);
+            doll.OwnerTeleport(gallery.position + Vector3.up * 0.05f, facing);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("10z_room_note");
+            doll.OwnerTeleport(before, facing);
+            yield return new WaitForSecondsRealtime(3.5f);
+        }
+    }
+}

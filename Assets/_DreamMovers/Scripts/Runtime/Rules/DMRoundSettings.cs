@@ -27,8 +27,10 @@ namespace DreamMovers
         public DMFavorSet favors;
 
         [Header("맵")]
-        [Tooltip("꿈속 방들의 이름. 비우면 이름이 보이지 않는다.")]
+        [Tooltip("꿈속 방들의 이름과 방마다 다른 점. 비우면 이름이 보이지 않는다.")]
         public DMRoomNames roomNames;
+        [Tooltip("회전목마 홀에서 저절로 도는 회전목마. 비우면 회전목마가 없다.")]
+        public DMCarouselSettings carousel;
 
         [Header("판 기록")]
         [Tooltip("몬스터를 숫자로 조절하려고 판마다 있었던 일을 적는 것.")]

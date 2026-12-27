@@ -30,7 +30,7 @@ namespace DreamMovers
             }
             lastNoiseTime = Time.time;
             float strength = Mathf.InverseLerp(p.quietSpeed, p.loudSpeed, speed);
-            float radius = Mathf.Lerp(p.radius.x, p.radius.y, strength);
+            float radius = Mathf.Lerp(p.radius.x, p.radius.y, strength) * DMPlaces.BumpNoiseAt(point);
             if (!cracked)
             {
                 // A crack has a sound of its own (DMBreakable).

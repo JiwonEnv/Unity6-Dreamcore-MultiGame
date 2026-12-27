@@ -6,25 +6,51 @@ namespace DreamMovers
     /// <summary>Which room of the dream a point is in. Every machine knows by itself: it built the same map.</summary>
     public static class DMPlaces
     {
+        static DMRoomNames Names => DMGameState.Instance != null ? DMGameState.Instance.Settings.roomNames : null;
+
         /// <summary>The room's name in this player's language; null in a corridor, outside, or without a generated map.</summary>
-        public static string NameAt(Vector3 point)
+        public static string NameAt(Vector3 point) => Names != null ? Names.Of(RoomAt(point)) : null;
+
+        /// <summary>What is special about that room, or null.</summary>
+        public static string NoteAt(Vector3 point) => Names != null ? Names.NoteOf(RoomAt(point)) : null;
+
+        /// <summary>How much further bumping into things carries there (1: as anywhere).</summary>
+        public static float BumpNoiseAt(Vector3 point) => Names != null ? Names.BumpNoiseOf(RoomAt(point)) : 1f;
+
+        /// <summary>The middle of the floor of the first room the generator calls this.</summary>
+        public static bool TryFindRoom(PLGGenerator map, string room, out Pose middle)
         {
-            DMRoomNames names = DMGameState.Instance != null ? DMGameState.Instance.Settings.roomNames : null;
-            PLGGenerator map = DMLevelSync.Map;
-            if (names == null || map == null)
-            {
-                return null;
-            }
             for (int i = 0; i < map.Layout.Modules.Count; i++)
+            {
+                if (!map.Layout.Modules[i].Removed && KeyOf(map, map.Layout.Modules[i]) == room)
+                {
+                    middle = map.GetModulePose(i);
+                    return true;
+                }
+            }
+            middle = default;
+            return false;
+        }
+
+        /// <summary>What the generator calls the room at this point, or null outside.</summary>
+        static string RoomAt(Vector3 point)
+        {
+            PLGGenerator map = DMLevelSync.Map;
+            for (int i = 0; map != null && i < map.Layout.Modules.Count; i++)
             {
                 PLGPlacedModule placed = map.Layout.Modules[i];
                 if (!placed.Removed && IsIn(map.GetModulePose(i), map.Modules[placed.Def].Size, point))
                 {
-                    bool themed = placed.Theme >= 0 && placed.Theme < map.Themes.Count;
-                    return names.Of(themed ? map.Themes[placed.Theme].Name : map.Modules[placed.Def].Name);
+                    return KeyOf(map, placed);
                 }
             }
             return null;
+        }
+
+        static string KeyOf(PLGGenerator map, PLGPlacedModule placed)
+        {
+            bool themed = placed.Theme >= 0 && placed.Theme < map.Themes.Count;
+            return themed ? map.Themes[placed.Theme].Name : map.Modules[placed.Def].Name;
         }
 
         /// <summary>Seen from above.</summary>

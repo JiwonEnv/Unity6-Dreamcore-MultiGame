@@ -12,6 +12,8 @@ namespace DreamMovers
         readonly DMButlerSpots spots;
         /// <summary>Where it thinks the doll is.</summary>
         Vector3 point;
+        /// <summary>Which way whatever was moved there went; zero when it is about a doll.</summary>
+        Vector3 trail;
         /// <summary>How many times this place has bothered it.</summary>
         int times;
         Vector3 investigateGoal;
@@ -45,7 +47,22 @@ namespace DreamMovers
         public void Begin(DMDoll doll)
         {
             Suspect = doll;
-            point = butler.Perception.LastKnown(doll);
+            Stare(butler.Perception.LastKnown(doll), Vector3.zero);
+            Debug.Log($"[DreamMovers] {butler.name}: thinks it saw something at {point} (time {times} here)");
+        }
+
+        /// <summary>Something lies where it did not lie before: someone was here, whoever that was.</summary>
+        public void BeginTrace(Vector3 place, Vector3 way)
+        {
+            Suspect = null;
+            Stare(place, way);
+            Debug.Log($"[DreamMovers] {butler.name}: something was moved to {point} (time {times} here)");
+        }
+
+        void Stare(Vector3 at, Vector3 way)
+        {
+            point = at;
+            trail = way;
             times = butler.Perception.Suspect(point);
             investigating = false;
             butler.Gaze.StopSweeping();
@@ -53,7 +70,6 @@ namespace DreamMovers
             butler.StopMoving();
             butler.Gaze.Staring = point;
             butler.SetState(DMMonsterState.Suspicious);
-            Debug.Log($"[DreamMovers] {butler.name}: thinks it saw something at {point} (time {times} here)");
         }
 
         /// <summary>Nearly sure: look through the place, quicker to notice.</summary>
@@ -61,7 +77,7 @@ namespace DreamMovers
         {
             butler.SetState(DMMonsterState.Wary);
             watching = butler.Perception.Sees(Suspect);
-            LookAround(point, Suspect != null ? butler.Perception.Heading(Suspect) : Vector3.zero);
+            LookAround(point, Suspect != null ? butler.Perception.Heading(Suspect) : trail);
         }
 
         /// <summary>The one it was checking on is out of view and another doll is in it: that one, not an empty spot.</summary>

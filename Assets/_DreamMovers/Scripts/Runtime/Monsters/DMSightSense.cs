@@ -114,6 +114,24 @@ namespace DreamMovers
             return glimpse;
         }
 
+        /// <summary>A thing lying there is in its view and nothing stands in between.</summary>
+        public bool SeesThing(Vector3 at, Transform thing, float within, Vector3 look)
+        {
+            Vector3 flat = at - transform.position;
+            flat.y = 0f;
+            if (flat.magnitude > within)
+            {
+                return false;
+            }
+            Vector3 from = EyePosition(look);
+            if (!IsInShape(at, from, look, out _))
+            {
+                return false;
+            }
+            RaysCast++;
+            return !DMPhysics.Linecast(from, at, transform, thing, out _);
+        }
+
         /// <summary>edge: 0 straight ahead, 1 at the very edge of the shape at that distance.</summary>
         bool IsInShape(Vector3 point, Vector3 from, Vector3 look, out float edge)
         {

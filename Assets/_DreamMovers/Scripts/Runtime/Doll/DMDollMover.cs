@@ -85,6 +85,7 @@ namespace DreamMovers
                 jumpAskedAt = float.NegativeInfinity;
             }
             controller.Move(velocity * Time.deltaTime);
+            DMCarousel.ShoveAside(controller);
             if (controller.isGrounded)
             {
                 lastOnGroundTime = Time.time;

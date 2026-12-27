@@ -11,6 +11,7 @@ namespace DreamMovers
         /// <summary>Stands the doll in front of the monster, on free floor with nothing in between, looking at it.</summary>
         public static IEnumerator StandBefore(DMDoll doll, DMMonster monster, float distance)
         {
+            LeaveCarousel(monster);
             Vector3 middle = monster.transform.position + Vector3.up;
             Vector3 best = monster.transform.position + monster.transform.forward * distance;
             // Beside one that is longer than it is wide, in front of any other.
@@ -19,7 +20,7 @@ namespace DreamMovers
             {
                 Vector3 way = Quaternion.Euler(0f, sideFirst + i * 22.5f, 0f) * monster.transform.forward;
                 Vector3 at = middle + way * distance;
-                if (!DMPhysics.StaticLinecast(middle, at + way * 0.5f, monster.transform, doll.transform)
+                if (IsClearOfCarousel(middle, at) && !DMPhysics.StaticLinecast(middle, at + way * 0.5f, monster.transform, doll.transform)
                     && Physics.Raycast(at, Vector3.down, out RaycastHit floor, 1.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                     && !Physics.CheckCapsule(at + Vector3.down * 0.5f, at + Vector3.up * 0.4f, 0.35f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
@@ -34,6 +35,32 @@ namespace DreamMovers
                 doll.OwnerSetPitch(0f);
             }
             yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>A fight counts blows, and a wooden horse would take some: into a corner of the hall, away from the carousel.</summary>
+        static void LeaveCarousel(DMMonster monster)
+        {
+            const float corner = 6.2f;
+            DMCarousel carousel = DMCarousel.Current;
+            if (carousel != null && Vector3.Distance(monster.transform.position, carousel.transform.position) < corner)
+            {
+                monster.ServerPlace(carousel.transform.TransformPoint(new Vector3(-corner, 0f, -corner)), monster.transform.eulerAngles.y);
+                Physics.SyncTransforms();
+            }
+        }
+
+        static bool IsClearOfCarousel(Vector3 from, Vector3 to)
+        {
+            DMCarousel carousel = DMCarousel.Current;
+            if (carousel == null)
+            {
+                return true;
+            }
+            Vector3 middle = carousel.transform.position;
+            middle.y = from.y;
+            Vector3 way = to - from;
+            float along = Mathf.Clamp01(Vector3.Dot(middle - from, way) / way.sqrMagnitude);
+            return Vector3.Distance(from + way * along, middle) > carousel.Reach + DMDoll.Radius;
         }
 
         /// <summary>The weapon comes to the hand; the grab itself is the real one.</summary>
