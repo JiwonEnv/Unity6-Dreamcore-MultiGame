@@ -16,6 +16,7 @@ MonoBehaviour:
   value: 600
   massKg: 0.6
   crackSpeed: 2.6
+  homeRoom: TeacupParlor
   shape: 0
   size: {x: 0.22, y: 0.14999999, z: 0.22}
   tint: {r: 0.95, g: 0.85, b: 0.9, a: 1}

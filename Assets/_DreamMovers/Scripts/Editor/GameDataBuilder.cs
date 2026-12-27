@@ -114,7 +114,7 @@ namespace DreamMovers.Editor
             Name("AtticBedroom", "다락 침실");
             Name("TeacupParlor", "찻잔 응접실");
             Name("GlassGallery", "유리 진열실", "부딪히는 소리가 크게 울려요", 1.6f);
-            Name("ClockStudy", "시계 서재");
+            Name("ClockStudy", "시계 서재", "책장이 몸을 가려 줘요");
             Name("Chapel", "성물 예배실", "어두워서 눈에 덜 띄어요");
         });
 
@@ -1015,7 +1015,7 @@ namespace DreamMovers.Editor
             }
 
             // UE sizes and speeds were in cm and cm/s.
-            DMValuableData Item(string file, string name, DMShape shape, Vector3 sizeCm, float mass, float crackCmPerS, int value, Color tint, float rough = 0.6f, float metal = 0f) =>
+            DMValuableData Item(string file, string name, DMShape shape, Vector3 sizeCm, float mass, float crackCmPerS, int value, Color tint, float rough = 0.6f, float metal = 0f, string home = "") =>
                 Get<DMValuableData>($"{Valuables}/DMValuable_{file}.asset", data =>
                 {
                     data.displayName = name;
@@ -1028,6 +1028,7 @@ namespace DreamMovers.Editor
                     data.tint = tint;
                     data.roughness = rough;
                     data.metallic = metal;
+                    data.homeRoom = home;
                 });
 
             Color gold = new Color(0.95f, 0.75f, 0.3f);
@@ -1039,23 +1040,23 @@ namespace DreamMovers.Editor
             var items = new List<DMValuableData>
             {
                 // Small (S): one hand, light, mostly fragile
-                Item("CrystalCoupe", "크리스탈 쿠페 잔", DMShape.Sphere, new Vector3(25f, 25f, 25f), 0.5f, 220f, 1200, glass, 0.05f),
-                Item("PorcelainTeacup", "도자기 찻잔", DMShape.Cube, new Vector3(22f, 22f, 15f), 0.6f, 260f, 600, new Color(0.95f, 0.85f, 0.9f)),
-                Item("RabbitKey", "토끼 머리 열쇠", DMShape.Cube, new Vector3(10f, 35f, 8f), 0.4f, 600f, 800, new Color(0.8f, 0.8f, 0.85f)),
-                Item("PocketWatch", "회중시계", DMShape.Cylinder, new Vector3(18f, 18f, 6f), 0.5f, 380f, 700, brass, 0.25f, 1f),
-                Item("PerfumeBottle", "향수병", DMShape.Cylinder, new Vector3(14f, 14f, 25f), 0.4f, 200f, 900, new Color(1f, 0.6f, 0.75f), 0.05f),
-                Item("GildedEgg", "금박 달걀", DMShape.Sphere, new Vector3(20f, 20f, 26f), 0.8f, 350f, 1500, gold, 0.2f, 1f),
+                Item("CrystalCoupe", "크리스탈 쿠페 잔", DMShape.Sphere, new Vector3(25f, 25f, 25f), 0.5f, 220f, 1200, glass, 0.05f, home: "GlassGallery"),
+                Item("PorcelainTeacup", "도자기 찻잔", DMShape.Cube, new Vector3(22f, 22f, 15f), 0.6f, 260f, 600, new Color(0.95f, 0.85f, 0.9f), home: "TeacupParlor"),
+                Item("RabbitKey", "토끼 머리 열쇠", DMShape.Cube, new Vector3(10f, 35f, 8f), 0.4f, 600f, 800, new Color(0.8f, 0.8f, 0.85f), home: "ClockStudy"),
+                Item("PocketWatch", "회중시계", DMShape.Cylinder, new Vector3(18f, 18f, 6f), 0.5f, 380f, 700, brass, 0.25f, 1f, home: "ClockStudy"),
+                Item("PerfumeBottle", "향수병", DMShape.Cylinder, new Vector3(14f, 14f, 25f), 0.4f, 200f, 900, new Color(1f, 0.6f, 0.75f), 0.05f, home: "GlassGallery"),
+                Item("GildedEgg", "금박 달걀", DMShape.Sphere, new Vector3(20f, 20f, 26f), 0.8f, 350f, 1500, gold, 0.2f, 1f, home: "GlassGallery"),
                 // Medium (M): one player, heavy-ish
-                Item("OilLamp", "황동 오일 램프", DMShape.Cylinder, new Vector3(35f, 35f, 70f), 6f, 330f, 1400, brass, 0.25f, 1f),
-                Item("HeartReliquary", "붉은 하트 성물함", DMShape.Sphere, new Vector3(50f, 45f, 55f), 8f, 300f, 2500, red, 0.08f),
-                Item("GlassLantern", "유리 랜턴", DMShape.Cube, new Vector3(40f, 40f, 70f), 7f, 300f, 1800, glass, 0.05f),
-                Item("PorcelainClown", "도자기 광대 인형", DMShape.Cube, new Vector3(35f, 30f, 50f), 5f, 280f, 1100, new Color(0.95f, 0.9f, 0.7f)),
-                Item("StarGlobe", "별자리 지구본", DMShape.Sphere, new Vector3(55f, 55f, 55f), 9f, 450f, 1000, new Color(0.25f, 0.35f, 0.6f)),
+                Item("OilLamp", "황동 오일 램프", DMShape.Cylinder, new Vector3(35f, 35f, 70f), 6f, 330f, 1400, brass, 0.25f, 1f, home: "Chapel"),
+                Item("HeartReliquary", "붉은 하트 성물함", DMShape.Sphere, new Vector3(50f, 45f, 55f), 8f, 300f, 2500, red, 0.08f, home: "Chapel"),
+                Item("GlassLantern", "유리 랜턴", DMShape.Cube, new Vector3(40f, 40f, 70f), 7f, 300f, 1800, glass, 0.05f, home: "GlassGallery"),
+                Item("PorcelainClown", "도자기 광대 인형", DMShape.Cube, new Vector3(35f, 30f, 50f), 5f, 280f, 1100, new Color(0.95f, 0.9f, 0.7f), home: "TeacupParlor"),
+                Item("StarGlobe", "별자리 지구본", DMShape.Sphere, new Vector3(55f, 55f, 55f), 9f, 450f, 1000, new Color(0.25f, 0.35f, 0.6f), home: "ClockStudy"),
                 // Large (L): two players
                 Item("CarouselHorse", "회전목마 말", DMShape.Cube, new Vector3(120f, 40f, 90f), 32f, 400f, 3500, new Color(0.95f, 0.9f, 0.95f)),
                 Item("LargeMusicBox", "대형 오르골", DMShape.Cube, new Vector3(100f, 70f, 60f), 35f, 300f, 4000, wood),
                 Item("Gramophone", "축음기", DMShape.Cylinder, new Vector3(80f, 80f, 90f), 30f, 400f, 3000, new Color(0.5f, 0.35f, 0.2f)),
-                Item("GildedPainting", "금박 액자 그림", DMShape.Cube, new Vector3(10f, 140f, 110f), 25f, 380f, 2800, gold, 0.3f, 1f),
+                Item("GildedPainting", "금박 액자 그림", DMShape.Cube, new Vector3(10f, 140f, 110f), 25f, 380f, 2800, gold, 0.3f, 1f, home: "Chapel"),
             };
             return Get<DMValuableSet>(setPath, set =>
             {

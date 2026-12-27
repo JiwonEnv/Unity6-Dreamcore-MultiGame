@@ -99,6 +99,7 @@ namespace DreamMovers
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
             ExpectedAntiques = antiques.Count;
             BlockedAntiqueSpawns = 0;
+            DMHomeRooms.Sort(itemSlots, antiques, generator, DMGameState.Instance.Settings.homeRoomChance, new System.Random(generator.Seed ^ 0x4077));
             int count = Mathf.Min(itemSlots.Count, antiques.Count);
             for (int i = 0; i < count; ++i)
             {

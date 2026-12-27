@@ -16,6 +16,7 @@ MonoBehaviour:
   value: 1200
   massKg: 0.5
   crackSpeed: 2.2
+  homeRoom: GlassGallery
   shape: 2
   size: {x: 0.25, y: 0.25, z: 0.25}
   tint: {r: 0.7, g: 0.85, b: 1, a: 1}

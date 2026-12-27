@@ -345,6 +345,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 " · 방장",,DMLineupView.cs
 초대 대기,,DMLineupView.cs UI_LineupPlace.uxml UI_Participant.uxml
 같은 수법만 되풀이하면 몬스터가 배운다. 방법을 바꿔 보자,,DMLoadingTips.cs
+골동품은 어울리는 방에 있을 때가 많다. 회중시계는 시계 서재부터 찾아보자,,DMLoadingTips.cs
 던지기는 공방의 실뭉치와 바구니로 연습할 수 있다,,DMLoadingTips.cs
 말하지 않아도 가리킬 수 있다. 가리키면 친구 모두에게 표시가 보인다,,DMLoadingTips.cs
 무거운 골동품은 둘이 같이 잡아야 들린다,,DMLoadingTips.cs
@@ -543,6 +544,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 어두워서 눈에 덜 띄어요,,DMRoomNames_Default.asset
 유리 진열실,,DMRoomNames_Default.asset
 찻잔 응접실,,DMRoomNames_Default.asset UI_Hud.uxml
+책장이 몸을 가려 줘요,,DMRoomNames_Default.asset
 현관 홀,,DMRoomNames_Default.asset
 회전목마 홀,,DMRoomNames_Default.asset
 {0} 화면의 초대 대기를 눌러 친구를 부를 수 있습니다,,DMRoomPrompts.cs

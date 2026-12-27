@@ -16,6 +16,7 @@ MonoBehaviour:
   value: 2800
   massKg: 25
   crackSpeed: 3.8
+  homeRoom: Chapel
   shape: 0
   size: {x: 1.4, y: 1.1, z: 0.099999994}
   tint: {r: 0.95, g: 0.75, b: 0.3, a: 1}

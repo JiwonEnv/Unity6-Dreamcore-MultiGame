@@ -16,6 +16,7 @@ MonoBehaviour:
   value: 1000
   massKg: 9
   crackSpeed: 4.5
+  homeRoom: ClockStudy
   shape: 2
   size: {x: 0.55, y: 0.55, z: 0.55}
   tint: {r: 0.25, g: 0.35, b: 0.6, a: 1}
