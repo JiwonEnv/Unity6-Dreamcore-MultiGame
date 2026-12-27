@@ -7,6 +7,7 @@ namespace DreamMovers
     public class DMPriceTagView
     {
         readonly VisualElement tag;
+        readonly VisualElement box;
         readonly Label text;
         readonly Label cracks;
         DMValuable item;
@@ -27,6 +28,7 @@ namespace DreamMovers
             tag.pickingMode = PickingMode.Ignore;
             tag.usageHints = UsageHints.DynamicTransform;
             tag.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
+            box = tag.Q("tag");
             text = tag.Q<Label>("tag-text");
             cracks = tag.Q<Label>("tag-cracks");
             layer.Add(tag);
@@ -58,8 +60,16 @@ namespace DreamMovers
             tag.EnableInClassList("tag--wanted", wanted);
         }
 
-        /// <summary>Panel coordinates of the point it hangs over.</summary>
-        public void MoveTo(Vector2 at) => tag.style.translate = new Translate(at.x, at.y);
+        /// <param name="at">Panel coordinates of the point it hangs over.</param>
+        /// <param name="keepOff">Not seen while any part of it would lie there; it keeps its size meanwhile.</param>
+        public void MoveTo(Vector2 at, Rect keepOff)
+        {
+            tag.style.translate = new Translate(at.x, at.y);
+            // The style sheet hangs it over the point, by its bottom middle.
+            Vector2 size = box.layout.size;
+            bool covered = keepOff.Overlaps(new Rect(at.x - size.x * 0.5f, at.y - size.y, size.x, size.y));
+            tag.style.visibility = covered ? Visibility.Hidden : Visibility.Visible;
+        }
 
         public void Hide()
         {

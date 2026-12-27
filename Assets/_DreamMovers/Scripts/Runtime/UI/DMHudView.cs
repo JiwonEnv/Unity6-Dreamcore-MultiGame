@@ -186,6 +186,8 @@ namespace DreamMovers
             {
                 Vector3 eye = view.transform.position;
                 Vector3 ahead = view.transform.forward;
+                // Its title and the favor as well, not only the rows.
+                Rect tasksPanel = taskList.parent.worldBound;
                 // The card tells everything about the one in hand, or the one looked at.
                 DMValuable inHand = DMDoll.Local != null ? DMDoll.Local.Grab.HeldValuable : null;
                 for (int i = 0; i < DMValuable.All.Count; i++)
@@ -201,8 +203,8 @@ namespace DreamMovers
                         continue;
                     }
                     Vector2 onPanel = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, view);
-                    // Under the boxes or the task list only a part of it would show.
-                    if (taskList.worldBound.Contains(onPanel) || (DMHotbar.Instance != null && DMHotbar.Instance.Covers(onPanel)))
+                    // Under the boxes only a part of it would show.
+                    if (DMHotbar.Instance != null && DMHotbar.Instance.Covers(onPanel))
                     {
                         continue;
                     }
@@ -212,7 +214,7 @@ namespace DreamMovers
                     }
                     DMPriceTagView tag = tags[used++];
                     tag.Set(item, DMGameState.Instance.Wants(item));
-                    tag.MoveTo(onPanel);
+                    tag.MoveTo(onPanel, tasksPanel);
                 }
             }
             for (int i = used; i < tags.Count; i++)
