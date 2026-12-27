@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ProcLevelGen;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace DreamMovers
@@ -16,16 +17,20 @@ namespace DreamMovers
         const float HandsRun = 240f;
 
         static readonly Color Case = new Color(0.4f, 0.26f, 0.15f);
-        static readonly Color Face = new Color(0.96f, 0.93f, 0.85f);
+        // The faces light up while the clocks strike: to be seen by who cannot hear it.
+        static readonly Color FaceResting = new Color(0.5f, 0.47f, 0.4f);
+        static readonly Color FaceStriking = new Color(1f, 0.9f, 0.6f);
         static readonly Color Ink = new Color(0.12f, 0.1f, 0.1f);
 
         /// <summary>The one in this dream, or null.</summary>
         public static DMClockRoom Current { get; private set; }
 
         readonly List<Transform> minuteHands = new List<Transform>();
+        readonly List<MeshRenderer> faces = new List<MeshRenderer>();
         DMClockRoomSettings settings;
         Vector3 size;
         float nextStrike;
+        bool lit;
 
         public int Clocks => minuteHands.Count;
 
@@ -69,7 +74,10 @@ namespace DreamMovers
                 float across = settings.clockSize;
                 Vector3 flat = new Vector3(90f, 0f, 0f);
                 DMShapes.AddPart(clock, "Case", DMShape.Cylinder, Vector3.forward * 0.04f, new Vector3(across, 0.08f, across), Case, euler: flat);
-                DMShapes.AddPart(clock, "Face", DMShape.Cylinder, Vector3.forward * 0.085f, new Vector3(across * 0.85f, 0.01f, across * 0.85f), Face, euler: flat);
+                MeshRenderer face = DMShapes.AddPart(clock, "Face", DMShape.Cylinder, Vector3.forward * 0.085f, new Vector3(across * 0.85f, 0.01f, across * 0.85f), FaceResting, euler: flat);
+                face.sharedMaterial = DMShapes.GlowingMaterial;
+                face.shadowCastingMode = ShadowCastingMode.Off;
+                faces.Add(face);
                 // Every clock another time, the same on every machine.
                 int number = minuteHands.Count;
                 Hand(clock, across * 0.22f, 0.035f, number * 97f);
@@ -89,7 +97,12 @@ namespace DreamMovers
 
         void Update()
         {
-            if (!IsStriking)
+            if (IsStriking != lit)
+            {
+                lit = !lit;
+                faces.ForEach(face => DMShapes.Tint(face, lit ? FaceStriking : FaceResting));
+            }
+            if (!lit)
             {
                 return;
             }
