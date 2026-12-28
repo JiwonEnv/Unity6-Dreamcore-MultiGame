@@ -67,10 +67,20 @@ namespace DreamMovers
             }
             yield return new WaitForSecondsRealtime(1f);
             DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall)).OrderBy(v => v.MassKg).First();
-            item.ServerPlace(DMExtractionZone.Instance.transform.position + Vector3.up * (item.Size.y * 0.5f + 0.1f), Quaternion.identity);
-            int banked = DMGameState.Instance.CollectedValue;
-            float until = Time.time + 5f;
-            yield return new WaitUntil(() => DMGameState.Instance.CollectedValue > banked || Time.time > until);
+            DMDoll doll = DMDoll.Local;
+            Transform box = DMExtractionZone.Instance.transform;
+            Vector3 stand = box.position + box.forward * 3f;
+            stand.y = DMGameMode.Instance.Generator.transform.position.y + 0.05f;
+            doll.OwnerTeleport(stand, Quaternion.LookRotation(box.position - stand).eulerAngles.y);
+            doll.OwnerSetPitch(18f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward, Quaternion.identity);
+            doll.Grab.ServerHold(item);
+            doll.Grab.ServerSetHoldDistance(1f);
+            yield return new WaitForSecondsRealtime(0.8f);
+            doll.Grab.ServerSetHoldDistance(2.4f);
+            yield return Record("8_over_the_music_box", 1f);
+            doll.Grab.ServerDropHeld();
             yield return Record("8_delivered", 1f);
             DMGameMode.Instance.SoloGetUp.Left = 0;
             DMDoll.Local.Down();

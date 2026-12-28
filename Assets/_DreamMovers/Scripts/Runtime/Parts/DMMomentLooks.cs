@@ -27,6 +27,9 @@ namespace DreamMovers
 
         public List<Look> looks = new List<Look>();
 
+        [Header("납품")]
+        public DMDeliveryLook delivery = new DMDeliveryLook();
+
         /// <summary>What to draw for a moment somewhere inside this box (m); false when it has no look.</summary>
         public bool TryBurst(DMMoment moment, Vector3 at, Vector3 box, out DMShardBurstData burst)
         {

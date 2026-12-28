@@ -56,6 +56,18 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>How the music box takes items in, if a room is open.</summary>
+        public static DMDeliveryLook Delivery => instance != null && instance.moments != null ? instance.moments.delivery : null;
+
+        /// <summary>Server, before the item goes: it sinks into the music box on every machine, and the moment's pieces fly out.</summary>
+        public static void Delivered(DMValuable item)
+        {
+            if (instance != null && instance.IsServer)
+            {
+                instance.DeliveredRpc(item.NetworkObject, item.transform.position, item.Size);
+            }
+        }
+
         /// <summary>Server: a sound on every machine (<see cref="DMSounds.PlayForEveryone"/>).</summary>
         public static void Sound(DMSoundCue cue, Vector3 position, float loudness)
         {
@@ -80,6 +92,27 @@ namespace DreamMovers
 
         [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
         void BrokeRpc(Vector3 at) => DMPadRumble.Broke(at);
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void DeliveredRpc(NetworkObjectReference item, Vector3 at, Vector3 box)
+        {
+            DMDeliveryLook look = Delivery;
+            // Gone here already (this message and the despawn may swap): only the pieces.
+            if (look == null || look.seconds <= 0f || DMExtractionZone.Instance == null || !item.TryGet(out NetworkObject thing))
+            {
+                Pieces(at, box);
+                return;
+            }
+            DMSinkingItem.Create(thing.gameObject, DMExtractionZone.Instance.Mouth, look, mouth => Pieces(mouth + Vector3.up * (box.y * 0.5f), box));
+        }
+
+        void Pieces(Vector3 at, Vector3 box)
+        {
+            if (shards != null && moments != null && moments.TryBurst(DMMoment.Delivered, at, box, out DMShardBurstData burst))
+            {
+                shards.Emit(burst);
+            }
+        }
 
         [Rpc(SendTo.ClientsAndHost)]
         void ShatterRpc(DMShardBurstData burst) => shards.Emit(burst);

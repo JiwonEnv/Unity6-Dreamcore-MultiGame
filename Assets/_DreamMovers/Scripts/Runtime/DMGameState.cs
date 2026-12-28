@@ -363,7 +363,7 @@ namespace DreamMovers
             AddCollected(valuable.CurrentValue);
             if (roundState.Value == DMRoundState.Playing)
             {
-                DMRoundEffects.Moment(DMMoment.Delivered, valuable.transform.position, valuable.Size);
+                DMRoundEffects.Delivered(valuable);
                 Banked?.Invoke(valuable);
             }
         }
