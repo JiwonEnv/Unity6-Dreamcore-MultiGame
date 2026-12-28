@@ -102,16 +102,17 @@ namespace DreamMovers
 
         /// <summary>
         /// Every frame: looks around when it is time to, moves every doll's meter and returns the doll that is spotted now,
-        /// if any. alertness: 1 is an ordinary day, less is slower, more is quicker.
+        /// if any. alertness: 1 is an ordinary day, less is slower, more is quicker. staring: it stopped to make out what it half
+        /// saw, which gives whoever is not right in front of it a moment to hide.
         /// </summary>
-        public DMDoll Look(DMSightSense sight, Vector3 look, float alertness, float deltaTime)
+        public DMDoll Look(DMSightSense sight, Vector3 look, float alertness, float deltaTime, bool staring = false)
         {
             untilLook -= deltaTime;
             if (untilLook <= 0f)
             {
                 // Keeps to its own beat; after a long frame it looks once, not several times.
                 untilLook = Mathf.Max(untilLook + settings.lookInterval, 0f);
-                LookAround(sight, look, alertness);
+                LookAround(sight, look, alertness, staring);
             }
             DMDoll spotted = null;
             float most = 0f;
@@ -151,7 +152,7 @@ namespace DreamMovers
             return spotted;
         }
 
-        void LookAround(DMSightSense sight, Vector3 look, float alertness)
+        void LookAround(DMSightSense sight, Vector3 look, float alertness, bool staring)
         {
             ForgetTheGone();
             for (int i = suspectSpots.Count - 1; i >= 0; --i)
@@ -184,8 +185,9 @@ namespace DreamMovers
                 }
                 Memory memory = Of(doll);
                 memory.InSight = true;
+                float patience = staring && glimpse.Distance > settings.stareNearMetres ? settings.stareNotice : 1f;
                 memory.Rising = glimpse.Rate > 0f
-                    ? glimpse.Rate * doll.SpotScale * alertness * DMStrength.Notice * (1f + SuspectBonus(doll.transform.position)) / settings.spotSeconds
+                    ? glimpse.Rate * doll.SpotScale * alertness * patience * DMStrength.Notice * (1f + SuspectBonus(doll.transform.position)) / settings.spotSeconds
                     : 0f;
                 KeepSeeing(doll, memory);
             }

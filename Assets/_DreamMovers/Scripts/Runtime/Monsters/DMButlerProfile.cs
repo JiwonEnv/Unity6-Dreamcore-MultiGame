@@ -21,7 +21,7 @@ namespace DreamMovers
         [Tooltip("물건이 옮겨져 있으면 와서 살핀다. 비우면 물건에는 신경 쓰지 않는다.")]
         public DMTraceSettings traces;
         [Tooltip("멈춰 서서 그쪽을 바라보는 시간(초). 그 뒤에 확인하러 간다.")]
-        [Min(0f)] public float stareSeconds = 1.2f;
+        [Min(0f)] public float stareSeconds = 2f;
         [Tooltip("확인하러 간 자리에서 둘러보는 시간(초).")]
         [Min(0f)] public float investigateSeconds = 2.6f;
         [Tooltip("확인이 이 시간(초)을 넘으면 그만둔다.")]

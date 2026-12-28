@@ -18,6 +18,8 @@ MonoBehaviour:
   lookInterval: 0.1
   investigates: 1
   suspiciousAt: 0.25
+  stareNotice: 0.15
+  stareNearMetres: 3
   alertAt: 0.6
   alertSensitivity: 1.6
   suspectRadius: 4

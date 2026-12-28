@@ -75,6 +75,35 @@ namespace DreamMovers.Tests
 
         static float YawOf(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
 
+        /// <summary>How far the meter gets in a second of looking at the doll so many metres away.</summary>
+        static IEnumerator Noticed(DMButler butler, Vector3 at, Vector3 ahead, float metres, bool staring, System.Action<float> tell)
+        {
+            Doll.OwnerTeleport(at + ahead * metres + Vector3.up * 0.05f, 0f);
+            yield return new WaitForSeconds(0.4f);
+            var fresh = new DMPerception(butler.Profile.awareness);
+            DMSightSense eyes = butler.GetComponent<DMSightSense>();
+            fresh.Look(eyes, ahead, 1f, 1f, staring);
+            tell(fresh.SuspicionOf(Doll));
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WhileItStaresThereIsAMomentToHideButNotRightInFrontOfIt()
+        {
+            yield return StartDream();
+            DMButler butler = Butler;
+            OpenFloor(out Vector3 at, out Vector3 ahead);
+            butler.ServerPlace(at, YawOf(ahead));
+            at = butler.transform.position;
+            float walking = 0f, staring = 0f, near = 0f;
+            yield return Noticed(butler, at, ahead, 3.8f, false, m => walking = m);
+            yield return Noticed(butler, at, ahead, 3.8f, true, m => staring = m);
+            yield return Noticed(butler, at, ahead, 2f, true, m => near = m);
+            Assert.Greater(walking, 0.1f, "in view");
+            Assert.Greater(staring, 0f, "it still notices");
+            Assert.Less(staring, walking * 0.5f, "but slowly");
+            Assert.Greater(near, staring * 2f, "right in front of it there is no mercy");
+        }
+
         /// <summary>How long until it turns from the doll it is after to one half as far away (99: it never does).</summary>
         static IEnumerator TimeToTurn(DMButler butler, DMDoll first, DMDoll near, Vector3 aside, Vector3 at, Vector3 ahead, System.Action<float> tell)
         {

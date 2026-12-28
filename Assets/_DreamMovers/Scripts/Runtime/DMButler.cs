@@ -204,6 +204,13 @@ namespace DreamMovers
         /// <summary>How fast it would notice the doll from where it is and how much of it shows; what the doll does and the light are not in it (tests).</summary>
         public float SightRateOf(DMDoll doll) => sight.LookAt(doll, LookDirection).Rate;
 
+        /// <summary>How quickly it notices now: half as fast on a breather, quicker once uneasy.</summary>
+        float Alertness => (OnBreather ? 0.5f : 1f)
+            * (State == DMMonsterState.Wary || State == DMMonsterState.Search ? Profile.awareness.alertSensitivity : 1f);
+
+        /// <summary>It stopped and stares at what it half saw: the moment to get out of its sight.</summary>
+        bool IsStaring => State == DMMonsterState.Suspicious && StateAge < Own.stareSeconds;
+
         void CallOthers(bool rested)
         {
             if (bell != null)
@@ -379,9 +386,7 @@ namespace DreamMovers
             director.Watch(transform.position, State == DMMonsterState.Chase, deltaTime);
             Watch();
 
-            // On a breather it notices half as fast; once uneasy, quicker.
-            bool uneasy = State == DMMonsterState.Wary || State == DMMonsterState.Search;
-            DMDoll seen = Perception.Look(sight, LookDirection, (OnBreather ? 0.5f : 1f) * (uneasy ? Profile.awareness.alertSensitivity : 1f), deltaTime);
+            DMDoll seen = Perception.Look(sight, LookDirection, Alertness, deltaTime, IsStaring);
             // In a chase it stays with one doll while it can see it; lost that one for a second, it takes whoever is in plain view.
             bool lostTarget = target != null && seen != target && Perception.SecondsUnseen(target) > 1f;
             if (seen != null && (State != DMMonsterState.Chase || lostTarget))
