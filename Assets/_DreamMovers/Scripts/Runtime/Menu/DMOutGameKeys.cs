@@ -12,6 +12,8 @@ namespace DreamMovers
         readonly DMMenuFocus focus;
         /// <summary>The frame a drop-down list was last seen open: the key that closes it is not for the screen.</summary>
         int listWasOpen = -10;
+        /// <summary>The last frame the main menu was not on top: the Enter that closed something is not for the menu.</summary>
+        int menuWasCovered = -10;
 
         public DMOutGameKeys(DMOutGameUI ui, DMMenuFocus focus)
         {
@@ -33,6 +35,16 @@ namespace DreamMovers
                 {
                     ui.Show(DMOutGameScreen.Menu);
                 }
+                return;
+            }
+            if (ui.Current != DMOutGameScreen.Menu || ui.PopupOpen)
+            {
+                menuWasCovered = Time.frameCount;
+            }
+            else if (DMMenuKeys.Enter && Time.frameCount - menuWasCovered > 1 && focus.IsNothingFocused)
+            {
+                // The marked line looks chosen, so Enter has to press it.
+                ui.MenuTag?.Press();
                 return;
             }
             // The people in the room are on the pause screen; a key of their own is there for who sets one.

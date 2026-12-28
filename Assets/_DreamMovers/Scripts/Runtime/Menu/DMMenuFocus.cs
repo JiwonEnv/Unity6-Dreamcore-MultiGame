@@ -28,6 +28,8 @@ namespace DreamMovers
         /// <summary>A drop-down list is open: Esc and B close that, not the screen.</summary>
         public bool IsListOpen { get; private set; }
 
+        public bool IsNothingFocused => panelRoot?.focusController != null && panelRoot.focusController.focusedElement == null;
+
         /// <summary>The panel outlives the scene, so <see cref="StopListening"/> goes with it.</summary>
         public void Listen(VisualElement root)
         {
@@ -99,8 +101,8 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>What the screen says, else the first in its list ("dm-pad-first"), else the first button.</summary>
-        VisualElement Start() => first ?? top.Q(className: "dm-pad-first")?.Query<Button>().Where(CanBeChosen).First() ?? top.Query<Button>().Where(CanBeChosen).First();
+        /// <summary>What the screen says, else the line its label is on already, else the first in its list ("dm-pad-first"), else the first button.</summary>
+        VisualElement Start() => first ?? top.Q<DMMenuTag>()?.Chosen ?? top.Q(className: "dm-pad-first")?.Query<Button>().Where(CanBeChosen).First() ?? top.Query<Button>().Where(CanBeChosen).First();
 
         /// <summary>What lies nearest to where the last chosen one was. Null while the new list has no places yet.</summary>
         VisualElement At(Rect where)
@@ -144,7 +146,12 @@ namespace DreamMovers
             VisualElement next;
             bool upDown = move.direction == NavigationMoveEvent.Direction.Up || move.direction == NavigationMoveEvent.Direction.Down;
             bool sideways = move.direction == NavigationMoveEvent.Direction.Left || move.direction == NavigationMoveEvent.Direction.Right;
-            if (focused == null)
+            if (focused == null && top.Q<DMMenuTag>()?.Chosen is Button marked)
+            {
+                // Nothing has the focus, but a line is marked already: on from there.
+                next = Nearest(top, marked, move.direction) ?? marked;
+            }
+            else if (focused == null)
             {
                 next = place.HasValue ? At(place.Value) : Start();
             }

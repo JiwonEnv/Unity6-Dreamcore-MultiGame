@@ -69,6 +69,8 @@ namespace DreamMovers
         public DMOutfitView OutfitView => outfitView;
         public DMPhotoView PhotoView => photo;
         public DMWorkshopPicker Picker => picker;
+        /// <summary>The label on the main menu's chosen line.</summary>
+        public DMMenuTag MenuTag { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -169,6 +171,7 @@ namespace DreamMovers
             DMScreenKit.SetText(menu, "version", version);
 
             // Main menu
+            MenuTag = menu?.Q<DMMenuTag>();
             forms = new DMRoomForms(menu, create);
             DMScreenKit.OnClick(menu, "solo", () => AskWorkshop(PlaySolo));
             DMScreenKit.OnClick(menu, "create-room", OpenCreateRoom);
@@ -258,6 +261,10 @@ namespace DreamMovers
                     break;
                 case DMOutGameScreen.Menu:
                     forms?.ShowNickname();
+                    if (opened)
+                    {
+                        MenuTag?.Open();
+                    }
                     break;
                 case DMOutGameScreen.Pause:
                     pause?.Open();

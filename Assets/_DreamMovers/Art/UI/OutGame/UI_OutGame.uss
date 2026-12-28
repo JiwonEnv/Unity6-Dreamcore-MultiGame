@@ -27,6 +27,10 @@
 /* 메인 메뉴 · 타이틀 · 일시정지: 왼쪽에 글자 목록, 나머지는 비워서 인형이나 게임이 보인다. */
 .menu-screen { align-items: flex-start; padding-left: 5%; }
 .menu-side { max-width: 760px; max-height: 96%; }
+/* 게임 이름 그림. 바꾸려면 UI_Logo.png를 같은 이름으로 덮어쓴다. */
+.game-logo { width: 760px; height: 170px; flex-shrink: 0; margin: 0 0 56px 8px; background-image: url("UI_Logo.png"); background-size: contain; background-repeat: no-repeat; background-position-x: left; }
+/* 글자 뒤만 어둡게: 오른쪽으로 갈수록 사라진다. */
+.menu-shade { position: absolute; left: 0; top: 0; bottom: 0; width: 60%; background-image: url("../Theme/UI_FadeRight.png"); background-size: 100% 100%; -unity-background-image-tint-color: var(--dm-shade); }
 .title.menu-title { -unity-text-align: middle-left; margin-bottom: 44px; }
 .menu-item {
     align-self: flex-start;
@@ -38,12 +42,27 @@
     margin: 0;
     padding: 4px 30px 4px 0;
     border-radius: 12px;
-    transition-property: background-color, border-color, color, padding-left;
-    transition-duration: var(--dm-time-state);
+    transform-origin: left center;
+    transition-property: background-color, border-color, color, padding-left, scale, opacity, translate;
+    transition-duration: var(--dm-time-state), var(--dm-time-state), var(--dm-time-state), var(--dm-time-slide), var(--dm-time-press), var(--dm-time-enter), var(--dm-time-enter);
+    transition-timing-function: var(--dm-ease-enter);
 }
 .menu-item:hover:enabled, .menu-item:focus:enabled { background-color: var(--dm-accent); border-color: var(--dm-accent); color: var(--dm-on-accent); padding-left: 24px; }
 .menu-item:active:enabled { background-color: var(--dm-accent-light); }
 .menu-item--small { font-size: var(--dm-size-menu-small); margin: 1px 0; padding-top: 4px; padding-bottom: 4px; }
+/* 이름표가 있는 목록 (DMMenuTag가 menu-tagged를 붙인다): 고른 줄은 천 이름표가 대신 보여 준다. */
+.menu-side--tagged { width: 760px; }
+.menu-side--tagged .unity-scroll-view__content-container { padding-left: 20px; }
+.menu-tagged .menu-item { margin-top: 6px; margin-bottom: 6px; }
+.menu-tagged .menu-item--small { margin-top: 2px; margin-bottom: 2px; }
+.menu-tagged .menu-item:hover:enabled, .menu-tagged .menu-item:focus:enabled, .menu-tagged .menu-item:active:enabled { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); color: var(--dm-text); padding-left: 0; }
+.menu-tagged .menu-item.menu-item--on:enabled { color: var(--dm-on-tag); }
+/* 이름표 한 장. 왼쪽 여백은 단추 자리, 오른쪽 여백은 구멍 자리다. */
+.menu-tag { position: absolute; left: 4px; top: 0; padding: 0 56px 0 84px; border-radius: 12px; background-color: var(--dm-tag); --dm-tag-hole-color: var(--dm-on-tag); --dm-tag-thread-color: var(--dm-tag-thread); --dm-tag-seam-color: var(--dm-tag-stitch); --dm-tag-step: var(--dm-step); }
+.menu-tag-stitch { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; --dm-stitch-color: var(--dm-tag-stitch); }
+/* 고른 줄의 설명 (그 단추의 tooltip) */
+.menu-about { min-height: var(--dm-size-row); margin: 28px 0 0 20px; padding: 0; font-size: var(--dm-size-lead); color: var(--dm-text); white-space: normal; }
+.menu-keys { flex-direction: row; align-items: center; margin: 10px 0 0 20px; }
 .menu-side > .blink { -unity-text-align: middle-left; }
 .menu-gap { height: 24px; flex-shrink: 0; }
 .menu-note { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin-bottom: 14px; }
@@ -357,6 +376,11 @@
 .dm-compact .menu-screen { padding-left: 5%; }
 .dm-compact .menu-item { font-size: var(--dm-size-title); margin: 0; padding-top: 2px; padding-bottom: 2px; }
 .dm-compact .menu-item--small { font-size: var(--dm-size-lead); }
+.dm-compact .game-logo { width: 460px; height: 103px; margin-bottom: 12px; }
+.dm-compact .menu-tagged .menu-item { margin-top: 0; margin-bottom: 0; }
+.dm-compact .menu-tag { padding: 0 44px 0 64px; }
+.dm-compact .menu-about { margin-top: 8px; font-size: var(--dm-size-small); }
+.dm-compact .menu-keys { display: none; }
 .dm-compact .menu-side > .blink { -unity-text-align: middle-left; }
 .menu-gap { height: 8px; }
 .dm-compact .menu-note { font-size: var(--dm-size-small); margin-bottom: 6px; }

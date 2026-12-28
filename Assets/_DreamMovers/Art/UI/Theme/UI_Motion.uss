@@ -4,11 +4,13 @@
 :root {
     --dm-time-press: 0.06s;       /* 눌렀을 때. 바로 */
     --dm-time-state: 0.1s;        /* 올렸을 때, 골랐을 때 */
+    --dm-time-slide: 0.16s;       /* 고른 표시가 옆줄로 미끄러질 때 */
     --dm-time-enter: 0.2s;        /* 화면과 창이 나타날 때 */
     --dm-time-leave: 0.12s;       /* 사라질 때. 나타날 때보다 짧게 */
     --dm-time-pop: 0.25s;         /* 숫자가 바뀌어 튈 때 */
     --dm-time-fill: 0.35s;        /* 막대가 차오를 때 */
-    --dm-time-reveal: 0.45s;      /* 로딩이 끝나 장면이 드러날 때, 빛이 가실 때 */
+    --dm-time-reveal: 0.45s;      /* 로딩이 끝나 장면이 드러날 때, 빛이 가실 때, 이름표가 꿰매질 때 */
+    --dm-step: 45;                /* 줄이 차례로 나올 때 한 줄마다 늦어지는 만큼 (1000분의 1초). 0이면 한꺼번에 */
 
     --dm-ease-enter: ease-out-cubic;    /* 빠르게 와서 살며시 선다 */
     --dm-ease-leave: ease-in-cubic;     /* 살며시 떠나 빠르게 간다 */
@@ -19,11 +21,13 @@
 .dm-still {
     --dm-time-press: 0s;
     --dm-time-state: 0s;
+    --dm-time-slide: 0s;
     --dm-time-enter: 0s;
     --dm-time-leave: 0s;
     --dm-time-pop: 0s;
     --dm-time-fill: 0s;
     --dm-time-reveal: 0s;
+    --dm-step: 0;
 }
 
 /* ---- 나타나고 사라지기 (DMMotion.Show). 무엇이든 .moves가 붙고, 처음과 끝에만 --from, --to가 잠깐 붙는다 ---- */
@@ -43,6 +47,16 @@
 .menu-side, .pause-menu { transition-property: translate; transition-duration: var(--dm-time-enter); transition-timing-function: var(--dm-ease-enter); }
 .moves--from .menu-side, .moves--from .pause-menu { translate: -44px 0; transition-duration: 0s; }
 .moves--to .menu-side, .moves--to .pause-menu { translate: -24px 0; transition-duration: var(--dm-time-leave); transition-timing-function: var(--dm-ease-leave); }
+
+/* 그 안의 줄은 하나씩 차례로 들어온다 (DMMenuTag). */
+.menu-item.moves--from { translate: -28px 0; }
+
+/* ---- 고른 줄의 이름표 (DMMenuTag): 옆줄로 미끄러지고, 테두리가 한 땀씩 꿰매진다 ---- */
+
+.menu-tag { transition-property: translate, width, height, scale; transition-duration: var(--dm-time-slide), var(--dm-time-slide), var(--dm-time-slide), var(--dm-time-press); transition-timing-function: var(--dm-ease-enter); }
+.menu-tag.menu-tag--placed-now { transition-duration: 0s; }
+.menu-tag.menu-tag--pressed { scale: 0.97 0.97; }
+.menu-tag-stitch { transition-property: opacity; transition-duration: var(--dm-time-reveal); }
 
 /* ---- 숫자가 바뀔 때 (DMMotion.Pop) ---- */
 
