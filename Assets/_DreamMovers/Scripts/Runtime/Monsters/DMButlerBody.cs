@@ -27,6 +27,9 @@ namespace DreamMovers
         readonly Transform armRight;
         float leftUp;
         float rightUp;
+        /// <summary>Glows in the colour of the light, so that what the butler is up to is seen from behind and afar, too.</summary>
+        readonly MeshRenderer flame;
+        readonly Vector3 flameSize;
         float light = 3f;
         /// <summary>The candle without its blush and flicker, eased.</summary>
         readonly DMSteadyLight calm;
@@ -60,7 +63,11 @@ namespace DreamMovers
             butler.AddPart("Dish", DMShape.Cylinder, new Vector3(0f, 0f, 64f), new Vector3(0.7f, 0.7f, 0.03f), Brass, 0.2f, 1f).transform.SetParent(Head, true);
             butler.AddPart("Cup", DMShape.Cylinder, new Vector3(0f, 0f, 78f), new Vector3(0.18f, 0.18f, 0.25f), Brass, 0.2f, 1f).transform.SetParent(Head, true);
             butler.AddPart("Candle", DMShape.Cylinder, new Vector3(0f, 0f, 100f), new Vector3(0.1f, 0.1f, 0.25f), Wax, 0.5f).transform.SetParent(Head, true);
-            butler.AddPart("Flame", DMShape.Sphere, new Vector3(0f, 0f, 118f), new Vector3(0.07f, 0.07f, 0.13f), new Color(1f, 0.65f, 0.2f), 0.9f).transform.SetParent(Head, true);
+            flame = butler.AddPart("Flame", DMShape.Sphere, new Vector3(0f, 0f, 118f), new Vector3(0.07f, 0.07f, 0.13f), CalmLight);
+            flame.transform.SetParent(Head, true);
+            flame.sharedMaterial = DMShapes.GlowingMaterial;
+            flame.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            flameSize = flame.transform.localScale;
 
             // What it puts on once it knows a trick: a padded vest, keys to the wardrobes, an eyeglass, a map on its back.
             Vector3 lens = new Vector3(37f, 0f, 78f);
@@ -123,6 +130,8 @@ namespace DreamMovers
             Candlelight.color = Color.Lerp(Candlelight.color, wanted, ease);
             calm.Intensity = Mathf.Lerp(calm.Intensity, reaching ? light * 1.8f : light, ease);
             Candlelight.intensity = calm.Intensity * (1f - flicker);
+            DMShapes.Tint(flame, Candlelight.color);
+            flame.transform.localScale = Vector3.Scale(flameSize, new Vector3(1f, 1f - flicker, 1f));
         }
 
         /// <summary>A joint at the top of the arm, with the arm and what it carries under it.</summary>
