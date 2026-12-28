@@ -224,6 +224,27 @@ namespace DreamMovers
             memory.SeenAt = Time.time;
         }
 
+        /// <summary>The nearest doll it has fully noticed and sees now, other than this one and within so many metres; or null.</summary>
+        public DMDoll SpottedNearerThan(DMDoll than, Vector3 from, float metres)
+        {
+            DMDoll nearest = null;
+            foreach (KeyValuePair<DMDoll, Memory> entry in memories)
+            {
+                Memory memory = entry.Value;
+                if (entry.Key == null || entry.Key == than || !memory.InSight || memory.Noticed < 1f || entry.Key.IsDowned)
+                {
+                    continue;
+                }
+                float away = Vector3.Distance(memory.LastKnown, from);
+                if (away < metres)
+                {
+                    metres = away;
+                    nearest = entry.Key;
+                }
+            }
+            return nearest;
+        }
+
         /// <summary>
         /// It knows for sure where this doll is now (just spotted, or pulled out of a wardrobe). Which way it was going is
         /// kept if it was watching it a moment ago.
