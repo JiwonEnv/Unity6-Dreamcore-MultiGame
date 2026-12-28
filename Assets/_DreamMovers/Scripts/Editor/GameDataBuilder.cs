@@ -97,6 +97,11 @@ namespace DreamMovers.Editor
                 round.clockRoom = Get<DMClockRoomSettings>(ClockRoomPath);
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMWallWordsSettings>(WallWordsPath) == null)
+            {
+                round.wallWords = WallWords();
+                EditorUtility.SetDirty(round);
+            }
             if (AssetDatabase.LoadAssetAtPath<DMRescueSettings>(RescuePath) == null)
             {
                 round.rescue = Get<DMRescueSettings>(RescuePath);
@@ -105,6 +110,16 @@ namespace DreamMovers.Editor
             return round;
         }
 
+        static DMWallWordsSettings WallWords() => Get<DMWallWordsSettings>(WallWordsPath, w =>
+        {
+            w.words.AddRange(new[] { "아직 일어나지 마", "여기 와 본 적 있지?", "내 인형\n못 봤어?", "쉿, 듣고 있어", "열까지 세고\n찾아와", "불 끄지 마" });
+            w.colors.AddRange(new[] { Hex(0xB5475C), Hex(0x3F6FA8), Hex(0x4F7F56), Hex(0x7A4FA0) });
+            w.font = DMFontSet.Current.title;
+            w.material = new Material(Shader.Find("DreamMovers/Wall Ink")) { mainTexture = w.font.material.mainTexture, color = new Color(1f, 1f, 1f, 0.85f) };
+            AssetDatabase.CreateAsset(w.material, Folder + "/Rooms/M_WallWords.mat");
+        });
+
+        const string WallWordsPath = Folder + "/Rooms/DMWallWords_Default.asset";
         const string RescuePath = Rules + "/DMRescue_Default.asset";
         const string CarouselPath = Folder + "/Rooms/DMCarousel_Default.asset";
         const string DarkRoomPath = Folder + "/Rooms/DMDarkRoom_Default.asset";

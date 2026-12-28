@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95b0453a0d341e54f891fcb9afbb84f3, type: 3}
+  m_Name: DMWallWords_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMWallWordsSettings
+  words:
+  - "\uC544\uC9C1 \uC77C\uC5B4\uB098\uC9C0 \uB9C8"
+  - "\uC5EC\uAE30 \uC640 \uBCF8 \uC801 \uC788\uC9C0?"
+  - "\uB0B4 \uC778\uD615\n\uBABB \uBD24\uC5B4?"
+  - "\uC27F, \uB4E3\uACE0 \uC788\uC5B4"
+  - "\uC5F4\uAE4C\uC9C0 \uC138\uACE0\n\uCC3E\uC544\uC640"
+  - "\uBD88 \uB044\uC9C0 \uB9C8"
+  perDream: 3
+  letterHeight: 0.2
+  height: 1.3
+  tilt: 5
+  colors:
+  - {r: 0.70980394, g: 0.2784314, b: 0.36078432, a: 1}
+  - {r: 0.24705882, g: 0.43529412, b: 0.65882355, a: 1}
+  - {r: 0.30980393, g: 0.49803922, b: 0.3372549, a: 1}
+  - {r: 0.47843137, g: 0.30980393, b: 0.627451, a: 1}
+  font: {fileID: 12800000, guid: 6468601786e9567a95f712d13bd0dae2, type: 3}
+  material: {fileID: 2100000, guid: 9ff8085124f3a924c9a1207303886be7, type: 2}

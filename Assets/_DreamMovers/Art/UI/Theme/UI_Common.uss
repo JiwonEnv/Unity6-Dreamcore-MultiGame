@@ -126,3 +126,10 @@
 .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--dm-accent); }
 .unity-scroller--vertical .unity-base-slider__dragger-border { width: 0; height: 0; border-width: 0; }
 
+/* 작은 그림을 나란히. 성한 것은 크림색, 금 간 것은 붉은 깨진 접시. 온 사람은 초록. */
+.dm-pips { flex-direction: row; flex-shrink: 0; }
+.dm-pip { width: var(--dm-size-body); height: var(--dm-size-body); margin-right: 4px; background-size: contain; }
+.pips--cracks > .dm-pip { background-image: url("../Hud/Icons/Icon_Whole.png"); -unity-background-image-tint-color: var(--dm-text-soft); }
+.pips--cracks > .dm-pip--on { background-image: url("../Hud/Icons/Icon_Cracked.png"); -unity-background-image-tint-color: var(--dm-warn); }
+.pips--people > .dm-pip { background-image: url("../Hud/Icons/Icon_Person.png"); -unity-background-image-tint-color: var(--dm-line); }
+.pips--people > .dm-pip--on { -unity-background-image-tint-color: var(--dm-good); }

@@ -36,6 +36,10 @@
                     <ui:VisualElement name="goods-list" class="goods-list" />
                 </ui:VisualElement>
                 <ui:ScrollView horizontal-scroller-visibility="Hidden" name="items" class="items dm-pad-first" />
+                <ui:VisualElement name="nothing" class="nothing">
+                    <ui:Label text="팔 물건이 없다" class="nothing-title" />
+                    <ui:Label text="꿈에서 납품한 골동품이 공방에 오면 여기서 팔 수 있다" class="nothing-note" />
+                </ui:VisualElement>
                 <ui:VisualElement class="foot">
                     <ui:Button name="select-all" text="모두 고르기" class="shop-button" />
                     <ui:Label name="count" text="0개 고름" class="count" />

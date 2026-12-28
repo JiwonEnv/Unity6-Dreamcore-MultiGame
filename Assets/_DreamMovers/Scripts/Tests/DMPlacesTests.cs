@@ -108,11 +108,28 @@ namespace DreamMovers.Tests
             Assert.Less(dark, open * 0.6f, "the chapel is lit too well to hide in");
             DMDarkRoom.PutIn(map, round.darkRoom);
 
+            TheWallsSaySomething(map);
             yield return TheClocksCoverNoise(map);
             AntiquesGoHome(map);
             TheAtticHasAStair(map);
 
             yield return TheCarouselTurnsAndShoves(map);
+        }
+
+        /// <summary>A few, on walls, and the same ones again for the same map.</summary>
+        static void TheWallsSaySomething(PLGGenerator map)
+        {
+            DMWallWordsSettings settings = DMGameState.Instance.Settings.wallWords;
+            string Said() => string.Join(" | ", DMWallWords.Current.Written.Select(w => $"{w.text} {w.transform.position:0.00}"));
+            string said = Said();
+            Debug.Log($"[Test] on the walls: {said}");
+            Assert.AreEqual(settings.perDream, DMWallWords.Current.Written.Count);
+            foreach (TextMesh words in DMWallWords.Current.Written)
+            {
+                Assert.IsTrue(Physics.Raycast(words.transform.position - words.transform.forward * 0.3f, words.transform.forward, 0.4f), "on a wall, facing the room");
+            }
+            DMWallWords.PutIn(map, settings);
+            Assert.AreEqual(said, Said(), "every machine writes the same");
         }
 
         /// <summary>Only while they strike, only there, and never the butler's bell.</summary>

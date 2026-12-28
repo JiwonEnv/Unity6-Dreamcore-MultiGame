@@ -45,7 +45,17 @@ namespace DreamMovers.Tests
             Assert.AreEqual(before + promised, shop.Money);
             Assert.AreEqual(count - 2, shop.Items.Count);
             Assert.AreEqual(0, view.SelectedCount, "sold ones are no longer picked");
-            Assert.AreEqual(shop.Money.ToString("N0"), root.Q<Label>("money").text);
+            Assert.AreEqual(DisplayStyle.None, root.Q("nothing").resolvedStyle.display);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Assert.AreEqual(shop.Money.ToString("N0"), root.Q<Label>("money").text, "the money runs up to it");
+
+            foreach (DMMerchantItem item in shop.Items)
+            {
+                view.SetSelected(item.Id, true);
+            }
+            Assert.IsTrue(view.SellSelected());
+            yield return null;
+            Assert.AreEqual(DisplayStyle.Flex, root.Q("nothing").resolvedStyle.display, "an empty counter says so");
 
             view.Close();
             Assert.IsFalse(view.IsOpen);

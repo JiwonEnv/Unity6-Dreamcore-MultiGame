@@ -5,7 +5,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// A small number to be seen, not read: that many little pictures in a row, the first ones changed ("dm-pip--on").
-    /// What they look like is up to the style (UI_Hud.uss: "pips--cracks", "pips--people").
+    /// What they look like is up to the style (UI_Common.uss: "pips--cracks", "pips--people").
     /// </summary>
     [UxmlElement]
     public partial class DMPips : VisualElement
