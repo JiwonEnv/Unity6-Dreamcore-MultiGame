@@ -19,6 +19,8 @@ namespace DreamMovers
         public string lowText = "";
         [Tooltip("다 썼을 때 나오는 말.")]
         public string emptyText = "";
+        [Tooltip("적다, 없다는 말이 떠 있는 시간(초). 손에 들 때, 개수가 바뀔 때, 없는데 쓰려고 할 때 다시 나온다. 주머니 칸의 숫자는 계속 보인다. 0이면 말도 계속 떠 있다.")]
+        [Min(0f)] public float countNoteSeconds = 2.5f;
 
         [Header("당기기 · 채우기 (조준점 고리)")]
         public bool showCharge;
