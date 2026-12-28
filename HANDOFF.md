@@ -15,7 +15,7 @@
 - `main` = `0ddaf43` (PR #15 머지), 작업 트리 깨끗, 열린 PR 없음.
 - 브랜치는 로컬·원격 모두 `main` 하나뿐 (머지된 브랜치는 12/7에 정리함, PR 기록은 GitHub에 남아 있음).
 - 태그 `ue5-final` = UE5 마지막 상태.
-- Unity 6000.3.9f1, URP 17.3, Netcode for GameObjects 2.9.1, Input System 1.18, AI Navigation 2.0.10, Facepunch.Steamworks (`Assets/ThirdParty`). Steam App ID는 아직 테스트용 **480** (`DMSteam.cs`).
+- Unity 6000.3.31f1, URP 17.3, Netcode for GameObjects 2.14.0, Input System 1.20.2, AI Navigation 2.0.17, Facepunch.Steamworks (`Assets/ThirdParty`). Steam App ID는 아직 테스트용 **480** (`DMSteam.cs`).
 
 ### 폴더 지도
 

@@ -136,7 +136,7 @@ Art/Props/Valuables/VAL_Teacup/
 
 ```
 git config merge.unityyamlmerge.name "Unity SmartMerge (UnityYAMLMerge)"
-git config merge.unityyamlmerge.driver "'C:/Program Files/Unity/Hub/Editor/6000.3.9f1/Editor/Data/Tools/UnityYAMLMerge.exe' merge -p %O %B %A %A"
+git config merge.unityyamlmerge.driver "'C:/Program Files/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/UnityYAMLMerge.exe' merge -p %O %B %A %A"
 git config merge.unityyamlmerge.recursive binary
 ```
 

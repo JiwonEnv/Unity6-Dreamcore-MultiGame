@@ -44,3 +44,6 @@ ArtSource/**/task.json
 __pycache__/
 *.pyc
 /Temp_SkyBackup_*/
+
+# Unity 에디터가 PC마다 스스로 만드는 파일
+/ProjectSettings/PackageManager.policy
