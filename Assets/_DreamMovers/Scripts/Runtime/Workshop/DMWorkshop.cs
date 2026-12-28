@@ -28,6 +28,8 @@ namespace DreamMovers
         NetworkList<byte> levels;
         /// <summary>How many of each item in the equipment catalog, in its order.</summary>
         NetworkList<byte> equipment;
+        /// <summary>The quilt on the wall, the oldest patch first.</summary>
+        NetworkList<DMPatchEntry> patches;
 
         readonly List<DMMerchantItem> items = new List<DMMerchantItem>();
         readonly List<DMStoredItem> loot = new List<DMStoredItem>();
@@ -39,6 +41,7 @@ namespace DreamMovers
         public event Action Changed;
         public event Action StockChanged;
         public event Action MoneyChanged;
+        public event Action PatchesChanged;
         /// <summary>Server: a dream is behind them, what they took along is settled.</summary>
         public event Action<DMDreamSettling> Settling;
         /// <summary>Server: a fresh run; nothing of the old one is left.</summary>
@@ -53,6 +56,7 @@ namespace DreamMovers
         public bool IsOpen => status.Value.Open;
         public NetworkList<DMStoredEntry> Stock => stock;
         public NetworkList<DMQuestOffer> Offers => offers;
+        public NetworkList<DMPatchEntry> Patches => patches;
 
         /// <summary>Server: the quest the current dream was started with (none when a dream scene is played directly).</summary>
         public DMQuestData ActiveQuest { get; private set; }
@@ -87,12 +91,17 @@ namespace DreamMovers
 
         public DMQuestData QuestOf(DMQuestOffer offer) => rules.questBoard != null ? rules.questBoard.Find(offer.Key.ToString()) : null;
 
+        /// <summary>The dream a patch is from; null when the quest is gone from the game.</summary>
+        public DMQuestData QuestOf(DMPatchEntry patch) => rules.questBoard != null && patch.Quest < rules.questBoard.Quests.Count ? rules.questBoard.Quests[patch.Quest] : null;
+        public DMDreamStrength StrengthOf(DMPatchEntry patch) => rules.strengths != null ? rules.strengths.At(patch.Strength) : null;
+
         void Awake()
         {
             stock = new NetworkList<DMStoredEntry>();
             offers = new NetworkList<DMQuestOffer>();
             levels = new NetworkList<byte>();
             equipment = new NetworkList<byte>();
+            patches = new NetworkList<DMPatchEntry>();
             state = GetComponent<DMGameState>();
         }
 
@@ -104,6 +113,7 @@ namespace DreamMovers
             offers.OnListChanged += OnOffersChanged;
             levels.OnListChanged += OnLevelsChanged;
             equipment.OnListChanged += OnLevelsChanged;
+            patches.OnListChanged += OnPatchesChanged;
             if (IsServer)
             {
                 state.Banked += OnBanked;
@@ -124,6 +134,7 @@ namespace DreamMovers
             offers.OnListChanged -= OnOffersChanged;
             levels.OnListChanged -= OnLevelsChanged;
             equipment.OnListChanged -= OnLevelsChanged;
+            patches.OnListChanged -= OnPatchesChanged;
             state.Banked -= OnBanked;
             state.Players.OnListChanged -= OnPlayersChanged;
             if (Instance == this)
@@ -151,6 +162,8 @@ namespace DreamMovers
         void OnOffersChanged(NetworkListEvent<DMQuestOffer> change) => Changed?.Invoke();
 
         void OnLevelsChanged(NetworkListEvent<byte> change) => Changed?.Invoke();
+
+        void OnPatchesChanged(NetworkListEvent<DMPatchEntry> change) => PatchesChanged?.Invoke();
 
         void ReadStock()
         {
@@ -277,8 +290,26 @@ namespace DreamMovers
             {
                 Match(equipment, rules.equipment.items, item => (byte)Mathf.Min(book.CountOf(item), byte.MaxValue));
             }
+            Match(patches, book.Save.patches, EntryOf);
             status.Value = book.Status(open);
             ShowMerchantTime();
+        }
+
+        DMPatchEntry EntryOf(DMSavedPatch patch)
+        {
+            int quest = -1;
+            for (int i = 0; rules.questBoard != null && i < rules.questBoard.Quests.Count; i++)
+            {
+                if (rules.questBoard.Quests[i] != null && rules.questBoard.Quests[i].name == patch.quest)
+                {
+                    quest = i;
+                }
+            }
+            return new DMPatchEntry
+            {
+                Quest = quest >= 0 ? (byte)quest : DMPatchEntry.Unknown,
+                Strength = (byte)(rules.strengths != null ? rules.strengths.IndexOf(patch.strength) : 0)
+            };
         }
 
         void ShowMerchantTime() => merchantSeconds.Value = (ushort)Mathf.Clamp(Mathf.CeilToInt(book.MerchantSeconds), 0, ushort.MaxValue);

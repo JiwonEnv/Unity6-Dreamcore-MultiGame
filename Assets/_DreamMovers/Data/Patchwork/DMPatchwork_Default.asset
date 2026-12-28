@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7095ded7afd88db418f6b1efb4d23de4, type: 3}
+  m_Name: DMPatchwork_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPatchworkSettings
+  on: 1
+  columns: 15
+  rows: 3
+  plain: {fileID: 11400000, guid: 37ceab75f1d2cbd4096bdf57b3c0e261, type: 2}
+  emptyCloth: {r: 0.34, g: 0.28, b: 0.33, a: 1}
+  emptySeam: {r: 0.5, g: 0.43, b: 0.48, a: 1}
+  waitSeconds: 1.2
+  sewSeconds: 3
+  sewnSound: 81

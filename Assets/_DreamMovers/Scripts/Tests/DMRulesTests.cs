@@ -118,6 +118,8 @@ namespace DreamMovers.Tests
                 int before = State.CollectedValue;
                 Place(item, DMExtractionZone.Instance.transform.position + Vector3.down * 0.5f);
                 yield return Until(() => State.CollectedValue > before || State.RoundState != DMRoundState.Playing, 5f, $"{item.DisplayName} is banked");
+                // The list is counted once a frame: it may see the delivery only on the next one.
+                yield return null;
             }
         }
 

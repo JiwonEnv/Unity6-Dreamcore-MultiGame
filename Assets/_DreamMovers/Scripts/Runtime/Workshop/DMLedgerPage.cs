@@ -77,7 +77,7 @@ namespace DreamMovers
                 cards.Add(new DMStationCard
                 {
                     Title = DMText.Of("처음부터 다시"),
-                    Detail = DMText.Of("재화, 평판, 시설, 회수품을 모두 지우고 새로 시작한다. 옷은 그대로 남는다."),
+                    Detail = DMText.Of("재화, 평판, 시설, 회수품, 자수를 모두 지우고 새로 시작한다. 옷은 그대로 남는다."),
                     Notes = Array.Empty<string>(),
                     Button = DMText.Of("새로 시작"),
                     Enabled = true

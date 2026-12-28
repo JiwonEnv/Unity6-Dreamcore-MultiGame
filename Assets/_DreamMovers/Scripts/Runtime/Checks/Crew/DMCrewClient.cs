@@ -85,6 +85,12 @@ namespace DreamMovers
             Check(DMWorkshop.Instance.LastRound.IsSet && DMWorkshop.Instance.LastRound.Success, "sees_the_settlement", $"money {DMWorkshop.Instance.Money}");
             CheckTitles(Crew - 1);
             int known = DMAntiqueBook.CountKnown(DMAntiqueBook.All(DMWorkshop.Instance.Rules));
+            yield return Expect(() => Object.FindAnyObjectByType<DMPatchworkWall>() is DMPatchworkWall wall && DMWorkshop.Instance != null && wall.ShownCount == DMWorkshop.Instance.Patches.Count && wall.ShownCount > 0, 15f, "sees_the_new_patch",
+                () => DMWorkshop.Instance != null ? $"{DMWorkshop.Instance.Patches.Count} patches" : "the room has closed");
+            if (DMWorkshop.Instance == null)
+            {
+                yield break;
+            }
             Check(DMWorkshop.Instance.LastRound.LootCount == 0 || known > 0, "wrote_in_the_antique_book", $"{known} kinds");
             Check(monstersAsked == 0 || DMMonsterBook.MetCount > 0, "wrote_in_the_monster_notebook", $"{DMMonsterBook.MetCount} met");
             yield return Expect(() => DMSession.LastLeaveReason != null, 30f, "told_the_room_closed", () => DMSession.LastLeaveReason);

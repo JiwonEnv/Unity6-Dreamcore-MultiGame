@@ -727,6 +727,11 @@ namespace DreamMovers.Editor
                 rules.strengths = Strengths();
                 EditorUtility.SetDirty(rules);
             }
+            if (rules.patchwork == null)
+            {
+                rules.patchwork = PatchworkDataBuilder.Settings(rules);
+                EditorUtility.SetDirty(rules);
+            }
             Effects();
             WornSet(rules);
             return rules;

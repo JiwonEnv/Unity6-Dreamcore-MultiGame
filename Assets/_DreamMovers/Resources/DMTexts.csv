@@ -337,7 +337,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 오늘은 납부일,,DMLedgerPage.cs DMResultView.cs
 장부,,DMLedgerPage.cs Workshop.unity
 장부와 납부함,,DMLedgerPage.cs
-"재화, 평판, 시설, 회수품을 모두 지우고 새로 시작한다. 옷은 그대로 남는다.",,DMLedgerPage.cs
+"재화, 평판, 시설, 회수품, 자수를 모두 지우고 새로 시작한다. 옷은 그대로 남는다.",,DMLedgerPage.cs
 지금까지 {0}판 · 평판 {1} · 가진 돈 {2},,DMLedgerPage.cs
 처음부터 다시,,DMLedgerPage.cs DMStationScreens.cs
 팔지 않은 회수품은 돈으로 치지 않는다,,DMLedgerPage.cs
@@ -424,6 +424,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 잡힌 횟수 {0}번,,DMMonsterStand.cs
 대걸레,,DMMop.cs
 대걸레를 놓을 자리가 없다,,DMMopEffect.cs
+나가는 곳,,DMMusicBoxGuide.cs
+납품하는 곳,,DMMusicBoxGuide.cs
 가까이에 꿰맬 솜뭉치가 없다,,DMNeedleEffect.cs
 지금은 살릴 수 없다,,DMNeedleEffect.cs
 겁먹은 물건 정화,,DMObjectiveProgress.cs
@@ -978,6 +980,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 "가장 멀리 10.0 m
 친구 이름",,Workshop.unity
 골동품상 창문,,Workshop.unity
+"밤이 무서운 이에게, 하늘을 수놓던 손이 작은 인형들을 보냈다.",,Workshop.unity
 사용하기,,Workshop.unity
 인원 명단,,Workshop.unity
 작업장 · 장비 선반,,Workshop.unity

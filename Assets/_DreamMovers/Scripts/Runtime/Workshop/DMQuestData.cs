@@ -16,6 +16,9 @@ namespace DreamMovers
         [Tooltip("별 개수로 보이는 어려움.")]
         [Range(1, 5)] public int difficulty = 1;
 
+        [Tooltip("성공하면 공방 벽에 붙는 자수 조각. 비우면 자수 벽 설정의 기본 조각을 쓴다.")]
+        public DMPatchMotif patch;
+
         [Header("꿈")]
         [Tooltip("나올 수 있는 할 일과 비중. 게시판에 걸릴 때 뽑힌다.")]
         public DMObjectiveSet objectives = new DMObjectiveSet();

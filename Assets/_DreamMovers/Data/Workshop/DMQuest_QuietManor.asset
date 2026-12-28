@@ -16,6 +16,7 @@ MonoBehaviour:
   description: "\uC624\uB798 \uC7A0\uB4E0 \uC800\uD0DD. \uC11C\uB450\uB974\uC9C0
     \uC54A\uC544\uB3C4 \uB41C\uB2E4."
   difficulty: 1
+  patch: {fileID: 11400000, guid: 21518dea041f11a4a9b2caf8f8d6f027, type: 2}
   objectives:
     kindCount: {x: 2, y: 2}
     carry:
@@ -39,6 +40,7 @@ MonoBehaviour:
       always: 0
       monsters: {x: 1, y: 1}
   valuables: {fileID: 11400000, guid: 50cabe5a390eb5241b299e09e920c9b1, type: 2}
+  shots: 0
   butler: 1
   bellHorse: 1
   weather: 0

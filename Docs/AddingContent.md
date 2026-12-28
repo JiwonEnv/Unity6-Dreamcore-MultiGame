@@ -225,7 +225,7 @@
 - 벽 너머의 소리: `Resources/DMSoundList`의 `behindWalls`. 먹먹한 정도(`cutoff`)와 크기(`volume`), `enabled`를 끄면 벽이 없는 것처럼 들린다. 목소리는 `DMVoiceSettings_Default`의 "벽"에 따로 있다. 벽인지 보는 곳은 `Sound/DMEars` 하나. 몬스터가 듣는 것(`DMHearingSettings`)과는 상관없다.
 - 누르고 있지 않기: 달리기와 웅크리기는 `Doll/DMLatchedMoves`(게임패드도 같은 것), 잡기는 `Doll/DMLatchedGrab`. 시야각의 끝 값은 `Resources/DMScreen`.
 - 가리키기: `Data/Doll/DMPoint_Default`. 거리, 떠 있는 시간, 다시 할 수 있을 때까지, 소리. `enabled`를 끄면 없어진다. 표시에 나오는 이름은 `Pointing/DMPointed.NameOf`, 모양은 `UI_Friends.uss`의 `.point`.
-- 친구 구하기: `Data/Rules/DMRescue_Default`. 잡힌 친구의 솜뭉치 표시, 솜뭉치를 들었을 때의 오르골 표시를 따로 끌 수 있다. 가까우면 숨기는 거리와 "혼자 남았다!"가 떠 있는 시간(0이면 끔)도 여기서 바꾼다.
+- 친구 구하기: `Data/Rules/DMRescue_Default`. 잡힌 친구의 솜뭉치 표시, 솜뭉치를 들었을 때의 오르골 표시를 따로 끌 수 있다. 오르골은 첫 납품을 할 때까지(`showUntilFirstDelivery`)와 탈출이 열린 직후(`wayOutSeconds`)에도 보인다. 언제 보일지는 `Rescue/DMMusicBoxGuide` 하나가 정한다. 가까우면 숨기는 거리와 "혼자 남았다!"가 떠 있는 시간(0이면 끔)도 여기서 바꾼다.
 - 방 이름: `Data/Rules/DMRoomNames_Default`. `room`에는 맵 생성기에 적힌 테마 이름(테마가 없는 방은 방 이름)을, `displayName`에는 화면에 보일 이름을 적는다. 목록에 없는 곳은 이름이 없다. `seconds`가 0이면 화면에 뜨지 않는다. 확인: `DMPlacesTests`.
 - 던지기: `Data/Doll/DMThrow_Default`. 가장 빠른 속도, 온 힘(무게로 나눔), 가장 세질 때까지의 시간, 점선, 소리. `enabled`를 끄면 던지기가 없어진다. 못 던지는 물건은 `DMValuable.CanThrow`를 false로 한다(손수레, 도구). 하는 일은 `Throwing/DMThrow` 하나.
 - 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
@@ -345,6 +345,17 @@
 ## 공방 장난감 (코드 없음)
 
 `Data/Toys/DMToys_Default`의 목록에 골동품과 같은 에셋(메뉴 Create > Dream Movers > Valuable)을 한 줄 더한다. 자리는 네 칸이라, 더 놓으려면 `WorkshopToys`에서 자리를 늘린다. 튀는 정도, 돌아오는 시간, 세어 주는 거리도 이 에셋에서 바꾼다. `enabled`를 끄면 장난감이 나오지 않고, 장면의 `Toys` 오브젝트를 지우면 바구니까지 빠진다.
+
+## 공방 자수 벽 (코드 없음)
+
+꿈에 성공할 때마다 의뢰 게시판 위의 벽에 작은 자수 조각이 하나 붙는다. 공방 저장에 남고, 방에 있는 모두에게 같은 벽이 보인다.
+
+1. **새 조각 그리기**: 메뉴 Create > Dream Movers > Workshop > Patch(자수 조각). `picture`에 열한 글자씩 열한 줄을 적는다. `.`은 빈 곳, `#`은 첫째 실, `o`는 둘째 실이다. 크기가 틀리면 프로젝트 검사가 알려 준다.
+2. **의뢰에 붙이기**: 의뢰 에셋(`Data/Workshop/DMQuest_…`)의 `patch`에 넣는다. 비우면 기본 조각(별)이 붙는다.
+3. **테두리 실 색**은 꿈의 세기 에셋(`Data/Strength`)의 `patchSeam`이다.
+4. **칸 수, 수놓는 시간, 끄기**는 `Data/Patchwork/DMPatchwork_Default`다. `on`을 끄면 벽이 사라지고, 붙은 조각은 저장에 남는다. 칸 수를 바꾸면 메뉴 Dream Movers > Build Workshop Scene을 눌러 벽의 비율을 맞춘다.
+
+벽 위의 문장과 놓는 자리는 `Editor/WorkshopQuilt`, 장면에서는 `Patchwork` 오브젝트 하나다. 그림을 그리는 코드는 `Patchwork/DMPatchPainter`, 벽은 `DMPatchworkWall`이다. 확인: `DMPatchworkTests`.
 
 ## 갖추면 달라지는 공방 (코드 없음)
 

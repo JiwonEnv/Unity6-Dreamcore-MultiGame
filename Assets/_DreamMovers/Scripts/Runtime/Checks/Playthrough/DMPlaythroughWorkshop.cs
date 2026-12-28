@@ -11,6 +11,22 @@ namespace DreamMovers
         {
         }
 
+        /// <summary>The dream that was just won is sewn on the quilt while the doll looks on.</summary>
+        public IEnumerator NewPatch()
+        {
+            var wall = Object.FindAnyObjectByType<DMPatchworkWall>();
+            Vector3 middle = wall.transform.position;
+            DMDoll.Local.OwnerTeleport(new Vector3(middle.x - 1f, DMDoll.Local.transform.position.y, middle.z - 3f), 0f);
+            DMDoll.Local.OwnerSetPitch(-24f);
+            Check(wall.ShownCount == 0, "the_new_patch_is_not_sewn_yet");
+            yield return new WaitForSeconds(DMWorkshop.Instance.Rules.Quilt.waitSeconds + DMWorkshop.Instance.Rules.Quilt.sewSeconds * 0.2f);
+            yield return Capture("patch_half_sewn");
+            yield return WaitFor(() => wall.ShownCount == 1, 10f);
+            Check(wall.ShownCount == 1, "the_new_patch_is_sewn");
+            yield return Capture("patch_sewn");
+            DMDoll.Local.OwnerSetPitch(0f);
+        }
+
         public IEnumerator EnterWorkshop()
         {
             yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 60f);

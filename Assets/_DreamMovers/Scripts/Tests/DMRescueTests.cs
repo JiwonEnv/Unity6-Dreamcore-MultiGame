@@ -54,6 +54,28 @@ namespace DreamMovers.Tests
             Assert.IsFalse(DMLastStanding.IsLast(0, new List<ulong> { 0 }, _ => false), "alone from the start");
         }
 
+        [Test]
+        public void TheMusicBoxIsShownWhenItIsNeeded()
+        {
+            var settings = ScriptableObject.CreateInstance<DMRescueSettings>();
+            var guide = new DMMusicBoxGuide();
+            string Note(bool friend = false, bool item = false, bool knows = false, bool open = false, float now = 0f) => guide.Note(friend, item, knows, open, now, settings);
+            Assert.IsNull(Note());
+            Assert.AreEqual(string.Empty, Note(friend: true));
+            Assert.AreEqual("납품하는 곳", Note(item: true));
+            Assert.IsNull(Note(item: true, knows: true), "only until the first delivery");
+            Assert.AreEqual("나가는 곳", Note(open: true, now: 100f));
+            Assert.AreEqual("나가는 곳", Note(open: true, now: 100f + settings.wayOutSeconds - 0.1f));
+            Assert.IsNull(Note(open: true, now: 100f + settings.wayOutSeconds + 0.1f), "for a moment");
+            Assert.IsNull(Note(now: 200f));
+            Assert.AreEqual("나가는 곳", Note(open: true, now: 201f), "again in the next dream");
+            settings.showUntilFirstDelivery = false;
+            settings.wayOutSeconds = 0f;
+            Assert.IsNull(Note(item: true));
+            Assert.IsNull(Note(item: true, open: true, now: 202f));
+            Object.DestroyImmediate(settings);
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator MarksLeadToTheFriendAndToTheMusicBox()
         {

@@ -29,6 +29,7 @@ namespace DreamMovers.Editor
             Monsters(report);
             Antiques(report);
             Quests(report);
+            Patches(report);
             Weathers(report);
             Favors(report);
             Strengths(report);
@@ -166,6 +167,18 @@ namespace DreamMovers.Editor
                 {
                     report.Fail($"{set.name}: 골동품이 하나도 없어요", set);
                 }
+            }
+        }
+
+        static void Patches(ProjectCheckReport report)
+        {
+            foreach (DMPatchMotif motif in All<DMPatchMotif>().Where(m => !m.IsWellDrawn))
+            {
+                report.Fail($"{motif.name}: 자수 그림은 . # o 로 {DMPatchMotif.Size}글자씩 {DMPatchMotif.Size}줄이어야 해요", motif);
+            }
+            foreach (DMPatchworkSettings settings in All<DMPatchworkSettings>().Where(s => s.plain == null))
+            {
+                report.Fail($"{settings.name}: 의뢰에 자수 조각이 없을 때 쓸 기본 조각(plain)이 비어 있어요", settings);
             }
         }
 

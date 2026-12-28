@@ -110,6 +110,9 @@ namespace DreamMovers
             doll.OwnerSetPitch(10f);
             yield return new WaitForSeconds(2f);
             yield return Capture("escape_open");
+            yield return WaitFor(() => !DMPrompts.IsMessageUp && DMRescueMarks.Instance.ShownCount == 1, 4f);
+            Check(DMRescueMarks.Instance.ShownCount == 1, "the_way_out_is_marked");
+            yield return Capture("way_out_mark");
             Check(InState(DMRoundState.Playing), "round_waits_for_the_doll");
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -2f)), start.eulerAngles.y + 180f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 5f);

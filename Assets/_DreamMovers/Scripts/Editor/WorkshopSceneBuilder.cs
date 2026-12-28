@@ -57,6 +57,7 @@ namespace DreamMovers.Editor
             Notebook(shelf.GetComponent<Renderer>().sharedMaterial);
             WorkshopToys.Add(shelf.GetComponent<Renderer>().sharedMaterial);
             WorkshopGrowth.Add();
+            WorkshopQuilt.Add(GameDataBuilder.Workshop().patchwork, shelf.GetComponent<Renderer>().sharedMaterial);
 
             // Between the store room's shelves; everything brought home piles up here.
             var storage = new GameObject("Storage (회수품 더미)");

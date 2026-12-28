@@ -49,12 +49,18 @@ namespace DreamMovers
         [Tooltip("방장이 의뢰 게시판에서 고르는 몬스터의 세기. 비우면 고르는 단추가 없고 늘 보통이다.")]
         public DMDreamStrengthSet strengths;
 
+        [Header("자수 벽")]
+        [Tooltip("성공한 꿈마다 작은 자수 조각이 하나씩 벽에 붙는다. 끄는 것은 이 에셋의 on이다.")]
+        public DMPatchworkSettings patchwork;
+
         [Header("시설, 의뢰, 장비")]
         public List<DMFacilityData> facilities = new List<DMFacilityData>();
         public DMQuestBoardSettings questBoard;
         [Tooltip("장비 선반에서 파는 것. 비우면 선반이 빈다.")]
         public DMEquipmentCatalog equipment;
 
+        /// <summary>Null while there is no quilt.</summary>
+        public DMPatchworkSettings Quilt => patchwork != null && patchwork.on ? patchwork : null;
         public int PaymentAmount(int paymentsMade) => firstPayment + paymentIncrease * paymentsMade;
         public string Money(int amount) => $"{amount:N0} {DMText.Of(currencyName)}";
         public int PriceOf(in DMMerchantItem item) => appraisal != null ? appraisal.Appraise(item) : item.RemainingValue;
