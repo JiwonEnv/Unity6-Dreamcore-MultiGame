@@ -58,6 +58,9 @@ namespace DreamMovers
         {
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("workshop");
+            yield return WaitFor(() => DMOldToolsGuide.Instance.IsShown, 15f);
+            Check(DMOldToolsGuide.Instance.IsShown, "old_tools_are_pointed_out");
+            yield return Capture("old_tools_mark");
             foreach (DMWorkshopStation station in Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.InstanceID))
             {
                 string name = station.Facility != null ? station.Facility.name : station.Kind.ToString();

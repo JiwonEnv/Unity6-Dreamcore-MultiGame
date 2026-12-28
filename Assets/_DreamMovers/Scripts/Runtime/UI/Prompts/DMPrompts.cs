@@ -148,7 +148,9 @@ namespace DreamMovers
                 monsters.Fill(view);
             }
             AimCrosshair();
-            if (DMHud.Message != null && !DMWheel.IsOpen)
+            // Once the dream is over, its result stands there: what was said before is of no use any more.
+            bool over = state.RoundState == DMRoundState.Success || state.RoundState == DMRoundState.Failed;
+            if (DMHud.Message != null && !DMWheel.IsOpen && !over)
             {
                 Line("message").Say(DMHud.Message);
             }

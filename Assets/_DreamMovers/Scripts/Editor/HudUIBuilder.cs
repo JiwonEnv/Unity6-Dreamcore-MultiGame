@@ -38,6 +38,7 @@ namespace DreamMovers.Editor
             ui.AddComponent<DMRescueMarks>();
             ui.AddComponent<DMSoundCaptions>();
             ui.AddComponent<DMTalkView>();
+            ui.AddComponent<DMOldToolsGuide>();
         }
 
         /// <summary>The boxes at the bottom: the pocket and what this player took along.</summary>

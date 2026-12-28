@@ -13,6 +13,8 @@ namespace DreamMovers
         [Min(0)] public int startMoney = 1000;
         [Tooltip("처음 시작할 때 장비 선반에 놓여 있는 것. 낡은 도구는 장비 에셋의 '몇 번의 꿈에 가져갈 수 있는지'로 정한다.")]
         public List<DMStartEquipment> startEquipment = new List<DMStartEquipment>();
+        [Tooltip("켜면 첫 꿈에 가기 전, 아무것도 챙기지 않은 사람에게 장비 선반의 자리를 표시한다.")]
+        public bool pointsToOldTools = true;
 
         [Header("창문 거래인")]
         [Tooltip("몇 판마다 오는지.")]
