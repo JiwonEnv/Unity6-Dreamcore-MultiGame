@@ -62,7 +62,7 @@
 .menu-tag-stitch { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; --dm-stitch-color: var(--dm-tag-stitch); }
 /* 고른 줄의 설명 (그 단추의 tooltip) */
 .menu-about { min-height: var(--dm-size-row); margin: 28px 0 0 20px; padding: 0; font-size: var(--dm-size-lead); color: var(--dm-text); white-space: normal; }
-.menu-keys { flex-direction: row; margin: 10px 0 0 20px; }
+.menu-keys { flex-direction: row; align-items: center; margin: 10px 0 0 20px; }
 .menu-side > .blink { -unity-text-align: middle-left; }
 .menu-gap { height: 24px; flex-shrink: 0; }
 .menu-note { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin-bottom: 14px; }

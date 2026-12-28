@@ -324,11 +324,12 @@ namespace DreamMovers.Tests
                 ui.Show(DMOutGameScreen.Menu);
                 yield return null;
                 Assert.IsNull(Focused(), "with the mouse nothing is chosen");
+                Assert.AreEqual("solo", ui.MenuTag.Chosen?.name, "but the label is on the first line");
                 Down();
                 Assert.IsNotNull(Focused(), "the first press chooses a button");
-                Assert.AreEqual("solo", Focused().name, "the first one, not the name field");
+                Assert.AreEqual("create-room", Focused().name, "the one after the marked line, not the name field");
                 Down();
-                Assert.AreEqual("create-room", Focused().name, "the next press moves on");
+                Assert.AreEqual("join-room", Focused().name, "the next press moves on");
 
                 ui.ShowPopup("제목", "글", "예", null, "아니요");
                 yield return null;

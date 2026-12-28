@@ -26,9 +26,10 @@ namespace DreamMovers
             pad = InputSystem.AddDevice<Gamepad>();
             FocusController focus = ui.GetComponent<UIDocument>().rootVisualElement.focusController;
             ui.Show(DMOutGameScreen.Menu);
+            Button marked = ui.MenuTag.Chosen;
             yield return Press(GamepadButton.DpadDown);
             Focusable first = focus.focusedElement;
-            Expect(first is Button { name: "solo" }, $"the first press chooses the first button (now {(first as VisualElement)?.name})", true);
+            Expect(first is Button && first != marked, $"the first press goes on from the marked line (now {(first as VisualElement)?.name})", true);
             yield return Press(GamepadButton.DpadDown);
             Expect(focus.focusedElement is Button && focus.focusedElement != first, "the next press moves on", true);
             yield return Press(GamepadButton.DpadUp);
@@ -40,6 +41,8 @@ namespace DreamMovers
             ui.Show(DMOutGameScreen.Credits);
             yield return Press(GamepadButton.East);
             Expect(ui.Current == DMOutGameScreen.Menu, "B goes back");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Expect(ui.MenuTag.Chosen?.name == "credits", $"to the line it came from (now {ui.MenuTag.Chosen?.name})");
             yield return Settings(ui, focus);
             TakeAway();
             DMLastInput.Use(wasPad);

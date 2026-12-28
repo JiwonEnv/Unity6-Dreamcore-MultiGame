@@ -101,8 +101,8 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>What the screen says, else the first in its list ("dm-pad-first"), else the first button.</summary>
-        VisualElement Start() => first ?? top.Q(className: "dm-pad-first")?.Query<Button>().Where(CanBeChosen).First() ?? top.Query<Button>().Where(CanBeChosen).First();
+        /// <summary>What the screen says, else the line its label is on already, else the first in its list ("dm-pad-first"), else the first button.</summary>
+        VisualElement Start() => first ?? top.Q<DMMenuTag>()?.Chosen ?? top.Q(className: "dm-pad-first")?.Query<Button>().Where(CanBeChosen).First() ?? top.Query<Button>().Where(CanBeChosen).First();
 
         /// <summary>What lies nearest to where the last chosen one was. Null while the new list has no places yet.</summary>
         VisualElement At(Rect where)

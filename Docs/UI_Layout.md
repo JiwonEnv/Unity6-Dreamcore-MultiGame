@@ -55,6 +55,8 @@
 
 다른 목록에도 쓰려면 `menu-item` 단추들이 든 상자의 맨 앞에 `DMMenuTag`를 하나 넣는다 (UI Builder의 Project > DreamMovers).
 
+확인: `DMMenuTagTests`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄).
+
 ## 움직임
 
 움직이는 시간과 빨라지고 느려지는 모양은 모두 `Art/UI/Theme/UI_Motion.uss`의 이름(`--dm-time-…`, `--dm-ease-…`)으로만 쓴다. 숫자로 적으면 프로젝트 점검이 알려 준다.

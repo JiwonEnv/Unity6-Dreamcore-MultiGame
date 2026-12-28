@@ -85,7 +85,8 @@ namespace DreamMovers
 
         void Bind()
         {
-            VisualElement list = hierarchy.parent;
+            // The ScrollView itself: styles do not see a class on the container inside it.
+            VisualElement list = parent;
             list.AddToClassList(Tagged);
             list.Query<Button>(className: "menu-item").ForEach(line =>
             {

@@ -92,7 +92,7 @@ namespace DreamMovers
         public IEnumerator Capture(string name)
         {
             // What comes in has to be there (UI_Motion.uss), and two frames: one to lay out, one to draw.
-            yield return new WaitForSecondsRealtime(0.4f);
+            yield return new WaitForSecondsRealtime(0.5f);
             yield return null;
             yield return new WaitForEndOfFrame();
             yield return null;

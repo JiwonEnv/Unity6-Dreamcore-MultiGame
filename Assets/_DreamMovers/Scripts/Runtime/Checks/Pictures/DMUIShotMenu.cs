@@ -19,6 +19,9 @@ namespace DreamMovers
         {
             yield return Shot(ui, DMOutGameScreen.Title, "01_title");
             yield return Shot(ui, DMOutGameScreen.Menu, "02_menu");
+            yield return MenuLine(ui, "join-room", "02b_menu_third");
+            yield return MenuLine(ui, "settings", "02c_menu_settings");
+            yield return MenuLine(ui, "solo", null);
             yield return Shot(ui, DMOutGameScreen.CreateRoom, "03_create_room");
             yield return Shot(ui, DMOutGameScreen.JoinRoom, "04_join_room");
             yield return Workshops(ui);
@@ -136,6 +139,18 @@ namespace DreamMovers
             {
                 File.WriteAllText(first, kept);
             }
+        }
+
+        /// <summary>The main menu with the label on another line.</summary>
+        IEnumerator MenuLine(DMOutGameUI ui, string button, string name)
+        {
+            var line = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>(button);
+            line.Focus();
+            if (name != null)
+            {
+                yield return Capture(name);
+            }
+            line.Blur();
         }
 
         IEnumerator Shot(DMOutGameUI ui, DMOutGameScreen screen, string name)

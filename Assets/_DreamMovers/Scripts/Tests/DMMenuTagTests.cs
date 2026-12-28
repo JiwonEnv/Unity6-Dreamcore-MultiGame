@@ -2,6 +2,8 @@ using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -50,7 +52,74 @@ namespace DreamMovers.Tests
                 Assert.AreEqual(line.worldBound.center.y, tag.worldBound.center.y, 1.5f, $"{name}: beside its line");
                 Assert.Greater(tag.worldBound.xMax, line.worldBound.xMin + line.resolvedStyle.paddingLeft, $"{name}: around its words");
                 Assert.AreEqual(line.tooltip, root.Q<Label>("menu-about").text, name);
+                Assert.AreEqual(0f, line.resolvedStyle.backgroundColor.a, 0.01f, $"{name}: the cloth is its background");
+                Color words = line.resolvedStyle.color;
+                Color cloth = tag.resolvedStyle.backgroundColor;
+                Assert.Greater(Mathf.Abs(words.grayscale - cloth.grayscale), 0.5f, $"{name}: {words} can be read on {cloth}");
                 Assert.IsNotEmpty(line.tooltip, $"{name}: something to say about it");
+            }
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheMarkIsStillThereAfterAnotherScreen([Values(false, true)] bool withPad)
+        {
+            yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+            yield return null;
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
+            DMLastInput.Use(withPad);
+            ui.Show(DMOutGameScreen.Menu);
+            yield return new WaitForSecondsRealtime(0.5f);
+            var credits = root.Q<Button>("credits");
+            credits.Focus();
+            yield return null;
+            ui.Show(DMOutGameScreen.Credits);
+            yield return new WaitForSecondsRealtime(0.5f);
+            ui.Show(DMOutGameScreen.Menu);
+            yield return new WaitForSecondsRealtime(0.5f);
+            DMLastInput.Use(false);
+            Assert.AreEqual(credits, ui.MenuTag.Chosen);
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator EnterPressesTheMarkedLine()
+        {
+            InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            InputSettings.EditorInputBehaviorInPlayMode editor = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+                yield return null;
+                DMOutGameUI ui = DMOutGameUI.Instance;
+                VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
+                ui.Show(DMOutGameScreen.Menu);
+                yield return new WaitForSecondsRealtime(0.5f);
+                var credits = root.Q<Button>("credits");
+                // Marked, as by the mouse, but without the focus.
+                credits.Focus();
+                yield return null;
+                credits.Blur();
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+                yield return new WaitForSecondsRealtime(0.2f);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return new WaitForSecondsRealtime(0.2f);
+                Assert.AreEqual(DMOutGameScreen.Credits, ui.Current);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                InputSystem.settings.backgroundBehavior = background;
+#if UNITY_EDITOR
+                InputSystem.settings.editorInputBehaviorInPlayMode = editor;
+#endif
             }
         }
     }

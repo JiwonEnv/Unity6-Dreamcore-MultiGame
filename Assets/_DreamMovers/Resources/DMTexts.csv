@@ -575,7 +575,7 @@ Steam 필요,,DMRoomQuestions.cs
 방을 닫을까요? 다른 사람도 모두 메뉴로 돌아갑니다.,,DMRoomQuestions.cs
 알림,,DMRoomQuestions.cs
 저장 파일,,DMRoomQuestions.cs
-종료,,DMRoomQuestions.cs UI_MainMenu.uxml
+종료,,DMRoomQuestions.cs
 좋아요,,DMRoomQuestions.cs
 지금 게임을 나가고 친구의 방에 참가할까요?,,DMRoomQuestions.cs
 참가,,DMRoomQuestions.cs
@@ -847,9 +847,17 @@ Steam 친구 목록,,UI_JoinRoom.uxml
 초대하기,,UI_LineupPlace.uxml
 꿈으로 들어가는 중…,,UI_Loading.uxml
 도움말,,UI_Loading.uxml
-꿈 수거반,,UI_MainMenu.uxml UI_Title.uxml
+게임 끝내기,,UI_MainMenu.uxml
+고르기,,UI_MainMenu.uxml UI_StationCard.uxml
 내 이름,,UI_MainMenu.uxml
+들어가기,,UI_MainMenu.uxml
+만든 사람들을 봐요,,UI_MainMenu.uxml
+바탕 화면으로 나가요,,UI_MainMenu.uxml
+방을 만들고 친구를 불러요. 네 명까지 함께해요,,UI_MainMenu.uxml
+초대받은 방에 들어가요,,UI_MainMenu.uxml
 혼자 하기,,UI_MainMenu.uxml
+혼자서 꿈을 해결해요,,UI_MainMenu.uxml
+"화면, 소리, 조작을 바꿔요",,UI_MainMenu.uxml
 0개 고름,,UI_Merchant.uxml
 꿈 마차 골동품상,,UI_Merchant.uxml
 꿈에서 납품한 골동품이 공방에 오면 여기서 팔 수 있다,,UI_Merchant.uxml
@@ -984,7 +992,6 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 내 자리로 돌아가기,,UI_Spectate.uxml
 고르는 것,,UI_Station.uxml
 "1,350 재화",,UI_StationCard.uxml
-고르기,,UI_StationCard.uxml
 평판 +12,,UI_StationCard.uxml
 아무 키나 누르세요,,UI_Title.uxml
 골동품상,,UI_WorkshopHud.uxml
