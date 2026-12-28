@@ -20,6 +20,8 @@
 .task-line { flex-direction: row; justify-content: space-between; align-items: center; }
 .task-count { font-size: var(--dm-size-title); color: var(--dm-accent); margin-left: 14px; }
 .task--done > .task-line > .task-count { color: var(--dm-good); }
+/* 다 한 줄은 종류 그림 대신 체크. */
+.task--done > .task-line > .dm-task-icon { background-image: url("Icons/Icon_Check.png"); -unity-background-image-tint-color: var(--dm-good); }
 
 .round {
     width: var(--dm-size-round);
@@ -32,6 +34,7 @@
 
 .task-text {
     flex-shrink: 1;
+    flex-grow: 1;
     font-size: var(--dm-size-body);
     color: var(--dm-text);
     -unity-text-align: middle-left;
@@ -163,62 +166,49 @@
 }
 
 /* 들고 있을 때는 오른쪽으로 비켜서, 나르는 물건과 앞길을 가리지 않는다. */
-.card-anchor--held {
-    left: 63%;
-    align-items: flex-start;
-}
+.card-anchor--held { left: 63%; right: 48px; align-items: flex-end; }
 
 /* 손에 도구가 있으면 조준점 아래 말(UI_Tool의 .tool-hint)과 겹치지 않게 내려간다. */
-.card-anchor--armed {
-    top: 58%;
-}
+.card-anchor--armed { top: 58%; }
 
-.card-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-}
+/* 게임 위의 판이라 비치는 그늘만. */
+.card { align-items: center; flex-shrink: 0; max-width: 100%; padding: 12px 20px 14px 20px; border-radius: 12px; background-color: var(--dm-shade); }
+.card-anchor--held > .card { align-items: flex-start; }
+.card-row { flex-direction: row; align-items: center; flex-shrink: 0; max-width: 100%; }
 
-.card-name {
-    font-size: var(--dm-size-lead);
-    color: var(--dm-text);
-    -unity-text-align: middle-center;
-    white-space: normal;
-}
+.card > .card-row { margin: 2px 0; }
 
-.card-value {
-    font-size: var(--dm-size-title);
-    color: var(--dm-accent);
-    margin-right: 12px;
-}
+.card-name { flex-shrink: 1; font-size: var(--dm-size-title); color: var(--dm-text); white-space: normal; margin: 0; padding: 0; }
+.card-task { flex-shrink: 0; font-size: var(--dm-size-small); color: var(--dm-on-accent); background-color: var(--dm-accent); -unity-text-align: middle-center; border-radius: 6px; margin: 0 0 0 12px; padding: 2px 9px; }
+.card-value { font-size: var(--dm-size-title); color: var(--dm-accent); margin: 0 14px 0 0; padding: 0; }
+.card-side { font-size: var(--dm-size-small); color: var(--dm-text-soft); margin: 0; padding: 0; }
+.card-extra { margin-left: 14px; }
+.card-icon { width: var(--dm-size-title); height: var(--dm-size-title); -unity-background-image-tint-color: var(--dm-text-soft); margin-right: 4px; background-size: contain; }
+.card-icon--padding { background-image: url("Icons/Icon_Padding.png"); }
+.card-icon--strap { background-image: url("Icons/Icon_Strap.png"); }
 
-.card-cracks {
-    font-size: var(--dm-size-small);
-    color: var(--dm-text-soft);
-}
+/* 작은 그림을 나란히. 성한 것은 크림색, 금 간 것은 붉은 깨진 접시. 온 사람은 초록. */
+.dm-pips { flex-direction: row; flex-shrink: 0; }
+.dm-pip { width: var(--dm-size-body); height: var(--dm-size-body); margin-right: 4px; background-size: contain; }
+.pips--cracks > .dm-pip { background-image: url("Icons/Icon_Whole.png"); -unity-background-image-tint-color: var(--dm-text-soft); }
+.pips--cracks > .dm-pip--on { background-image: url("Icons/Icon_Cracked.png"); -unity-background-image-tint-color: var(--dm-warn); }
+.pips--people > .dm-pip { background-image: url("Icons/Icon_Person.png"); -unity-background-image-tint-color: var(--dm-line); }
+.pips--people > .dm-pip--on { -unity-background-image-tint-color: var(--dm-good); }
 
-.card-cracks--hurt {
-    color: var(--dm-warn);
-}
+.card-heavy-text { color: var(--dm-warn); margin: 0 14px 0 6px; }
+.card-heavy--enough > .card-heavy-text { color: var(--dm-good); }
 
-.card-heavy {
-    white-space: normal;
-    font-size: var(--dm-size-small);
-    color: var(--dm-warn);
-    -unity-text-align: middle-center;
-}
+/* 겁먹은 물건: 얼마나 달랬는지. */
+.card-calm { align-self: stretch; margin: 4px 0; min-width: 260px; }
+.card-calm-name { margin-right: 10px; }
+.card-calm-bar { flex-grow: 1; height: 10px; margin: 0; background-color: var(--dm-row-on); }
+.card-calm-fill { height: 100%; background-color: var(--dm-good); }
 
-.card-keys {
-    white-space: normal;
-    font-size: var(--dm-size-small);
-    color: var(--dm-text-soft);
-    -unity-text-align: middle-center;
-}
-
-.card-keys--now {
-    font-size: var(--dm-size-body);
-    color: var(--dm-good);
-}
+.card-quirk, .card-note { font-size: var(--dm-size-small); color: var(--dm-text); white-space: normal; margin: 0; padding: 0; }
+.card-quirk, .card-note { margin-top: 4px; }
+.card-quirk { color: var(--dm-accent); }
+.card-note--now { font-size: var(--dm-size-body); color: var(--dm-good); }
+.card-keys { margin-top: 8px; }
 
 /* ---- 방금 일어난 일 (납품, 깨짐, 잡힌 친구) ---- */
 
@@ -291,3 +281,5 @@
 
 /* 보고 있는 물건은 오른쪽 가운데로: 조준점 아래 말, 주머니 칸과 겹치지 않는다. */
 .dm-compact .card-anchor, .dm-compact .card-anchor--held, .dm-compact .card-anchor--armed { left: 63%; right: 12px; top: 30%; align-items: flex-end; }
+.dm-compact .card { padding: 4px 12px 6px 12px; }
+.dm-compact .card-name, .dm-compact .card-value { font-size: var(--dm-size-lead); }

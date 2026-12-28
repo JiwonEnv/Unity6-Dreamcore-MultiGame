@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -20,7 +21,10 @@ namespace DreamMovers
         VisualElement root;
         VisualElement pocketRow;
         VisualElement equipmentRow;
-        Label line;
+        VisualElement line;
+        Label lineName;
+        DMKeyHints lineKeys;
+        readonly List<DMKeyHint> hints = new List<DMKeyHint>();
         int shownSlot = DMPocket.None;
         DMValuable shownItem;
         float lineUntil;
@@ -51,7 +55,7 @@ namespace DreamMovers
         public VisualElement Root => root;
         public DMHotbarSlot Pocket(int slot) => pocket[slot];
         public DMHotbarSlot Equipment(int slot) => equipment[slot];
-        public string Line => line.resolvedStyle.visibility == Visibility.Visible ? line.text : "";
+        public string Line => line.resolvedStyle.visibility == Visibility.Visible ? $"{lineName.text} · {lineKeys.Text}" : "";
 
         void OnEnable()
         {
@@ -59,7 +63,9 @@ namespace DreamMovers
             root = DMScreenScale.Attach(GetComponent<UIDocument>());
             pocketRow = root.Q("pocket");
             equipmentRow = root.Q("equipment");
-            line = root.Q<Label>("hotbar-line");
+            line = root.Q("hotbar-line");
+            lineName = root.Q<Label>("hotbar-line-name");
+            lineKeys = root.Q<DMKeyHints>("hotbar-line-keys");
             pocketRow.Clear();
             pocket = System.Array.Empty<DMHotbarSlot>();
             equipmentRow.Clear();
@@ -168,22 +174,17 @@ namespace DreamMovers
             }
             if (keysToo && item != null)
             {
-                line.text = Describe(item);
+                lineName.text = DMText.Of(item.DisplayName);
+                hints.Clear();
+                hints.Add(DMHandKeys.Use(item is IDMHandTool tool ? DMText.Of(tool.UseLabel) : DMText.Of("꺼내기")));
+                hints.Add(DMHandKeys.Drop);
+                lineKeys.Set(hints);
             }
             Visibility wanted = item != null && DMSettings.Current.showKeyHints && Time.unscaledTime < lineUntil ? Visibility.Visible : Visibility.Hidden;
             if (line.style.visibility != wanted)
             {
                 line.style.visibility = wanted;
             }
-        }
-
-        static string Describe(DMValuable item)
-        {
-            string use = DMControls.KeyName(DMControls.Grab);
-            string drop = DMText.With($"{DMControls.KeyName(DMControls.Drop)}: 바닥에 놓기");
-            return item is IDMHandTool tool
-                ? $"{DMText.Of(item.DisplayName)}  ·  {use}: {DMText.Of(tool.UseLabel)}  ·  {drop}"
-                : DMText.With($"{item.DisplayName}  ·  {use}: 꺼내기  ·  {drop}");
         }
 
         void UpdateEquipment(DMDollEquipment gear, in DMLoadout loadout, bool keysToo)

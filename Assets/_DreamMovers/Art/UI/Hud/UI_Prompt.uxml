@@ -16,10 +16,13 @@
             <dm:DMPromptLine name="message" />
         </ui:VisualElement>
         <ui:VisualElement class="prompt-stack prompt-middle">
-            <dm:DMPromptLine name="headline" class="prompt-line--headline" />
-            <dm:DMPromptLine name="headline-why" />
-            <dm:DMPromptLine name="headline-tip" class="prompt-line--soft" />
-            <dm:DMPromptLine name="headline-more" />
+            <!-- 큰일 하나를 판 한 장에: 무슨 일, 까닭, 다음에 할 것 -->
+            <ui:VisualElement name="headline-card" class="prompt-card">
+                <dm:DMPromptLine name="headline" class="prompt-line--headline" />
+                <dm:DMPromptLine name="headline-why" />
+                <dm:DMPromptLine name="headline-tip" class="prompt-line--soft" />
+                <dm:DMPromptLine name="headline-more" class="prompt-line--next" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="over-bar" class="prompt-stack prompt-bottom">
             <dm:DMPromptLine name="danger" class="prompt-line--large" />

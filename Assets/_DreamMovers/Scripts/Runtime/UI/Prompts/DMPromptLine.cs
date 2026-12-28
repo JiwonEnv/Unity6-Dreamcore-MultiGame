@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 
 namespace DreamMovers
@@ -12,6 +13,7 @@ namespace DreamMovers
     {
         readonly Label key;
         readonly Label words;
+        readonly DMKeyHints hints = new DMKeyHints();
         DMPromptTone tone;
         bool said;
 
@@ -25,11 +27,12 @@ namespace DreamMovers
             words.AddToClassList("prompt-text");
             Add(key);
             Add(words);
+            Add(hints);
             style.display = DisplayStyle.None;
         }
 
         /// <summary>What it says, or null while it is away.</summary>
-        public string Words => DMMotion.IsShown(this) ? words.text : null;
+        public string Words => !DMMotion.IsShown(this) ? null : hints.Shown.Count > 0 ? hints.Text : words.text;
 
         public void Begin() => said = false;
 
@@ -40,6 +43,11 @@ namespace DreamMovers
         public void Say(string keyName, string text, DMPromptTone newTone = DMPromptTone.Plain, bool pressed = false)
         {
             said = true;
+            if (hints.Shown.Count > 0)
+            {
+                hints.Set(NoKeys);
+                words.style.display = DisplayStyle.Flex;
+            }
             if (words.text != text)
             {
                 words.text = text;
@@ -57,6 +65,23 @@ namespace DreamMovers
                 EnableInClassList("prompt-line--good", tone == DMPromptTone.Good);
             }
         }
+
+        static readonly List<DMKeyHint> NoKeys = new List<DMKeyHint>();
+
+        /// <summary>Several keys at once instead of a sentence.</summary>
+        public void Say(List<DMKeyHint> keys)
+        {
+            if (keys.Count == 0)
+            {
+                return;
+            }
+            said = true;
+            key.style.display = DisplayStyle.None;
+            words.style.display = DisplayStyle.None;
+            hints.Set(keys);
+        }
+
+        public bool IsSaid => said;
 
         public void End() => DMMotion.Show(this, said);
     }

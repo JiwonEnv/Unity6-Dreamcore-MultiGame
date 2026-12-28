@@ -28,16 +28,36 @@
             <ui:Label name="place-about" text="부딪히는 소리가 크게 울려요" class="place place--about" />
         </ui:VisualElement>
         <ui:VisualElement class="card-anchor">
-            <ui:VisualElement name="card" class="dm-label">
-                <dm:DMStitchBorder class="dm-stitch">
+            <!-- 그림으로 될 것은 그림으로: 금 간 만큼 접시, 필요한 사람만큼 사람 (DMItemCard) -->
+            <ui:VisualElement name="card" class="card">
+                <ui:VisualElement class="card-row">
                     <ui:Label name="card-name" text="골동품" class="card-name" />
-                    <ui:VisualElement class="card-row">
-                        <ui:Label name="card-value" text="1,000" class="card-value" />
-                        <ui:Label name="card-cracks" text="금 0/3" class="card-cracks" />
+                    <ui:Label name="card-task" text="할 일" class="card-task" />
+                </ui:VisualElement>
+                <ui:VisualElement name="card-worth" class="card-row">
+                    <ui:Label name="card-value" text="1,000" class="card-value" />
+                    <dm:DMPips name="card-cracks" class="pips--cracks" />
+                    <ui:Label name="card-sturdy" text="깨지지 않는다" class="card-side" />
+                    <ui:VisualElement name="card-padding" class="card-row card-extra">
+                        <ui:VisualElement class="card-icon card-icon--padding" />
+                        <ui:Label name="card-padding-count" text="1" class="card-side" />
                     </ui:VisualElement>
-                    <ui:Label name="card-heavy" text="무거움: 2명 필요 (지금 0명)" class="card-heavy" />
-                    <ui:Label name="card-keys" text="R 누르고 마우스: 돌리기" class="card-keys" />
-                </dm:DMStitchBorder>
+                    <ui:VisualElement name="card-strap" class="card-icon card-icon--strap card-extra" />
+                </ui:VisualElement>
+                <ui:VisualElement name="card-calm" class="card-row card-calm">
+                    <ui:Label text="달램" class="card-side card-calm-name" />
+                    <ui:VisualElement class="bar card-calm-bar">
+                        <ui:VisualElement name="card-calm-fill" class="bar-fill card-calm-fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="card-heavy" class="card-row card-heavy">
+                    <dm:DMPips name="card-people" class="pips--people" />
+                    <ui:Label name="card-people-text" text="2명이 함께 들기" class="card-side card-heavy-text" />
+                    <ui:Label name="card-pace" text="걸음 70%" class="card-side card-pace" />
+                </ui:VisualElement>
+                <ui:Label name="card-quirk" text="버릇" class="card-quirk" />
+                <ui:Label name="card-note" text="오르골 위에 놓으면 납품" class="card-note" />
+                <dm:DMKeyHints name="card-keys" class="card-keys" />
             </ui:VisualElement>
         </ui:VisualElement>
         </ui:VisualElement>

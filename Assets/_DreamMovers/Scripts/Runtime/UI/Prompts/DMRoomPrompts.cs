@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 
 namespace DreamMovers
@@ -6,6 +7,7 @@ namespace DreamMovers
     public class DMRoomPrompts
     {
         readonly DMPrompts prompts;
+        readonly List<DMKeyHint> keys = new List<DMKeyHint>();
 
         public DMRoomPrompts(DMPrompts prompts) => this.prompts = prompts;
 
@@ -81,7 +83,16 @@ namespace DreamMovers
             {
                 return;
             }
-            prompts.Line("nearby").Say(doll.Grab.HeldValuable == toy ? DMHandKeys.Held(doll, toy) : DMHandKeys.Grab);
+            keys.Clear();
+            if (doll.Grab.HeldValuable == toy)
+            {
+                DMHandKeys.AddHeld(keys, doll, toy);
+            }
+            else
+            {
+                keys.Add(DMHandKeys.Grab);
+            }
+            prompts.Line("nearby").Say(keys);
         }
 
         void SayUsable()

@@ -23,6 +23,7 @@ namespace DreamMovers
         VisualElement tipBox;
         Label tipText;
         VisualElement light;
+        DMLoadingQuest quest;
 
         public bool Visible { get; private set; }
 
@@ -39,6 +40,7 @@ namespace DreamMovers
             tipBox = root?.Q("loading-tip");
             tipText = root?.Q<Label>("loading-tip-text");
             light = root?.Q("loading-light");
+            quest = new DMLoadingQuest(root);
             DMScreenKit.SetVisible(root, false);
         }
 
@@ -49,6 +51,7 @@ namespace DreamMovers
             string detail = null;
             bool canCancel = false;
             bool withTip = false;
+            bool toDream = false;
             DMGameState state = DMGameState.Instance;
             if (DMSession.IsClosing)
             {
@@ -76,6 +79,7 @@ namespace DreamMovers
             {
                 text = DMRoomFlow.GoingToDream ? DMText.Of("꿈에 들어가는 중…") : DMRoomFlow.GoingToWorkshop ? DMText.Of("공방으로 가는 중…") : DMText.Of("대기실로 돌아가는 중…");
                 withTip = true;
+                toDream = DMRoomFlow.GoingToDream;
             }
             else if (DMSession.IsConnecting)
             {
@@ -88,6 +92,7 @@ namespace DreamMovers
                 // Preparing on the host, or this machine still building the map (joined mid-round, slow PC).
                 text = DMText.Of("꿈을 짓는 중…");
                 withTip = true;
+                toDream = true;
                 canCancel = true;
             }
             bool show = text != null;
@@ -111,6 +116,7 @@ namespace DreamMovers
                 DMScreenKit.SetVisible(small, detail != null);
                 tipText.text = tips.Current;
                 DMScreenKit.SetVisible(tipBox, withTip);
+                quest.Show(toDream);
                 Sweep();
                 DMScreenKit.SetVisible(cancel, canCancel);
             }

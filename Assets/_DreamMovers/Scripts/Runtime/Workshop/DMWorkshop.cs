@@ -19,6 +19,7 @@ namespace DreamMovers
         [SerializeField] DMWorkshopRules rules;
 
         readonly NetworkVariable<DMWorkshopStatus> status = new NetworkVariable<DMWorkshopStatus>();
+        readonly NetworkVariable<DMQuestOffer> goingTo = new NetworkVariable<DMQuestOffer>();
         readonly NetworkVariable<DMRoundSettlement> lastRound = new NetworkVariable<DMRoundSettlement>();
         /// <summary>Whole seconds, so it is sent once a second at most.</summary>
         readonly NetworkVariable<ushort> merchantSeconds = new NetworkVariable<ushort>();
@@ -60,6 +61,8 @@ namespace DreamMovers
 
         /// <summary>Server: the quest the current dream was started with (none when a dream scene is played directly).</summary>
         public DMQuestData ActiveQuest { get; private set; }
+        /// <summary>The quest they are off to, or in; everyone knows it. No key: none (<see cref="QuestOf(DMQuestOffer)"/> is null then).</summary>
+        public DMQuestOffer GoingTo => goingTo.Value;
         public int ActiveSeed { get; private set; }
 
         // ---- What the merchant's screen and the conditions ask for ----
@@ -180,6 +183,7 @@ namespace DreamMovers
         public void EnterWaitingRoom()
         {
             ActiveQuest = null;
+            goingTo.Value = default;
             loot.Clear();
             book ??= new DMWorkshopBook(rules, DMWorkshopSaveFile.Load());
             Publish(false);
@@ -189,6 +193,7 @@ namespace DreamMovers
         public void EnterWorkshop()
         {
             ActiveQuest = null;
+            goingTo.Value = default;
             loot.Clear();
             book ??= new DMWorkshopBook(rules, DMWorkshopSaveFile.Load());
             if (!book.Save.started)
@@ -436,12 +441,14 @@ namespace DreamMovers
         {
             ActiveQuest = quest;
             ActiveSeed = seed;
+            goingTo.Value = new DMQuestOffer { Key = new FixedString64Bytes(quest.name), Seed = seed };
             lastRound.Value = default;
             if (DMRoomFlow.StartDream())
             {
                 return true;
             }
             ActiveQuest = null;
+            goingTo.Value = default;
             return false;
         }
 

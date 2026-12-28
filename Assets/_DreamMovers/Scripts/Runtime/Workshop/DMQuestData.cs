@@ -44,6 +44,9 @@ namespace DreamMovers
         [Header("조건 (모두 채워야 출발)")]
         public List<DMQuestCondition> conditions = new List<DMQuestCondition>();
 
+        /// <summary>Its name with a star for every step of difficulty.</summary>
+        public string Headline => $"{DMText.Of(displayName)}  {new string('★', difficulty)}";
+
         /// <summary>This quest's task list for the map of that seed: the same on the board and in the dream.</summary>
         public List<DMDreamTask> DrawTasks(int seed) => objectives.Draw(seed, valuables);
 

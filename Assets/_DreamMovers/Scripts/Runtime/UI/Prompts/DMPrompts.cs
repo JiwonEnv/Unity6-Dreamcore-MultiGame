@@ -28,6 +28,8 @@ namespace DreamMovers
         DMNoticeRing notice;
         VisualElement marks;
         VisualElement overBar;
+        /// <summary>The panel behind the headline and what belongs to it.</summary>
+        VisualElement headlineCard;
         DMRoomPrompts room;
         DMDreamPrompts dream;
         DMMonsterCues monsters;
@@ -56,6 +58,8 @@ namespace DreamMovers
             marks = root.Q("marks");
             notice = root.Q<DMNoticeRing>();
             overBar = root.Q("over-bar");
+            headlineCard = root.Q("headline-card");
+            headlineCard.style.display = DisplayStyle.None;
             lines.Clear();
             root.Query<DMPromptLine>().ForEach(lines.Add);
             room = new DMRoomPrompts(this);
@@ -115,10 +119,14 @@ namespace DreamMovers
                 StandOnBar();
                 Fill(state, inHand);
             }
+            bool headline = false;
             foreach (DMPromptLine line in lines)
             {
                 line.End();
+                headline |= line.IsSaid && line.parent == headlineCard;
             }
+            DMMotion.Show(headlineCard, headline);
+            headlineCard.EnableInClassList("prompt-card--one", !Line("headline").IsSaid);
         }
 
         /// <summary>The key to press stands right over the pocket bar (or, while caught, the row of friends), however tall the player's text size makes that.</summary>
