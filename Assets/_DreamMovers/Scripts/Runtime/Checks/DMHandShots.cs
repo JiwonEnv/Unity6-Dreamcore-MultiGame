@@ -26,7 +26,25 @@ namespace DreamMovers
             yield return LiftAndThrow(doll, record);
             yield return Strike(doll, record);
             yield return BeNoticed(doll, record);
+            yield return BeSearchedFor(doll, record);
             yield return Hide(doll, record);
+        }
+
+        /// <summary>It looks for a doll it lost, and the crouching doll half shows: it stops, looks again and comes.</summary>
+        static IEnumerator BeSearchedFor(DMDoll doll, Func<string, float, IEnumerator> record)
+        {
+            DMButler butler = DMMonster.All.OfType<DMButler>().First();
+            butler.ServerResumePatrol();
+            butler.Perception.Reset();
+            yield return DMFightCheck.StandBefore(doll, butler, 3.5f);
+            doll.ScriptedInput = new DMDollInput { Crouch = true };
+            butler.ServerSearchFrom(butler.transform.position, butler.transform.forward * 2f);
+            butler.ThinkPaused = false;
+            // Not long enough to be caught: the rest is still to be recorded.
+            yield return record("15_looks_again", 1.8f);
+            butler.ThinkPaused = true;
+            butler.ServerResumePatrol();
+            doll.ScriptedInput = new DMDollInput();
         }
 
         /// <summary>Into a wardrobe and out again.</summary>

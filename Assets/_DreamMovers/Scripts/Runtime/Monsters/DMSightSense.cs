@@ -132,6 +132,27 @@ namespace DreamMovers
             return !DMPhysics.Linecast(from, at, transform, thing, out _);
         }
 
+        /// <summary>
+        /// How fast it would notice an ordinary doll at this place, 0 when that is out of its view or behind the house. Dolls
+        /// and things in the way do not count: they must not tell where someone is.
+        /// </summary>
+        public float RateAt(Vector3 at, Vector3 look)
+        {
+            Vector3 from = EyePosition(look);
+            if (!IsInShape(at, from, look, out float edge))
+            {
+                return 0f;
+            }
+            RaysCast++;
+            if (DMPhysics.StaticLinecast(from, at, transform))
+            {
+                return 0f;
+            }
+            Vector3 flat = at - transform.position;
+            flat.y = 0f;
+            return settings.Rate(Seems(flat.magnitude), settings.edgeRate.Evaluate(edge), 1f);
+        }
+
         /// <summary>edge: 0 straight ahead, 1 at the very edge of the shape at that distance.</summary>
         bool IsInShape(Vector3 point, Vector3 from, Vector3 look, out float edge)
         {

@@ -230,7 +230,8 @@ namespace DreamMovers
         /// Walk to the last known spot (or the nearest walkable point to it) and look around; then, unless the doll was
         /// out of reach rather than lost, a spot ahead of it the way it was going and one to the side.
         /// </summary>
-        void BeginSearch(Vector3 lastKnown, Vector3 heading, bool unreachable)
+        /// <param name="unseenFor">How long ago it saw the doll there (s).</param>
+        void BeginSearch(Vector3 lastKnown, Vector3 heading, bool unreachable, float unseenFor = 0f)
         {
             if (unreachable)
             {
@@ -243,7 +244,7 @@ namespace DreamMovers
             Perception.Calm();
             // The last place it saw the doll, not where the doll is now.
             lostAt = lastKnown;
-            spots.Begin(lastKnown, unreachable ? Vector3.zero : DirectionOf(heading), Own.chaseSpeed);
+            spots.Begin(lastKnown, unreachable ? Vector3.zero : DirectionOf(heading), unseenFor, Own.chaseSpeed);
         }
 
         /// <summary>Looked through every spot and found nobody. One that knows about wardrobes looks into one, too.</summary>
@@ -291,7 +292,10 @@ namespace DreamMovers
         }
 
         /// <summary>Tests: search as if it had lost a doll at lastKnown heading that way (server).</summary>
-        public void ServerSearchFrom(Vector3 lastKnown, Vector3 heading) => BeginSearch(lastKnown, heading, false);
+        public void ServerSearchFrom(Vector3 lastKnown, Vector3 heading) => BeginSearch(lastKnown, heading, false, Profile.awareness.loseSightSeconds);
+
+        /// <summary>Where it thinks the doll it looks for may be (pictures and tests).</summary>
+        public DMWhereabouts Whereabouts => spots.Whereabouts;
 
         /// <summary>Tests: drop whatever it was doing and patrol (server).</summary>
         public void ServerResumePatrol() => ResumePatrol();
@@ -441,7 +445,7 @@ namespace DreamMovers
                     {
                         // Lost them: check where they were last seen, then give up.
                         DMLearning.Saw(DMTrick.Losing, Perception.LastKnown(chased));
-                        BeginSearch(Perception.LastKnown(chased), Perception.Heading(chased), false);
+                        BeginSearch(Perception.LastKnown(chased), Perception.Heading(chased), false, Perception.SecondsUnseen(chased));
                         break;
                     }
                     // Standing still without being able to catch them: there is no way to them (under a desk, behind

@@ -181,6 +181,6 @@ namespace DreamMovers
             watching = sees;
         }
 
-        void LookAround(Vector3 around, Vector3 heading) => spots.Begin(around, butler.DirectionOf(heading), butler.Own.warySpeed);
+        void LookAround(Vector3 around, Vector3 heading) => spots.Begin(around, butler.DirectionOf(heading), Suspect != null ? butler.Perception.SecondsUnseen(Suspect) : 0f, butler.Own.warySpeed);
     }
 }
