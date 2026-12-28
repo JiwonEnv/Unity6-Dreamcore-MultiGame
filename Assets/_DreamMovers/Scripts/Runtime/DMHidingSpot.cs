@@ -162,7 +162,7 @@ namespace DreamMovers
             }
             occupants.Add(doll);
             numOccupants.Value = occupants.Count;
-            OpenDoors();
+            Creak();
             if (DMMonster.IsAnyoneHunting)
             {
                 DMLearning.Saw(DMTrick.Hiding, transform.position);
@@ -173,11 +173,16 @@ namespace DreamMovers
         }
 
         /// <summary>Server: heard by players and by monsters.</summary>
-        void OpenDoors()
+        void Creak()
         {
             DMNoise.Report(transform.position, doorNoiseRadius, gameObject, DMNoiseKind.Door);
-            DMSounds.PlayForEveryone(DMSoundCue.WardrobeDoor, transform.position + Vector3.up);
+            OpenDoors();
         }
+
+        /// <summary>Server: a monster looks into it and finds nobody. Players hear it; other monsters do not mind.</summary>
+        public void ServerLookInside() => OpenDoors();
+
+        void OpenDoors() => DMSounds.PlayForEveryone(DMSoundCue.WardrobeDoor, transform.position + Vector3.up);
 
         /// <summary>Room for a standing doll and floor under it.</summary>
         bool IsExitClear(DMDoll doll, Vector3 feet)
@@ -235,7 +240,7 @@ namespace DreamMovers
             }
             occupants.RemoveAt(index);
             numOccupants.Value = occupants.Count;
-            OpenDoors();
+            Creak();
             doll.LeaveHiding(exit.Value);
             return true;
         }

@@ -13,7 +13,7 @@ namespace DreamMovers.Tests
 {
     /// <summary>
     /// What lifting feels like: the thread shows how near it is to snapping, snaps when the item stays behind, and the view
-    /// dips for a moment on a heavy lift, unless the player asked for less motion.
+    /// dips for a moment on a heavy lift, unless the player asked for less motion. And what hiding feels like.
     /// </summary>
     public class DMGrabFeelTests
     {
@@ -159,6 +159,70 @@ namespace DreamMovers.Tests
             yield return Stand();
             yield return Lift(heavy, deepest => dip = deepest);
             Assert.Less(dip, 0.001f, "no dip with less motion");
+        }
+
+        /// <summary>How far the view is from the doll's eyes, and which way it looks from where the doll does (degrees).</summary>
+        static float ViewBehind => Vector3.Distance(DMViewCamera.Instance.transform.position, Doll.EyePosition);
+        static float ViewTurn => Quaternion.Angle(DMViewCamera.Instance.transform.rotation, Doll.ViewRotation);
+
+        /// <summary>In or out; how far behind the doll the view was in the first frame, and how steeply it looked at most.</summary>
+        static IEnumerator GoThroughDoors(System.Action<float, float> seen)
+        {
+            int before = Doll.TimesThroughDoors;
+            Doll.ServerInteract();
+            yield return Until(() => Doll.TimesThroughDoors != before, 2f, "through the doors");
+            yield return null;
+            float first = ViewBehind;
+            float steepest = 0f;
+            for (float until = Time.time + 0.7f; Time.time < until;)
+            {
+                steepest = Mathf.Max(steepest, Mathf.Abs(Mathf.DeltaAngle(0f, DMViewCamera.Instance.transform.eulerAngles.x)));
+                yield return null;
+            }
+            seen(first, steepest);
+            Assert.Less(ViewBehind, 0.02f, "it is there in the end");
+            Assert.Less(ViewTurn, 0.5f, "and looks where the doll does");
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TheViewGoesThroughTheWardrobeDoors()
+        {
+            yield return StartDream();
+            yield return Stand();
+            DMHidingSpot spot = DMHidingSpot.All[0];
+            Vector3 front = spot.transform.TransformPoint(new Vector3(0f, 0.05f, spot.Size.z * 0.5f + 0.6f));
+            Doll.OwnerTeleport(front, spot.transform.eulerAngles.y + 180f);
+            yield return new WaitForSeconds(0.3f);
+            Assert.Less(ViewBehind, 0.1f, "put somewhere else it is there at once");
+
+            float first = 0f, steepest = 0f;
+            yield return GoThroughDoors((f, s) => (first, steepest) = (f, s));
+            Assert.IsTrue(Doll.IsHiding);
+            Assert.Greater(first, 0.4f, "the view still stands outside");
+            Assert.Less(steepest, 5f, "it turns around, not over");
+            yield return GoThroughDoors((f, s) => (first, steepest) = (f, s));
+            Assert.IsFalse(Doll.IsHiding);
+            Assert.Greater(first, 0.4f, "and comes out the same way");
+
+            // "화면 움직임 줄이기": straight there.
+            DMSettings.Current.reduceMotion = true;
+            Doll.OwnerTeleport(front, spot.transform.eulerAngles.y + 180f);
+            yield return new WaitForSeconds(0.3f);
+            yield return GoThroughDoors((f, s) => (first, steepest) = (f, s));
+            Assert.Less(first, 0.02f, "no way in between");
+
+            // A monster that looks into it is heard, but calls no other monster.
+            bool heard = false;
+            int noises = 0;
+            void Hear(DMSound sound, Vector3 at) => heard |= sound == DMSounds.List.Find(DMSoundCue.WardrobeDoor);
+            void Count(Vector3 at, float radius, GameObject source, DMNoiseKind kind) => noises += kind == DMNoiseKind.Door ? 1 : 0;
+            DMSounds.Heard += Hear;
+            DMNoise.Heard += Count;
+            spot.ServerLookInside();
+            yield return Until(() => heard, 1f, "the doors are heard");
+            DMSounds.Heard -= Hear;
+            DMNoise.Heard -= Count;
+            Assert.AreEqual(0, noises);
         }
 
         [UnityTest, Timeout(120000)]

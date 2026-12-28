@@ -26,6 +26,22 @@ namespace DreamMovers
             yield return LiftAndThrow(doll, record);
             yield return Strike(doll, record);
             yield return BeNoticed(doll, record);
+            yield return Hide(doll, record);
+        }
+
+        /// <summary>Into a wardrobe and out again.</summary>
+        static IEnumerator Hide(DMDoll doll, Func<string, float, IEnumerator> record)
+        {
+            DMHidingSpot spot = DMHidingSpot.All[0];
+            doll.OwnerTeleport(spot.transform.TransformPoint(new Vector3(0f, 0.05f, spot.Size.z * 0.5f + 0.7f)), spot.transform.eulerAngles.y + 180f);
+            doll.OwnerSetPitch(0f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            doll.ServerInteract();
+            yield return record("16_hide", 0.8f);
+            // Writing the frames down took a while: not into the next ones.
+            yield return new WaitForSecondsRealtime(0.5f);
+            doll.ServerInteract();
+            yield return record("16_come_out", 0.8f);
         }
 
         static IEnumerator Calm(DMDoll doll, Func<string, float, IEnumerator> record)
@@ -98,6 +114,8 @@ namespace DreamMovers
             doll.Grab.Release();
             yield return record("13_release", 0.4f);
             doll.Grab.ServerDropHeld();
+            // It falls through the view: not in front of the next thing.
+            yield return new WaitForSecondsRealtime(0.5f);
         }
 
         static IEnumerator LiftAndThrow(DMDoll doll, Func<string, float, IEnumerator> record)

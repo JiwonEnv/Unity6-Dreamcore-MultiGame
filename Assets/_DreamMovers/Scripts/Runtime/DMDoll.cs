@@ -112,6 +112,9 @@ namespace DreamMovers
         /// <summary>Horizontal speed the server measured from the synced position (m/s).</summary>
         public float ServerSpeed => footsteps.Speed;
 
+        /// <summary>Owner: how often it went into a wardrobe or out of one; the view follows it through the doors (<see cref="DMHidingView"/>).</summary>
+        public int TimesThroughDoors { get; private set; }
+
         public DMHidingSpot HidingSpot => hidingSpot.Value.TryGet(out NetworkObject spot) ? spot.GetComponent<DMHidingSpot>() : null;
 
         /// <summary>The eyes: the server aims the grab and monsters look from or at here.</summary>
@@ -357,16 +360,21 @@ namespace DreamMovers
         }
 
         /// <summary>Server: move a doll whose owner may be remote (the owner moves it, the result syncs back).</summary>
-        public void ServerTeleport(Vector3 position, float yaw) => TeleportOwnerRpc(position, yaw, false, false);
+        public void ServerTeleport(Vector3 position, float yaw) => TeleportOwnerRpc(position, yaw, false, false, false);
 
         /// <param name="intoHiding">
         /// Going into a wardrobe. The hiding flag (a network variable) can arrive a frame or two after this message,
         /// so the doll stops colliding and moving here already: placed inside the wardrobe with its controller still
         /// on, the next move would push it back out and it would end up "hidden" outside.
         /// </param>
+        /// <param name="throughDoors">Into a wardrobe or out of one.</param>
         [Rpc(SendTo.Owner)]
-        void TeleportOwnerRpc(Vector3 position, float yaw, bool stand, bool intoHiding)
+        void TeleportOwnerRpc(Vector3 position, float yaw, bool stand, bool intoHiding, bool throughDoors)
         {
+            if (throughDoors)
+            {
+                TimesThroughDoors++;
+            }
             if (stand && crouched.Value)
             {
                 crouched.Value = false;
@@ -453,7 +461,7 @@ namespace DreamMovers
             }
             grab.ServerDropHeld();
             hidingSpot.Value = spot.NetworkObject;
-            TeleportOwnerRpc(location, facingYaw, true, true);
+            TeleportOwnerRpc(location, facingYaw, true, true, true);
         }
 
         public void LeaveHiding(Vector3 exitLocation)
@@ -464,7 +472,7 @@ namespace DreamMovers
             }
             // The wardrobe already checked that this spot is free and has floor under it.
             hidingSpot.Value = default;
-            TeleportOwnerRpc(exitLocation, transform.eulerAngles.y, false, false);
+            TeleportOwnerRpc(exitLocation, transform.eulerAngles.y, false, false, true);
         }
 
         /// <summary>Server: caught by a monster. The doll bursts into a cotton ball teammates can carry to the extraction zone.</summary>

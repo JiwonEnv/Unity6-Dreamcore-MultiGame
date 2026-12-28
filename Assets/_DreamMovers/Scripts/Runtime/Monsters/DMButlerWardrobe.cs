@@ -122,6 +122,10 @@ namespace DreamMovers
             if (doll == null || !doll.IsSpawned || doll.HidingSpot != spot || !spot.Leave(doll))
             {
                 Debug.Log($"[DreamMovers] {butler.name}: nobody to pull out of {spot.name}, giving up");
+                if (spot.AnyoneInside == null)
+                {
+                    spot.ServerLookInside();
+                }
                 butler.ResumePatrol();
                 return;
             }

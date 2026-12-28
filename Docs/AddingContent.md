@@ -237,6 +237,7 @@
 - 방 이름: `Data/Rules/DMRoomNames_Default`. `room`에는 맵 생성기에 적힌 테마 이름(테마가 없는 방은 방 이름)을, `displayName`에는 화면에 보일 이름을 적는다. 목록에 없는 곳은 이름이 없다. `seconds`가 0이면 화면에 뜨지 않는다. 확인: `DMPlacesTests`.
 - 던지기: `Data/Doll/DMThrow_Default`. 가장 빠른 속도, 온 힘(무게로 나눔), 가장 세질 때까지의 시간, 점선, 소리. `enabled`를 끄면 던지기가 없어진다. 못 던지는 물건은 `DMValuable.CanThrow`를 false로 한다(손수레, 도구). 하는 일은 `Throwing/DMThrow` 하나.
 - 소리가 나는 때: 인형 프리팹의 `DMDollSounds`. 무겁다고 치는 무게, 삐걱거리기 시작하는 때와 간격.
+- 숨기: 서랍장에 들어가고 나올 때 시야가 따라가며 돌아서는 시간은 카메라의 `DMViewCamera`에 있는 `hideSeconds`. 0이면 바로 옮긴다. 규칙(숨은 순간, 소리가 퍼지는 거리)은 그대로다. 하는 일은 `Hiding/DMHidingView` 하나.
 - 시야가 내려앉는 깊이: 카메라의 `DMViewCamera`. "화면 움직임 줄이기"를 켜면 언제나 0이에요.
 
 - 점프 여유(`Data/Doll/DMDoll_Default`의 `jumpEarlySeconds`, `jumpLateSeconds`): 착지 직전에 누르거나 발판 끝을 막 벗어나 눌러도 점프가 돼요. 0이면 꺼져요. 확인: `DMDollMoverTests`.
