@@ -24,6 +24,10 @@ namespace DreamMovers
         public bool investigates = true;
         [Tooltip("게이지가 이만큼 차면 의심한다.")]
         [Range(0f, 1f)] public float suspiciousAt = 0.25f;
+        [Tooltip("'?'가 뜨고 멈춰서 바라보는 동안(프로필의 stareSeconds) 게이지가 차는 빠르기의 배율. 작을수록 숨을 틈이 생긴다. 1이면 봐주지 않는다.")]
+        [Range(0f, 1f)] public float stareNotice = 0.15f;
+        [Tooltip("이 거리(m) 안에서는 바라보는 동안에도 봐주지 않는다. 코앞의 인형은 바로 들킨다.")]
+        [Min(0f)] public float stareNearMetres = 3f;
         [Tooltip("게이지가 이만큼 차면 경계한다.")]
         [Range(0f, 1f)] public float alertAt = 0.6f;
         [Tooltip("경계하거나 수색하는 동안 이 배로 빨리 알아챈다.")]

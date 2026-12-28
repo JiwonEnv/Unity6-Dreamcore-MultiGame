@@ -201,6 +201,8 @@
 - `guesses`를 끄면 예전처럼 `nextSpots`의 정해진 자리를 돌아요
 - 짐작하는 곳은 `Monsters/DMWhereabouts`, 가고 멈추는 곳은 `Monsters/DMButlerSpots`. 게임을 `-dmshowsenses`로 켜면 씬 화면에 짐작이 기둥으로 보여요. 확인: `DMSearchTests`
 
+**"?"가 떴을 때 숨을 틈 늘리고 줄이기**: 집사는 언뜻 본 것을 멈춰서 바라보는데, 그동안은 천천히 알아채요. 바라보는 시간은 `DMMonster_CandleButler`의 `stareSeconds`, 그동안 알아채는 빠르기는 `DMAwareness_Butler`의 `stareNotice`(1이면 봐주지 않음), 코앞이라 봐주지 않는 거리는 `stareNearMetres`예요. 확인: `DMSearchTests`
+
 **집사가 여러 명 중 누구를 쫓는지 바꾸기**: `Data/Monsters/DMAwareness_Butler`의 "여러 명 중 누구를"이에요. 쫓던 인형보다 훨씬 가까운 인형이 뚜렷이 보이면 그쪽으로 바꿔요. `switchNearerShare`를 0으로 하면 한 번 정한 인형만 쫓고, `switchAfterSeconds`를 늘리면 덜 바꿔요. 코드는 `DMButler.SomeoneMuchNearer`.
 
 **말이 작은 소리에 달려오는 빠르기 바꾸기**: 작은 소리는 난 자리마다 의심으로 쌓이고(가까울수록 많이), 시간이 지나면 식어요. 가득 차면 큰 소리처럼 달려와요. 숫자는 `Data/Monsters/DMHearing_BellHorse`에 있어요.
