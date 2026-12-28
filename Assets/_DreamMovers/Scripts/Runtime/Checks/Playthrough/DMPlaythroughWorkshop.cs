@@ -30,14 +30,17 @@ namespace DreamMovers
         public IEnumerator EnterWorkshop()
         {
             yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 60f);
-            Check(DMDoll.Local != null, "waiting_room");
+            Check(DMDoll.Local != null && DMRoomFlow.InWorkshop == DMRoomFlowSettings.Current.soloSkipsWaitingRoom, "first_place");
             if (DMDoll.Local == null)
             {
                 yield break;
             }
-            yield return new WaitForSecondsRealtime(1f);
-            yield return Capture("waiting_room");
-            DMDoll.Local.ServerInteract();
+            if (!DMRoomFlow.InWorkshop)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Capture("waiting_room");
+                DMDoll.Local.ServerInteract();
+            }
             yield return WaitFor(WorkshopReady, 60f);
             Check(WorkshopReady(), "workshop");
         }

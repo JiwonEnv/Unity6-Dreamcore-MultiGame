@@ -400,7 +400,7 @@ namespace DreamMovers.Tests
 
                 // Play alone: the game scene loads and this machine hosts a room nobody else can join.
                 // (Rooms with friends go through Steam, which batch runs do not start.)
-                ui.PlaySolo();
+                ui.PlaySolo(true);
                 yield return WaitFor(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer, 30f);
                 Assert.IsTrue(NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer, "hosting after play alone");
                 Assert.IsTrue(DMSession.IsSolo, "solo room");

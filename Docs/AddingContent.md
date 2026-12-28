@@ -264,6 +264,12 @@
 
 확인: `DMPhotoTests`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `11a_photo`와 `photos` 폴더
 
+## 혼자 하기의 시작 장소 (코드 없음)
+
+혼자 하기는 대기실을 건너뛰고 바로 공방에서 시작한다(🤖 임시, 기획서의 순서는 대기실 → 공방). `Resources/DMRoomFlow`의 `soloSkipsWaitingRoom`을 끄면 대기실에서 시작한다. 친구와 하는 방은 이 스위치와 상관없이 언제나 대기실에서 시작한다.
+
+확인: `DMWorkshopSlotsTests`(켜든 끄든 통과), 빌드를 `-dmplaythrough=폴더`로 켜면 나오는 첫 화면
+
 ## 조작과 게임패드
 
 동작 하나에 키보드 키와 게임패드 버튼이 하나씩 있고, 둘 다 `DMControls.Build` 한 곳에 적혀 있어요. 거기에 넣으면 설정의 키 바꾸기 목록과 화면의 키 안내에 저절로 나와요.

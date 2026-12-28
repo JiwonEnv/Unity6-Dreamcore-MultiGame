@@ -57,7 +57,8 @@ namespace DreamMovers
             }
             else if (DMSession.IsLoadingScene)
             {
-                text = DMText.Of("불러오는 중…");
+                text = DMSession.IsLoadingWorkshop ? DMText.Of("공방으로 가는 중…") : DMText.Of("불러오는 중…");
+                withTip = DMSession.IsLoadingWorkshop;
             }
             else if (DMSteamLobby.IsJoining)
             {

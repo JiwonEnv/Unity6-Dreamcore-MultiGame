@@ -98,9 +98,14 @@ namespace DreamMovers.Tests
 
             ui.AskWorkshop(ui.PlaySolo);
             ui.Picker.Choose(1);
-            yield return Until(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 40f, "the waiting room");
+            yield return null;
+            Assert.AreEqual(DMRoomFlowSettings.Current.soloSkipsWaitingRoom, DMSession.IsLoadingWorkshop);
+            yield return Until(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 40f, "a place to start in");
             Assert.AreEqual(1, DMWorkshopSlots.Current);
-            Assert.IsTrue(DMRoomFlow.EnterWorkshop());
+            if (!DMRoomFlowSettings.Current.soloSkipsWaitingRoom)
+            {
+                Assert.IsTrue(DMRoomFlow.EnterWorkshop());
+            }
             yield return Until(() => DMRoomFlow.InWorkshop && DMWorkshopSlots.Look(1) != null, 40f, "begun in the second");
             Assert.AreEqual(1234, DMWorkshopSlots.Look(0).money, "the first is as it was");
         }

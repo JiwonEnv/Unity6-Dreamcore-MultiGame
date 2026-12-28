@@ -41,7 +41,7 @@ namespace DreamMovers
         IEnumerator Start()
         {
             yield return new WaitUntil(() => DMOutGameUI.Instance != null);
-            DMOutGameUI.Instance.PlaySolo();
+            DMOutGameUI.Instance.PlaySolo(true);
             yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
             DMDoll.Local.ServerInteract();
             yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen && DMDoll.Local != null);

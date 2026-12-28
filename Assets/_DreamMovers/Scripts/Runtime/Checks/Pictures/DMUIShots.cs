@@ -53,7 +53,7 @@ namespace DreamMovers
             }
             else
             {
-                ui.PlaySolo();
+                ui.PlaySolo(true);
             }
             yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
             yield return new WaitForSecondsRealtime(1f);

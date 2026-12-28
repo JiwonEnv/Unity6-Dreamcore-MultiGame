@@ -43,7 +43,7 @@ namespace DreamMovers.Tests
         public IEnumerator WhileTheWaitingRoomLoads()
         {
             yield return OpenMenu();
-            DMSession.HostSolo();
+            DMSession.HostSolo(true);
             yield return null;
             Assert.IsTrue(DMSession.IsLoadingScene);
             yield return LeaveAndPlayAgain();
@@ -179,7 +179,7 @@ namespace DreamMovers.Tests
 
         static IEnumerator EnterWaitingRoom()
         {
-            DMSession.HostSolo();
+            DMSession.HostSolo(true);
             yield return Until(() => DMRoomFlow.InWaitingRoom && DMSession.IsListening && DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null, 40f, "the waiting room");
         }
 
