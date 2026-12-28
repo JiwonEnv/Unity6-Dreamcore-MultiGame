@@ -378,6 +378,8 @@
 
 시설을 창고의 골동품으로 갖출 때 얼마로 치는지는 `DMWorkshopRules_Default`의 `goodsWorth`에서 바꾼다(0이면 끔). 무엇부터 쓰는지는 `Scripts/Runtime/Workshop/DMGoodsForWork.cs` 한 곳에서 정한다.
 
+단계마다 드는 돈은 `Data/Workshop/DMFacility_…`의 `cost`다. 시설 값, 의뢰 보수, 골동품 값을 바꾼 뒤에는 메뉴 **Dream Movers > 공방 성장 속도 재기**를 누른다. 게임의 장부 코드로 네 가지 팀이 400번씩 해 본 것으로 치고, 몇 번째 꿈에 무엇을 갖추는지 Console에 적는다. 너무 빠르거나 늦으면 프로젝트 점검도 알려 준다. 팀마다 몇 개를 가져오고 얼마나 성공하는지, 몇 번이 알맞은지는 `Editor/Growth/GrowthCrew` 위쪽 표에 있다. 이 숫자는 짐작이라서, 판 기록이 쌓이면 실제에 맞춘다.
+
 장면의 `Growth` 아래에 단계마다 오브젝트가 하나씩 있다(부품 `DMShowWithLevel`). 보여 줄 모델을 그 밑에 넣기만 하면 그 단계에 나타난다. 새 단계는 오브젝트를 하나 복사해 시설과 단계를 고른다. 장면을 다시 만들 때도 남기려면 `Editor/WorkshopGrowth`에도 적는다.
 
 ## 꿈속 방의 규칙

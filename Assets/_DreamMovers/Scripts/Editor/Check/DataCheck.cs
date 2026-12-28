@@ -29,6 +29,7 @@ namespace DreamMovers.Editor
             Monsters(report);
             Antiques(report);
             Quests(report);
+            Growth(report);
             Patches(report);
             Weathers(report);
             Favors(report);
@@ -228,6 +229,18 @@ namespace DreamMovers.Editor
                 if (favor.IsGoal != favor.displayName.Contains("{0}"))
                 {
                     report.Fail($"{favor.name}: 개수({{0}})는 개수를 세는 부탁에만, 그리고 꼭 적어야 해요", favor);
+                }
+            }
+        }
+
+        /// <summary>The workshop is built up neither in an evening nor never (<see cref="GrowthPace"/>).</summary>
+        static void Growth(ProjectCheckReport report)
+        {
+            foreach (GrowthPace pace in GrowthPace.All())
+            {
+                if (pace.TooFast || pace.TooSlow)
+                {
+                    report.Fail($"공방이 너무 {(pace.TooFast ? "빨리" : "늦게")} 자라요. 시설(DMFacility)의 값을 {(pace.TooFast ? "올리거나" : "내리거나")} 의뢰의 보수와 골동품 값을 보세요. {pace.Describe()}");
                 }
             }
         }

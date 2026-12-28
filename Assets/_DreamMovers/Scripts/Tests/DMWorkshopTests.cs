@@ -525,8 +525,12 @@ namespace DreamMovers.Tests
             Assert.IsFalse(DMStationScreens.IsAnyOpen, "taken away while open: nothing is left blocking");
 
             // The shelf: one thing bought, the best ones still locked behind the workbench.
-            int moneyBefore = workshop.Money;
             List<DMEquipmentData> goods = workshop.Rules.equipment.items;
+            // Enough for it, whatever the workbench cost.
+            workshop.DebugBook.Save.money = goods[0].price + 100;
+            workshop.DebugCommit();
+            yield return null;
+            int moneyBefore = workshop.Money;
             yield return Use(DMStationKind.Equipment);
             int oldNeedle = goods.FindIndex(g => g.name == "DMEquipment_OldNeedle");
             Assert.AreEqual(2, workshop.CountOf(goods[oldNeedle]), "old things to begin with");
