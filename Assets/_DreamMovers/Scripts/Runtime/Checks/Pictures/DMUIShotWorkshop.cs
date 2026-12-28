@@ -129,7 +129,17 @@ namespace DreamMovers
             DMWorkshopStation facility = Object.FindObjectsByType<DMWorkshopStation>(FindObjectsSortMode.None).FirstOrDefault(s => s.Facility != null);
             if (facility != null)
             {
+                // Too little money, but enough in the store room.
+                DMWorkshopSave kept = workshop.DebugBook.Save;
+                for (int i = 0; i < 3; i++)
+                {
+                    kept.items.Add(new DMStoredItem { id = kept.nextItemId++, name = i % 2 == 0 ? "크리스탈 쿠페 잔" : "도자기 광대 인형", size = Vector3.one * 0.3f, massKg = 1f, fullValue = 1200, remaining = 780, cracks = 1, maxCracks = 3 });
+                }
+                workshop.DebugCommit();
+                yield return new WaitForSecondsRealtime(0.3f);
                 yield return Page(new DMFacilityPage(workshop, facility.Facility), "10f_facility");
+                kept.items.Clear();
+                workshop.DebugCommit();
             }
             yield return Collection();
             yield return Notebook();

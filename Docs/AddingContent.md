@@ -368,6 +368,8 @@
 
 ## 갖추면 달라지는 공방 (코드 없음)
 
+시설을 창고의 골동품으로 갖출 때 얼마로 치는지는 `DMWorkshopRules_Default`의 `goodsWorth`에서 바꾼다(0이면 끔). 무엇부터 쓰는지는 `Scripts/Runtime/Workshop/DMGoodsForWork.cs` 한 곳에서 정한다.
+
 장면의 `Growth` 아래에 단계마다 오브젝트가 하나씩 있다(부품 `DMShowWithLevel`). 보여 줄 모델을 그 밑에 넣기만 하면 그 단계에 나타난다. 새 단계는 오브젝트를 하나 복사해 시설과 단계를 고른다. 장면을 다시 만들 때도 남기려면 `Editor/WorkshopGrowth`에도 적는다.
 
 ## 꿈속 방의 규칙

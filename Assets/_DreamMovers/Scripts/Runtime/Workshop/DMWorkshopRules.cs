@@ -56,6 +56,8 @@ namespace DreamMovers
         public DMPatchworkSettings patchwork;
 
         [Header("시설, 의뢰, 장비")]
+        [Tooltip("시설을 돈 대신 창고의 골동품으로 갖출 때, 골동품이 온전할 때 값의 얼마로 치는지. 금이 가도 똑같이 친다. 0이면 골동품으로 갖출 수 없다.")]
+        [Range(0f, 1f)] public float goodsWorth = 0.8f;
         public List<DMFacilityData> facilities = new List<DMFacilityData>();
         public DMQuestBoardSettings questBoard;
         [Tooltip("장비 선반에서 파는 것. 비우면 선반이 빈다.")]

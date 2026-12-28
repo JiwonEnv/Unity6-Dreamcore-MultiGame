@@ -220,9 +220,12 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0}단계,,DMFacilityPage.cs
 갖추기,,DMFacilityPage.cs
 갖췄다,,DMFacilityPage.cs
+골동품으로,,DMFacilityPage.cs
+돈으로,,DMFacilityPage.cs
 드는 돈 {0},,DMFacilityPage.cs
 먼저 장부의 돈을 내야 한다,,DMFacilityPage.cs
 앞 단계를 먼저 갖춰야 한다,,DMFacilityPage.cs
+창고에서 쓰는 것: {0},,DMFacilityPage.cs
 가장 깊은 저택 의뢰,,DMFacility_Dispatch.asset
 깊은 저택 의뢰,,DMFacility_Dispatch.asset
 꿈으로 데려다주는 장치. 갖출수록 더 깊은 꿈에 갈 수 있다.,,DMFacility_Dispatch.asset

@@ -195,16 +195,44 @@ namespace DreamMovers
 
         public bool Repair(DMFacilityData facility)
         {
-            if (facility == null || !rules.facilities.Contains(facility))
+            DMFacilityLevel next = NextOf(facility);
+            if (next == null || !Spend(next.cost))
             {
                 return false;
             }
+            Raise(facility);
+            return true;
+        }
+
+        /// <summary>The next level for these antiques instead of money (<see cref="DMGoodsForWork"/>); nothing when one is not there any more.</summary>
+        public bool RepairWith(DMFacilityData facility, IReadOnlyList<int> ids)
+        {
+            DMFacilityLevel next = NextOf(facility);
+            if (next == null || Save.bill > 0 || ids == null || ids.Count == 0)
+            {
+                return false;
+            }
+            var chosen = new HashSet<int>(ids);
+            List<DMStoredItem> used = Save.items.FindAll(item => chosen.Contains(item.id));
+            if (used.Count != chosen.Count || DMGoodsForWork.WorthOf(rules, used.Select(item => item.ToMerchantItem())) < next.cost)
+            {
+                return false;
+            }
+            Save.items.RemoveAll(item => chosen.Contains(item.id));
+            Raise(facility);
+            return true;
+        }
+
+        /// <summary>Null when there is none left.</summary>
+        DMFacilityLevel NextOf(DMFacilityData facility)
+        {
             int level = LevelOf(facility);
-            if (level >= facility.levels.Count || !CanSpend(facility.levels[level].cost))
-            {
-                return false;
-            }
-            Save.money -= facility.levels[level].cost;
+            return facility != null && rules.facilities.Contains(facility) && level < facility.levels.Count ? facility.levels[level] : null;
+        }
+
+        void Raise(DMFacilityData facility)
+        {
+            int level = LevelOf(facility);
             DMSavedFacility saved = Save.facilities.Find(f => f.key == facility.name);
             if (saved == null)
             {
@@ -212,7 +240,6 @@ namespace DreamMovers
                 Save.facilities.Add(saved);
             }
             saved.level = level + 1;
-            return true;
         }
 
         public int CountOf(DMEquipmentData item)

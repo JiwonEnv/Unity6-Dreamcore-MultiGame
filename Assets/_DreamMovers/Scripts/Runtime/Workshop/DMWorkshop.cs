@@ -417,6 +417,15 @@ namespace DreamMovers
         }
 
         [Rpc(SendTo.Server)]
+        public void RepairWithRpc(byte facility, byte fromLevel, int[] ids)
+        {
+            if (Trading && facility < rules.facilities.Count && book.LevelOf(rules.facilities[facility]) == fromLevel && book.RepairWith(rules.facilities[facility], ids))
+            {
+                Commit();
+            }
+        }
+
+        [Rpc(SendTo.Server)]
         public void BuyRpc(byte item)
         {
             if (Trading && rules.equipment != null && item < rules.equipment.items.Count && book.Buy(rules.equipment.items[item], this))
