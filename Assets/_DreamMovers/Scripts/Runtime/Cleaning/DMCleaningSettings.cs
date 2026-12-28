@@ -29,6 +29,8 @@ namespace DreamMovers
         public float minimumScrubSpeed = 0.2f;
         [Tooltip("초당 청소량"), Min(0f)]
         public float scrubPerSecond = 25f;
+        [Tooltip("거의 다 지운 얼룩이 보이는 정도. 이보다 흐려지지는 않다가 마지막에 사라진다. 그래야 덜 지운 얼룩을 놓치지 않는다."), Range(0f, 1f)]
+        public float faintest = 0.3f;
         [Tooltip("대걸레 더러워짐 사용")]
         public bool dirtEnabled = true;
         [Tooltip("대걸레 더러움 용량"), Min(0.01f)]

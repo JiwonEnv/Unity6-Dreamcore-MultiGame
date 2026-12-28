@@ -121,6 +121,10 @@ MonoBehaviour:
     sound: {fileID: 11400000, guid: 0c210052478b9a149b1724460baf43f2, type: 2}
   - cue: 94
     sound: {fileID: 11400000, guid: 466002d5a282b2d49a386f39cf9f6611, type: 2}
+  - cue: 110
+    sound: {fileID: 11400000, guid: 4a029dac55794af45aefaf3aecbc63a3, type: 2}
+  - cue: 111
+    sound: {fileID: 11400000, guid: c7442dd25cf9e8f48bcdaed50547dd4f, type: 2}
   tension:
     near: 6
     far: 18

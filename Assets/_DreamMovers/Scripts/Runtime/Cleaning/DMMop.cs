@@ -10,6 +10,11 @@ namespace DreamMovers
         [Tooltip("대걸레 머리 위치 (로컬)")]
         [SerializeField] Vector3 headOffset = new Vector3(0f, -0.65f, 0f);
 
+        static readonly Color Clean = new Color(0.85f, 0.82f, 0.72f);
+        static readonly Color Full = new Color(0.24f, 0.21f, 0.18f);
+        /// <summary>It darkens as it fills up, and jumps the rest of the way when it cleans no more.</summary>
+        const float MostBeforeFull = 0.6f;
+
         readonly NetworkVariable<float> dirt01 = new NetworkVariable<float>();
         readonly NetworkVariable<bool> dirty = new NetworkVariable<bool>();
         readonly List<int> nearby = new List<int>();
@@ -37,13 +42,14 @@ namespace DreamMovers
             tint = new Color(0.55f, 0.36f, 0.2f);
             base.Awake();
             headRenderer = DMShapes.AddPart(transform, "MopHead", DMShape.Cube, headOffset,
-                new Vector3(0.5f, 0.12f, 0.25f), new Color(0.85f, 0.82f, 0.72f));
+                new Vector3(0.5f, 0.12f, 0.25f), Clean);
         }
 
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();
             dirty.OnValueChanged += OnDirtyChanged;
+            dirt01.OnValueChanged += OnDirtChanged;
             ApplyHeadColor();
             hasPreviousHead = false;
         }
@@ -51,16 +57,19 @@ namespace DreamMovers
         public override void OnNetworkDespawn()
         {
             dirty.OnValueChanged -= OnDirtyChanged;
+            dirt01.OnValueChanged -= OnDirtChanged;
             base.OnNetworkDespawn();
         }
 
         void OnDirtyChanged(bool previous, bool current) => ApplyHeadColor();
 
+        void OnDirtChanged(float previous, float current) => ApplyHeadColor();
+
         void ApplyHeadColor()
         {
             if (headRenderer != null)
             {
-                DMShapes.Tint(headRenderer, dirty.Value ? new Color(0.24f, 0.21f, 0.18f) : new Color(0.85f, 0.82f, 0.72f));
+                DMShapes.Tint(headRenderer, dirty.Value ? Full : Color.Lerp(Clean, Full, dirt01.Value * MostBeforeFull));
             }
         }
 
@@ -123,6 +132,11 @@ namespace DreamMovers
             if (!IsServer || !IsSpawned)
             {
                 return;
+            }
+            if (dirt01.Value > 0f)
+            {
+                DMSounds.PlayForEveryone(DMSoundCue.Rinsed, HeadPosition);
+                DMRoundEffects.Moment(DMMoment.Rinsed, HeadPosition, Vector3.one * 0.3f);
             }
             dirt01.Value = 0f;
             dirty.Value = false;

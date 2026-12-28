@@ -45,6 +45,7 @@ namespace DreamMovers.Editor
             BellHorseCatch();
             BellHorseCharge();
             ShotPathMaterial();
+            KnittingNeedle();
             Exposure();
             Doll();
             Grab();
@@ -240,6 +241,8 @@ namespace DreamMovers.Editor
             m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Delivered, shape = DMPieceShape.Spark, color = Hex(0xFFC93C), count = 26, pieceSize = 0.06f, speed = 2.6f, lifetime = 1.3f });
             m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Caught, shape = DMPieceShape.Puff, color = Hex(0xFFF6E8), count = 34, pieceSize = 0.13f, speed = 3f, lifetime = 2f });
             m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Revived, shape = DMPieceShape.Puff, color = Hex(0xFF9EBB), count = 18, pieceSize = 0.06f, speed = 2f, lifetime = 1.2f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Cleaned, shape = DMPieceShape.Spark, color = Hex(0xFFF6E8), count = 16, pieceSize = 0.05f, speed = 1.6f, lifetime = 0.8f });
+            m.looks.Add(new DMMomentLooks.Look { moment = DMMoment.Rinsed, shape = DMPieceShape.Puff, color = Hex(0xA9D6E8), count = 14, pieceSize = 0.05f, speed = 1.6f, lifetime = 0.8f });
         });
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
@@ -417,7 +420,7 @@ namespace DreamMovers.Editor
         const string Weapons = Folder + "/Weapons";
 
         /// <summary>Held at its thick end, the point forward.</summary>
-        public static DMWeaponData KnittingNeedle() => Get<DMMeleeWeaponData>(Weapons + "/DMWeapon_KnittingNeedle.asset", w =>
+        public static DMWeaponData KnittingNeedle() => WithTrail(Get<DMMeleeWeaponData>(Weapons + "/DMWeapon_KnittingNeedle.asset", w =>
         {
             var ivory = new Color(0.93f, 0.87f, 0.74f);
             var red = new Color(0.75f, 0.2f, 0.24f);
@@ -437,7 +440,7 @@ namespace DreamMovers.Editor
             w.massKg = 1.2f;
             w.holdPosition = new Vector3(0.3f, -0.27f, 0.42f);
             w.holdEuler = new Vector3(-35f, -14f, 0f);
-        });
+        }));
 
         /// <summary>A forked stick with a rubber band; its shots are buttons.</summary>
         public static DMWeaponData Slingshot() => Get<DMRangedWeaponData>(Weapons + "/DMWeapon_ButtonSlingshot.asset", w =>
@@ -490,6 +493,17 @@ namespace DreamMovers.Editor
             p.holdPosition = new Vector3(0.36f, -0.36f, 0.8f);
             p.holdEuler = new Vector3(0f, -20f, 0f);
         });
+
+        /// <summary>For needles made before there was a trail, too.</summary>
+        static DMMeleeWeaponData WithTrail(DMMeleeWeaponData weapon)
+        {
+            if (weapon.trailMaterial == null)
+            {
+                weapon.trailMaterial = ShotPathMaterial();
+                EditorUtility.SetDirty(weapon);
+            }
+            return weapon;
+        }
 
         public static Material ShotPathMaterial() => Unlit(Weapons + "/M_ShotPath.mat", new Color(1f, 0.93f, 0.72f));
 
@@ -696,6 +710,8 @@ namespace DreamMovers.Editor
                 DMSoundCue.StepRun => 14f,
                 DMSoundCue.Grab => 8f,
                 DMSoundCue.Mop => 8f,
+                DMSoundCue.Cleaned => 8f,
+                DMSoundCue.Rinsed => 8f,
                 DMSoundCue.CartRoll => 10f,
                 DMSoundCue.Decoy => 25f,
                 DMSoundCue.Point => 60f,
