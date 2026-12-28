@@ -21,6 +21,8 @@ namespace DreamMovers
         readonly NetworkVariable<bool> isOn = new NetworkVariable<bool>();
         readonly HashSet<ulong> allowed = new HashSet<ulong>();
         DMVoiceMemory memory;
+        /// <summary>Host only; null when it goes by loudness alone.</summary>
+        IDMSpeechDetector detector;
         bool told;
 
         public bool IsOn => IsSpawned && isOn.Value;
@@ -39,6 +41,11 @@ namespace DreamMovers
             {
                 memory = new DMVoiceMemory(settings);
                 isOn.Value = settings.enabled && DMSession.AllowVoiceMimic;
+                if (isOn.Value && settings.listensForWords && settings.speechModel != null)
+                {
+                    // Here and not at the first word: opening it takes long enough to be felt in a dream.
+                    detector = new DMSileroSpeech(settings.speechModel.bytes, settings.sureOfSpeech);
+                }
                 NetworkManager.OnClientDisconnectCallback += Forget;
             }
             DMSettings.Changed += Tell;
@@ -55,6 +62,8 @@ namespace DreamMovers
             }
             allowed.Clear();
             memory?.Clear();
+            detector?.Dispose();
+            detector = null;
             if (Instance == this)
             {
                 Instance = null;
@@ -90,15 +99,36 @@ namespace DreamMovers
         {
             allowed.Remove(clientId);
             memory.Forget(clientId);
+            detector?.Forget(clientId);
         }
 
-        /// <summary>Host: a piece of someone's voice came through.</summary>
-        public void Note(ulong speaker, byte[] packed, int length, byte micVolume, float seconds, float level)
+        /// <summary>Host: a piece of someone's voice came through, packed and as the sound that came out of it.</summary>
+        public void Note(ulong speaker, byte[] packed, int length, byte micVolume, float[] samples, int count, int sampleRate)
         {
-            if (Keeps(speaker))
+            if (count <= 0 || !Keeps(speaker))
             {
-                memory.Add(speaker, packed, length, micVolume, Time.time, seconds, level, MomentOf(DMDoll.ForClient(speaker)));
+                return;
             }
+            float sum = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                sum += samples[i] * samples[i];
+            }
+            memory.Add(speaker, packed, length, micVolume, Time.time, (float)count / sampleRate, Mathf.Sqrt(sum / count), MomentOf(DMDoll.ForClient(speaker)),
+                WordsIn(speaker, samples, count, sampleRate));
+        }
+
+        float? WordsIn(ulong speaker, float[] samples, int count, int sampleRate)
+        {
+            if (detector == null)
+            {
+                return null;
+            }
+            if (!memory.IsTalking(speaker, Time.time))
+            {
+                detector.Forget(speaker);
+            }
+            return detector.SpeechIn(speaker, samples, count, sampleRate);
         }
 
         DMVoiceMoment MomentOf(DMDoll speaker)
