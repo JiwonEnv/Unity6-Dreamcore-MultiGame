@@ -202,8 +202,9 @@ namespace DreamMovers
             }
             foreach (ulong id in up)
             {
-                // The ball is also gone when the player left.
-                if (state.TryGetPlayer(id, out _) && state.RoundState == DMRoundState.Playing)
+                // The ball is also gone when the player left. Someone alone is told by DMSoloGetUp, at the top of the screen.
+                bool isTold = IsMe(id) && state.Players.Count == 1;
+                if (!isTold && state.TryGetPlayer(id, out _) && state.RoundState == DMRoundState.Playing)
                 {
                     news.Add(IsMe(id) ? DMText.Of("다시 일어났다!") : DMText.With($"{caught[id]} 님이 다시 일어났다"), false);
                 }

@@ -27,12 +27,18 @@ namespace DreamMovers
                 bool next = i == level;
                 bool billOpen = workshop.Status.Bill > 0;
                 bool canPay = !billOpen && workshop.Money >= step.cost;
+                string cost = DMText.With($"드는 돈 {workshop.Rules.Money(step.cost)}");
                 string note = i < level ? DMText.Of("갖췄다")
                     : !next ? DMText.Of("앞 단계를 먼저 갖춰야 한다")
                     : billOpen ? "!" + DMText.Of("먼저 장부의 돈을 내야 한다")
-                    : (canPay ? "" : "!") + DMText.With($"드는 돈 {workshop.Rules.Money(step.cost)}");
+                    : (canPay ? "" : "!") + cost;
                 List<DMMerchantItem> goods = next && !billOpen ? DMGoodsForWork.Pick(workshop.Rules, workshop.Items, step.cost) : null;
                 var notes = new List<string> { note };
+                if (i > level || next && billOpen)
+                {
+                    // It cannot be paid for yet, but it is something to save for.
+                    notes.Add(cost);
+                }
                 string risk = next && canPay ? DMRunForecast.PurchaseNote(workshop, step.cost) : null;
                 if (risk != null)
                 {
