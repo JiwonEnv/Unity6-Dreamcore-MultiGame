@@ -6,7 +6,7 @@ namespace DreamMovers
     /// <summary>
     /// Measures how hard this object hits things (server only) and passes it to the parts beside it: first
     /// <see cref="DMBreakable"/> decides whether it cracks, then <see cref="DMBumpNoise"/> makes the sound (louder for a
-    /// crack), then the crack happens. Either part may be missing. One place for this keeps their order and the
+    /// crack), then whoever carries it feels it on the thread, then the crack happens. Either part may be missing. One place for this keeps their order and the
     /// "just spawned" grace the same for every object.
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,13 +15,18 @@ namespace DreamMovers
     {
         // Settling into place after spawning produces small hits that should not count.
         const float GraceSeconds = 1f;
+        /// <summary>Between two bumps the holders are told of (s), so that dragging along a wall does not flood the network.</summary>
+        const float FeltEverySeconds = 0.1f;
 
+        DMValuable item;
         DMBreakable breakable;
         DMBumpNoise bumpNoise;
         float hitsEnabledTime;
+        float lastFelt = -10f;
 
         void Awake()
         {
+            item = GetComponent<DMValuable>();
             breakable = GetComponent<DMBreakable>();
             bumpNoise = GetComponent<DMBumpNoise>();
         }
@@ -60,9 +65,25 @@ namespace DreamMovers
             {
                 bumpNoise.Report(speed, point, cracks);
             }
+            TellHolders(speed, cracks);
             if (cracks)
             {
                 breakable.ServerCrack(speed, point);
+            }
+        }
+
+        /// <summary>Measured against what would crack it, so that a near miss is felt as one.</summary>
+        void TellHolders(float speed, bool cracks)
+        {
+            if (item == null || item.NumHolders == 0 || item is IDMHandTool || (!cracks && Time.time - lastFelt < FeltEverySeconds))
+            {
+                return;
+            }
+            lastFelt = Time.time;
+            float cracksAt = breakable != null ? breakable.CrackSpeed * breakable.Cushion : bumpNoise != null ? bumpNoise.Preset.loudSpeed : 0f;
+            if (cracksAt > 0f)
+            {
+                DMRoundEffects.Bumped(item, speed / cracksAt, cracks);
             }
         }
     }

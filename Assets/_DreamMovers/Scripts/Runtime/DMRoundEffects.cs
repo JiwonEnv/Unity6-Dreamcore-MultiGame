@@ -96,12 +96,38 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: something somebody carries bumped this hard (0..1); the threads it hangs on swing.</summary>
+        public static void Bumped(DMValuable item, float strength, bool cracked)
+        {
+            if (instance != null && instance.IsServer)
+            {
+                instance.BumpedRpc(item.NetworkObject, (byte)Mathf.RoundToInt(Mathf.Clamp01(strength) * 255f), cracked);
+            }
+        }
+
         // A late or lost bump is worth nothing: no resending.
         [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
         void SoundRpc(DMSoundCue cue, Vector3 position, byte loudness) => DMSounds.Play(cue, position, loudness / 255f);
 
         [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
         void BrokeRpc(Vector3 at) => DMPadRumble.Broke(at);
+
+        [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
+        void BumpedRpc(NetworkObjectReference item, byte strength, bool cracked)
+        {
+            if (!item.TryGet(out NetworkObject thing))
+            {
+                return;
+            }
+            foreach (DMDoll doll in DMDoll.All)
+            {
+                DMValuable held = doll.Grab.HeldValuable;
+                if (held != null && held.NetworkObject == thing)
+                {
+                    doll.Grab.Jolt(strength / 255f, cracked);
+                }
+            }
+        }
 
         [Rpc(SendTo.ClientsAndHost)]
         void DeliveredRpc(NetworkObjectReference item, Vector3 at, Vector3 box, bool pays)
