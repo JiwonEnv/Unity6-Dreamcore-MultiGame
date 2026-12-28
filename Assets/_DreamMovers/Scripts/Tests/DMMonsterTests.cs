@@ -322,7 +322,7 @@ namespace DreamMovers.Tests
                 Horse.ThinkPaused = false;
                 bool charged = false;
                 bool alerted = false;
-                for (float t = 0f; t < 1.5f && !charged; t += Time.deltaTime)
+                for (float t = 0f; t < 3f && !charged; t += Time.deltaTime)
                 {
                     // Back and forth along the open line, so it stays within earshot.
                     bool away = Mathf.FloorToInt(t / 0.3f) % 2 == 0;

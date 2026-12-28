@@ -9,7 +9,7 @@ namespace DreamMovers
     /// There it listens for a few seconds, tries a spot or two around it (<see cref="DMSpotSearch"/>) and walks back. A doll that keeps still is safe even right beside it.
     /// Its own bells jingle while it runs, which is the players' warning (shown on the HUD until there is audio).
     /// Its ears are a <see cref="DMHearingSense"/> with the hearing asset of its profile. Faint sounds (landings, light
-    /// bumps) only turn its head; a second one soon after, or any loud one (sprinting, wardrobe doors, hard bumps,
+    /// bumps) only turn its head; more of them from the same place, the nearer the sooner, or any loud one (sprinting, wardrobe doors, hard bumps,
     /// breaking, the butler's bell through any wall), sends it. Before charging it rears up for a moment with its bells
     /// clanging, which is the warning to get out of the way; at the end of the run it is winded for a moment, and then it
     /// catches nobody (<see cref="DMChargeAbility"/>).
@@ -27,6 +27,8 @@ namespace DreamMovers
         Vector3? calledTo;
         /// <summary>Until then it only turns its head to a decoy: it knows the trick.</summary>
         float doubtsDecoysUntil;
+        /// <summary>When it last heard something faint; it listens on from then.</summary>
+        float faintAt;
         /// <summary>The sound it is minding, for telling whoever it catches.</summary>
         DMNoiseKind noiseKind;
         readonly DMSpotSearch search = new DMSpotSearch();
@@ -82,8 +84,17 @@ namespace DreamMovers
                 {
                     noiseAt.Value = noise.Position;
                     noiseKind = noise.Kind;
+                    faintAt = Time.time;
                     StopMoving();
                     SetState(DMMonsterState.Alert);
+                }
+                else if (State == DMMonsterState.Search && Own.search != null)
+                {
+                    // It is looking for someone right here: even a faint sound is worth a look.
+                    noiseKind = noise.Kind;
+                    Vector3 there = ReachablePoint(noise.Position);
+                    search.Plan(Own.search, there, there, (there - transform.position).normalized, AreaMask);
+                    MoveTo(there, Own.searchSpeed);
                 }
                 return;
             }
@@ -182,7 +193,7 @@ namespace DreamMovers
                     // Head turned toward the faint sound, listening; nothing more: back to its post.
                     Watch();
                     TurnToward(noiseAt.Value, Own.turnSpeed, deltaTime);
-                    if (StateAge > Own.alertSeconds)
+                    if (Time.time - faintAt > Own.alertSeconds)
                     {
                         SetState(DMMonsterState.Return);
                         MoveTo(post, Own.returnSpeed);

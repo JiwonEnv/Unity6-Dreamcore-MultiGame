@@ -8,7 +8,7 @@ namespace DreamMovers
         public readonly DMNoiseKind Kind;
         /// <summary>Where it seems to come from (a little off).</summary>
         public readonly Vector3 Position;
-        /// <summary>Loud, or the second faint one in a row.</summary>
+        /// <summary>Loud, or one faint sound too many from the same place.</summary>
         public readonly bool Loud;
 
         public DMHeardNoise(DMNoiseKind kind, Vector3 position, bool loud)

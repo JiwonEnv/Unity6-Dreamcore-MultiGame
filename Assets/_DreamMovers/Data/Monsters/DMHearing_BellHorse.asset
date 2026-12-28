@@ -15,7 +15,10 @@ MonoBehaviour:
   earHeight: 1.28
   ignoreWithin: 2.5
   loudRadius: 7.5
-  faintMemorySeconds: 4
+  faintNear: 0.95
+  faintFar: 0.5
+  forgetSeconds: 8
+  samePlaceMetres: 4
   wallMuffle: 1.6
   aimErrorShare: 0.12
   maxAimError: 2
@@ -26,15 +29,18 @@ MonoBehaviour:
     throughWalls: 0
     evenWhenClose: 1
     alwaysLoud: 0
+    strength: 0.6
   - kind: 2
     ignored: 0
     reach: 1
     throughWalls: 0
     evenWhenClose: 1
     alwaysLoud: 0
+    strength: 1
   - kind: 6
     ignored: 0
     reach: 1
     throughWalls: 1
     evenWhenClose: 0
     alwaysLoud: 1
+    strength: 1
