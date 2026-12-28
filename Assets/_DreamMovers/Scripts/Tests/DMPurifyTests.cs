@@ -154,9 +154,13 @@ namespace DreamMovers.Tests
                 Assert.That(calm, Is.InRange(0.2f, 0.5f));
                 Assert.That(heard, Is.InRange(1, 3), "monsters can hear it");
                 Assert.AreEqual(calm, Box.HudState.Charge, 0.05f, "on the ring");
+                GameObject notes = GameObject.Find("Calming Notes");
+                Assert.IsNotNull(notes, "light flies into it");
+                Assert.Less(notes.transform.Cast<Transform>().Min(note => Vector3.Distance(note.position, item.transform.position)), 0.6f, "all the way");
                 yield return Press(new DMDollInput { GrabReleased = true });
                 yield return new WaitForSeconds(1f);
                 Assert.GreaterOrEqual(fear.Calm, calm, "not at once");
+                Assert.IsFalse(notes.activeSelf, "no music, no light");
                 yield return new WaitForSeconds(3f);
                 Assert.Less(fear.Calm, calm);
                 Assert.Greater(fear.Calm, 0f);

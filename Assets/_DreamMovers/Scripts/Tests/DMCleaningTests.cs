@@ -172,6 +172,10 @@ namespace DreamMovers.Tests
                 var views = field.GetComponentsInChildren<Transform>(true).Where(t => t.name == (mode == DMStainDrawMode.Quad ? "Stain Quad" : "Stain Decal")).ToArray();
                 int visualIndex = field.Count - 1;
                 bool visibleBefore = views.Length == field.Count && views[visualIndex].gameObject.activeSelf;
+                field.ServerScrub(visualIndex, field.Settings.stainAmount * field.Settings.stainTypes[0].toughness * 0.99f, DMCleaningToolKind.Mop);
+                yield return null;
+                float seen = field.StrengthOf(visualIndex);
+                Check(field[visualIndex].Remaining == 1 && seen >= field.Settings.faintest && seen < 0.5f, "nearly_clean_stain_still_seen", $"remaining {field[visualIndex].Remaining}, seen {seen:0.00}");
                 for (int i = 0; i < field.Count; i++) field.ServerScrub(i, float.MaxValue, DMCleaningToolKind.Mop);
                 yield return new WaitForSeconds(0.8f);
                 Check(visibleBefore && field[visualIndex].Remaining == 0 && !views[visualIndex].gameObject.activeSelf, "cleaned_stain_hidden", $"view active before {visibleBefore}, after {(views.Length > visualIndex && views[visualIndex].gameObject.activeSelf)}");

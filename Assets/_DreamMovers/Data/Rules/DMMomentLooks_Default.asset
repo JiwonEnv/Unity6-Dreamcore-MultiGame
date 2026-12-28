@@ -34,3 +34,17 @@ MonoBehaviour:
     pieceSize: 0.06
     speed: 2
     lifetime: 1.2
+  - moment: 3
+    shape: 2
+    color: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
+    count: 16
+    pieceSize: 0.05
+    speed: 1.6
+    lifetime: 0.8
+  - moment: 4
+    shape: 1
+    color: {r: 0.6627451, g: 0.8392157, b: 0.9098039, a: 1}
+    count: 14
+    pieceSize: 0.05
+    speed: 1.6
+    lifetime: 0.8

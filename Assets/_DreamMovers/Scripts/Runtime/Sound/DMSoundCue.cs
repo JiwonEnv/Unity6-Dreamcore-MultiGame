@@ -92,5 +92,11 @@ namespace DreamMovers
         QuirkStir = 100,
         QuirkCry = 101,
         QuirkTug = 102,
+
+        // Cleaning
+        /// <summary>The last of a stain is gone.</summary>
+        Cleaned = 110,
+        /// <summary>A dirty mop is clean again.</summary>
+        Rinsed = 111,
     }
 }

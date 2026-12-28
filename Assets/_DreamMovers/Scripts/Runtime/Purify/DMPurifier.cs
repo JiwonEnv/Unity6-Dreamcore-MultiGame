@@ -18,6 +18,7 @@ namespace DreamMovers
         Transform crank;
         float turned;
         float raised;
+        DMCalmingNotes notes;
 
         DMPurifierData Own => (DMPurifierData)ToolData;
 
@@ -43,6 +44,19 @@ namespace DreamMovers
         {
             base.Awake();
             crank = Look.Find(Own.turningPiece);
+            notes = new DMCalmingNotes(Own);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            notes.Destroy();
+            base.OnNetworkDespawn();
+        }
+
+        public override void OnDestroy()
+        {
+            notes?.Destroy();
+            base.OnDestroy();
         }
 
         // ---- Its holder's machine ----
@@ -132,12 +146,15 @@ namespace DreamMovers
                 // Around its own axle: the piece turns where it sits.
                 crank.localRotation = Quaternion.Euler(turned, 0f, 0f);
             }
+            DMFear target = Plays ? Target(Holder) : null;
+            notes.Fly(Plays, Look.position + view * Vector3.up * 0.1f, target != null ? target.transform.position : (Vector3?)null);
         }
 
         protected override void PoseLoose()
         {
             pressed = false;
             raised = 0f;
+            notes.Hide();
         }
     }
 }

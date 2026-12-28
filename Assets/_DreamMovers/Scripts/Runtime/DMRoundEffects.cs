@@ -56,6 +56,15 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>The same on this machine only, for what every machine sees for itself.</summary>
+        public static void MomentHere(DMMoment moment, Vector3 at, Vector3 box)
+        {
+            if (Shards != null && instance.moments != null && instance.moments.TryBurst(moment, at, box, out DMShardBurstData burst))
+            {
+                Shards.Emit(burst);
+            }
+        }
+
         /// <summary>How the music box takes items in, if a room is open.</summary>
         public static DMDeliveryLook Delivery => instance != null && instance.moments != null ? instance.moments.delivery : null;
 

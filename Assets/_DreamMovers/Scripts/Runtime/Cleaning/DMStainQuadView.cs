@@ -48,13 +48,12 @@ namespace DreamMovers
             return mesh;
         }
 
-        public void Refresh(DMStainState state, Color color, float disappearingScale)
+        public void Refresh(DMStainState state, Color color, float strength, float scale)
         {
-            float scale = state.Remaining > 0 ? 1f : disappearingScale;
             part.SetActive(scale > 0f);
             part.transform.SetPositionAndRotation(state.Position + state.Normal * 0.006f, Quaternion.LookRotation(-state.Normal));
             part.transform.localScale = Vector3.one * (state.Diameter * scale);
-            color.a *= state.Remaining > 0 ? state.Remaining / 100f : 1f;
+            color.a *= strength;
             block.SetColor("_BaseColor", color);
             renderer.SetPropertyBlock(block);
         }

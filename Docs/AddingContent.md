@@ -103,6 +103,8 @@
 2. `Gameplay`의 `KnittingNeedle`이나 `Slingshot` 프리팹을 복제하고 `data`에 새 에셋을 넣어요. `Gameplay/NetworkPrefabs`에도 넣어요.
 3. 꿈에 놓으려면 꿈 씬 `GameMode`의 `weapons` 목록에 넣어요. 선반에서 팔려면 `DMEffect_Slingshot`을 복제해 프리팹을 끼우고 장비를 만들어요.
 
+맞는 느낌은 무기 에셋에서 바꿔요: 걸리는 시간(`catchSeconds`), 휘두른 자국(`trailSeconds`, `trailWidth`). 모습만 바뀌고 맞는 판정은 그대로예요.
+
 **다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 밀어내려면 마지막 값에 방향과 거리(m)를 넣어요. 쓰는 방법이 새로운 무기는 `DMWeaponData`(숫자)와 `DMWeapon`(`OwnerPress`, `ServerStart`, `PoseInHand`)을 물려받아요. `DMMeleeWeapon`이 가장 짧아요. 맞혔을 때는 `Data.ServerStrike`를 불러요.
 
 확인: `DMDefeatTests`
@@ -112,6 +114,8 @@
 1. `Data/Purify`의 `DMPurifier_LullabyBox`를 복제해요. 걸리는 시간(`seconds`), 닿는 거리(`reach`), 들리는 거리(`noiseRadius`), 소리, 모양을 바꿔요. 돌아가는 조각이 있으면 그 이름을 `turningPiece`에 적어요.
 2. `Gameplay/LullabyBox` 프리팹을 복제하고 `data`에 새 에셋을 넣어요. `Gameplay/NetworkPrefabs`에도 넣어요.
 3. 꿈 씬 `GameMode`의 `purifiers` 목록에 넣어요.
+
+쓰는 동안 물건으로 날아가는 빛은 같은 에셋의 `notes`(개수)와 `noteColor`예요.
 
 겁이 되돌아가는 빠르기, 깨졌을 때 번지는 얼룩, 몬스터가 오는 거리, 다시 나타나는 시간은 `DMFear_Default`에 있어요. 다른 방법으로 달래려면(코드) 서버에서 `DMFear.ServerSoothe`에 그만큼(0~1)을 주면 돼요.
 
@@ -236,7 +240,8 @@
 - 점프 여유(`Data/Doll/DMDoll_Default`의 `jumpEarlySeconds`, `jumpLateSeconds`): 착지 직전에 누르거나 발판 끝을 막 벗어나 눌러도 점프가 돼요. 0이면 꺼져요. 확인: `DMDollMoverTests`.
 - 부딪힘: 소리의 크기와 무거운 소리가 나는 무게는 `Data/Parts/DMNoise_Antique`, 금이 갈 때 떨어지는 조각은 `Data/Parts/DMShard_Antique`의 "금이 갈 때". 플레이어가 듣는 소리만 바뀌고, 몬스터가 듣는 거리(`radius`)는 규칙이라 따로 있어요.
 
-- 납품 · 잡힘 · 되살아남에 날리는 조각: `Data/Rules/DMMomentLooks_Default`. 모양은 깨진 조각(Shard), 솜(Puff), 빛나는 조각(Spark) 가운데 골라요. 새 순간은 `DMMoment`에 한 줄, 에셋에 한 칸, 그 일이 일어나는 곳에서 `DMRoundEffects.Moment` 한 줄이에요.
+- 얼룩이 흐려지는 정도: `DMCleaningSettings`의 `faintest`. 거의 다 지운 얼룩도 이만큼은 보여요.
+- 납품 · 잡힘 · 되살아남 · 다 지운 얼룩 · 헹군 대걸레에 날리는 조각: `Data/Rules/DMMomentLooks_Default`. 모양은 깨진 조각(Shard), 솜(Puff), 빛나는 조각(Spark) 가운데 골라요. 새 순간은 `DMMoment`에 한 줄, 에셋에 한 칸, 그 일이 일어나는 곳에서 `DMRoundEffects.Moment` 한 줄이에요.
 - 납품한 물건이 오르골로 들어가는 모양과, 놓으면 납품될 때 바닥의 빛: 같은 에셋의 "납품"(시간, 떠오르는 높이, 도는 바퀴 수, 바닥 색). 시간을 0으로 두면 전처럼 바로 사라져요.
 
 확인: `DMGrabFeelTests`, `DMDollMoverTests`, `DMRulesTests`.

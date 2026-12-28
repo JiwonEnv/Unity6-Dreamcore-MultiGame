@@ -340,10 +340,25 @@ namespace DreamMovers
             }
 
             DMStainState state = stains[index];
-            DMStainType type = TypeAt(state.TypeIndex);
-            Color color = type != null ? type.color : Color.black;
             fade[index] = state.Remaining == 0 && animate ? FadeSeconds : 0f;
-            visuals[index].Refresh(state, color, fade[index] > 0f ? 1f : 0f);
+            Draw(index);
+            if (fade[index] > 0f && state.Origin != DMStainOrigin.Footprint && state.Origin != DMStainOrigin.Smear)
+            {
+                // Every machine sees the last of it go by itself: nothing to send.
+                DMRoundEffects.MomentHere(DMMoment.Cleaned, state.Position + state.Normal * 0.05f, Vector3.one * (state.Diameter * 0.5f));
+                DMSounds.Play(DMSoundCue.Cleaned, state.Position);
+            }
+        }
+
+        /// <summary>How clearly it is seen, 0..1: paler as it is scrubbed, but never hard to find.</summary>
+        public float StrengthOf(int index) => Mathf.Lerp(settings != null ? settings.faintest : 0f, 1f, stains[index].Remaining * 0.01f);
+
+        /// <summary>The last of it shrinks away.</summary>
+        void Draw(int index)
+        {
+            DMStainState state = stains[index];
+            DMStainType type = TypeAt(state.TypeIndex);
+            visuals[index].Refresh(state, type != null ? type.color : Color.black, StrengthOf(index), state.Remaining > 0 ? 1f : fade[index] / FadeSeconds);
         }
 
         void Update()
@@ -356,9 +371,7 @@ namespace DreamMovers
                 }
 
                 fade[i] = Mathf.Max(0f, fade[i] - Time.deltaTime);
-                DMStainState state = stains[i];
-                DMStainType type = TypeAt(state.TypeIndex);
-                visuals[i].Refresh(state, type != null ? type.color : Color.black, fade[i] / FadeSeconds);
+                Draw(i);
             }
 
             if (IsServer && IsSpawned && settings != null && settings.footprintsEnabled)

@@ -27,5 +27,16 @@ namespace DreamMovers
         [Tooltip("쓰는 동안 도는 조각의 이름과 빠르기(도/초).")]
         public string turningPiece = "Crank";
         public float turnSpeed = 300f;
+
+        [Header("달래는 빛 (쓰는 동안 물건으로 날아간다)")]
+        [Tooltip("빛의 개수. 0이면 없다.")]
+        [Range(0, 16)] public int notes = 7;
+        [Tooltip("빛의 크기(m).")]
+        [Range(0.005f, 0.2f)] public float noteSize = 0.035f;
+        [Tooltip("하나가 물건까지 가는 시간(초).")]
+        [Min(0.1f)] public float noteSeconds = 1.1f;
+        [Tooltip("가운데에서 퍼지는 폭(m).")]
+        [Range(0f, 0.5f)] public float noteSpread = 0.1f;
+        public Color noteColor = new Color(1f, 0.86f, 0.55f);
     }
 }
