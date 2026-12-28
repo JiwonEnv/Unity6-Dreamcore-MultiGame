@@ -25,9 +25,12 @@ namespace DreamMovers
         [SerializeField, Range(0.02f, 0.5f)] float dipSeconds = 0.14f;
         [Tooltip("되살아났을 때 시야가 이만큼 아래에서 일어선다(m). 0이면 바로 선 높이다. '화면 움직임 줄이기'면 쓰지 않는다.")]
         [SerializeField, Range(0f, 0.7f)] float riseDip = 0.5f;
+        [Tooltip("서랍장에 들어가고 나올 때 시야가 따라가며 돌아서는 시간(초). 0이면 바로 옮긴다. '화면 움직임 줄이기'면 쓰지 않는다.")]
+        [SerializeField, Range(0f, 1.5f)] float hideSeconds = 0.45f;
 
         Camera view;
         DMViewDip dip;
+        DMHidingView hidingView;
         DMBallView ballView;
         readonly DMEmoteView emoteView = new DMEmoteView();
         /// <summary>From the last doll: a caught player's mouse feels the same as before.</summary>
@@ -44,6 +47,8 @@ namespace DreamMovers
         public DMPhotoCamera Photo { get; } = new DMPhotoCamera();
         /// <summary>It stands where the own doll's eyes are: what the doll holds is drawn right in front of it, and aiming is along the view.</summary>
         public bool InOwnEyes => DMDoll.Local != null && !emoteView.IsOut && !Photo.IsOpen;
+        /// <summary>It is still passing the doors of a wardrobe, maybe inside it.</summary>
+        public bool PassesDoors => hidingView.IsMoving;
         /// <summary>The cotton ball this camera follows (this player is caught and watches nobody else), or null.</summary>
         public DMCottonBall FollowedBall { get; private set; }
 
@@ -52,6 +57,7 @@ namespace DreamMovers
             Instance = this;
             view = GetComponent<Camera>();
             dip = new DMViewDip(liftDip, landDip, dipSeconds, riseDip);
+            hidingView = new DMHidingView(hideSeconds);
             ballView = new DMBallView(ballPitch, ballPitchRange.x, ballPitchRange.y);
             view.nearClipPlane = 0.03f;
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(DMSettings.Current.fieldOfView, Mathf.Max(0.1f, view.aspect));
@@ -91,7 +97,10 @@ namespace DreamMovers
                     transform.SetPositionAndRotation(position, around);
                     return true;
                 }
-                transform.SetPositionAndRotation(doll.EyePosition + Vector3.down * sunk, doll.ViewRotation);
+                Vector3 eyes = doll.EyePosition + Vector3.down * sunk;
+                Quaternion way = doll.ViewRotation;
+                hidingView.Step(doll, ref eyes, ref way, Time.deltaTime);
+                transform.SetPositionAndRotation(eyes, way);
                 return true;
             }
             NetworkManager manager = NetworkManager.Singleton;

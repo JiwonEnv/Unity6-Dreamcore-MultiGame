@@ -55,7 +55,8 @@ namespace DreamMovers
 
         static Component Find(DMDoll doll)
         {
-            if (doll == null || doll.IsHiding)
+            // From inside the wardrobe its line would fill the picture.
+            if (doll == null || doll.IsHiding || (DMViewCamera.Instance != null && DMViewCamera.Instance.PassesDoors))
             {
                 return null;
             }
