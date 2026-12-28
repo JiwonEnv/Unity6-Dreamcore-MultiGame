@@ -427,6 +427,15 @@ namespace DreamMovers
             pull.Apply(serverHeld, grabPoint, offset, turn, HolderFacing);
         }
 
+        /// <summary>This machine: what it holds bumped into something this hard (0..1; 1 is enough to crack it).</summary>
+        public void Jolt(float strength, bool cracked)
+        {
+            if (strength >= settings.joltFrom)
+            {
+                thread.Jolt(strength, cracked);
+            }
+        }
+
         void LateUpdate()
         {
             if (IsSpawned && IsOwner)

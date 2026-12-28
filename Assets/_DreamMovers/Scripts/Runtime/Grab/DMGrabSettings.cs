@@ -46,5 +46,15 @@ namespace DreamMovers
         [Range(0f, 0.5f)] public float recoilSeconds = 0.18f;
         [Tooltip("뻗거나 튕겨 돌아갈 때 실이 출렁이는 폭(m).")]
         [Range(0f, 0.2f)] public float recoilWave = 0.06f;
+
+        [Header("부딪혔을 때 (든 물건이 어디에 박으면 실이 출렁인다)")]
+        [Tooltip("금이 갈 만큼 세게 박았을 때 실이 출렁이는 폭(m). 덜 세면 그만큼 작다. 0이면 출렁이지 않는다.")]
+        [Range(0f, 0.2f)] public float joltWave = 0.07f;
+        [Tooltip("금이 가는 세기의 이만큼(0~1)보다 약하면 출렁이지 않는다. 바닥에 살짝 스치는 것까지 알리지 않기 위해서다.")]
+        [Range(0f, 1f)] public float joltFrom = 0.35f;
+        [Tooltip("출렁임과 번쩍임이 잦아드는 시간(초). 0이면 둘 다 없다.")]
+        [Range(0f, 1f)] public float joltSeconds = 0.4f;
+        [Tooltip("금이 간 순간 실이 번쩍이는 색.")]
+        public Color crackColor = new Color(1f, 0.97f, 0.85f);
     }
 }

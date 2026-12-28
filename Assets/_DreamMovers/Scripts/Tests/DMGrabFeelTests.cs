@@ -161,6 +161,70 @@ namespace DreamMovers.Tests
             Assert.Less(dip, 0.001f, "no dip with less motion");
         }
 
+        /// <summary>How far the thread swings to the sides at most within this time (m), and the brightest its blue got.</summary>
+        static IEnumerator WatchTheThread(float seconds, System.Action<float, float> seen)
+        {
+            float widest = 0f, brightest = 0f;
+            var look = new MaterialPropertyBlock();
+            for (float until = Time.time + seconds; Time.time < until;)
+            {
+                yield return null;
+                Vector3 from = Thread.GetPosition(0);
+                Vector3 side = Vector3.Cross(Thread.GetPosition(Thread.positionCount - 1) - from, Vector3.up).normalized;
+                for (int i = 0; i < Thread.positionCount; i++)
+                {
+                    widest = Mathf.Max(widest, Mathf.Abs(Vector3.Dot(Thread.GetPosition(i) - from, side)));
+                }
+                Thread.GetPropertyBlock(look);
+                brightest = Mathf.Max(brightest, look.GetColor("_BaseColor").b);
+            }
+            seen(widest, brightest);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TheThreadSwingsWhenTheItemBumpsAndFlashesWhenItCracks()
+        {
+            yield return StartDream();
+            yield return Stand();
+            DMValuable item = Antique(v => v.MassKg < 6f && !v.IsSturdy && v.MaxCracks > 1 && v.GetComponent<DMImpactSensor>() != null);
+            DMBreakable breakable = item.GetComponent<DMBreakable>();
+            DMImpactSensor sensor = item.GetComponent<DMImpactSensor>();
+            yield return Lift(item, _ => { });
+            yield return new WaitForSeconds(1f);
+            int cracks = breakable.Cracks;
+
+            float wide = 0f, bright = 0f;
+            IEnumerator Knock(float share)
+            {
+                if (share > 0f)
+                {
+                    sensor.ServerKnock(breakable.CrackSpeed * share, item.transform.position);
+                }
+                yield return WatchTheThread(0.3f, (w, b) => (wide, bright) = (w, b));
+                yield return new WaitForSeconds(0.4f);
+            }
+            yield return Knock(0f);
+            float calm = wide, plain = bright;
+            yield return Knock(0.2f);
+            Assert.Less(wide, calm + 0.005f, "a touch is nothing");
+            yield return Knock(0.6f);
+            float bump = wide;
+            Assert.Greater(bump, calm + 0.01f, "a bump swings it");
+            Assert.AreEqual(cracks, breakable.Cracks);
+            yield return Knock(0.95f);
+            Assert.Greater(wide, bump + 0.01f, "nearly cracked: wider");
+            Assert.AreEqual(plain, bright, 0.05f, "but no flash");
+            yield return Knock(1.05f);
+            Assert.AreEqual(cracks + 1, breakable.Cracks);
+            Assert.Greater(bright, plain + 0.15f, "a crack flashes");
+            Assert.AreSame(item, Grab.HeldValuable, "and it is still held");
+
+            // "화면 움직임 줄이기": only the colour.
+            DMSettings.Current.reduceMotion = true;
+            yield return Knock(0.95f);
+            Assert.Less(wide, 0.002f, "no swinging");
+        }
+
         /// <summary>How far the view is from the doll's eyes, and which way it looks from where the doll does (degrees).</summary>
         static float ViewBehind => Vector3.Distance(DMViewCamera.Instance.transform.position, Doll.EyePosition);
         static float ViewTurn => Quaternion.Angle(DMViewCamera.Instance.transform.rotation, Doll.ViewRotation);

@@ -228,6 +228,7 @@
 규칙(드는 힘, 끊어지는 거리)과 느낌(실 모양, 소리, 시야)은 따로 있어요. 느낌만 바꿀 때는 아래 숫자만 만져요.
 
 - 실 모양: `Data/Doll/DMGrab_Default`의 "모양". 색, 굵기, 처지는 정도, 떨리는 폭. 그리는 것은 `DMThread` 하나예요.
+- 부딪혔을 때: 같은 에셋의 "부딪혔을 때". 든 물건이 어디에 박으면 실이 출렁이고, 금이 가면 번쩍인다. 세기는 "금이 가는 세기"에 견준 값이라, 크게 출렁이면 깨질 뻔한 것이다. `joltSeconds`를 0으로 두면 없어진다. 알리는 곳은 `Parts/DMImpactSensor`, 그리는 곳은 `DMThread`. 화면 흔들림이나 진동은 넣지 않는다(🙋 진동은 잡혔을 때와 깨졌을 때만).
 - 들고 걷는 빠르기: `Data/Doll/DMGrab_Default`의 `walkByLoad` 곡선. 가로가 한 사람이 지는 무게, 세로가 빠르기. 늘 1로 두면 꺼진다. 화면의 "걸음 %"와 발소리도 이 값을 따라간다.
 - 소리 자막: 소리 에셋(`Data/Sounds/DMSound_…`)의 `caption`에 말을 적으면 나온다. 비우면 안 나온다. `captionDanger`는 붉은 글자. 남아 있는 시간과 줄 수는 `GameState` 프리팹의 `DMSoundCaptions`. 플레이어가 설정 > 접근성에서 켠다(처음엔 꺼짐).
 - 벽 너머의 소리: `Resources/DMSoundList`의 `behindWalls`. 먹먹한 정도(`cutoff`)와 크기(`volume`), `enabled`를 끄면 벽이 없는 것처럼 들린다. 목소리는 `DMVoiceSettings_Default`의 "벽"에 따로 있다. 벽인지 보는 곳은 `Sound/DMEars` 하나. 몬스터가 듣는 것(`DMHearingSettings`)과는 상관없다.

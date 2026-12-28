@@ -135,6 +135,18 @@ namespace DreamMovers
             doll.ScriptedInput = new DMDollInput();
             yield return record("14_throw", 0.4f);
 
+            // Knocked against something in the hand: nearly cracked, then cracked.
+            item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.6f, Quaternion.identity);
+            yield return null;
+            Report(item.name, doll.Grab.ServerGrab(item, item.GetComponentInChildren<Collider>().ClosestPoint(doll.EyePosition)));
+            yield return new WaitForSecondsRealtime(0.8f);
+            DMBreakable breakable = item.GetComponent<DMBreakable>();
+            item.GetComponent<DMImpactSensor>().ServerKnock(breakable.CrackSpeed * 0.9f, item.transform.position);
+            yield return record("14_bump", 0.5f);
+            item.GetComponent<DMImpactSensor>().ServerKnock(breakable.CrackSpeed * 1.05f, item.transform.position);
+            yield return record("14_crack", 0.5f);
+            doll.Grab.ServerDropHeld();
+
             // Caught on something while the doll walks away.
             item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.6f, Quaternion.identity);
             yield return null;
