@@ -21,6 +21,8 @@ namespace DreamMovers
         float drawingSince;
         /// <summary>Server: since when the holder says so.</summary>
         float serverDrawnAt;
+        /// <summary>How many of the sounds of drawing it were heard this time.</summary>
+        int drawHeard;
         /// <summary>Own shots that already fly here; the server's word about them needs no second one.</summary>
         int ownShots;
 
@@ -151,7 +153,8 @@ namespace DreamMovers
             float kick = Mathf.Clamp01(1f - (Time.time - UsedAt) / 0.18f);
             Vector3 at = Vector3.Lerp(Data.holdPosition, Own.aimPosition, raised) + new Vector3(0f, 0.02f, -0.05f) * kick;
             Look.SetPositionAndRotation(eye + view * at, view * Quaternion.Euler(Data.holdEuler * (1f - raised) + new Vector3(-12f * kick, 0f, 0f)));
-            band.Pose(draw, ShotsLeft > 0 && Readiness >= 1f);
+            band.Pose(draw > 0f ? draw : Own.BandAfter(Time.time - UsedAt), ShotsLeft > 0 && Readiness >= 1f);
+            HearDraw(draw);
 
             if (!drawing || !Own.showPath || Own.pathMaterial == null || Holder == null || !Holder.IsOwner || draw < Own.leastDraw)
             {
@@ -163,8 +166,27 @@ namespace DreamMovers
             path.Show(from, velocity, Physics.gravity * Own.drop, Holder.transform, transform);
         }
 
+        /// <summary>On every machine: how far it is drawn can be heard.</summary>
+        void HearDraw(float draw)
+        {
+            if (draw <= 0f)
+            {
+                drawHeard = 0;
+                return;
+            }
+            int steps = Own.drawSounds + 1;
+            int now = Mathf.FloorToInt(draw * steps);
+            if (now <= drawHeard)
+            {
+                return;
+            }
+            drawHeard = now;
+            DMSounds.Play(now == steps ? Own.readySound : Own.drawSound, Look.position, Mathf.Lerp(0.5f, 1f, (float)now / steps));
+        }
+
         protected override void PoseLoose()
         {
+            drawHeard = 0;
             drawing = false;
             path?.Hide();
             band.Pose(0f, false);

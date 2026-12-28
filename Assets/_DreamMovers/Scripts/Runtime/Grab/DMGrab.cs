@@ -329,6 +329,9 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>Server: the item is held this much nearer than the holder chose (m), as when winding up to throw it.</summary>
+        public float ServerDrawnIn { get; set; }
+
         /// <summary>Server: tests set the hold distance directly.</summary>
         public void ServerSetHoldDistance(float distance) => holdDistance = Mathf.Clamp(distance, settings.minHoldDistance, settings.maxHoldDistance);
 
@@ -406,7 +409,7 @@ namespace DreamMovers
         void ApplyForce()
         {
             Vector3 grabPoint = serverHeld.transform.TransformPoint(localGrabOffset.Value);
-            Vector3 target = ViewLocation + AimDirection * holdDistance;
+            Vector3 target = ViewLocation + AimDirection * Mathf.Max(settings.minHoldDistance, holdDistance - ServerDrawnIn);
             Vector3 offset = target - grabPoint;
             if (offset.magnitude > settings.breakDistance)
             {
@@ -431,7 +434,13 @@ namespace DreamMovers
                 SendRotation();
             }
             DMValuable item = HeldValuable;
-            if (item == null || item is IDMHandTool)
+            if (item == null)
+            {
+                pendingRotation = Vector2.zero;
+                thread.DrawLetGo(ThreadStart, Time.deltaTime);
+                return;
+            }
+            if (item is IDMHandTool)
             {
                 pendingRotation = Vector2.zero;
                 thread.Hide();

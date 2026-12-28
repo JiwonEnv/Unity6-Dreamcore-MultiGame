@@ -52,6 +52,12 @@ namespace DreamMovers
         [Min(0.1f)] public float candleRange = 10f;
         [Tooltip("촛불 빛이 퍼지는 각도(좌우 각각).")]
         [Range(1f, 80f)] public float candleHalfAngle = 32f;
+        [Tooltip("눈치채 갈수록 촛불이 붉어진다. 거의 다 눈치챘을 때 추격 색에 얼마나 가까운지(0~1).")]
+        [Range(0f, 1f)] public float candleBlush = 0.45f;
+        [Tooltip("눈치채 갈수록 촛불이 떨린다. 밝기가 줄었다 늘었다 하는 폭(0~1). \"화면 움직임 줄이기\"를 켠 사람에게는 떨리지 않는다.")]
+        [Range(0f, 0.8f)] public float candleFlicker = 0.3f;
+        [Tooltip("촛불이 떨리는 빠르기(초당).")]
+        [Range(0.5f, 8f)] public float candleFlickersPerSecond = 5f;
 
         [Header("서랍장")]
         [Tooltip("인형이 숨는 걸 본 서랍장 앞에서 열기 전까지 서 있는 시간(초).")]

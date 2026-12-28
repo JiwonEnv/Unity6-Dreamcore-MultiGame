@@ -137,7 +137,7 @@ namespace DreamMovers
             {
                 return;
             }
-            body.Move(Catch, bell, Time.deltaTime);
+            body.Move(Catch, bell, State == DMMonsterState.Chase ? 0f : Suspicion, Time.deltaTime);
             if (!IsServer)
             {
                 shownYaw = Mathf.SmoothDampAngle(shownYaw, lookYaw.Value, ref shownVelocity, 0.06f);

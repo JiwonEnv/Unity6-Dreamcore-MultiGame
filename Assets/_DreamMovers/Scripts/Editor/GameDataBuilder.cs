@@ -722,6 +722,9 @@ namespace DreamMovers.Editor
                 DMSoundCue.HorseStep => 25f,
                 DMSoundCue.HorseRear => 30f,
                 DMSoundCue.WeaponSwing => 8f,
+                DMSoundCue.SlingDraw => 6f,
+                DMSoundCue.SlingReady => 6f,
+                DMSoundCue.Thrown => 10f,
                 DMSoundCue.MonsterDefeated => 30f,
                 DMSoundCue.FearBurst => 30f,
                 _ => 18f

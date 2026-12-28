@@ -71,6 +71,12 @@ namespace DreamMovers
         WeaponSwing = 70,
         WeaponShot = 71,
         WeaponHit = 72,
+        /// <summary>The rubber band creaks as it is drawn.</summary>
+        SlingDraw = 73,
+        /// <summary>Drawn all the way.</summary>
+        SlingReady = 74,
+        /// <summary>Something leaves a doll's hands.</summary>
+        Thrown = 75,
 
         // Purifying
         Lullaby = 80,

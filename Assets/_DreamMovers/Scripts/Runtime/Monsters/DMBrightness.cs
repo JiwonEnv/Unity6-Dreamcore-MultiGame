@@ -15,12 +15,15 @@ namespace DreamMovers
         const float SunReach = 60f;
 
         static Light[] lights = new Light[0];
+        /// <summary>For each light the part to go by instead; mostly null.</summary>
+        static DMSteadyLight[] steady = new DMSteadyLight[0];
         static float refreshedAt = float.NegativeInfinity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Restart()
         {
             lights = new Light[0];
+            steady = new DMSteadyLight[0];
             refreshedAt = float.NegativeInfinity;
         }
 
@@ -28,6 +31,7 @@ namespace DreamMovers
         public static void Refresh()
         {
             lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            steady = System.Array.ConvertAll(lights, light => light.GetComponent<DMSteadyLight>());
             refreshedAt = Time.unscaledTime;
         }
 
@@ -39,8 +43,9 @@ namespace DreamMovers
                 Refresh();
             }
             float sum = Luminance(RenderSettings.ambientEquatorColor) * RenderSettings.ambientIntensity;
-            foreach (Light light in lights)
+            for (int i = 0; i < lights.Length; i++)
             {
+                Light light = lights[i];
                 if (light == null || !light.isActiveAndEnabled)
                 {
                     continue;
@@ -48,7 +53,7 @@ namespace DreamMovers
                 float share = Reaching(light, point, out Vector3 from);
                 if (share > 0.0005f && (light.shadows == LightShadows.None || !DMPhysics.StaticLinecast(point, from, ignore)))
                 {
-                    sum += share * light.intensity * Luminance(light.color);
+                    sum += share * (steady[i] != null ? steady[i].Intensity * Luminance(steady[i].Color) : light.intensity * Luminance(light.color));
                 }
             }
             return Mathf.Clamp01(Mathf.LinearToGammaSpace(Mathf.Clamp01(sum)));

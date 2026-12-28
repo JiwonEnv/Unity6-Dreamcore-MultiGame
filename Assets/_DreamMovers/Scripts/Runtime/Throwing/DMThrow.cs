@@ -91,6 +91,16 @@ namespace DreamMovers
             WindUpRpc(false);
         }
 
+        void FixedUpdate()
+        {
+            if (IsServer && IsSpawned)
+            {
+                // Seen by everyone, as the item itself moves.
+                float wound = serverWindingSince < 0f ? 0f : Mathf.Clamp01((Time.time - serverWindingSince) / settings.windUpSeconds);
+                grab.ServerDrawnIn = settings.drawBack * Mathf.SmoothStep(0f, 1f, wound);
+            }
+        }
+
         void LateUpdate()
         {
             if (winding == null || !settings.showPath || settings.pathMaterial == null)

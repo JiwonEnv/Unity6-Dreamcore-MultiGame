@@ -22,12 +22,14 @@ namespace DreamMovers
         [Min(0f)] public float carriedOver = 4f;
 
         [Header("보이고 들리는 것")]
+        [Tooltip("힘을 모으는 동안 물건을 몸 쪽으로 이만큼(m) 당긴다. 친구들도 곧 날아올 것을 알아본다.")]
+        [Range(0f, 1f)] public float drawBack = 0.35f;
         [Tooltip("조준점 고리.")]
         public DMToolHudData hud;
         [Tooltip("날아갈 길을 점선으로 보인다. 던지는 사람만 본다.")]
         public bool showPath = true;
         public Material pathMaterial;
-        public DMSoundCue sound = DMSoundCue.WeaponSwing;
+        public DMSoundCue sound = DMSoundCue.Thrown;
 
         /// <summary>How fast it leaves (m/s), wound up this far (0..1).</summary>
         public float SpeedFor(float massKg, float power) =>

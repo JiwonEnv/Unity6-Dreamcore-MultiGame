@@ -40,5 +40,11 @@ namespace DreamMovers
         [Range(0f, 0.3f)] public float threadSag = 0.07f;
         [Tooltip("끊어지기 직전에 떨리는 폭(m).")]
         [Range(0f, 0.05f)] public float threadTremble = 0.012f;
+        [Tooltip("잡는 순간 실이 손에서 물건까지 뻗는 시간(초). 잡히는 것 자체는 기다리지 않는다. 0이면 바로 보인다.")]
+        [Range(0f, 0.3f)] public float castSeconds = 0.08f;
+        [Tooltip("놓거나 끊어졌을 때 실이 튕겨 돌아가는 시간(초). 0이면 바로 사라진다.")]
+        [Range(0f, 0.5f)] public float recoilSeconds = 0.18f;
+        [Tooltip("뻗거나 튕겨 돌아갈 때 실이 출렁이는 폭(m).")]
+        [Range(0f, 0.2f)] public float recoilWave = 0.06f;
     }
 }
