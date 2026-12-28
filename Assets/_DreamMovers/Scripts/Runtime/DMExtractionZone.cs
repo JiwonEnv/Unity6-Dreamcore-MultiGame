@@ -21,14 +21,15 @@ namespace DreamMovers
         float nextCheck;
 
         public Vector3 Size => size;
+        public DMDeliveryPad Pad { get; private set; }
+        /// <summary>Where delivered items go in: the middle of the floor.</summary>
+        public Vector3 Mouth => transform.TransformPoint(new Vector3(0f, -size.y * 0.5f, 0f));
 
         void Awake()
         {
             Instance = this;
-            // Floor pad so the zone is visible until it has real art.
-            MeshRenderer pad = DMShapes.AddPart(transform, "Pad", DMShape.Cylinder, new Vector3(0f, -size.y * 0.5f + 0.02f, 0f),
-                new Vector3(size.x, 0.04f, size.z), new Color(0.95f, 0.75f, 0.35f));
-            pad.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // A floor pad, so that the zone can be seen until it has real art.
+            Pad = DMDeliveryPad.Create(this);
         }
 
         void OnDestroy()

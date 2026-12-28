@@ -8,7 +8,7 @@ namespace DreamMovers
     /// </summary>
     public static class DMVoiceMoments
     {
-        const int Kinds = 3;
+        const int Kinds = 4;
 
         public static DMVoiceMoment Of(DMDoll doll, float closeMeters)
         {

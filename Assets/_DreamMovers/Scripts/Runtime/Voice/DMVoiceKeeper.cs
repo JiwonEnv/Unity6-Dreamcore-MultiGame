@@ -97,8 +97,22 @@ namespace DreamMovers
         {
             if (Keeps(speaker))
             {
-                memory.Add(speaker, packed, length, micVolume, Time.time, seconds, level, DMVoiceMoments.Of(DMDoll.ForClient(speaker), settings.closeMeters));
+                memory.Add(speaker, packed, length, micVolume, Time.time, seconds, level, MomentOf(DMDoll.ForClient(speaker)));
             }
+        }
+
+        DMVoiceMoment MomentOf(DMDoll speaker)
+        {
+            DMVoiceMoment moment = DMVoiceMoments.Of(speaker, settings.closeMeters);
+            foreach (DMDoll other in DMDoll.All)
+            {
+                if (other != speaker && memory.SecondsQuiet(other.OwnerClientId, Time.time) <= settings.answerWithin
+                    && (other.transform.position - speaker.transform.position).sqrMagnitude <= settings.closeMeters * settings.closeMeters)
+                {
+                    return moment | DMVoiceMoment.Answering;
+                }
+            }
+            return moment;
         }
 
         void Update()

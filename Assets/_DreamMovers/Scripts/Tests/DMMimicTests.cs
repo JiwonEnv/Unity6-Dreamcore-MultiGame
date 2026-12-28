@@ -88,6 +88,20 @@ namespace DreamMovers.Tests
         }
 
         [Test]
+        public void AnswersWithAnswersAndShortOnesFirst()
+        {
+            var memory = new DMVoiceMemory(settings);
+            Assert.IsTrue(float.IsPositiveInfinity(memory.SecondsQuiet(7, 10f)), "never heard");
+            float now = Say(memory, 7, 10f, settings.believable + 0.8f);
+            Assert.AreEqual(2f, memory.SecondsQuiet(7, now + 2f), 0.05f);
+            now = Say(memory, 7, now + 5f, 1f);
+            now = Say(memory, 7, now + 5f, settings.believable + 0.8f, moment: DMVoiceMoment.Answering);
+            memory.Tick(now + 5f);
+            Assert.AreEqual(DMVoiceMoment.Answering, memory.TakeFitting(7, DMVoiceMoment.Answering, 0f).Moment, "what was an answer before, however long");
+            Assert.Less(memory.TakeFitting(7, DMVoiceMoment.None, 0f).Seconds, settings.believable, "of two that fit, the short one");
+        }
+
+        [Test]
         public void NobodyIsKeptUnasked()
         {
             var options = new DMSettings();
@@ -96,6 +110,34 @@ namespace DreamMovers.Tests
             options.voiceMimic = false;
             options.ResetOptions();
             Assert.IsFalse(options.LetsVoiceBeMimicked, "a no stays a no after resetting the options");
+        }
+
+        /// <summary>Within one frame, so that nothing walks: seen it keeps quiet, behind the back it begins.</summary>
+        static void SpeaksFromBehindOnly()
+        {
+            Assert.IsNotNull(DMVoiceChat.Instance);
+            DMMimicAbility mimic = Object.FindObjectsByType<DMMimicAbility>(FindObjectsSortMode.None).First();
+            typeof(DMMimicAbility).GetField("notBefore", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(mimic, -1000f);
+            var own = (DMMimicSettings)mimic.Settings;
+            DMDoll doll = DMDoll.Local;
+            Vector3 home = mimic.transform.position;
+            Vector3 ahead = Vector3.ProjectOnPlane(doll.ViewRotation * Vector3.forward, Vector3.up).normalized;
+            // High over the house, where no wall is between.
+            Vector3 ground = doll.transform.position;
+            doll.transform.position = ground + Vector3.up * 200f;
+            mimic.transform.position = doll.transform.position + ahead * (own.nearest + 2f);
+            Physics.SyncTransforms();
+            mimic.TrySpeak();
+            Assert.IsFalse(mimic.IsBusy, "not to someone who looks at it");
+            mimic.transform.position = doll.transform.position - ahead * (own.nearest - 1f);
+            mimic.TrySpeak();
+            Assert.IsFalse(mimic.IsBusy, "too close");
+            mimic.transform.position = doll.transform.position - ahead * (own.nearest + 2f);
+            mimic.TrySpeak();
+            Assert.IsTrue(mimic.IsBusy, "behind the back");
+            doll.transform.position = ground;
+            mimic.transform.position = home;
+            Physics.SyncTransforms();
         }
 
         [UnityTest, Timeout(180000)]
@@ -138,6 +180,7 @@ namespace DreamMovers.Tests
                 yield return Until(() => keeper.Keeps(0), 3f, "yes again");
                 Say(keeper.Memory, 0, Time.time - 10f, 1.5f);
                 yield return Until(() => !keeper.Memory.IsEmpty, 3f, "kept again");
+                SpeaksFromBehindOnly();
                 DMGameState.Instance.EndRound(DMRoundState.Failed);
                 yield return Until(() => keeper.Memory.IsEmpty, 3f, "gone with the dream");
             }
@@ -147,6 +190,73 @@ namespace DreamMovers.Tests
                 options.voiceMimic = may;
                 options.Apply();
             }
+        }
+
+        /// <summary>The whole way: a player says something, the butler answers from behind with a friend's words, and waits there.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator AnswersAndWaitsThere()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync("Assets/_DreamMovers/Scenes/ProcGen.unity", LoadSceneMode.Single);
+            Object.FindAnyObjectByType<DMSafeZone>().gameObject.SetActive(false);
+            yield return null;
+            Transform hall = DMGameMode.Instance.Generator.transform;
+            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(PLGGenerator).GetField("seed", Hidden).SetValue(DMGameMode.Instance.Generator, 535117761);
+            typeof(PLGGenerator).GetField("newSeedEachRun", Hidden).SetValue(DMGameMode.Instance.Generator, false);
+            Assert.IsTrue(NetworkManager.Singleton.StartHost(), "host started");
+            yield return Until(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 40f, "the dream starts");
+            foreach (DMMonster monster in DMMonster.All)
+            {
+                monster.ThinkPaused = true;
+            }
+            Vector3 Plan(float x, float y) => hall.TransformPoint(PLGSpace.ToUnity(new Vector3(x, y, 0f)));
+            float Yaw(float degrees) => hall.eulerAngles.y + degrees;
+
+            const ulong Friend = 901;
+            DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "친구" });
+            GameObject prefab = NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.First(p => p.Prefab.GetComponent<DMDoll>() != null).Prefab;
+            NetworkObject friend = Object.Instantiate(prefab, Plan(300f, -300f) + Vector3.up * 0.05f, Quaternion.Euler(0f, Yaw(0f), 0f)).GetComponent<NetworkObject>();
+            friend.SpawnWithOwnership(Friend, true);
+            DMDoll doll = DMDoll.Local;
+            doll.OwnerTeleport(Plan(300f, 0f) + Vector3.up * 0.05f, Yaw(0f));
+            DMButler butler = DMMonster.All.OfType<DMButler>().First();
+            // Behind a wall, so that neither sees the other.
+            Transform wall = GameObject.CreatePrimitive(PrimitiveType.Cube).transform;
+            wall.SetPositionAndRotation(Plan(100f, 0f) + Vector3.up * 1.5f, hall.rotation);
+            wall.localScale = new Vector3(6f, 3f, 6f);
+            wall.localScale = Vector3.Scale(wall.localScale, Mathf.Abs(Vector3.Dot(wall.forward, (Plan(100f, 0f) - Plan(0f, 0f)).normalized)) > 0.5f ? new Vector3(1f, 1f, 0.05f) : new Vector3(0.05f, 1f, 1f));
+            butler.ServerPlace(Plan(-100f, 0f), Yaw(180f));
+            DMMimicAbility mimic = butler.GetComponent<DMMimicAbility>();
+            DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
+            ((HashSet<ulong>)typeof(DMVoiceKeeper).GetField("allowed", Hidden).GetValue(keeper)).Add(Friend);
+            // A room of the start's size is too small for the real distances.
+            var own = Object.Instantiate((DMMimicSettings)mimic.Settings);
+            own.nearest = own.apart = 2f;
+            own.answerChance = 1f;
+            typeof(DMMonsterAbility).GetField("settings", Hidden).SetValue(mimic, own);
+            typeof(DMMimicAbility).GetField("notBefore", Hidden).SetValue(mimic, Time.time);
+            Say(keeper.Memory, Friend, Time.time - 10f, 1f, moment: DMVoiceMoment.Answering);
+            yield return Until(() => keeper.Memory.CountOf(Friend) == 1, 3f, "the friend's words are kept");
+
+            butler.ThinkPaused = false;
+            for (float until = Time.time + 0.3f; Time.time < until;)
+            {
+                keeper.Memory.Add(doll.OwnerClientId, new byte[] { 1 }, 1, 100, Time.time, Time.deltaTime, 0.1f);
+                Assert.IsFalse(mimic.IsBusy, "it lets them finish");
+                yield return null;
+            }
+            yield return Until(() => mimic.Times == 1, 3f, "it answers");
+            Assert.AreEqual(Friend, mimic.Person, "with a friend's voice, not their own");
+            Assert.AreEqual(0, keeper.Memory.CountOf(Friend), "said once only");
+            Vector3 place = butler.transform.position;
+            yield return new WaitForSeconds(1.2f);
+            Assert.IsTrue(mimic.IsLurking, "it stays where it spoke");
+            Assert.Less(Vector3.Distance(place, butler.transform.position), 0.1f);
+            Assert.Less(Vector3.Distance(mimic.LurksToward.Value, doll.EyePosition), 0.1f);
+            butler.ThinkPaused = true;
+            Object.Destroy(wall.gameObject);
+            Object.Destroy(own);
         }
     }
 }

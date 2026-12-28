@@ -78,6 +78,9 @@ namespace DreamMovers
             source.Play();
         }
 
+        /// <summary>Nothing higher than this (Hz) is heard from now on; it gets there within a moment.</summary>
+        public void Open(float cutoff) => openCutoff = cutoff;
+
         public void Hear(ushort sequence, float[] samples, int count) => buffer.Push(sequence, samples, count);
 
         /// <param name="position">Null: the player is nowhere in the scene (still choosing a character), heard evenly.</param>

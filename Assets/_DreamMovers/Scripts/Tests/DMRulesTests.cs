@@ -175,11 +175,26 @@ namespace DreamMovers.Tests
         {
             yield return StartDream();
             Assert.AreEqual(0, DMRoundEffects.Shards.AliveCount);
-            Antique(v => v.CanExtract).Extract();
+            DMExtractionZone zone = DMExtractionZone.Instance;
+            DMValuable item = Antique(v => v.CanExtract);
+            Assert.IsFalse(zone.Pad.IsReady);
+            item.ServerPlace(zone.transform.position, Quaternion.identity);
+            zone.enabled = false;
+            Doll.OwnerTeleport(zone.transform.position + Vector3.right * 1.2f - Vector3.up * 0.9f, 0f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsFalse(zone.Pad.IsReady, "nobody holds it");
+            Doll.Grab.ServerGrab(item, item.transform.position);
+            yield return Until(() => zone.Pad.IsReady, 2f, "the floor lights up: letting go would count");
+            Doll.Grab.ServerDropHeld();
+            yield return Until(() => !zone.Pad.IsReady, 2f, "and goes out");
+
+            item.Extract();
             yield return null;
-            yield return null;
+            Assert.AreEqual(1, Object.FindObjectsByType<DMSinkingItem>(FindObjectsSortMode.None).Length, "it goes into the music box");
+            yield return Until(() => DMRoundEffects.Shards.AliveCount > 0, 2f, "a delivery is seen");
             int delivered = DMRoundEffects.Shards.AliveCount;
-            Assert.Greater(delivered, 0, "a delivery is seen");
+            yield return null;
+            Assert.AreEqual(0, Object.FindObjectsByType<DMSinkingItem>(FindObjectsSortMode.None).Length, "nothing of it stays");
             Doll.Down();
             yield return null;
             yield return null;

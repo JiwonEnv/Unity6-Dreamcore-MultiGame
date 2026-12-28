@@ -184,7 +184,7 @@
 
 **배우는 몬스터 (코드 없음)**: `Data/Monsters/DMLearning_Default`에 수법마다 한 칸이 있어요. 몇 번 통하면 배우는지(`times`), 얼마나 달라지는지(`amount`), 그때 화면에 나오는 말(`words`)을 단계마다 적어요. 배운 것은 일시정지 화면에도 "누가(`who`): 말의 둘째 줄"로 남아요. `enabled`를 끄면 모두 꺼지고, 수법 하나만 끌 수도 있어요. `keepsToNextDream`을 켜면 다음 꿈에서도 기억해요. 배운 수법이 `forgetSeconds`초 동안 다시 안 통하면 한 단계 잊어요(0이면 안 잊어요). 배운 뒤에 몬스터가 걸치는 것은 `DMShowWhenLearned`를 붙인 물건이에요. 진짜 모델에도 그대로 붙이면 돼요. 새 수법(코드)은 `DMTrick` 맨 끝에 더하고, 통한 순간에 `DMLearning.Saw`를, 달라질 곳에서 `DMLearning.Amount`를 불러요.
 
-**목소리 흉내 (코드 없음)**: 흉내 내는 몬스터는 프리팹에 `DMMimicAbility`가 붙은 몬스터예요. 지금은 촛대 집사만 있어요. 얼마나 자주, 얼마나 떨어져서 말하는지는 `Data/Monsters/Abilities/DMAbility_ButlerMimic`, 얼마나 모으는지와 전체 스위치는 `Data/Rules/DMVoiceMemory_Default`, 솜에 눌린 듯한 정도는 `DMVoiceSettings_Default`의 `cottonCutoff`예요. 다른 몬스터에게 주려면 부품을 붙이고 그 두뇌의 평온한 순간에 `TrySpeak`를 불러요. 허락하지 않은 사람의 목소리는 모으지 않아요. 파일로 저장하는 코드는 넣지 않아요.
+**목소리 흉내 (코드 없음)**: 흉내 내는 몬스터는 프리팹에 `DMMimicAbility`가 붙은 몬스터예요. 지금은 촛대 집사만 있어요. 얼마나 자주, 얼마나 떨어져서 말하는지는 `Data/Monsters/Abilities/DMAbility_ButlerMimic`, 얼마나 모으는지와 전체 스위치는 `Data/Rules/DMVoiceMemory_Default`, 솜에 눌린 듯한 정도와 언제부터 그런지는 `DMVoiceSettings_Default`의 `cotton…`이에요. 대답할 확률, 말한 뒤 서 있는 시간도 같은 파일(`DMAbility_ButlerMimic`)에 있어요. 말을 고르는 상황을 더하려면 `DMVoiceMoment`에 이름, `DMVoiceMoments`에 한 줄을 넣고 `Kinds`를 하나 올려요. 다른 몬스터에게 주려면 부품을 붙이고 그 두뇌의 평온한 순간에 `TrySpeak`를 불러요. 허락하지 않은 사람의 목소리는 모으지 않아요. 파일로 저장하는 코드는 넣지 않아요.
 
 **눈과 귀의 숫자 바꾸면서 보기 (코드 없음)**: 유니티 메뉴 **Dream Movers > 감지 지도**를 열어 두고 `DMSight_…`, `DMHearing_…`, `DMAwareness_…`, `DMExposure_Doll`의 숫자를 바꾸면, 몇 초 만에 들키고 어디까지 들리는지가 바로 색으로 바뀌어요. 게임과 같은 계산을 쓰니 그림과 게임이 어긋나지 않아요. 벽과 가림은 없는 것으로 치고, 위아래 각도도 빼고 그려요.
 
@@ -237,6 +237,7 @@
 - 부딪힘: 소리의 크기와 무거운 소리가 나는 무게는 `Data/Parts/DMNoise_Antique`, 금이 갈 때 떨어지는 조각은 `Data/Parts/DMShard_Antique`의 "금이 갈 때". 플레이어가 듣는 소리만 바뀌고, 몬스터가 듣는 거리(`radius`)는 규칙이라 따로 있어요.
 
 - 납품 · 잡힘 · 되살아남에 날리는 조각: `Data/Rules/DMMomentLooks_Default`. 모양은 깨진 조각(Shard), 솜(Puff), 빛나는 조각(Spark) 가운데 골라요. 새 순간은 `DMMoment`에 한 줄, 에셋에 한 칸, 그 일이 일어나는 곳에서 `DMRoundEffects.Moment` 한 줄이에요.
+- 납품한 물건이 오르골로 들어가는 모양과, 놓으면 납품될 때 바닥의 빛: 같은 에셋의 "납품"(시간, 떠오르는 높이, 도는 바퀴 수, 바닥 색). 시간을 0으로 두면 전처럼 바로 사라져요.
 
 확인: `DMGrabFeelTests`, `DMDollMoverTests`, `DMRulesTests`.
 

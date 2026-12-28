@@ -31,7 +31,7 @@ namespace DreamMovers
         /// <summary>How long it has been in this phase, on this machine.</summary>
         public float PhaseAge => Time.time - phaseStartedAt;
         /// <summary>It keeps the monster on the spot right now.</summary>
-        public bool Plants => (Phase == DMAbilityPhase.Windup && settings.standsInWindup) || (Phase == DMAbilityPhase.Recovery && settings.standsInRecovery);
+        public virtual bool Plants => (Phase == DMAbilityPhase.Windup && settings.standsInWindup) || (Phase == DMAbilityPhase.Recovery && settings.standsInRecovery);
 
         protected virtual void Awake() => Monster = GetComponent<DMMonster>();
 

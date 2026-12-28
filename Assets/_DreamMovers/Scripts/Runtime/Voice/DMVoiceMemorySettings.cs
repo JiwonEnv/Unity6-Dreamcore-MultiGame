@@ -20,5 +20,9 @@ namespace DreamMovers
         [Range(0f, 0.2f)] public float quietest = 0.015f;
         [Tooltip("말한 때의 상황을 적을 때, 친구나 몬스터가 이 거리(m) 안에 있으면 곁에 있는 것으로 본다.")]
         [Min(0f)] public float closeMeters = 10f;
+        [Tooltip("친구가 말을 마친 뒤 이 시간(초) 안에 시작한 말은 대답으로 적어 둔다.")]
+        [Range(0f, 5f)] public float answerWithin = 2.5f;
+        [Tooltip("이보다 짧은 말(초)을 먼저 쓴다. \"어\", \"여기\"처럼 짧을수록 가짜인 것을 알아채기 어렵다.")]
+        [Range(0.5f, 8f)] public float believable = 1.6f;
     }
 }

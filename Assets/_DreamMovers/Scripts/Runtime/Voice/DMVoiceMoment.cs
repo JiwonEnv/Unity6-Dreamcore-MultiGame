@@ -10,6 +10,8 @@ namespace DreamMovers
         /// <summary>Holding a thing with the thread.</summary>
         Carrying = 2,
         /// <summary>A monster is after someone right here.</summary>
-        Hunted = 4
+        Hunted = 4,
+        /// <summary>A friend close by had just stopped talking: most likely an answer.</summary>
+        Answering = 8
     }
 }
