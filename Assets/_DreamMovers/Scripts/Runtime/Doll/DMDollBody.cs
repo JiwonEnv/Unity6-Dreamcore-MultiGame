@@ -43,6 +43,9 @@ namespace DreamMovers
             root.localPosition = Vector3.up * pose.lift;
         }
 
+        /// <summary>How big it is, from its feet up; 1 is as it should be.</summary>
+        public void Grow(float size) => root.localScale = Vector3.one * size;
+
         /// <summary>For whoever looks out of this doll's eyes on this machine: the body would be in the way. Its shadow stays.</summary>
         public void OnlyShadow(bool only)
         {

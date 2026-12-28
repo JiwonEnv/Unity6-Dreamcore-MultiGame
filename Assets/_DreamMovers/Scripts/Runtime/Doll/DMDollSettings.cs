@@ -37,6 +37,10 @@ namespace DreamMovers
         [Range(0f, 0.2f)] public float hop = 0.04f;
         [Tooltip("뒤뚱거리는 한 걸음의 길이(m). 발소리 간격과는 따로다.")]
         [Min(0.1f)] public float rockStride = 0.55f;
+        [Tooltip("나타나거나 되살아날 때 몸이 바닥에서 뿅 하고 부풀어 오르는 시간(초). 0이면 바로 나타난다.")]
+        [Range(0f, 1.5f)] public float popSeconds = 0.45f;
+        [Tooltip("부풀 때 제 크기를 넘었다가 돌아오는 정도. 0이면 넘지 않는다.")]
+        [Range(0f, 4f)] public float popSpring = 1.7f;
 
         [Header("몬스터가 듣는 거리 (m)")]
         [Min(0f)] public float sprintNoiseRadius = 8f;

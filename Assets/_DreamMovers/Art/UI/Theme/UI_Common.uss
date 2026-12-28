@@ -64,6 +64,10 @@
 .dm-primary { background-color: var(--dm-accent); border-color: var(--dm-accent); color: var(--dm-on-accent); }
 .dm-primary:hover:enabled, .dm-primary:focus:enabled { background-color: var(--dm-accent-light); border-color: var(--dm-text); color: var(--dm-on-accent); scale: 1.03 1.03; }
 
+/* 누르면 되돌릴 수 없는 단추. 가장 눈에 띄면 안 된다. */
+.dm-risky { border-color: var(--dm-warn); color: var(--dm-warn); }
+.dm-risky:hover:enabled, .dm-risky:focus:enabled { background-color: var(--dm-row-on); border-color: var(--dm-warn); color: var(--dm-text); }
+
 .unity-base-text-field__input, .unity-base-popup-field__input {
     background-color: var(--dm-solid);
     border-color: var(--dm-line);

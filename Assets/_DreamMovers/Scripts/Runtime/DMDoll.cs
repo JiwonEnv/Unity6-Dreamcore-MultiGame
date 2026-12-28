@@ -189,6 +189,7 @@ namespace DreamMovers
             grounded.OnValueChanged += OnGroundedChanged;
             body.Undress();
             body.Wear(Look);
+            motion.Appear();
             if (IsOwner)
             {
                 Local = this;

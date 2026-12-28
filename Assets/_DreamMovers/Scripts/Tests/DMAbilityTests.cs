@@ -407,6 +407,13 @@ namespace DreamMovers.Tests
             Assert.That(mode.SoloGetUp.SecondsLeft, Is.InRange(settings.soloGetUpSeconds - 1.5f, settings.soloGetUpSeconds));
             StringAssert.Contains("스스로 다시 일어난다", DMPrompts.Instance.WordsAt("headline-more"));
             yield return Until(() => Doll != null, settings.soloGetUpSeconds + 1f, "up again");
+            Assert.Less(Doll.Motion.Size, 0.6f, "friends see it pop up from the floor");
+            yield return null;
+            float Sunk() => Doll.EyePosition.y - DMViewCamera.Instance.transform.position.y;
+            Assert.Greater(Sunk(), 0.25f, "and it sees itself get up");
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(1f, Doll.Motion.Size, 0.001f);
+            Assert.Less(Sunk(), 0.05f);
             Assert.Less(Vector3.Distance(Doll.transform.position, at), 1.5f, "where the ball lay");
             Assert.IsTrue(Doll.IsSpared);
             Assert.AreEqual(0, mode.SoloGetUp.Left);
@@ -414,7 +421,7 @@ namespace DreamMovers.Tests
             // The butler stands right before it and sees nobody, until the time is up.
             Butler.ServerPlace(Doll.transform.position + Doll.transform.forward * 1.2f, Doll.Yaw + 180f);
             Butler.ThinkPaused = false;
-            yield return new WaitForSeconds(settings.soloSpareSeconds - 1.5f);
+            yield return new WaitForSeconds(settings.soloSpareSeconds - 2.5f);
             Assert.IsNotNull(Doll, "left alone");
             Assert.AreNotEqual(DMMonsterState.Chase, Butler.State);
             Butler.ThinkPaused = true;

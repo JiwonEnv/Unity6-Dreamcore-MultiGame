@@ -73,6 +73,16 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, Directory.GetFiles(folder, "*.bak").Length, "still on the disk");
         }
 
+        [Test]
+        public void LastPlayedIsSaidTheShortWay()
+        {
+            var now = new System.DateTime(2026, 1, 1, 0, 30, 0);
+            Assert.AreEqual("오늘 00:10", DMWorkshopPicker.When(now.AddMinutes(-20), now));
+            Assert.AreEqual("어제 23:50", DMWorkshopPicker.When(now.AddMinutes(-40), now), "by the calendar, not by hours");
+            Assert.AreEqual("2025년 12월 30일", DMWorkshopPicker.When(now.AddDays(-2), now));
+            Assert.AreEqual("6월 1일", DMWorkshopPicker.When(new System.DateTime(2026, 6, 1), new System.DateTime(2026, 6, 9)));
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator TheMenuAsksOnlyWhenThereIsSomethingToChoose()
         {
@@ -91,7 +101,8 @@ namespace DreamMovers.Tests
             VisualElement screen = ui.GetComponent<UIDocument>().rootVisualElement.Q("workshops-screen");
             var details = screen.Query<Label>(className: "workshop-detail").ToList();
             Assert.AreEqual(DMWorkshopSlots.Count, details.Count);
-            StringAssert.Contains("1,234", details[0].text);
+            StringAssert.Contains("1,234", screen.Q<Label>(className: "workshop-money").text);
+            StringAssert.Contains("오늘", details[0].text);
             StringAssert.Contains("비어 있음", details[1].text);
             ui.CloseWorkshops();
             Assert.AreEqual(DMOutGameScreen.Menu, ui.Current);

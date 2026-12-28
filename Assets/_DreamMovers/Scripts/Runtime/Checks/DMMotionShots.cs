@@ -82,6 +82,11 @@ namespace DreamMovers
             yield return Record("8_over_the_music_box", 1f);
             doll.Grab.ServerDropHeld();
             yield return Record("8_delivered", 1f);
+            DMGameMode.Instance.SoloGetUp.Left = 1;
+            doll.Down();
+            yield return new WaitUntil(() => DMDoll.Local == null);
+            yield return new WaitUntil(() => DMDoll.Local != null);
+            yield return Record("8_up_again", 0.8f);
             DMGameMode.Instance.SoloGetUp.Left = 0;
             DMDoll.Local.Down();
             yield return new WaitUntil(() => DMResultView.IsShowing);
