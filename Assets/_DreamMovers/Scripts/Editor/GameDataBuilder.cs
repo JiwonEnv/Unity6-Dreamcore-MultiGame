@@ -323,7 +323,7 @@ namespace DreamMovers.Editor
             p.hearing = Get<DMHearingSettings>(Monsters + "/DMHearing_BellHorse.asset", h =>
             {
                 // A doll's own steps count however close: walking right past it is the last thing to get away with.
-                h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Footstep, evenWhenClose = true });
+                h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Footstep, evenWhenClose = true, strength = 0.6f });
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Landing, evenWhenClose = true });
                 // The butler's bell is the call it waits for.
                 h.rules.Add(new DMHearingSettings.Rule { kind = DMNoiseKind.Bell, throughWalls = true, alwaysLoud = true });

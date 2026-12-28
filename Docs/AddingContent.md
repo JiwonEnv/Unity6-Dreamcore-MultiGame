@@ -201,6 +201,13 @@
 - `guesses`를 끄면 예전처럼 `nextSpots`의 정해진 자리를 돌아요
 - 짐작하는 곳은 `Monsters/DMWhereabouts`, 가고 멈추는 곳은 `Monsters/DMButlerSpots`. 게임을 `-dmshowsenses`로 켜면 씬 화면에 짐작이 기둥으로 보여요. 확인: `DMSearchTests`
 
+**말이 작은 소리에 달려오는 빠르기 바꾸기**: 작은 소리는 난 자리마다 의심으로 쌓이고(가까울수록 많이), 시간이 지나면 식어요. 가득 차면 큰 소리처럼 달려와요. 숫자는 `Data/Monsters/DMHearing_BellHorse`에 있어요.
+
+- `faintNear`, `faintFar`: 바로 옆에서, 겨우 들리는 곳에서 한 번 났을 때 쌓이는 의심
+- `rules`의 `strength`: 소리 종류마다의 배율. 발소리는 자주 나서 0.6이에요. 크게 하면 걷는 사람에게 더 빨리 달려와요
+- `forgetSeconds`: 다 식기까지 걸리는 시간. `samePlaceMetres`: 이보다 멀리서 난 소리는 따로 세요
+- 쌓는 계산은 `Monsters/DMSoundMemory`. 확인: `DMSenseNumbersTests`, `DMSearchTests`
+
 **눈과 귀의 숫자 바꾸면서 보기 (코드 없음)**: 유니티 메뉴 **Dream Movers > 감지 지도**를 열어 두고 `DMSight_…`, `DMHearing_…`, `DMAwareness_…`, `DMExposure_Doll`의 숫자를 바꾸면, 몇 초 만에 들키고 어디까지 들리는지가 바로 색으로 바뀌어요. 게임과 같은 계산을 쓰니 그림과 게임이 어긋나지 않아요. 벽과 가림은 없는 것으로 치고, 위아래 각도도 빼고 그려요.
 
 **판 기록 보고 숫자 조절하기 (코드 없음)**: 방장이 한 판을 끝내면 그 컴퓨터의 `RunLogs` 폴더에 두 가지가 적혀요. `runs.csv`에는 판마다 한 줄, `run_날짜.csv`에는 그 판에서 있었던 일이 시간과 자리까지 적혀요. 유니티 메뉴 **Dream Movers > 판 기록 보기**에서 목표와 비교하고, 판 앞의 "맵"을 누르면 어디서 들키고 잡혔는지 보여요. 이름은 적지 않고 어디로도 보내지 않아요. 켜고 끄기는 `Data/Rules/DMRoundSettings_Default`의 "판 기록"이고, 지금은 개발용 빌드와 에디터에서만 적어요. 목표 숫자는 `RunLogGoal`, 적는 곳은 `DMRunRecorder` 하나예요. 새로 적을 일은 `DMRunEvent`에 더하고 `DMRunRecorder`에서만 적어요(다른 코드는 기록이 있는 줄 몰라요). 자동 점검은 `-dmrunlog=폴더`를 줄 때만 적어요.

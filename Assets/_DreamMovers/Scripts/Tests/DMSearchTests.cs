@@ -115,6 +115,31 @@ namespace DreamMovers.Tests
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator TheHorseLooksWhereItHearsSomethingFaintWhileSearching()
+        {
+            yield return StartDream();
+            DMBellHorse horse = DMMonster.All.OfType<DMBellHorse>().First();
+            OpenFloor(out Vector3 at, out Vector3 ahead);
+            horse.ServerPlace(at, YawOf(ahead));
+            at = horse.transform.position;
+            horse.ThinkPaused = false;
+            DMNoise.Report(at - ahead * 2f, 5f, null, DMNoiseKind.Landing);
+            Assert.AreEqual(DMMonsterState.Alert, horse.State, "one faint sound: it listens");
+            DMNoise.Report(at - ahead * 2f, 10f, null, DMNoiseKind.Landing);
+            yield return Until(() => horse.State == DMMonsterState.Search, 8f, "it ran there and looks around");
+            Vector3 there = at + ahead * 3f;
+            DMNoise.Report(there, 6f, null, DMNoiseKind.Landing);
+            Assert.AreEqual(DMMonsterState.Search, horse.State, "no charge for a faint sound");
+            float nearest = 99f;
+            for (float until = Time.time + 6f; Time.time < until && nearest > 1.2f; nearest = Mathf.Min(nearest, Vector3.Distance(horse.transform.position, there)))
+            {
+                yield return null;
+            }
+            Assert.Less(nearest, 1.6f, "it goes to look there");
+            horse.ThinkPaused = true;
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator SearchingItLooksAgainWhenSomethingHalfShows()
         {
             yield return StartDream();

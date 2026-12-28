@@ -106,7 +106,7 @@ namespace DreamMovers.Editor
             };
             Show(ref hearing, DetectionMap.Hearing(shown.hearing, kind, radius, Size, Metres));
             Legend(DetectionMap.LoudColor, "큰 소리: 바로 달려옴");
-            Legend(DetectionMap.FaintColor, $"작은 소리: 돌아봄 ({shown.hearing.faintMemorySeconds:0.#}초 안에 또 나면 달려옴)");
+            Legend(DetectionMap.FaintColor, "작은 소리: 돌아봄 (한자리에서 거듭 나면 달려옴, 가까울수록 빨리)");
         }
 
         static void Show(ref Texture2D picture, Color32[] pixels)

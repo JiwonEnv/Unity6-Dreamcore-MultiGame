@@ -7,7 +7,8 @@ namespace DreamMovers
     /// <summary>
     /// Ears for anything: put it on an object, give it settings and listen to <see cref="Heard"/>. Server only, like the sounds
     /// themselves (<see cref="DMNoise"/>). Hearing as blind hunters in other games do it (Lethal Company's eyeless dog and
-    /// the like): walls muffle, two faint sounds in a row count as a loud one, and where it came from is only roughly known.
+    /// the like): walls muffle, faint sounds from one place add up to a loud one (<see cref="DMSoundMemory"/>), and where it came from is
+    /// only roughly known.
     /// Monsters get theirs from their profile.
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,7 +16,7 @@ namespace DreamMovers
     {
         [SerializeField] DMHearingSettings settings;
 
-        float lastFaintTime = -100f;
+        readonly DMSoundMemory memory = new DMSoundMemory();
         NavMeshPath path;
 
         public event Action<DMHeardNoise> Heard;
@@ -33,7 +34,10 @@ namespace DreamMovers
         void OnDisable() => DMNoise.Heard -= OnNoise;
 
         /// <summary>The next faint sound is the first one again.</summary>
-        public void Forget() => lastFaintTime = -100f;
+        public void Forget() => memory.Clear();
+
+        /// <summary>How sure it is that someone is near there (0..1), from faint sounds.</summary>
+        public float SuspicionAt(Vector3 at) => settings != null ? memory.LevelAt(at, Time.time, settings) : 0f;
 
         void OnNoise(Vector3 location, float radius, GameObject source, DMNoiseKind kind)
         {
@@ -55,8 +59,7 @@ namespace DreamMovers
             {
                 return;
             }
-            bool loud = loudness == DMLoudness.Loud || Time.time - lastFaintTime <= settings.faintMemorySeconds;
-            lastFaintTime = loud ? -100f : Time.time;
+            bool loud = loudness == DMLoudness.Loud || memory.Add(location, settings.FaintStrength(kind, heard, radius), Time.time, settings);
             Vector2 off = UnityEngine.Random.insideUnitCircle * Mathf.Min(settings.maxAimError, heard * settings.aimErrorShare);
             Heard?.Invoke(new DMHeardNoise(kind, location + new Vector3(off.x, 0f, off.y), loud));
         }
