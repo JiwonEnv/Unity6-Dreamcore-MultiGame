@@ -17,6 +17,11 @@ namespace DreamMovers
         readonly Label text;
         readonly List<VisualElement> pictures;
 
+        /// <summary>The row it tells about now.</summary>
+        public VisualElement About { get; private set; }
+        /// <summary>It turned to another row.</summary>
+        public event System.Action Turned;
+
         public DMOptionNote(VisualElement root)
         {
             pane = root.Q("about");
@@ -51,6 +56,8 @@ namespace DreamMovers
                     DMScreenKit.SetVisible(picture, picture.name == row.name + Picture);
                 }
             }
+            About = row;
+            Turned?.Invoke();
         }
     }
 }

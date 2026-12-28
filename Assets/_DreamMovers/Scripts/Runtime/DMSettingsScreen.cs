@@ -160,7 +160,7 @@ namespace DreamMovers
             uiSize = Bind<DropdownField, string>("ui-size", _ => { Settings.uiSize = sizes[Mathf.Max(0, uiSize.index)]; Changed(); TellSizes(); });
             textSize = Bind<DropdownField, string>("text-size", _ => { Settings.textSize = sizes[Mathf.Max(0, textSize.index)]; Changed(); TellSizes(); });
             sizeNote = root.Q<Label>("size-note");
-            screenMargin = Bind<SliderInt, int>("screen-margin", v => { Settings.screenMargin = v / 100f; Changed(); });
+            screenMargin = Bind<SliderInt, int>("screen-margin", v => { Settings.screenMargin = v / 100f; Changed(); ShowSafeFrame(); });
             if (screenMargin != null)
             {
                 screenMargin.highValue = Mathf.RoundToInt(DMScreenSettings.Current.largestMargin * 100f);
@@ -178,6 +178,7 @@ namespace DreamMovers
                 defaults.clicked += ResetAll;
             }
             note = new DMOptionNote(root);
+            note.Turned += ShowSafeFrame;
             ShowTab(AllTabs[0]);
         }
 
@@ -192,6 +193,9 @@ namespace DreamMovers
             field.RegisterValueChangedCallback(e => onChange(e.newValue));
             return field;
         }
+
+        /// <summary>How far in the margin goes, seen only while it is being chosen. Without a margin it would be a line along the edge of the screen.</summary>
+        void ShowSafeFrame() => DMScreenKit.SetVisible(safeFrame, screenMargin != null && note.About == screenMargin && Settings.screenMargin > 0f);
 
         void Changed()
         {
@@ -227,7 +231,6 @@ namespace DreamMovers
                 }
                 root.Q<Button>($"tab-{tab}")?.EnableInClassList("tab--selected", tab == name);
             }
-            DMScreenKit.SetVisible(safeFrame, name == "accessibility");
             if (name == "controls")
             {
                 ShowControls(DMLastInput.IsPad);

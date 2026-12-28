@@ -142,6 +142,17 @@ namespace DreamMovers.Tests
             ui.Show(DMOutGameScreen.Settings);
             ui.SettingsView.ShowTab("accessibility");
             yield return null;
+            // The line that shows the margin belongs to its own row, and only while there is a margin.
+            VisualElement frame = document.rootVisualElement.Q("safe-frame");
+            var margin = document.rootVisualElement.Q<SliderInt>("screen-margin");
+            Assert.AreEqual(DisplayStyle.None, frame.resolvedStyle.display, "no line around the screen for merely opening the page");
+            margin.Focus();
+            yield return null;
+            Assert.AreEqual(DisplayStyle.Flex, frame.resolvedStyle.display, "while the margin is chosen it shows how far in it goes");
+            margin.value = 0;
+            yield return null;
+            Assert.AreEqual(DisplayStyle.None, frame.resolvedStyle.display, "no margin, no line along the edge");
+            margin.value = 5;
             var size = document.rootVisualElement.Q<DropdownField>("ui-size");
             Assert.AreEqual(1 + Mathf.RoundToInt((DMScreenSettings.Current.largest - 1f) / DMScreenSettings.Current.step), size.choices.Count, "every step up to the largest");
             size.value = "150%";
