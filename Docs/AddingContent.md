@@ -192,6 +192,15 @@
 
 **목소리 흉내 (코드 없음)**: 흉내 내는 몬스터는 프리팹에 `DMMimicAbility`가 붙은 몬스터예요. 지금은 촛대 집사만 있어요. 얼마나 자주, 얼마나 떨어져서 말하는지는 `Data/Monsters/Abilities/DMAbility_ButlerMimic`, 얼마나 모으는지와 전체 스위치는 `Data/Rules/DMVoiceMemory_Default`, 솜에 눌린 듯한 정도와 언제부터 그런지는 `DMVoiceSettings_Default`의 `cotton…`이에요. 대답할 확률, 말한 뒤 서 있는 시간도 같은 파일(`DMAbility_ButlerMimic`)에 있어요. 말을 고르는 상황을 더하려면 `DMVoiceMoment`에 이름, `DMVoiceMoments`에 한 줄을 넣고 `Kinds`를 하나 올려요. 숨소리나 키보드를 말과 가려내는 것은 `DMVoiceMemory_Default`의 "말소리 골라내기"예요. `listensForWords`를 끄면 소리의 크기와 길이로만 골라요. 다른 방법으로 가려내려면 `IDMSpeechDetector`를 만들고 `DMVoiceKeeper`에서 바꿔 끼워요. 다른 몬스터에게 주려면 부품을 붙이고 그 두뇌의 평온한 순간에 `TrySpeak`를 불러요. 허락하지 않은 사람의 목소리는 모으지 않아요. 파일로 저장하는 코드는 넣지 않아요.
 
+**놓친 뒤 찾는 방법 바꾸기**: 집사는 정해진 자리를 도는 대신 "그사이 어디까지 갔을까"를 바닥 칸마다 짐작해서 찾아요(진짜 위치는 몰라요). 숫자는 `Data/Monsters/DMSearch_Butler`에 있어요.
+
+- `lookAgainSeconds`: 찾다가 무언가 언뜻 보이면 멈춰서 바라보는 시간. 0이면 본체만체 지나가요. 집사가 눈치 없어 보이면 여기부터 보세요
+- `guessSure`: 본 곳을 비었다고 믿는 빠르기. 크면 눈앞에 두고도 지나치고, 작으면 같은 곳을 오래 살펴요
+- `maxSeconds`, `guessLooks`: 얼마나 오래, 몇 군데를 찾는지. 멀리 숨은 사람이 너무 잘 들키면 줄이세요
+- `guessRadius`, `guessBehind`, `guessSpread`: 어디까지, 가던 쪽을 얼마나 더, 시간이 지나며 얼마나 넓게 의심하는지
+- `guesses`를 끄면 예전처럼 `nextSpots`의 정해진 자리를 돌아요
+- 짐작하는 곳은 `Monsters/DMWhereabouts`, 가고 멈추는 곳은 `Monsters/DMButlerSpots`. 게임을 `-dmshowsenses`로 켜면 씬 화면에 짐작이 기둥으로 보여요. 확인: `DMSearchTests`
+
 **눈과 귀의 숫자 바꾸면서 보기 (코드 없음)**: 유니티 메뉴 **Dream Movers > 감지 지도**를 열어 두고 `DMSight_…`, `DMHearing_…`, `DMAwareness_…`, `DMExposure_Doll`의 숫자를 바꾸면, 몇 초 만에 들키고 어디까지 들리는지가 바로 색으로 바뀌어요. 게임과 같은 계산을 쓰니 그림과 게임이 어긋나지 않아요. 벽과 가림은 없는 것으로 치고, 위아래 각도도 빼고 그려요.
 
 **판 기록 보고 숫자 조절하기 (코드 없음)**: 방장이 한 판을 끝내면 그 컴퓨터의 `RunLogs` 폴더에 두 가지가 적혀요. `runs.csv`에는 판마다 한 줄, `run_날짜.csv`에는 그 판에서 있었던 일이 시간과 자리까지 적혀요. 유니티 메뉴 **Dream Movers > 판 기록 보기**에서 목표와 비교하고, 판 앞의 "맵"을 누르면 어디서 들키고 잡혔는지 보여요. 이름은 적지 않고 어디로도 보내지 않아요. 켜고 끄기는 `Data/Rules/DMRoundSettings_Default`의 "판 기록"이고, 지금은 개발용 빌드와 에디터에서만 적어요. 목표 숫자는 `RunLogGoal`, 적는 곳은 `DMRunRecorder` 하나예요. 새로 적을 일은 `DMRunEvent`에 더하고 `DMRunRecorder`에서만 적어요(다른 코드는 기록이 있는 줄 몰라요). 자동 점검은 `-dmrunlog=폴더`를 줄 때만 적어요.

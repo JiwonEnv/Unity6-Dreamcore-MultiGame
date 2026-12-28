@@ -282,7 +282,7 @@ namespace DreamMovers.Editor
         {
             p.sight = Get<DMSightSettings>(Monsters + "/DMSight_Butler.asset");
             p.awareness = Get<DMAwarenessSettings>(Monsters + "/DMAwareness_Butler.asset");
-            p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset");
+            p.search = Get<DMSearchSettings>(Monsters + "/DMSearch_Butler.asset", s => s.guesses = true);
             p.traces = Get<DMTraceSettings>(Monsters + "/DMTraces_Butler.asset");
         }), Get<DMGaitSettings>(Monsters + "/DMGait_Butler.asset"));
 

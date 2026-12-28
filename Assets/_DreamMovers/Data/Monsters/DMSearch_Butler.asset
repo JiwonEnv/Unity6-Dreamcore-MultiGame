@@ -24,3 +24,13 @@ MonoBehaviour:
   maxSeconds: 25
   maxDetour: 2.5
   minSpacing: 1.2
+  lookAgainSeconds: 0.6
+  guesses: 1
+  guessRadius: 10
+  guessCell: 0.8
+  guessSpeed: 3
+  guessBehind: 0.25
+  guessSpread: 0.4
+  guessSure: 0.5
+  guessNear: 4
+  guessLooks: 7

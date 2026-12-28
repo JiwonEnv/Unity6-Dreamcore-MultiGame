@@ -26,6 +26,8 @@ namespace DreamMovers
         internal int AreaMask => agent.areaMask;
         /// <summary>Null when its profile gives it no eyes.</summary>
         protected DMSightSense sight;
+        /// <summary>Its eyes; null for a blind one.</summary>
+        internal DMSightSense Sight => sight;
         /// <summary>Null when its profile gives it no ears.</summary>
         protected DMHearingSense hearing;
         /// <summary>What it remembers of every doll; null when its profile gives it no awareness.</summary>
