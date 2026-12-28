@@ -43,6 +43,9 @@ namespace DreamMovers
         /// <summary>The words now at this place, or null.</summary>
         public string WordsAt(string place) => Line(place).Words;
 
+        /// <summary>A message can be seen, also while it fades: what may stand in the same place waits.</summary>
+        public static bool IsMessageUp => DMHud.Message != null || (Instance != null && Instance.Line("message").style.display != DisplayStyle.None);
+
         void OnEnable()
         {
             Instance = this;

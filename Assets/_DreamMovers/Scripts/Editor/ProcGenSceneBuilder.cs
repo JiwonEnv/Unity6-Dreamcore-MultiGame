@@ -176,6 +176,8 @@ namespace DreamMovers.Editor
             // No preview is built here: play builds its own layout. Use Preview New Seed on the generator to look at layouts.
 
             // Inside the start module (plan X, Y in [-500, 500] cm); its only door is on plan +X (Unity +Z).
+            // Everyone looks at the door, wherever they stand.
+            Vector3 door = PLGSpace.ToUnity(new Vector3(500f, 0f, 5f));
             var starts = new GameObject("PlayerStarts");
             float[] ys = { -180f, -60f, 60f, 180f };
             var startPoints = new Transform[ys.Length];
@@ -184,6 +186,7 @@ namespace DreamMovers.Editor
                 var start = new GameObject($"PlayerStart_{i}");
                 start.transform.SetParent(starts.transform, false);
                 start.transform.position = PLGSpace.ToUnity(new Vector3(150f, ys[i], 5f));
+                start.transform.rotation = Quaternion.LookRotation(door - start.transform.position);
                 startPoints[i] = start.transform;
             }
 

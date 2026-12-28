@@ -14,5 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRescueSettings
   showCaughtFriends: 1
   showMusicBox: 1
+  showUntilFirstDelivery: 1
+  wayOutSeconds: 10
   hideNearer: 3
   lastStandingSeconds: 7

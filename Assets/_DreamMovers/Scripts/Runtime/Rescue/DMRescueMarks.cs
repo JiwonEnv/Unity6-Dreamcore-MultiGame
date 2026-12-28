@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// Part: shows whoever is still up where the cotton balls of caught friends lie, and whoever carries one where the music
-    /// box is. Sits next to a UIDocument whose layout has a "rescue-marks" layer (UI_Friends.uxml); without this component
+    /// Part: shows whoever is still up where the cotton balls of caught friends lie, and where the music box is when that
+    /// is needed (<see cref="DMMusicBoxGuide"/>). Sits next to a UIDocument whose layout has a "rescue-marks" layer (UI_Friends.uxml); without this component
     /// nothing is drawn. Numbers and switches: <see cref="DMRescueSettings"/>.
     /// </summary>
     [DefaultExecutionOrder(100)]
@@ -15,6 +15,7 @@ namespace DreamMovers
     {
         readonly List<DMSpotMark> marks = new List<DMSpotMark>();
         readonly HashSet<DMCottonBall> marked = new HashSet<DMCottonBall>();
+        readonly DMMusicBoxGuide guide = new DMMusicBoxGuide();
         VisualElement layer;
 
         public static DMRescueMarks Instance { get; private set; }
@@ -64,9 +65,12 @@ namespace DreamMovers
                         }
                     }
                 }
-                if (settings.showMusicBox && inHand is DMCottonBall && DMExtractionZone.Instance != null)
+                bool friend = inHand is DMCottonBall;
+                string note = guide.Note(friend, inHand != null && !friend && inHand.CanExtract, DMHudMoments.SawDelivery, state.EscapeOpen, Time.time, settings);
+                // A message stands where the mark may be: it is read first. The way for a caught friend stays up.
+                if (note != null && DMExtractionZone.Instance != null && (friend || !DMPrompts.IsMessageUp))
                 {
-                    Mark(DMText.Of("오르골"), string.Empty, DMExtractionZone.Instance.transform.position, settings, view);
+                    Mark(DMText.Of("오르골"), note, DMExtractionZone.Instance.transform.position, settings, view);
                 }
             }
             for (int i = ShownCount; i < marks.Count; i++)

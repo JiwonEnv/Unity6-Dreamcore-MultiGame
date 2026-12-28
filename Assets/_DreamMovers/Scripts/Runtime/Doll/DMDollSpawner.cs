@@ -20,8 +20,6 @@ namespace DreamMovers
 
         static NetworkManager Net => NetworkManager.Singleton;
 
-        Quaternion StartRotation => starts.Length > 0 ? starts[0].rotation : Quaternion.identity;
-
         /// <summary>Every connected player without a doll or a cotton ball gets a doll at a start.</summary>
         public void SpawnMissing()
         {
@@ -39,7 +37,13 @@ namespace DreamMovers
         /// <summary>Does nothing for a player who has a doll already.</summary>
         public void SpawnAtStart(ulong clientId, int index)
         {
-            Spawn(clientId, starts.Length > 0 ? starts[Mathf.Abs(index) % starts.Length].position : Vector3.up);
+            if (starts.Length == 0)
+            {
+                Spawn(clientId, Vector3.up, Quaternion.identity);
+                return;
+            }
+            Transform start = starts[Mathf.Abs(index) % starts.Length];
+            Spawn(clientId, start.position, start.rotation);
         }
 
         public void SpawnCottonBall(ulong clientId, Vector3 position, float yaw, DMCaughtCause cause)
@@ -56,17 +60,17 @@ namespace DreamMovers
             {
                 return false;
             }
-            Spawn(clientId, location);
+            Spawn(clientId, location, Quaternion.identity);
             DMSounds.PlayForEveryone(DMSoundCue.Revived, location);
             DMRoundEffects.Moment(DMMoment.Revived, location + Vector3.up * 0.6f, Vector3.one * 0.6f);
             return true;
         }
 
-        void Spawn(ulong clientId, Vector3 position)
+        void Spawn(ulong clientId, Vector3 position, Quaternion rotation)
         {
             if (DMDoll.ForClient(clientId) == null)
             {
-                Object.Instantiate(dollPrefab, position, StartRotation).SpawnAsPlayerObject(clientId, true);
+                Object.Instantiate(dollPrefab, position, rotation).SpawnAsPlayerObject(clientId, true);
             }
         }
     }
