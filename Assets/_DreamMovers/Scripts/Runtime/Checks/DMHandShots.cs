@@ -44,7 +44,11 @@ namespace DreamMovers
             yield return record("10_calm", 0.8f);
             doll.Grab.Release();
             doll.Grab.ServerDropHeld();
-            fear.Item.ServerPlace(fear.transform.position + Vector3.up * 30f, Quaternion.identity);
+            // Calm above the music box, it has been delivered by now.
+            if (fear != null)
+            {
+                fear.Item.ServerPlace(fear.transform.position + Vector3.up * 30f, Quaternion.identity);
+            }
         }
 
         static IEnumerator Scrub(DMDoll doll, Func<string, float, IEnumerator> record)
