@@ -24,6 +24,8 @@ namespace DreamMovers
 
         IDMToolHudSource shown;
         float fullSince = -1f;
+        int shownLeft;
+        float countNoteAt;
 
         /// <summary>The layout's root (tests).</summary>
         public VisualElement Root => root;
@@ -65,6 +67,7 @@ namespace DreamMovers
                 shown = source;
                 root.style.display = source != null ? DisplayStyle.Flex : DisplayStyle.None;
                 fullSince = -1f;
+                countNoteAt = Time.time;
             }
             if (source == null)
             {
@@ -109,7 +112,8 @@ namespace DreamMovers
             bool empty = data.showCount && state.Left <= 0;
             bool full = fullSince >= 0f;
             bool low = data.showCount && state.Left <= data.lowAt;
-            string text = state.Blocked ?? DMText.Of(empty ? data.emptyText : full ? data.fullText : low ? data.lowText : "");
+            bool note = SaysCount(data, state);
+            string text = state.Blocked ?? DMText.Of(empty && note ? data.emptyText : full ? data.fullText : low && note ? data.lowText : "");
             if (hint.text != text)
             {
                 hint.text = text;
@@ -117,6 +121,17 @@ namespace DreamMovers
             hint.style.visibility = string.IsNullOrEmpty(text) ? Visibility.Hidden : Visibility.Visible;
             hint.EnableInClassList("tool-hint--bad", state.Blocked != null || empty);
             hint.EnableInClassList("tool-hint--low", low && !empty && !full);
+        }
+
+        /// <summary>That few or none are left is said for a moment, not over whatever the player looks at from then on.</summary>
+        bool SaysCount(DMToolHudData data, in DMToolHudState state)
+        {
+            if (state.Left != shownLeft)
+            {
+                shownLeft = state.Left;
+                countNoteAt = Time.time;
+            }
+            return data.countNoteSeconds <= 0f || Time.time - Mathf.Max(countNoteAt, state.RefusedAt) < data.countNoteSeconds;
         }
 
         void Shake(in DMToolHudState state)

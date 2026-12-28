@@ -18,6 +18,7 @@ namespace DreamMovers.Editor
     {
         public const string ScenePath = ProjectFolders.Root + "/Scenes/WaitingRoom.unity";
 
+        const string HouseMaterials = "Assets/_Sandbox/WorkshopBlockout/Materials/";
         const float Width = 12f;
         const float Depth = 10f;
         const float Height = 3.2f;
@@ -37,16 +38,19 @@ namespace DreamMovers.Editor
             RenderSettings.ambientMode = AmbientMode.Trilight;
 
             Material graybox = ProcGenSceneBuilder.GrayboxMaterial();
+            // The workshop's own: the plain white one blinds in this sun.
+            Material wall = AssetDatabase.LoadAssetAtPath<Material>(HouseMaterials + "M_Wall.mat");
+            Material wood = AssetDatabase.LoadAssetAtPath<Material>(HouseMaterials + "M_Wood.mat");
             var room = new GameObject("Room");
-            Box(room, "Floor", new Vector3(0f, -0.1f, 0f), new Vector3(Width, 0.2f, Depth), graybox);
-            Box(room, "Wall_North", new Vector3(0f, Height * 0.5f, Depth * 0.5f), new Vector3(Width, Height, 0.2f), graybox);
-            Box(room, "Wall_South", new Vector3(0f, Height * 0.5f, -Depth * 0.5f), new Vector3(Width, Height, 0.2f), graybox);
-            Box(room, "Wall_East", new Vector3(Width * 0.5f, Height * 0.5f, 0f), new Vector3(0.2f, Height, Depth), graybox);
-            Box(room, "Wall_West", new Vector3(-Width * 0.5f, Height * 0.5f, 0f), new Vector3(0.2f, Height, Depth), graybox);
+            Box(room, "Floor", new Vector3(0f, -0.1f, 0f), new Vector3(Width, 0.2f, Depth), wood);
+            Box(room, "Wall_North", new Vector3(0f, Height * 0.5f, Depth * 0.5f), new Vector3(Width, Height, 0.2f), wall);
+            Box(room, "Wall_South", new Vector3(0f, Height * 0.5f, -Depth * 0.5f), new Vector3(Width, Height, 0.2f), wall);
+            Box(room, "Wall_East", new Vector3(Width * 0.5f, Height * 0.5f, 0f), new Vector3(0.2f, Height, Depth), wall);
+            Box(room, "Wall_West", new Vector3(-Width * 0.5f, Height * 0.5f, 0f), new Vector3(0.2f, Height, Depth), wall);
             // The way into the dream, on the north wall (a frame only for now).
-            Box(room, "DreamDoor_Left", new Vector3(-0.8f, 1.1f, Depth * 0.5f - 0.2f), new Vector3(0.2f, 2.2f, 0.2f), graybox);
-            Box(room, "DreamDoor_Right", new Vector3(0.8f, 1.1f, Depth * 0.5f - 0.2f), new Vector3(0.2f, 2.2f, 0.2f), graybox);
-            Box(room, "DreamDoor_Top", new Vector3(0f, 2.3f, Depth * 0.5f - 0.2f), new Vector3(1.8f, 0.2f, 0.2f), graybox);
+            Box(room, "DreamDoor_Left", new Vector3(-0.8f, 1.1f, Depth * 0.5f - 0.2f), new Vector3(0.2f, 2.2f, 0.2f), wood);
+            Box(room, "DreamDoor_Right", new Vector3(0.8f, 1.1f, Depth * 0.5f - 0.2f), new Vector3(0.2f, 2.2f, 0.2f), wood);
+            Box(room, "DreamDoor_Top", new Vector3(0f, 2.3f, Depth * 0.5f - 0.2f), new Vector3(1.8f, 0.2f, 0.2f), wood);
 
             var starts = new GameObject("PlayerStarts");
             var startPoints = new Transform[4];

@@ -253,6 +253,17 @@ namespace DreamMovers.Tests
             Assert.IsTrue(hud.IsShown, "in the hand it says what it has");
             Assert.AreEqual(State.ShotsLeft.ToString(), Object.FindFirstObjectByType<DMHotbar>().Pocket(0).Count);
 
+            // That it is nearly empty is said for a moment only; the number on the pocket stays.
+            var supply = (NetworkVariable<byte>)typeof(DMGameState).GetField("shotsLeft", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(State);
+            byte before = supply.Value;
+            supply.Value = (byte)data.hud.lowAt;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(data.hud.lowText, hud.Root.Q<Label>("tool-hint").text);
+            yield return new WaitForSeconds(data.hud.countNoteSeconds + 0.1f);
+            Assert.AreEqual(string.Empty, hud.Root.Q<Label>("tool-hint").text);
+            supply.Value = before;
+
             // A tap is not a shot; a menu in between is not one either.
             int shots = State.ShotsLeft;
             yield return Input(new DMDollInput { GrabPressed = true });
