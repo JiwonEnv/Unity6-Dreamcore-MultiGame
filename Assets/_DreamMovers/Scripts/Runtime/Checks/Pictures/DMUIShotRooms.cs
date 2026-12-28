@@ -47,6 +47,14 @@ namespace DreamMovers
             doll.OwnerTeleport(attic.position + attic.rotation * new Vector3(-2f, 0.05f, -3f), attic.rotation.eulerAngles.y + 45f);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10z_room_attic");
+            if (DMWallWords.Current != null && DMWallWords.Current.Written.Count > 0)
+            {
+                Transform words = DMWallWords.Current.Written[0].transform;
+                Vector3 stand = words.position - words.forward * 2.2f;
+                doll.OwnerTeleport(new Vector3(stand.x, words.position.y - DMGameState.Instance.Settings.wallWords.height + 0.05f, stand.z), words.eulerAngles.y);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Capture("10z_wall_words");
+            }
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(3.5f);
         }

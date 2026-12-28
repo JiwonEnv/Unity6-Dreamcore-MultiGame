@@ -71,6 +71,9 @@ namespace DreamMovers
             return Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.z) <= half.z;
         }
 
+        /// <summary>Of the room with this number in the layout: along its own x and z (m).</summary>
+        public static Vector3 SizeOf(PLGGenerator map, int module) => Size(map.Modules[map.Layout.Modules[module].Def].Size);
+
         static Vector3 Size(Vector2 planSize)
         {
             Vector3 size = PLGSpace.ToUnity(planSize);

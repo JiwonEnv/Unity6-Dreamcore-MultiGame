@@ -1,8 +1,10 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Merchant.uss" />
     <ui:Button name="item" class="item">
         <ui:Label name="item-name" text="골동품" class="item-name" />
-        <ui:Label name="item-state" text="온전함" class="item-state" />
+        <ui:VisualElement class="item-state">
+            <dm:DMPips name="item-cracks" class="pips--cracks" />
+        </ui:VisualElement>
         <ui:Label name="item-full" text="" class="item-full" />
         <ui:Label name="item-price" text="1,000" class="item-price" />
     </ui:Button>

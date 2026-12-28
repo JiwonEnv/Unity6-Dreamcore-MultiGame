@@ -35,6 +35,7 @@ MonoBehaviour:
   departSeconds: 5
   strengths: {fileID: 11400000, guid: 9cfdffa818d14f44baedd09980534313, type: 2}
   patchwork: {fileID: 11400000, guid: e5b168ee5fff9144db9dd5108bd23a60, type: 2}
+  goodsWorth: 0.8
   facilities:
   - {fileID: 11400000, guid: 05f270f971d09a84f8eb992a4f349bca, type: 2}
   - {fileID: 11400000, guid: 95654f559bd8b2047bc6799e5db3bb21, type: 2}

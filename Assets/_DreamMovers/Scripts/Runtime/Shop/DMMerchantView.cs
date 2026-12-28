@@ -26,7 +26,8 @@ namespace DreamMovers
         VisualElement root;
         ScrollView list;
         Label speech;
-        Label money;
+        DMCountUp money;
+        VisualElement nothing;
         Label total;
         Label count;
         Label timeLeft;
@@ -47,7 +48,8 @@ namespace DreamMovers
             DMUISounds.Attach(root);
             list = root.Q<ScrollView>("items");
             speech = root.Q<Label>("speech");
-            money = root.Q<Label>("money");
+            money = new DMCountUp(root.Q<Label>("money"), amount => amount.ToString("N0"));
+            nothing = root.Q("nothing");
             total = root.Q<Label>("total");
             count = root.Q<Label>("count");
             timeLeft = root.Q<Label>("time-left");
@@ -72,7 +74,7 @@ namespace DreamMovers
             DMMotion.Show(root, true);
             speech.text = stock.Items.Count > 0 ? DMText.Of(greeting) : DMText.Of(nothingLeft);
             Rebuild();
-            ShowMoney();
+            money.Jump(till.Money);
         }
 
         public void Close()
@@ -141,7 +143,7 @@ namespace DreamMovers
             {
                 return false;
             }
-            speech.text = stock.Items.Count > 0 ? DMText.Of(thanks) : DMText.Of(nothingLeft);
+            speech.text = DMText.Of(thanks);
             return true;
         }
 
@@ -156,6 +158,9 @@ namespace DreamMovers
                 list.Add(MakeRow(item));
             }
             selected.IntersectWith(here);
+            bool empty = here.Count == 0;
+            nothing.style.display = empty ? DisplayStyle.Flex : DisplayStyle.None;
+            list.style.display = empty ? DisplayStyle.None : DisplayStyle.Flex;
             Refresh();
         }
 
@@ -164,12 +169,10 @@ namespace DreamMovers
             VisualElement row = DMScreenTexts.Make(itemLayout);
             row.userData = item.Id;
             row.Q<Label>("item-name").text = DMText.Of(item.Name);
-            var state = row.Q<Label>("item-state");
-            state.text = item.Cracks == 0 ? DMText.Of("온전함") : DMText.With($"금 {item.Cracks}/{item.MaxCracks}");
-            state.EnableInClassList("item-state--hurt", item.Cracks > 0);
+            row.Q<DMPips>("item-cracks").Set(item.Cracks, item.MaxCracks);
             var full = row.Q<Label>("item-full");
             int price = till.PriceOf(item);
-            full.text = price < item.FullValue ? item.FullValue.ToString("N0") : string.Empty;
+            full.text = price < item.FullValue ? $"<s>{item.FullValue:N0}</s>" : string.Empty;
             row.Q<Label>("item-price").text = price.ToString("N0");
             int id = item.Id;
             row.Q<Button>("item").clicked += () => SetSelected(id, !selected.Contains(id));
@@ -197,6 +200,6 @@ namespace DreamMovers
             selectAll.SetEnabled(stock.Items.Count > 0);
         }
 
-        void ShowMoney() => money.text = till.Money.ToString("N0");
+        void ShowMoney() => money.Set(till.Money);
     }
 }

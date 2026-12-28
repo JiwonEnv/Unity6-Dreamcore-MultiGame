@@ -287,6 +287,33 @@ namespace DreamMovers.Tests
         }
 
         [Test]
+        public void AntiquesCanBeBuiltInInsteadOfMoney()
+        {
+            DMWorkshopBook book = NewBook();
+            DMMerchantItem[] stock =
+            {
+                new DMMerchantItem(1, "온전한 잔", 1000, 1000, 0, 3),
+                new DMMerchantItem(2, "금 간 잔", 400, 200, 1, 3),
+                new DMMerchantItem(3, "금 간 인형", 700, 200, 2, 3)
+            };
+            // 80% of what they were worth whole: 560 for the doll alone is enough for 500.
+            CollectionAssert.AreEqual(new[] { 3 }, DMGoodsForWork.Pick(rules, stock, 500).Select(i => i.Id), "cracked ones go first, and no more than it takes");
+            CollectionAssert.AreEquivalent(new[] { 2, 3 }, DMGoodsForWork.Pick(rules, stock, 800).Select(i => i.Id));
+            Assert.IsNull(DMGoodsForWork.Pick(rules, stock, 5000), "not enough");
+
+            book.Save.items.AddRange(stock.Select(i => new DMStoredItem { id = i.Id, name = i.Name, fullValue = i.FullValue, remaining = i.RemainingValue }));
+            Assert.IsFalse(book.RepairWith(bench, new[] { 2 }), "too little");
+            Assert.IsFalse(book.RepairWith(bench, new[] { 3, 9 }), "one is gone");
+            Assert.AreEqual(3, book.Save.items.Count, "nothing is taken when it does not work out");
+            Assert.IsTrue(book.RepairWith(bench, new[] { 3 }));
+            Assert.AreEqual(1, book.LevelOf(bench));
+            Assert.AreEqual(1000, book.Save.money, "no money");
+            CollectionAssert.AreEqual(new[] { 1, 2 }, book.Save.items.Select(i => i.id));
+            rules.goodsWorth = 0f;
+            Assert.IsNull(DMGoodsForWork.Pick(rules, stock, 500), "switched off");
+        }
+
+        [Test]
         public void SaveComesBackAndABrokenOneIsSetAside()
         {
             DMWorkshopBook book = NewBook();

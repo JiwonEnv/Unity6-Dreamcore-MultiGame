@@ -368,6 +368,8 @@
 
 ## 갖추면 달라지는 공방 (코드 없음)
 
+시설을 창고의 골동품으로 갖출 때 얼마로 치는지는 `DMWorkshopRules_Default`의 `goodsWorth`에서 바꾼다(0이면 끔). 무엇부터 쓰는지는 `Scripts/Runtime/Workshop/DMGoodsForWork.cs` 한 곳에서 정한다.
+
 장면의 `Growth` 아래에 단계마다 오브젝트가 하나씩 있다(부품 `DMShowWithLevel`). 보여 줄 모델을 그 밑에 넣기만 하면 그 단계에 나타난다. 새 단계는 오브젝트를 하나 복사해 시설과 단계를 고른다. 장면을 다시 만들 때도 남기려면 `Editor/WorkshopGrowth`에도 적는다.
 
 ## 꿈속 방의 규칙
@@ -379,6 +381,7 @@
 | 회전목마 홀 | 도는 말이 밀어낸다 | `carousel` → `Data/Rooms/DMCarousel_Default` (빠르기, 수, 크기) |
 | 성물 예배실 | 어두워서 눈에 덜 띈다 | `darkRoom` → `Data/Rooms/DMDarkRoom_Default` (촛불의 수, 밝기) |
 | 시계 서재 | 시계가 울리는 동안 소리가 묻힌다 | `clockRoom` → `Data/Rooms/DMClockRoom_Default` (간격, 길이, 묻히는 정도) |
+| 여러 방의 벽 | 꿈마다 다른 짧은 낙서가 남아 있다. 모두의 화면에서 같은 자리에 같은 말이다 | `wallWords` → `Data/Rooms/DMWallWords_Default` (문구, 한 꿈에 보이는 수, 크기, 높이, 색. 수가 0이면 없다) |
 | 유리 진열실 | 부딪히는 소리가 멀리 퍼진다 | `DMRoomNames_Default`의 `bumpNoise` |
 | 다락 침실 | 집사가 순찰하다 들른다 | `butlerVisitsAttic` |
 
