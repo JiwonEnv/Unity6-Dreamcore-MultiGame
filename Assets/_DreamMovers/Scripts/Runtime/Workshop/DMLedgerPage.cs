@@ -20,7 +20,7 @@ namespace DreamMovers
         }
 
         public string Title => workshop.Rules.paymentsOn ? DMText.Of("장부와 납부함") : DMText.Of("장부");
-        public string Body => DMText.With($"지금까지 {workshop.Status.RoundsPlayed}판 · 평판 {workshop.Reputation} · 가진 돈 {workshop.Rules.Money(workshop.Money)}");
+        public string Body => DMText.With($"지금까지 {workshop.Status.RoundsPlayed}판 · 평판 {workshop.Reputation}");
 
         public string Option
         {
@@ -80,6 +80,7 @@ namespace DreamMovers
                     Detail = DMText.Of("재화, 평판, 시설, 회수품, 자수를 모두 지우고 새로 시작한다. 옷은 그대로 남는다."),
                     Notes = Array.Empty<string>(),
                     Button = DMText.Of("새로 시작"),
+                    IsRisky = true,
                     Enabled = true
                 });
             }

@@ -26,6 +26,8 @@ namespace DreamMovers
         /// <summary>Null: no button.</summary>
         public string Button;
         public bool Enabled;
+        /// <summary>The button throws something away for good: it does not stand out like the others.</summary>
+        public bool IsRisky;
         /// <summary>The money for the button is missing: it says so in the warning color.</summary>
         public bool IsShort;
         /// <summary>Null: no second button.</summary>

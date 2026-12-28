@@ -11,6 +11,7 @@ namespace DreamMovers
         {
             public Button Choose;
             public Label Title;
+            public Label Money;
             public Label Detail;
             public Button Clear;
         }
@@ -28,12 +29,18 @@ namespace DreamMovers
                 int slot = i;
                 var line = new VisualElement();
                 line.AddToClassList("workshop-row");
-                var row = new Row { Choose = new Button(() => Choose(slot)) { name = $"workshop-{slot + 1}" }, Title = new Label(), Detail = new Label(), Clear = new Button(() => AskClear(slot)) { text = DMText.Of("비우기") } };
+                var row = new Row { Choose = new Button(() => Choose(slot)) { name = $"workshop-{slot + 1}" }, Title = new Label(), Money = new Label(), Detail = new Label(), Clear = new Button(() => AskClear(slot)) { text = DMText.Of("비우기") } };
                 row.Choose.AddToClassList("workshop-choose");
                 row.Title.AddToClassList("workshop-title");
+                row.Money.AddToClassList("workshop-money");
                 row.Detail.AddToClassList("workshop-detail");
                 row.Clear.AddToClassList("button--small");
-                row.Choose.Add(row.Title);
+                row.Clear.AddToClassList("dm-risky");
+                var head = new VisualElement { pickingMode = PickingMode.Ignore };
+                head.AddToClassList("workshop-head");
+                head.Add(row.Title);
+                head.Add(row.Money);
+                row.Choose.Add(head);
                 row.Choose.Add(row.Detail);
                 line.Add(row.Choose);
                 line.Add(row.Clear);
@@ -76,12 +83,24 @@ namespace DreamMovers
                 bool last = slot == DMWorkshopSlots.Current;
                 row.Title.text = last && save != null ? DMText.With($"공방 {slot + 1}  ·  지난번에 한 곳") : DMText.With($"공방 {slot + 1}");
                 row.Detail.text = save == null ? DMText.Of("비어 있음. 처음부터 시작한다")
-                    : DMText.With($"돈 {save.money:N0}  ·  평판 {save.reputation}  ·  꿈 {save.roundsPlayed}번  ·  {DMWorkshopSlots.LastPlayed(slot):yyyy-MM-dd HH:mm}");
+                    : DMText.With($"꿈 {save.roundsPlayed}번  ·  평판 {save.reputation}  ·  {When(DMWorkshopSlots.LastPlayed(slot), DateTime.Now)}");
+                row.Money.text = save != null ? DMText.With($"돈 {save.money:N0}") : string.Empty;
                 row.Choose.EnableInClassList("workshop-choose--last", last && save != null);
                 // Where the arrow keys and the gamepad start.
                 row.Choose.parent.EnableInClassList("dm-pad-first", last);
+                // Nothing in it, nothing to empty; the rows stay equally wide.
                 row.Clear.SetEnabled(save != null);
+                row.Clear.style.visibility = save != null ? Visibility.Visible : Visibility.Hidden;
             }
+        }
+
+        /// <summary>The way one says it: today and yesterday by name, the rest by date.</summary>
+        public static string When(DateTime time, DateTime now)
+        {
+            int days = (now.Date - time.Date).Days;
+            return days == 0 ? DMText.With($"오늘 {time:HH:mm}")
+                : days == 1 ? DMText.With($"어제 {time:HH:mm}")
+                : time.Year == now.Year ? DMText.With($"{time.Month}월 {time.Day}일") : DMText.With($"{time.Year}년 {time.Month}월 {time.Day}일");
         }
     }
 }

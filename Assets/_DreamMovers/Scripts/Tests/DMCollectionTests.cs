@@ -158,8 +158,8 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, save.streak);
             Assert.AreEqual(2, save.longestStreak);
             Assert.AreEqual(1, save.CountOf(DMTally.FavorsKept));
-            string all = string.Join("\n", DMRecordsCard.Make().Notes);
-            StringAssert.Contains("3번", all);
+            string all = string.Join("\n", DMRecordsCard.Make().Lines.Select(line => $"{line.Text}: {line.Value}"));
+            StringAssert.Contains("성공한 꿈: 3", all);
             StringAssert.Contains("900", all);
             DMSettings.Reload();
             Assert.AreEqual(900, DMCollection.Save.mostBrought);

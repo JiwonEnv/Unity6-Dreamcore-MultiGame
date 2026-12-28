@@ -334,7 +334,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 장부,,DMLedgerPage.cs Workshop.unity
 장부와 납부함,,DMLedgerPage.cs
 "재화, 평판, 시설, 회수품, 자수를 모두 지우고 새로 시작한다. 옷은 그대로 남는다.",,DMLedgerPage.cs
-지금까지 {0}판 · 평판 {1} · 가진 돈 {2},,DMLedgerPage.cs
+지금까지 {0}판 · 평판 {1},,DMLedgerPage.cs
 처음부터 다시,,DMLedgerPage.cs DMStationScreens.cs
 팔지 않은 회수품은 돈으로 치지 않는다,,DMLedgerPage.cs
 " · 나",,DMLineupView.cs
@@ -501,16 +501,17 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 빛나는,,DMQuirk_Glowing.asset
 가끔 몸부림친다. 들썩일 때 놓으면 잠잠해진다,,DMQuirk_Stubborn.asset
 고집 센,,DMQuirk_Stubborn.asset
-공방 바구니에 가장 멀리 넣은 거리 {0:0.0} m,,DMRecordsCard.cs
+공방을 새로 시작해도 남는다.,,DMRecordsCard.cs
+나르기 · 청소,,DMRecordsCard.cs
 내 기록,,DMRecordsCard.cs
-마친 할 일: 나르기 {0} · 청소 {1},,DMRecordsCard.cs
-성공한 꿈 {0}번 · 이어서 성공 최고 {1}번,,DMRecordsCard.cs
-아무것도 안 깨뜨린 꿈 {0}번,,DMRecordsCard.cs
-아무도 안 잡힌 꿈 {0}번,,DMRecordsCard.cs
-이 PC에서 지금까지 한 일. 공방을 새로 시작해도 남는다.,,DMRecordsCard.cs
-정화 {0} · 퇴치 {1},,DMRecordsCard.cs
-지킨 특별 부탁 {0}번,,DMRecordsCard.cs
-한 꿈에서 가장 많이 가져온 값 {0:N0},,DMRecordsCard.cs
+바구니 던지기,,DMRecordsCard.cs
+성공한 꿈,,DMRecordsCard.cs
+안 깨뜨린 꿈,,DMRecordsCard.cs
+안 잡힌 꿈,,DMRecordsCard.cs
+이어서 성공,,DMRecordsCard.cs
+정화 · 퇴치,,DMRecordsCard.cs
+지킨 부탁,,DMRecordsCard.cs
+한 꿈에 가장 많이,,DMRecordsCard.cs
 평판 {0} 이상 (지금 {1}),,DMReputationCondition.cs
 나르는 중,,DMRescueMarks.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
@@ -779,13 +780,18 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 납부일: {0},,DMWorkshopHud.cs
 장비 선반에 낡은 도구가 있다. 챙겨 가자,,DMWorkshopHud.cs
 평판 {0} · {1}판,,DMWorkshopHud.cs
+{0}년 {1}월 {2}일,,DMWorkshopPicker.cs
+{0}월 {1}일,,DMWorkshopPicker.cs
 공방 {0},,DMWorkshopPicker.cs
 공방 {0}  ·  지난번에 한 곳,,DMWorkshopPicker.cs
 "공방 {0}의 돈과 물건, 시설을 비우고 처음부터 시작할까요? 게임 안에서는 되돌릴 수 없습니다. 옷과 도감은 그대로 남습니다.",,DMWorkshopPicker.cs
 공방 비우기,,DMWorkshopPicker.cs
-돈 {0:N0}  ·  평판 {1}  ·  꿈 {2}번  ·  {3:yyyy-MM-dd HH:mm},,DMWorkshopPicker.cs
+꿈 {0}번  ·  평판 {1}  ·  {2},,DMWorkshopPicker.cs
+돈 {0:N0},,DMWorkshopPicker.cs
 비어 있음. 처음부터 시작한다,,DMWorkshopPicker.cs
 비우기,,DMWorkshopPicker.cs
+어제 {0:HH:mm},,DMWorkshopPicker.cs
+오늘 {0:HH:mm},,DMWorkshopPicker.cs
 재화,,DMWorkshopRules_Default.asset
 공방 저장,,DMWorkshopSaveFile.cs
 {0} 갖추기 ({1}단계),,DMWorkshopStation.cs
