@@ -58,6 +58,7 @@ namespace DreamMovers
             workshop.DebugBook.Save.money += 850;
             workshop.DebugCommit();
             yield return Record("6_money", 0.9f);
+            DMHandShots.ChooseDream(workshop);
             workshop.Depart(0);
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);
             yield return Record("7_dream_begins", 0.8f);
@@ -82,6 +83,7 @@ namespace DreamMovers
             yield return Record("8_over_the_music_box", 1f);
             doll.Grab.ServerDropHeld();
             yield return Record("8_delivered", 1f);
+            yield return DMHandShots.All(doll, Record);
             DMGameMode.Instance.SoloGetUp.Left = 1;
             doll.Down();
             yield return new WaitUntil(() => DMDoll.Local == null);

@@ -21,10 +21,30 @@ namespace DreamMovers
         DMDoll swinger;
         float swungAt;
         float progress;
+        /// <summary>When this machine saw it catch on a monster.</summary>
+        float caughtAt = -100f;
+        DMSwingTrail trail;
 
         DMMeleeWeaponData Own => (DMMeleeWeaponData)Data;
 
         public override DMToolHudState HudState => new DMToolHudState { Readiness = Readiness, Charge = -1f, RefusedAt = RefusedAt };
+
+        /// <summary>How long ago the swing started, as it is drawn: it stands still for a moment where it caught.</summary>
+        float ShownAge
+        {
+            get
+            {
+                float age = Time.time - UsedAt;
+                float caught = caughtAt - UsedAt;
+                return caught < 0f || age < caught ? age : Mathf.Max(caught, age - Own.catchSeconds);
+            }
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            trail = new DMSwingTrail(Look, Own);
+        }
 
         public override bool OwnerPress(DMDoll by)
         {
@@ -52,6 +72,16 @@ namespace DreamMovers
             if (Time.time - UsedAt > Data.cooldown * 0.8f)
             {
                 UsedAt = Time.time;
+            }
+        }
+
+        /// <summary>Late news of a swing that is over changes nothing.</summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        void CaughtRpc()
+        {
+            if (Time.time - UsedAt < Own.windupSeconds + Own.swingSeconds)
+            {
+                caughtAt = Time.time;
             }
         }
 
@@ -95,7 +125,10 @@ namespace DreamMovers
                 {
                     hit.Add(monster);
                     // Away from the holder and a little along with the swing.
-                    Data.ServerStrike(monster, point, blade + way * 0.5f, swinger.Center, swinger);
+                    if (Data.ServerStrike(monster, point, blade + way * 0.5f, swinger.Center, swinger))
+                    {
+                        CaughtRpc();
+                    }
                 }
             }
 
@@ -131,12 +164,13 @@ namespace DreamMovers
 
         protected override void PoseInHand(Vector3 eye, Quaternion view)
         {
-            float age = Time.time - UsedAt;
+            float age = ShownAge;
             Vector3 rest = eye + view * Data.holdPosition;
             Quaternion restTurn = view * Quaternion.Euler(Data.holdEuler);
             if (age < 0f || age >= Own.TotalSeconds)
             {
                 Look.SetPositionAndRotation(rest, restTurn);
+                trail.Draw(false);
                 return;
             }
             // The hand reaches out from the shoulder so that the tip draws the arc the server checks.
@@ -146,6 +180,9 @@ namespace DreamMovers
             float reach = age < Own.windupSeconds ? age / Own.windupSeconds : back > 0f ? 1f - back / Mathf.Max(Own.recoverSeconds, 0.01f) : 1f;
             reach = Mathf.SmoothStep(0f, 1f, reach);
             Look.SetPositionAndRotation(Vector3.Lerp(rest, tip - blade * Own.gripToTip, reach), Quaternion.Slerp(restTurn, Quaternion.LookRotation(blade, view * Vector3.up), reach));
+            trail.Draw(age >= Own.windupSeconds && back < 0f);
         }
+
+        protected override void PoseLoose() => trail.Clear();
     }
 }

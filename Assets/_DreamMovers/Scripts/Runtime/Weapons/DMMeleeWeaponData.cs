@@ -34,6 +34,15 @@ namespace DreamMovers
         [Tooltip("가벼운 물건도 이 속도(m/s)보다 빠르게 날아가지 않는다.")]
         [Min(0f)] public float mostPushSpeed = 3.5f;
 
+        [Header("맞는 느낌")]
+        [Tooltip("몬스터에게 맞으면 무기가 이만큼(초) 걸렸다가 나머지를 휘두른다. 모습만 바뀐다. 0이면 걸리지 않는다.")]
+        [Range(0f, 0.2f)] public float catchSeconds = 0.07f;
+        [Tooltip("휘두르는 끝에 남는 자국의 재질. 비우면 자국이 없다.")]
+        public Material trailMaterial;
+        [Tooltip("자국이 남아 있는 시간(초)과 굵기(m).")]
+        [Range(0f, 0.5f)] public float trailSeconds = 0.1f;
+        [Range(0.001f, 0.2f)] public float trailWidth = 0.035f;
+
         public float TotalSeconds => windupSeconds + swingSeconds + recoverSeconds;
 
         /// <summary>How far through the swing it is (0..1) this long after the start: slow, then fast.</summary>
