@@ -4,7 +4,7 @@
 
 ## 프로젝트 한 줄
 
-1~4인 협동 물리 운반 게임 "꿈 수거반 (Dream Movers)". 환경 아트·셰이더 포트폴리오이자 Tripo AI × 노트폴리오 네이버 블로그 협업 연재의 주제. UE5에서 시작해(태그 `ue5-final`) **Unity 6.3 (6000.3.9f1) + URP**로 이전함. 멀티는 Netcode for GameObjects + Steam(Facepunch.Steamworks).
+1~4인 협동 물리 운반 게임 "꿈 수거반 (Dream Movers)". 환경 아트·셰이더 포트폴리오이자 Tripo AI × 노트폴리오 네이버 블로그 협업 연재의 주제. UE5에서 시작해(태그 `ue5-final`) **Unity 6.3 (6000.3.31f1) + URP**로 이전함. 멀티는 Netcode for GameObjects + Steam(Facepunch.Steamworks).
 
 - 저장소: https://github.com/JiwonEnv/Unity6-Dreamcore-MultiGame (기본 브랜치 `main`)
 - 규칙 원본: [Docs/Conventions.md](Docs/Conventions.md) (폴더 · 이름 · 커밋 · 브랜치 · 문서) — 규칙을 바꾸면 이 문서부터 고침
