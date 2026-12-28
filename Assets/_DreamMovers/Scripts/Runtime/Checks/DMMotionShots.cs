@@ -45,7 +45,7 @@ namespace DreamMovers
             yield return Record("3_popup_opens", 0.5f);
             ui.ClosePopup(false);
             yield return Record("4_popup_closes", 0.3f);
-            ui.PlaySolo();
+            ui.PlaySolo(true);
             yield return new WaitUntil(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && DMDoll.Local != null);
             DMDoll.Local.ServerInteract();
             yield return new WaitUntil(() => DMRoomFlow.InWorkshop && DMWorkshop.Instance != null && DMWorkshop.Instance.IsOpen && DMDoll.Local != null && !DMOutGameUI.Instance.LoadingVisible);

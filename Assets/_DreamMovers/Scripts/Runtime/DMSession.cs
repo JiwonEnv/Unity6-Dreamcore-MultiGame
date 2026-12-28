@@ -107,11 +107,17 @@ namespace DreamMovers
 
         public static float ConnectingSeconds => IsConnecting ? Time.unscaledTime - connectStartedAt : 0f;
 
+        /// <summary>While <see cref="IsLoadingScene"/>: it is the workshop, not the waiting room.</summary>
+        public static bool IsLoadingWorkshop { get; private set; }
+
         /// <summary>Asked for a room or in one: the menus stay closed.</summary>
         public static bool InRoom => Pending != DMSessionRole.None || IsListening || IsLoadingScene || IsClosing;
 
-        /// <summary>Play alone: no Steam needed, nobody can join.</summary>
-        public static void HostSolo()
+        /// <summary>Play alone: no Steam needed, nobody can join. Where it begins: <see cref="DMRoomFlowSettings"/>.</summary>
+        public static void HostSolo() => HostSolo(!DMRoomFlowSettings.Current.soloSkipsWaitingRoom);
+
+        /// <param name="fromWaitingRoom">Begin in the waiting room, or straight in the workshop.</param>
+        public static void HostSolo(bool fromWaitingRoom)
         {
             DMJoinRetry.Forget();
             MaxPlayers = 1;
@@ -120,7 +126,7 @@ namespace DreamMovers
             InviteOnly = false;
             Connection = DMConnection.Address;
             Pending = DMSessionRole.Host;
-            EnterGameScene();
+            EnterGameScene(fromWaitingRoom ? RoomScene : DMRoomFlow.WorkshopScene);
         }
 
         /// <summary>A room for friends over Steam; its Steam lobby is made once the room is up.</summary>
@@ -169,8 +175,8 @@ namespace DreamMovers
             EnterGameScene();
         }
 
-        /// <summary>Rooms open in the waiting room. A scene that already has a network (one played directly) opens it there.</summary>
-        static void EnterGameScene()
+        /// <summary>Rooms open in the waiting room (alone maybe in the workshop). A scene that already has a network (one played directly) opens it there.</summary>
+        static void EnterGameScene(string scene = RoomScene)
         {
             leaving = false;
             if (Net != null && !Net.IsListening)
@@ -178,7 +184,8 @@ namespace DreamMovers
                 StartPending();
                 return;
             }
-            sceneLoad = SceneManager.LoadSceneAsync(RoomScene, LoadSceneMode.Single);
+            IsLoadingWorkshop = scene == DMRoomFlow.WorkshopScene;
+            sceneLoad = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
         }
 
         /// <summary>

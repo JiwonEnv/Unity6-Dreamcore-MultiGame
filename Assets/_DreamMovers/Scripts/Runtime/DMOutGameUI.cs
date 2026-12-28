@@ -294,11 +294,14 @@ namespace DreamMovers
         public void CloseWorkshops() => Show(workshopsReturn);
 
         /// <summary>Play alone: no Steam needed, nobody can join.</summary>
-        public void PlaySolo()
+        public void PlaySolo() => PlaySolo(!DMRoomFlowSettings.Current.soloSkipsWaitingRoom);
+
+        /// <param name="fromWaitingRoom">Begin in the waiting room, or straight in the workshop.</param>
+        public void PlaySolo(bool fromWaitingRoom)
         {
             forms.SaveNickname();
             Show(DMOutGameScreen.None);
-            DMSession.HostSolo();
+            DMSession.HostSolo(fromWaitingRoom);
         }
 
         void OpenCreateRoom()

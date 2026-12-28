@@ -80,7 +80,7 @@ namespace DreamMovers
         IEnumerator Start()
         {
             yield return WaitFor(() => DMOutGameUI.Instance != null, 30f, "the menu");
-            DMOutGameUI.Instance.PlaySolo();
+            DMOutGameUI.Instance.PlaySolo(true);
             yield return WaitFor(() => DMWaitingRoom.Instance != null && DMWaitingRoom.Instance.CanStart && Doll != null, 60f, "the waiting room");
             Doll.ServerInteract();
             yield return WaitFor(() => InOpenWorkshop, 60f, "the workshop");

@@ -92,7 +92,7 @@
 | 할 일을 뽑는 방법 / 하나하나의 조건 / 얼마나 했는지 재기 | `Tasks/DMObjectiveSet` / `DMCarryObjective`, `DMCleanObjective`, `DMDefeatObjective` / `DMDreamTasks` |
 | 생성된 맵에 물건과 몬스터 놓기 | `DMLevelFiller` |
 | 모두에게 맞추는 판의 상태 (할 일, 점수) | `DMGameState` |
-| 대기실 → 공방 → 꿈으로 옮겨 가기 | `DMRoomFlow` |
+| 대기실 → 공방 → 꿈으로 옮겨 가기 / 혼자일 때 대기실을 건너뛸지 | `DMRoomFlow` / `Session/DMRoomFlowSettings` (`Resources/DMRoomFlow`) |
 | 방 만들기, 참가, 나가기 | `DMSession` |
 | 들여보내기, 내보내기 / Steam이나 주소로 통신 켜기 | `Session/DMDoorkeeper` / `Session/DMNetworkStart` |
 | 어느 메뉴 화면이 뜨는지, Esc | `DMOutGameUI` |
