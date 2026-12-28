@@ -54,7 +54,9 @@ namespace DreamMovers
             }
 
             yield return Expect(() => InOpenWorkshop && DMWaitingRoom.Instance.CanStart && DMDoll.All.Count == Crew - 1, 60f, "back_in_workshop", () => $"{DMDoll.All.Count} dolls");
-            yield return new WaitForSeconds(3f);
+            // The others watch the new patch being sewn before the room closes.
+            DMPatchworkSettings quilt = DMWorkshop.Instance.Rules.Quilt;
+            yield return new WaitForSeconds(3f + (quilt != null ? quilt.waitSeconds + quilt.sewSeconds : 0f));
         }
     }
 }

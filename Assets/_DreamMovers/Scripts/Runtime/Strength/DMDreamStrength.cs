@@ -12,6 +12,9 @@ namespace DreamMovers
         [Tooltip("의뢰 보수가 이만큼(%) 달라진다. 쉬우면 음수.")]
         [Range(-90, 200)] public int extraReward;
 
+        [Tooltip("이 세기로 성공했을 때 자수 조각의 테두리 실 색.")]
+        public Color patchSeam = new Color(0.95f, 0.92f, 0.85f);
+
         [Header("몬스터 (1이면 평소 그대로)")]
         [Tooltip("걷고 쫓고 달려드는 빠르기의 배수.")]
         [Range(0.5f, 1.5f)] public float speed = 1f;

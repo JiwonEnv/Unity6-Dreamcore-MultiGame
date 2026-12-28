@@ -84,6 +84,7 @@ namespace DreamMovers
                     result.FavorReward = keptFavor != null ? keptFavor.RewardOn(quest.reward) : 0;
                     Save.money += result.Reward + result.FavorReward;
                     Save.reputation += quest.reputationOnSuccess;
+                    SewOn(quest);
                 }
             }
             else
@@ -117,6 +118,17 @@ namespace DreamMovers
             result.Bill = Save.bill;
             result.Money = Save.money;
             return result;
+        }
+
+        /// <summary>One more patch on the quilt; when it is full the oldest goes.</summary>
+        void SewOn(DMQuestData quest)
+        {
+            if (rules.Quilt == null)
+            {
+                return;
+            }
+            Save.patches.Add(new DMSavedPatch { quest = quest.name, strength = Strength != null ? Strength.name : string.Empty });
+            Save.patches.RemoveRange(0, Mathf.Max(0, Save.patches.Count - rules.Quilt.Most));
         }
 
         bool MerchantArrived => Save.merchantDay && Save.workshopSeconds >= rules.merchantArrivesAt;

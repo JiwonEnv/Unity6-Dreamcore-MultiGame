@@ -15,5 +15,7 @@ MonoBehaviour:
   displayName: "\uC0AC\uB098\uC6B4 \uAFC8"
   effect: "\uBAAC\uC2A4\uD130\uAC00 \uBE60\uB974\uACE0 \uAE08\uBC29 \uC54C\uC544\uCC48\uB2E4."
   extraReward: 40
+  patchSeam: {r: 1, g: 0.55, b: 0.3, a: 1}
   speed: 1.15
   notice: 1.4
+  learns: 1

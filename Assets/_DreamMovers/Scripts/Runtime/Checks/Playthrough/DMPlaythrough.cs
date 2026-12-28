@@ -78,6 +78,7 @@ namespace DreamMovers
                 yield return round.WinRound();
                 yield return workshop.BackToWorkshop("after_success");
                 Check(DMWorkshop.Instance.Items.Count > 0, "loot_is_in_the_store", $"{DMWorkshop.Instance.Items.Count} items");
+                yield return workshop.NewPatch();
                 yield return workshop.CaptureStore();
             }
             if (failures == 0)

@@ -30,5 +30,7 @@ namespace DreamMovers
         public List<DMSavedFacility> facilities = new List<DMSavedFacility>();
         public List<DMSavedEquipment> equipment = new List<DMSavedEquipment>();
         public List<DMSavedOffer> offers = new List<DMSavedOffer>();
+        /// <summary>The quilt on the wall (<see cref="DMPatchworkWall"/>), the oldest first.</summary>
+        public List<DMSavedPatch> patches = new List<DMSavedPatch>();
     }
 }

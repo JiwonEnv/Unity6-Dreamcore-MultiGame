@@ -36,6 +36,37 @@ namespace DreamMovers
             doll.OwnerTeleport(before, facing);
         }
 
+        /// <summary>The quilt bare, and mostly full with every patch there is.</summary>
+        public IEnumerator Quilt()
+        {
+            DMWorkshop workshop = DMWorkshop.Instance;
+            var wall = Object.FindAnyObjectByType<DMPatchworkWall>();
+            DMPatchworkSettings settings = workshop.Rules.Quilt;
+            if (wall == null || settings == null)
+            {
+                yield break;
+            }
+            DMDoll doll = DMDoll.Local;
+            Vector3 before = doll.transform.position;
+            float facing = doll.transform.eulerAngles.y;
+            Vector3 middle = wall.transform.position;
+            doll.OwnerTeleport(new Vector3(middle.x, before.y, middle.z - 3.6f), 0f);
+            doll.OwnerSetPitch(-20f);
+            yield return Capture("10b_quilt_bare");
+            var quests = workshop.Rules.questBoard.Quests;
+            var strengths = workshop.Rules.strengths.strengths;
+            for (int i = 0; i < settings.Most * 2 / 3; i++)
+            {
+                workshop.DebugBook.Save.patches.Add(new DMSavedPatch { quest = quests[i * 7 % 11 % quests.Count].name, strength = strengths[i * 5 % 7 % strengths.Count].name });
+            }
+            workshop.DebugCommit();
+            yield return Capture("10b_quilt");
+            workshop.DebugBook.Save.patches.Clear();
+            doll.OwnerSetPitch(0f);
+            workshop.DebugCommit();
+            doll.OwnerTeleport(before, facing);
+        }
+
         /// <summary>Both facilities, broken and at every level. The levels are put back.</summary>
         public IEnumerator Repairs()
         {

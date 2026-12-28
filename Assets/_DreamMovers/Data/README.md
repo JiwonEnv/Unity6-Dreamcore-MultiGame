@@ -18,6 +18,7 @@
 | `Valuables` | 골동품 하나하나와, 꿈에 나오는 목록 |
 | `Parts` | 깨짐, 부딪히는 소리, 파편, 돌리기 |
 | `Rules` | `DMRoundSettings_Default`: 결과 화면 시간, 한 꿈의 새총 단추 개수, 혼자일 때 다시 일어나는 횟수와 초 / `DMRescue_Default`: 잡힌 친구와 오르골의 표시 / 탈출 지점, 값 매기기, 음성, 접속 |
+| `Patchwork` | 성공한 꿈마다 공방 벽에 붙는 자수 조각 |
 | `Workshop` | 재화, 시설, 의뢰, 조건, 장비 |
 | `Cosmetics` | 장식품의 이름 · 모양 · 자리와 얻는 방법(꿈속 꾸러미, 상인, 도전). 목록은 `Resources/DMCosmetics` |
 | `Cleaning` | 얼룩 종류와 청소 |

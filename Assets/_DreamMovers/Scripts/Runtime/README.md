@@ -24,6 +24,7 @@
 | `Purify` | 겁먹은 물건과 달래는 도구, 깨졌을 때 터지는 겁 | `DMFear` |
 | `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 정화, 퇴치 | `DMObjectiveSet` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
+| `Patchwork` | 공방 벽에 붙는 자수 조각 | `DMPatchworkWall` |
 | `Workshop` | 공방: 돈, 의뢰, 시설, 저장. `Equipment`는 장비 | `DMWorkshop` |
 | `Shop` | 골동품상 화면과 값 매기기 | `DMMerchantView` |
 | `Session` | 방에 누구를 받을지(문지기), 통신 켜기, 접속이 안 될 때 하는 말, 방에 있는 사람 명단 | `DMJoinRules` |
@@ -76,10 +77,11 @@
 | 특별 부탁: 무엇을 지키는지 / 지켰는지 보기 / 화면의 한 줄 | `Favors/DMFavorRule` / `DMFavors` / `UI/DMFavorLine` |
 | 소리 자막 | 말은 소리 에셋의 `caption`, 화면은 `Sound/Captions/DMSoundCaptions` |
 | 가리키기 표시 | `Pointing/DMPointer`(누르기), `DMPointed`(이름), `DMPointMark`(화면), 숫자는 `DMPointSettings` |
-| 잡힌 친구 · 오르골의 표시, "혼자 남았다!" | `Rescue/DMRescueMarks`(표시), `DMLastStanding`(혼자인지), 켜고 끄기와 숫자는 `DMRescueSettings`. 표시의 모양과 자리는 `UI/DMSpotMark` |
+| 잡힌 친구 · 오르골의 표시, "혼자 남았다!" | `Rescue/DMRescueMarks`(표시), `DMLastStanding`(혼자인지), 오르골 표시가 언제 보이는지는 `DMMusicBoxGuide`, 켜고 끄기와 숫자는 `DMRescueSettings`. 표시의 모양과 자리는 `UI/DMSpotMark` |
 | 보고 있거나 든 물건의 키 안내 말 | `UI/DMHandKeys` |
 | 시설을 갖추면 공방에 생기는 것 | `Workshop/DMShowWithLevel` (놓는 곳은 `Editor/WorkshopGrowth`) |
 | 공방의 실뭉치: 놓기 / 제자리로 돌아오기 / 바구니에 들어갔는지 / 가장 멀리 넣은 기록 | `Toys/DMToyShelf` / `DMToy` / `DMToyBasket` / `DMTossBoard`(안내판은 `DMTossSign`), 숫자는 `DMToySettings` |
+| 성공한 꿈마다 벽에 붙는 자수 조각: 붙이는 규칙 / 벽 / 그림 | `Workshop/DMWorkshopBook.SewOn` / `Patchwork/DMPatchworkWall` / `DMPatchPainter`, 조각은 `DMPatchMotif`, 숫자는 `DMPatchworkSettings` |
 | 잡은 물건 던지기 | `Throwing/DMThrow`, 숫자는 `DMThrowSettings` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
