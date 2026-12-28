@@ -28,6 +28,8 @@ namespace DreamMovers
         /// <summary>A drop-down list is open: Esc and B close that, not the screen.</summary>
         public bool IsListOpen { get; private set; }
 
+        public bool IsNothingFocused => panelRoot?.focusController != null && panelRoot.focusController.focusedElement == null;
+
         /// <summary>The panel outlives the scene, so <see cref="StopListening"/> goes with it.</summary>
         public void Listen(VisualElement root)
         {
@@ -144,7 +146,12 @@ namespace DreamMovers
             VisualElement next;
             bool upDown = move.direction == NavigationMoveEvent.Direction.Up || move.direction == NavigationMoveEvent.Direction.Down;
             bool sideways = move.direction == NavigationMoveEvent.Direction.Left || move.direction == NavigationMoveEvent.Direction.Right;
-            if (focused == null)
+            if (focused == null && top.Q<DMMenuTag>()?.Chosen is Button marked)
+            {
+                // Nothing has the focus, but a line is marked already: on from there.
+                next = Nearest(top, marked, move.direction) ?? marked;
+            }
+            else if (focused == null)
             {
                 next = place.HasValue ? At(place.Value) : Start();
             }

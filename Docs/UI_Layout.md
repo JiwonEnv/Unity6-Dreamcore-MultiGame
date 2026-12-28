@@ -41,6 +41,20 @@
 - **창**: 바깥 `dm-label` + 안쪽 `dm-stitch`(점선 박음질). 게임 위에 늘 떠 있는 판은 `shade`만 쓰고 박음질은 뺀다.
 - **가장자리**: 왼쪽 · 오른쪽 48, 위 40~48.
 
+## 메인 메뉴 고치기
+
+🙋 12/28: 시안 3개 가운데 "왼쪽 글자 목록". 고른 줄이 바느질 이름표로 바뀐다.
+
+| 바꾸고 싶은 것 | 고칠 곳 |
+|---|---|
+| 글자, 순서, 설명 한 줄 | `OutGame/UI_MainMenu.uxml` (UI Builder). 설명은 단추의 `tooltip` |
+| 게임 이름 그림 | `OutGame/UI_Logo.png`를 같은 이름으로 덮어쓰기 (영어 로고. 원본은 `ArtSource/UIConcepts/Logo/FluffBusters/English/02_one_line_transparent.png`, 가로세로 비가 바뀌면 `UI_OutGame.uss`의 `.game-logo` 크기도 맞추기) |
+| 이름표 색 | `Theme/UI_Palette.uss`의 `--dm-tag…`와 `--dm-on-tag` |
+| 이름표 둥글기, 양옆 여백 | `OutGame/UI_OutGame.uss`의 `.menu-tag` |
+| 미끄러짐, 꿰매지는 시간, 차례로 나오는 간격 | `Theme/UI_Motion.uss`의 `--dm-time-slide`, `--dm-time-reveal`, `--dm-step` |
+
+다른 목록에도 쓰려면 `menu-item` 단추들이 든 상자의 맨 앞에 `DMMenuTag`를 하나 넣는다 (UI Builder의 Project > DreamMovers).
+
 ## 움직임
 
 움직이는 시간과 빨라지고 느려지는 모양은 모두 `Art/UI/Theme/UI_Motion.uss`의 이름(`--dm-time-…`, `--dm-ease-…`)으로만 쓴다. 숫자로 적으면 프로젝트 점검이 알려 준다.

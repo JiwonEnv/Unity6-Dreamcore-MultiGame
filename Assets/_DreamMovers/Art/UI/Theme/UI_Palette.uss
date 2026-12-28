@@ -24,6 +24,12 @@
     --dm-good: rgb(134, 230, 150);           /* 다 됨 */
     --dm-warn: rgb(255, 133, 112);           /* 위험, 금 감, 모자람 */
 
+    /* 메뉴에서 고른 줄에 붙는 천 이름표 (DMMenuTag) */
+    --dm-tag: rgb(255, 243, 220);            /* 천 */
+    --dm-on-tag: rgb(59, 31, 68);            /* 천 위의 글자, 실을 꿰는 구멍 */
+    --dm-tag-stitch: rgb(196, 86, 111);      /* 박음질 */
+    --dm-tag-thread: rgb(217, 103, 127);     /* 단추와 늘어진 실 */
+
     --dm-empty: rgba(255, 247, 230, 0.38);   /* 빈 칸의 테두리 */
     --dm-black: rgb(0, 0, 0);                /* 어두워지며 바뀔 때 */
 }
@@ -43,5 +49,9 @@
     --dm-on-accent: rgb(0, 0, 0);
     --dm-good: rgb(150, 255, 165);
     --dm-warn: rgb(255, 160, 140);
+    --dm-tag: rgb(255, 255, 255);
+    --dm-on-tag: rgb(0, 0, 0);
+    --dm-tag-stitch: rgb(0, 0, 0);
+    --dm-tag-thread: rgb(200, 40, 80);
     --dm-empty: rgb(236, 230, 244);
 }
