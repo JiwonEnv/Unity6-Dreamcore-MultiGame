@@ -370,7 +370,11 @@ namespace DreamMovers
             switch (State)
             {
                 case DMMonsterState.Patrol:
-                    mimic?.TrySpeak();
+                    if (mimic != null)
+                    {
+                        mimic.TrySpeak();
+                        Gaze.Staring = mimic.LurksToward;
+                    }
                     if (Profile.awareness.investigates && Perception.Suspicion >= Profile.awareness.suspiciousAt)
                     {
                         doubt.Begin(Perception.MostNoticed);

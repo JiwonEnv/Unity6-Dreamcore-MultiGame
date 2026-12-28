@@ -27,6 +27,10 @@ namespace DreamMovers
         [Tooltip("솜에 눌린 듯 먹먹하게 들린다(Hz). 진짜와 구별하는 단서라 너무 높이지 않는다.")]
         [Range(200f, 8000f)] public float cottonCutoff = 1100f;
         [Range(0f, 2f)] public float cottonVolume = 1.1f;
+        [Tooltip("말을 시작할 때는 이만큼 또렷하다(Hz). 벽 너머의 진짜 목소리와 헷갈리게. cottonCutoff와 같으면 처음부터 먹먹하다.")]
+        [Range(200f, 22000f)] public float cottonOpening = 5000f;
+        [Tooltip("이만큼(초) 지나면 솜에 눌린 소리로 바뀐다. 이때부터 가짜인 것을 알 수 있다.")]
+        [Range(0f, 5f)] public float cottonAfter = 0.6f;
 
         [Header("끊김 막기")]
         [Tooltip("재생하기 전에 모아 두는 시간(초). 길면 덜 끊기고 늦게 들린다.")]

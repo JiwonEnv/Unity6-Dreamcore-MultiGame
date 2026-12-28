@@ -3,10 +3,21 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>Where the voices monsters took come out, on each machine: at the monster, as if through cotton.</summary>
+    /// <summary>Where the voices monsters took come out, on each machine: at the monster, clear for a moment and then as if through cotton.</summary>
     public class DMMonsterMouths
     {
+        /// <summary>Quiet for this long (seconds): what comes next is said anew.</summary>
+        const float AnewAfter = 1f;
+
+        /// <summary>When a monster began to speak and when it was last heard.</summary>
+        struct Speech
+        {
+            public float Began;
+            public float Last;
+        }
+
         readonly Dictionary<ulong, DMVoiceMouth> mouths = new Dictionary<ulong, DMVoiceMouth>();
+        readonly Dictionary<ulong, Speech> speeches = new Dictionary<ulong, Speech>();
         readonly DMVoiceSettings settings;
         readonly int sampleRate;
         readonly Transform parent;
@@ -29,9 +40,16 @@ namespace DreamMovers
             }
             if (mouth == null)
             {
-                mouth = DMVoiceMouth.Create(speaker, settings, sampleRate, parent, settings.cottonCutoff);
+                mouth = DMVoiceMouth.Create(speaker, settings, sampleRate, parent, settings.cottonOpening);
                 mouths[monster] = mouth;
             }
+            float now = Time.unscaledTime;
+            if (!speeches.TryGetValue(monster, out Speech speech) || now - speech.Last > AnewAfter)
+            {
+                speech.Began = now;
+            }
+            speech.Last = now;
+            speeches[monster] = speech;
             mouth.Hear(number, samples, count);
         }
 
@@ -43,6 +61,8 @@ namespace DreamMovers
             {
                 DMMonster monster = Find(one.Key);
                 DMSettings options = DMSettings.Current;
+                bool cotton = speeches.TryGetValue(one.Key, out Speech speech) && speech.Last - speech.Began >= settings.cottonAfter;
+                one.Value.Open(cotton ? settings.cottonCutoff : settings.cottonOpening);
                 float volume = monster == null ? 0f : options.voiceVolume * options.VolumeOf(DMVoiceChat.PersonOf(one.Value.ClientId)) * settings.cottonVolume;
                 one.Value.Follow(monster != null ? monster.transform.position + Vector3.up * monster.Height * 0.9f : one.Value.transform.position, volume);
             }
@@ -70,6 +90,7 @@ namespace DreamMovers
                 }
             }
             mouths.Clear();
+            speeches.Clear();
         }
     }
 }

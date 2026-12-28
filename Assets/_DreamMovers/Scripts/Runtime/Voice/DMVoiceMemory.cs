@@ -14,12 +14,14 @@ namespace DreamMovers
         /// <summary>What each player is saying right now.</summary>
         readonly Dictionary<ulong, DMVoiceClip> open = new Dictionary<ulong, DMVoiceClip>();
         readonly List<ulong> ended = new List<ulong>();
+        /// <summary>When each player was last heard. Only the time, and only of those who said yes.</summary>
+        readonly Dictionary<ulong, float> heardAt = new Dictionary<ulong, float>();
 
         public DMVoiceMemory(DMVoiceMemorySettings settings) => this.settings = settings;
 
         public int CountOf(ulong speaker) => kept.TryGetValue(speaker, out List<DMVoiceClip> clips) ? clips.Count : 0;
 
-        public bool IsEmpty => kept.Count == 0 && open.Count == 0;
+        public bool IsEmpty => kept.Count == 0 && open.Count == 0 && heardAt.Count == 0;
 
         public void Add(ulong speaker, byte[] packed, int length, byte micVolume, float now, float seconds, float level, DMVoiceMoment moment = DMVoiceMoment.None)
         {
@@ -34,7 +36,14 @@ namespace DreamMovers
                 open[speaker] = clip;
             }
             clip.Add(packed, length, micVolume, now, seconds, level);
+            if (level >= settings.quietest)
+            {
+                heardAt[speaker] = now + seconds;
+            }
         }
+
+        /// <summary>Seconds since this player was last heard; endless when never.</summary>
+        public float SecondsQuiet(ulong speaker, float now) => heardAt.TryGetValue(speaker, out float at) ? System.Math.Max(0f, now - at) : float.PositiveInfinity;
 
         /// <summary>Ends what was said once the player has been quiet for long enough.</summary>
         public void Tick(float now)
@@ -98,7 +107,7 @@ namespace DreamMovers
             return clip;
         }
 
-        /// <summary>As <see cref="Take(ulong, float)"/>, but only among those said at a time most like this one.</summary>
+        /// <summary>As <see cref="Take(ulong, float)"/>, but only among those said at a time most like this one, the short ones before the long.</summary>
         public DMVoiceClip TakeFitting(ulong speaker, DMVoiceMoment moment, float pick)
         {
             if (CountOf(speaker) == 0)
@@ -106,8 +115,10 @@ namespace DreamMovers
                 return null;
             }
             List<DMVoiceClip> clips = kept[speaker];
-            int most = clips.Max(c => DMVoiceMoments.Alike(c.Moment, moment));
-            List<DMVoiceClip> best = clips.Where(c => DMVoiceMoments.Alike(c.Moment, moment) == most).ToList();
+            // A length counts for less than anything about the moment: it only decides between equals.
+            int Fit(DMVoiceClip c) => DMVoiceMoments.Alike(c.Moment, moment) * 2 + (c.Seconds <= settings.believable ? 1 : 0);
+            int most = clips.Max(Fit);
+            List<DMVoiceClip> best = clips.Where(c => Fit(c) == most).ToList();
             DMVoiceClip clip = best[System.Math.Min((int)(pick * best.Count), best.Count - 1)];
             clips.Remove(clip);
             return clip;
@@ -117,12 +128,14 @@ namespace DreamMovers
         {
             kept.Remove(speaker);
             open.Remove(speaker);
+            heardAt.Remove(speaker);
         }
 
         public void Clear()
         {
             kept.Clear();
             open.Clear();
+            heardAt.Clear();
         }
     }
 }
