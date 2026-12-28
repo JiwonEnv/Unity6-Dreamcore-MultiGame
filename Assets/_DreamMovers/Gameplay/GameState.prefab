@@ -152,6 +152,7 @@ GameObject:
   - component: {fileID: 3137225514067785837}
   - component: {fileID: 6214630314954486451}
   - component: {fileID: 228759722241451347}
+  - component: {fileID: 8830381242900362687}
   m_Layer: 0
   m_Name: FriendsUI
   m_TagString: Untagged
@@ -274,6 +275,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e7d24f0ca158cf43bbcce0ac18c0d76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRescueMarks
+--- !u!114 &8830381242900362687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2177224861374828824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ba6eedd60df42b28515a1644f5bf88c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMOldToolsGuide
 --- !u!1 &3025009356020114059
 GameObject:
   m_ObjectHideFlags: 0

@@ -201,6 +201,10 @@ namespace DreamMovers.Editor
                 {
                     friends.AddComponent<DMTalkView>();
                 }
+                if (friends.GetComponent<DMOldToolsGuide>() == null)
+                {
+                    friends.AddComponent<DMOldToolsGuide>();
+                }
             }
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }

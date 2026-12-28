@@ -40,7 +40,7 @@ namespace DreamMovers
                         return status.Bill > 0 ? DMText.With($"돈 내기 ({workshop.Rules.Money(status.Bill)})") : DMAntiqueBook.FreshCount > 0
                             ? DMText.With($"장부 보기 · 새 골동품 {DMAntiqueBook.FreshCount}") : DMText.Of("장부 보기");
                     case DMStationKind.Equipment:
-                        return status.Bill > 0 ? DMText.Of("장비 보기 (먼저 낼 돈이 있다)") : DMText.Of("장비 사기");
+                        return status.Bill > 0 ? DMText.Of("장비 보기 (먼저 낼 돈이 있다)") : DMText.Of("장비 챙기기 · 사기");
                     default:
                         return facility != null ? DMText.With($"{facility.displayName} 갖추기 ({workshop.LevelOf(facility)}단계)") : "";
                 }

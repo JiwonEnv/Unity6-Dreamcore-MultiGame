@@ -188,7 +188,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
 모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
 사기,,DMEquipmentPage.cs
-장비 선반,,DMEquipmentPage.cs Workshop.unity
+장비 선반,,DMEquipmentPage.cs DMOldToolsGuide.cs Workshop.unity
 챙기기,,DMEquipmentPage.cs UI_StationCard.uxml
 여러 개를 싣고 민다. 덜 깨지지만 구르는 소리가 난다.,,DMEquipment_Cart.asset
 던지면 10초 동안 소리를 내서 몬스터를 부른다.,,DMEquipment_Decoy.asset
@@ -431,6 +431,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 겁먹은 물건 정화,,DMObjectiveProgress.cs
 몬스터 퇴치,,DMObjectiveProgress.cs
 얼룩 지우기,,DMObjectiveProgress.cs
+낡은 도구,,DMOldToolsGuide.cs
 장식품 {0},,DMOutfitView.cs
 장식품 {0} · 새것 {1},,DMOutfitView.cs
 감쌀 물건을 잡거나 바라보고 써야 한다,,DMPaddingEffect.cs
@@ -791,7 +792,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 의뢰 보기 (먼저 낼 돈이 있다),,DMWorkshopStation.cs
 장부 보기 · 새 골동품 {0},,DMWorkshopStation.cs
 장비 보기 (먼저 낼 돈이 있다),,DMWorkshopStation.cs
-장비 사기,,DMWorkshopStation.cs
+장비 챙기기 · 사기,,DMWorkshopStation.cs
 창문 보기 (골동품상 도착까지 {0}),,DMWorkshopStation.cs
 창문 보기 (골동품상은 {0}판 뒤에 온다),,DMWorkshopStation.cs
 닫기 ({back}),,UI_Collection.uxml UI_MonsterBook.uxml UI_People.uxml …
