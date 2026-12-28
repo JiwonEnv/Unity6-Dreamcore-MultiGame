@@ -192,12 +192,9 @@ namespace DreamMovers.Tests
             Vector3 there = at + ahead * 3f;
             DMNoise.Report(there, 6f, null, DMNoiseKind.Landing);
             Assert.AreEqual(DMMonsterState.Search, horse.State, "no charge for a faint sound");
-            float nearest = 99f;
-            for (float until = Time.time + 6f; Time.time < until && nearest > 1.2f; nearest = Mathf.Min(nearest, Vector3.Distance(horse.transform.position, there)))
-            {
-                yield return null;
-            }
-            Assert.Less(nearest, 1.6f, "it goes to look there");
+            Vector3 from = horse.transform.position;
+            yield return Until(() => Vector3.Distance(horse.transform.position, from) > 0.5f, 2f, "off as soon as it has its breath back");
+            yield return Until(() => Vector3.Distance(horse.transform.position, there) < 1.6f, 6f, "it goes to look there");
             horse.ThinkPaused = true;
         }
 
