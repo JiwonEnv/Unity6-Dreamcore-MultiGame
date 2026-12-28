@@ -60,11 +60,12 @@ namespace DreamMovers
         public static DMDeliveryLook Delivery => instance != null && instance.moments != null ? instance.moments.delivery : null;
 
         /// <summary>Server, before the item goes: it sinks into the music box on every machine, and the moment's pieces fly out.</summary>
-        public static void Delivered(DMValuable item)
+        /// <param name="pays">False for a friend's cotton ball: it goes in all the same, but no gold flies.</param>
+        public static void Delivered(DMValuable item, bool pays = true)
         {
             if (instance != null && instance.IsServer)
             {
-                instance.DeliveredRpc(item.NetworkObject, item.transform.position, item.Size);
+                instance.DeliveredRpc(item.NetworkObject, item.transform.position, item.Size, pays);
             }
         }
 
@@ -94,21 +95,21 @@ namespace DreamMovers
         void BrokeRpc(Vector3 at) => DMPadRumble.Broke(at);
 
         [Rpc(SendTo.ClientsAndHost)]
-        void DeliveredRpc(NetworkObjectReference item, Vector3 at, Vector3 box)
+        void DeliveredRpc(NetworkObjectReference item, Vector3 at, Vector3 box, bool pays)
         {
             DMDeliveryLook look = Delivery;
             // Gone here already (this message and the despawn may swap): only the pieces.
             if (look == null || look.seconds <= 0f || DMExtractionZone.Instance == null || !item.TryGet(out NetworkObject thing))
             {
-                Pieces(at, box);
+                Pieces(at, box, pays);
                 return;
             }
-            DMSinkingItem.Create(thing.gameObject, DMExtractionZone.Instance.Mouth, look, mouth => Pieces(mouth + Vector3.up * (box.y * 0.5f), box));
+            DMSinkingItem.Create(thing.gameObject, DMExtractionZone.Instance.Mouth, look, mouth => Pieces(mouth + Vector3.up * (box.y * 0.5f), box, pays));
         }
 
-        void Pieces(Vector3 at, Vector3 box)
+        void Pieces(Vector3 at, Vector3 box, bool pays)
         {
-            if (shards != null && moments != null && moments.TryBurst(DMMoment.Delivered, at, box, out DMShardBurstData burst))
+            if (pays && shards != null && moments != null && moments.TryBurst(DMMoment.Delivered, at, box, out DMShardBurstData burst))
             {
                 shards.Emit(burst);
             }

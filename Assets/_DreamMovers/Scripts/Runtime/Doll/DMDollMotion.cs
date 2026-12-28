@@ -23,11 +23,31 @@ namespace DreamMovers
         float swing;
         float look;
         float voice;
+        /// <summary>How far it has popped up since it appeared, 0..1.</summary>
+        float popped;
 
         /// <summary>Degrees the head is tipped, down is positive (tests).</summary>
         public float HeadPitch { get; private set; }
         /// <summary>Degrees the body leans to a side (tests).</summary>
         public float Rock { get; private set; }
+
+        /// <summary>How big it is while it pops up, then 1 (tests).</summary>
+        public float Size { get; private set; } = 1f;
+
+        /// <summary>It is there from now on: it pops up from the floor.</summary>
+        public void Appear()
+        {
+            popped = settings.popSeconds > 0f ? 0f : 1f;
+            Grow();
+        }
+
+        /// <summary>Quickly past its size and back to it.</summary>
+        void Grow()
+        {
+            float left = popped - 1f;
+            Size = 1f + (settings.popSpring + 1f) * left * left * left + settings.popSpring * left * left;
+            body.Grow(Mathf.Max(Size, 0.01f));
+        }
 
         public DMDollMotion(Transform doll, DMDollBody body, DMDollSettings settings)
         {
@@ -35,6 +55,7 @@ namespace DreamMovers
             this.body = body;
             this.settings = settings;
             steps = new DMStride(settings.rockStride);
+            popped = 1f;
         }
 
         /// <param name="viewPitch">Where its player looks, down is positive.</param>
@@ -42,6 +63,11 @@ namespace DreamMovers
         /// <param name="emote">On top of it, from what its player plays.</param>
         public void Move(float viewPitch, float loudness, in DMDollPose emote, float deltaTime)
         {
+            if (popped < 1f)
+            {
+                popped = Mathf.Min(1f, popped + deltaTime / settings.popSeconds);
+                Grow();
+            }
             if (steps.Step(doll.position, deltaTime))
             {
                 leftFoot = !leftFoot;

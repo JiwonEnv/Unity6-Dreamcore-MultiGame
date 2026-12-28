@@ -103,6 +103,7 @@ namespace DreamMovers
             {
                 DMDeeds.Add(LastHolder.Value, DMDeed.Revived);
             }
+            DMRoundEffects.Delivered(this, false);
             Leave();
         }
 

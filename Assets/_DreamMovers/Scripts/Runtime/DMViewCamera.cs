@@ -23,6 +23,8 @@ namespace DreamMovers
         [SerializeField, Range(0f, 0.2f)] float landDip = 0.09f;
         [Tooltip("다시 올라오는 데 걸리는 시간(초).")]
         [SerializeField, Range(0.02f, 0.5f)] float dipSeconds = 0.14f;
+        [Tooltip("되살아났을 때 시야가 이만큼 아래에서 일어선다(m). 0이면 바로 선 높이다. '화면 움직임 줄이기'면 쓰지 않는다.")]
+        [SerializeField, Range(0f, 0.7f)] float riseDip = 0.5f;
 
         Camera view;
         DMViewDip dip;
@@ -49,7 +51,7 @@ namespace DreamMovers
         {
             Instance = this;
             view = GetComponent<Camera>();
-            dip = new DMViewDip(liftDip, landDip, dipSeconds);
+            dip = new DMViewDip(liftDip, landDip, dipSeconds, riseDip);
             ballView = new DMBallView(ballPitch, ballPitchRange.x, ballPitchRange.y);
             view.nearClipPlane = 0.03f;
             view.fieldOfView = Camera.HorizontalToVerticalFieldOfView(DMSettings.Current.fieldOfView, Mathf.Max(0.1f, view.aspect));

@@ -11,6 +11,7 @@ namespace DreamMovers
         readonly float liftDepth;
         readonly float landDepth;
         readonly float seconds;
+        readonly float riseDepth;
         DMDoll doll;
         bool wasHolding;
         bool wasGrounded = true;
@@ -22,8 +23,10 @@ namespace DreamMovers
 
         /// <param name="liftDepth">For something as heavy as one doll can lift (m).</param>
         /// <param name="landDepth">For the hardest landing (m).</param>
-        public DMViewDip(float liftDepth, float landDepth, float seconds)
+        /// <param name="riseDepth">How far down it starts when this player is up again (m).</param>
+        public DMViewDip(float liftDepth, float landDepth, float seconds, float riseDepth = 0f)
         {
+            this.riseDepth = riseDepth;
             this.liftDepth = liftDepth;
             this.landDepth = landDepth;
             this.seconds = seconds;
@@ -37,11 +40,13 @@ namespace DreamMovers
             float height = of.transform.position.y;
             if (doll != of)
             {
-                // A new doll: nothing happened yet.
+                // A new doll: nothing happened yet. This player's own after another one: up again, from the floor.
+                bool again = !ReferenceEquals(doll, null) && of.IsOwner;
                 doll = of;
                 wasHolding = holding;
                 wasGrounded = true;
-                depth = pushed = velocity = 0f;
+                pushed = velocity = 0f;
+                depth = again && !DMSettings.Current.reduceMotion ? riseDepth : 0f;
                 lastHeight = height;
             }
             if (holding && !wasHolding)
