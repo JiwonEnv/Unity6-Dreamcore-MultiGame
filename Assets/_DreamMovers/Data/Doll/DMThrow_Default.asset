@@ -21,4 +21,5 @@ MonoBehaviour:
   hud: {fileID: 11400000, guid: 504fae43e95cca14b8a1d0bd7d9947f3, type: 2}
   showPath: 1
   pathMaterial: {fileID: 2100000, guid: 8967bcb044854144b997265f440b095c, type: 2}
-  sound: 70
+  drawBack: 0.35
+  sound: 75

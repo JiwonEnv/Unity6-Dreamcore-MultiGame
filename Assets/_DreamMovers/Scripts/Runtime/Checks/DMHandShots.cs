@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>The part of <see cref="DMMotionShots"/> that is about the hands: calming, scrubbing and striking.</summary>
+    /// <summary>The part of <see cref="DMMotionShots"/> that is about the hands: calming, scrubbing, striking, shooting, lifting and throwing.</summary>
     public static class DMHandShots
     {
         /// <summary>A dream where all of that lies about.</summary>
@@ -22,7 +22,10 @@ namespace DreamMovers
         {
             yield return Calm(doll, record);
             yield return Scrub(doll, record);
+            yield return Shoot(doll, record);
+            yield return LiftAndThrow(doll, record);
             yield return Strike(doll, record);
+            yield return BeNoticed(doll, record);
         }
 
         static IEnumerator Calm(DMDoll doll, Func<string, float, IEnumerator> record)
@@ -80,6 +83,68 @@ namespace DreamMovers
             doll.Grab.UseTool();
             yield return record("12_strike", 0.8f);
             doll.Grab.ServerDropHeld();
+        }
+
+        static IEnumerator Shoot(DMDoll doll, Func<string, float, IEnumerator> record)
+        {
+            // Away from the music box, where the hall is open.
+            doll.OwnerTeleport(doll.transform.position, doll.Yaw + 180f);
+            doll.OwnerSetPitch(5f);
+            yield return null;
+            Report("the slingshot", DMFightCheck.Take(doll, DMValuable.All.OfType<DMRangedWeapon>().First()));
+            yield return new WaitForSecondsRealtime(0.3f);
+            doll.Grab.UseTool();
+            yield return record("13_draw", 0.9f);
+            doll.Grab.Release();
+            yield return record("13_release", 0.4f);
+            doll.Grab.ServerDropHeld();
+        }
+
+        static IEnumerator LiftAndThrow(DMDoll doll, Func<string, float, IEnumerator> record)
+        {
+            DMValuable item = DMValuable.All.Where(v => v.CanThrow && v.CanExtract && v.MassKg < 6f).OrderByDescending(v => v.MassKg).First();
+            item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 2f, Quaternion.identity);
+            yield return null;
+            Report(item.name, doll.Grab.ServerGrab(item, item.GetComponentInChildren<Collider>().ClosestPoint(doll.EyePosition)));
+            yield return record("14_cast", 0.3f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            doll.ScriptedInput = new DMDollInput { ThrowPressed = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return record("14_wind_up", 0.9f);
+            doll.ScriptedInput = new DMDollInput { ThrowReleased = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return record("14_throw", 0.4f);
+
+            // Caught on something while the doll walks away.
+            item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.6f, Quaternion.identity);
+            yield return null;
+            Report(item.name, doll.Grab.ServerGrab(item, item.GetComponentInChildren<Collider>().ClosestPoint(doll.EyePosition)));
+            item.Body.isKinematic = true;
+            yield return new WaitForSecondsRealtime(0.3f);
+            doll.ScriptedInput = new DMDollInput { Move = Vector2.down };
+            yield return record("14_snap", 1.2f);
+            doll.ScriptedInput = new DMDollInput();
+            item.Body.isKinematic = false;
+        }
+
+        static void Report(string what, bool taken)
+        {
+            if (!taken)
+            {
+                Debug.LogError($"[DMMotionShots] could not take {what}: its frames show empty hands");
+            }
+        }
+
+        /// <summary>The candle while the butler makes up its mind.</summary>
+        static IEnumerator BeNoticed(DMDoll doll, Func<string, float, IEnumerator> record)
+        {
+            DMMonster butler = DMMonster.All.OfType<DMButler>().First();
+            yield return DMFightCheck.StandBefore(doll, butler, 5f);
+            butler.ThinkPaused = false;
+            yield return record("15_noticed", 2.5f);
+            butler.ThinkPaused = true;
         }
     }
 }

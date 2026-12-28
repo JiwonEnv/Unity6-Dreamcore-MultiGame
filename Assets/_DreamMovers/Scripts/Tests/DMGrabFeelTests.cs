@@ -134,6 +134,7 @@ namespace DreamMovers.Tests
             Assert.Greater(dip, 0.008f, "the view gives a little under the weight");
             Assert.Less(dip, 0.06f, "a little");
             Assert.IsTrue(Thread.enabled, "the thread is seen");
+            Assert.Less(Vector3.Distance(Thread.GetPosition(Thread.positionCount - 1), heavy.transform.position), 1.5f, "all the way to it");
             Assert.Less(Grab.Strain, 0.35f, "held without effort");
             float easy = Thread.widthMultiplier;
 
@@ -147,9 +148,10 @@ namespace DreamMovers.Tests
             Assert.Less(Thread.widthMultiplier, easy, "drawn thin");
             Doll.OwnerTeleport(Doll.transform.position + back * 1.5f, Hall.eulerAngles.y);
             yield return Until(() => Grab.HeldValuable == null, 3f, "the thread snaps");
-            yield return null;
-            Assert.IsFalse(Thread.enabled);
             Assert.AreEqual(0f, Grab.Strain);
+            yield return Until(() => Doll.transform.Find("Grab Thread End") != null, 1f, "it parts in the middle");
+            LineRenderer farEnd = Doll.transform.Find("Grab Thread End").GetComponent<LineRenderer>();
+            yield return Until(() => !Thread.enabled && !farEnd.enabled, 1f, "both ends fly back and are gone");
             heavy.Body.isKinematic = false;
 
             // "화면 움직임 줄이기": the view stays where it is.

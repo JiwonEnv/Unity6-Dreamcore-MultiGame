@@ -45,6 +45,24 @@ namespace DreamMovers
         [Tooltip("끝까지 당기면 뒤로 가는 거리.")]
         [Range(0f, 0.5f)] public float drawBack = 0.2f;
         public Color bandColor = new Color(0.86f, 0.72f, 0.45f);
+        [Tooltip("놓으면 고무줄이 앞으로 이만큼 지나쳤다가 떨며 멈춘다 (당긴 만큼에 견준 비율).")]
+        [Range(0f, 1f)] public float bandOvershoot = 0.55f;
+        [Tooltip("떨림이 멈추기까지의 시간(초).")]
+        [Range(0.05f, 1f)] public float bandSettleSeconds = 0.3f;
+
+        [Header("당기는 소리")]
+        [Tooltip("당기는 동안 이만큼 나누어 소리가 나고, 갈수록 커진다.")]
+        [Range(0, 6)] public int drawSounds = 3;
+        public DMSoundCue drawSound = DMSoundCue.SlingDraw;
+        public DMSoundCue readySound = DMSoundCue.SlingReady;
+
+        /// <summary>Where the let-go band is (as <see cref="DMSlingBand.Pose"/>, below 0 in front), so long after a shot.</summary>
+        public float BandAfter(float seconds)
+        {
+            const float Swings = 3f;
+            float gone = seconds / bandSettleSeconds;
+            return gone < 0f || gone >= 1f ? 0f : -bandOvershoot * (1f - gone) * (1f - gone) * Mathf.Cos(gone * Swings * Mathf.PI * 2f);
+        }
 
         public float SpeedAt(float power) => Mathf.Lerp(shotSpeed.x, shotSpeed.y, power);
 

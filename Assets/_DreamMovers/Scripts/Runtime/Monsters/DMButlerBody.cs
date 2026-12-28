@@ -28,6 +28,12 @@ namespace DreamMovers
         float leftUp;
         float rightUp;
         float light = 3f;
+        /// <summary>The candle without its blush and flicker, eased.</summary>
+        readonly DMSteadyLight calm;
+        Color glow = CalmLight;
+        /// <summary>How far it noticed someone, eased: that comes over the network in steps.</summary>
+        float noticing;
+        readonly DMButlerProfile profile;
         const float ReachUp = 80f;
         const float BellUp = 140f;
         const float BellSwing = 28f;
@@ -35,6 +41,7 @@ namespace DreamMovers
 
         public DMButlerBody(DMButler butler, DMButlerProfile profile)
         {
+            this.profile = profile;
             Vector3 thin = new Vector3(0.07f, 0.07f, 0.95f);
             butler.AddLeg(butler.AddPart("LegL", DMShape.Cylinder, new Vector3(0f, -12f, -47f), thin, Shadow), 0);
             butler.AddLeg(butler.AddPart("LegR", DMShape.Cylinder, new Vector3(0f, 12f, -47f), thin, Shadow), 1);
@@ -83,19 +90,23 @@ namespace DreamMovers
             Candlelight.color = CalmLight;
             Candlelight.intensity = 3f;
             Candlelight.shadows = LightShadows.Soft;
+            calm = lightObject.AddComponent<DMSteadyLight>();
+            calm.Color = CalmLight;
+            calm.Intensity = light;
         }
 
         public void Show(DMMonsterState state)
         {
             bool alarmed = state == DMMonsterState.Chase;
             bool uneasy = state == DMMonsterState.Suspicious || state == DMMonsterState.Wary || state == DMMonsterState.Search;
-            Candlelight.color = alarmed ? AlarmLight : uneasy ? Color.Lerp(CalmLight, AlarmLight, 0.35f) : CalmLight;
+            glow = alarmed ? AlarmLight : uneasy ? Color.Lerp(CalmLight, AlarmLight, 0.35f) : CalmLight;
+            calm.Color = glow;
             light = alarmed ? 6f : uneasy ? 4f : 3f;
-            Candlelight.intensity = light;
         }
 
-        /// <summary>Every frame on every machine: the arms go up before it grabs or rings, and the candle flares as it reaches.</summary>
-        public void Move(DMCatchAbility reach, DMBellAbility bell, float deltaTime)
+        /// <summary>Every frame on every machine: the arms go up before it grabs or rings, the candle flares as it reaches, and blushes and flickers the more it notices someone.</summary>
+        /// <param name="suspicion">0..1; 0 once it is after them.</param>
+        public void Move(DMCatchAbility reach, DMBellAbility bell, float suspicion, float deltaTime)
         {
             bool reaching = reach != null && reach.IsReaching;
             bool raised = bell != null && bell.Phase == DMAbilityPhase.Windup;
@@ -106,7 +117,12 @@ namespace DreamMovers
             float swing = ringing && !reaching ? Mathf.Sin(bell.PhaseAge * SwingsPerSecond * Mathf.PI * 2f) * BellSwing : 0f;
             armLeft.localRotation = Quaternion.Euler(-leftUp, 0f, 0f);
             armRight.localRotation = Quaternion.Euler(-rightUp, 0f, swing);
-            Candlelight.intensity = Mathf.Lerp(Candlelight.intensity, reaching ? light * 1.8f : light, ease);
+            noticing = Mathf.Lerp(noticing, suspicion, 1f - Mathf.Exp(-6f * deltaTime));
+            float flicker = DMSettings.Current.reduceMotion ? 0f : profile.candleFlicker * noticing * Mathf.PerlinNoise(Time.time * profile.candleFlickersPerSecond, 0.5f);
+            Color wanted = Color.Lerp(glow, AlarmLight, profile.candleBlush * noticing);
+            Candlelight.color = Color.Lerp(Candlelight.color, wanted, ease);
+            calm.Intensity = Mathf.Lerp(calm.Intensity, reaching ? light * 1.8f : light, ease);
+            Candlelight.intensity = calm.Intensity * (1f - flicker);
         }
 
         /// <summary>A joint at the top of the arm, with the arm and what it carries under it.</summary>
