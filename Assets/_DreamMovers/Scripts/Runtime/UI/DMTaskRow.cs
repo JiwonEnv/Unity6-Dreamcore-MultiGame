@@ -3,9 +3,10 @@ using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
-    /// <summary>One task on the HUD: its name, how many of how many, and a progress bar (styles in UI_Hud.uss).</summary>
+    /// <summary>One task on the HUD: the picture of its kind (a check once it is done), its name, how many of how many, and a progress bar (styles in UI_Hud.uss).</summary>
     public class DMTaskRow : VisualElement
     {
+        readonly DMTaskIcon icon = new DMTaskIcon();
         readonly Label text = new Label();
         readonly Label count = new Label();
         readonly VisualElement fill = new VisualElement();
@@ -24,6 +25,7 @@ namespace DreamMovers
             count.pickingMode = PickingMode.Ignore;
             var line = new VisualElement { pickingMode = PickingMode.Ignore };
             line.AddToClassList("task-line");
+            line.Add(icon);
             line.Add(text);
             line.Add(count);
             Add(line);
@@ -52,6 +54,7 @@ namespace DreamMovers
             }
             any = true;
             shown = progress;
+            icon.Set(progress.Kind);
             text.text = progress.Title;
             count.text = progress.Count;
             fill.style.width = Length.Percent(progress.Target > 0 ? Mathf.Clamp01((float)progress.Current / progress.Target) * 100f : 0f);

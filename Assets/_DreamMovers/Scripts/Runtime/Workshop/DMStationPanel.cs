@@ -94,6 +94,11 @@ namespace DreamMovers
             element.AddToClassList("station-card-holder");
             element.Q<Label>("card-title").text = card.Title;
             element.Q<Label>("card-detail").text = card.Detail;
+            var corner = element.Q<Label>("card-corner");
+            corner.text = card.Corner ?? string.Empty;
+            corner.style.display = card.Corner != null ? DisplayStyle.Flex : DisplayStyle.None;
+            element.EnableInClassList("station-card-holder--locked", card.IsLocked);
+            element.Q("card-button").EnableInClassList("station-button--short", card.IsShort);
             VisualElement icon = element.Q("card-icon");
             icon.style.backgroundImage = new StyleBackground(card.Icon);
             icon.style.display = card.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -133,6 +138,10 @@ namespace DreamMovers
                 var row = new VisualElement();
                 row.AddToClassList("station-line");
                 row.EnableInClassList("station-line--extra", line.IsExtra);
+                if (line.Kind.HasValue)
+                {
+                    row.Add(new DMTaskIcon(line.Kind.Value));
+                }
                 row.Add(Text(line.Text, "station-line-text"));
                 row.Add(Text(line.Value, "station-line-value"));
                 holder.Add(row);

@@ -44,6 +44,18 @@
 .prompt-line--warn .prompt-text { color: var(--dm-warn); }
 .prompt-line--good .prompt-text { color: var(--dm-good); }
 
+/* 잡혔을 때, 혼자 남았을 때: 네 줄이 따로 떠다니지 않게 판 한 장에. */
+.prompt-card { align-items: center; max-width: 760px; padding: 14px 34px 12px 34px; border-radius: 14px; background-color: var(--dm-shade); }
+.prompt-card.moves--from { translate: 0 14px; }
+.prompt-card > .prompt-line { background-color: rgba(0, 0, 0, 0); margin: 0; padding: 2px 0; max-width: 100%; }
+.prompt-card > .prompt-line.moves--from { translate: 0 0; }
+/* 맨 아래: 이제 어떻게 되는지. 위와는 선으로 나눈다. */
+.prompt-card > .prompt-line--next { align-self: stretch; justify-content: center; margin-top: 8px; padding-top: 8px; border-top-width: 2px; border-color: var(--dm-row-on); border-radius: 0; }
+.prompt-card > .prompt-line--next > .prompt-text { color: var(--dm-accent); }
+
+/* 까닭이 사라지고 이 줄만 남으면 선도 없다. */
+.prompt-card--one > .prompt-line--next { margin-top: 0; padding-top: 2px; border-top-width: 0; }
+
 /* 키: 누르고 있는 동안 들어간다. */
 .prompt-line .dm-key { transition-property: scale, background-color; transition-duration: var(--dm-time-press); }
 .prompt-line .dm-key--down { scale: 0.86 0.86; background-color: var(--dm-accent); }
@@ -64,6 +76,7 @@
 .dm-compact .prompt-top { top: 14px; }
 .dm-compact .prompt-bottom { bottom: 240px; }
 .dm-compact .prompt-middle { top: 46%; }
+.dm-compact .prompt-card { padding: 8px 18px; }
 .dm-compact .prompt-line { margin: 2px 0; padding: 2px 12px; }
 
 /* 위쪽 알림: 글자가 줄 안에서 위로 붙어 있어 위쪽을 더 띄워야 가운데로 보인다. */

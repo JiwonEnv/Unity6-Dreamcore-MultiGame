@@ -24,6 +24,8 @@ namespace DreamMovers
             // One wrapped cosmetic lies there.
             DMCosmeticExchange.Luck = 1000f;
             workshop.Depart(0);
+            yield return new WaitUntil(() => DMOutGameUI.Instance != null && DMOutGameUI.Instance.LoadingVisible);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots.Folder, "10g_loading_dream.png"));
             yield return new WaitUntil(() => DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null);
             foreach (DMMonster monster in DMMonster.All)
             {

@@ -53,25 +53,27 @@ namespace DreamMovers
                         notes.Add("!" + condition.Describe(workshop));
                     }
                 }
-                if (item.forSale)
-                {
-                    notes.Add((canPay || full ? "" : "!") + workshop.Rules.Money(item.price));
-                }
                 string risk = open && !full && canPay ? DMRunForecast.PurchaseNote(workshop, item.price) : null;
                 if (risk != null)
                 {
                     notes.Add(risk);
                 }
                 int taken = loadouts != null ? loadouts.TakenOf(i) : 0;
-                notes.Add((item.forSale ? DMText.With($"가진 것 {count}/{item.most}") : DMText.With($"가진 것 {count}")) + (taken > 0 ? DMText.With($"  ·  챙긴 사람 {taken}") : ""));
+                if (taken > 0)
+                {
+                    notes.Add(DMText.With($"챙긴 사람 {taken}"));
+                }
                 cards.Add(new DMStationCard
                 {
                     Title = DMText.Of(item.displayName),
                     Icon = item.icon,
+                    Corner = item.forSale ? DMText.With($"가진 것 {count}/{item.most}") : DMText.With($"가진 것 {count}"),
+                    IsLocked = !open && count == 0,
                     Detail = DMText.Of(item.description),
                     Notes = notes.ToArray(),
-                    Button = !item.forSale ? null : full ? DMText.Of("가득 참") : DMText.Of("사기"),
+                    Button = !item.forSale ? null : full ? DMText.Of("가득 참") : DMText.With($"사기  {workshop.Rules.Money(item.price)}"),
                     Enabled = open && !full && canPay,
+                    IsShort = open && !full && !canPay,
                     Second = loadouts == null || count == 0 ? null : mine ? DMText.Of("내려놓기") : DMText.Of("챙기기"),
                     SecondEnabled = mine || (loadouts != null && loadouts.CanTake(Me, i))
                 });

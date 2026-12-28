@@ -276,7 +276,8 @@ namespace DreamMovers.Tests
         {
             yield return StartDream();
             VisualElement hud = Object.FindAnyObjectByType<DMHudView>().Root;
-            var keys = hud.Q<Label>("card-keys");
+            var keys = hud.Q<DMKeyHints>("card-keys");
+            var note = hud.Q<Label>("card-note");
             DMExtractionZone zone = DMExtractionZone.Instance;
             Vector3 stand = zone.transform.position + zone.transform.forward * 3f;
             stand.y = InHall(0f, 0.05f, 0f).y;
@@ -288,10 +289,10 @@ namespace DreamMovers.Tests
             yield return null;
             Assert.IsTrue(Doll.Grab.ServerGrab(item, item.transform.position), "grabbed");
             Doll.Grab.ServerSetHoldDistance(0.9f);
-            yield return Until(() => keys.text.Contains("휠") && !keys.ClassListContains("card-keys--now"), 3f, "in hand: how to move it");
+            yield return Until(() => keys.Text.Contains("휠") && !note.ClassListContains("card-note--now"), 3f, "in hand: how to move it");
             Assert.IsTrue(hud.Q("card").parent.ClassListContains("card-anchor--held"), "the card is out of the way of what is carried");
             Doll.Grab.ServerSetHoldDistance(2.4f);
-            yield return Until(() => keys.text == "손을 놓으면 납품된다", 5f, "over the music box: let go");
+            yield return Until(() => note.text == "손을 놓으면 납품된다" && keys.Shown.Count == 0, 5f, "over the music box: let go");
             Assert.AreEqual(0, State.CollectedValue, "not before it is let go");
             int value = item.CurrentValue;
             Doll.Grab.ServerDropHeld();

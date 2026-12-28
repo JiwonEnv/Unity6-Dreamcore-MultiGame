@@ -1,12 +1,20 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
     <ui:VisualElement name="loading-screen" class="dm-safe-inside screen screen--solid">
-        <ui:Label name="loading-text" text="꿈으로 들어가는 중…" class="title loading-text" />
-        <ui:Label name="loading-detail" class="blink" />
-        <ui:VisualElement class="loading-thread">
-            <ui:VisualElement name="loading-light" class="loading-light" />
+        <ui:VisualElement class="loading-middle">
+            <ui:Label name="loading-text" text="꿈으로 들어가는 중…" class="title loading-text" />
+            <ui:Label name="loading-detail" class="blink" />
+            <ui:VisualElement class="loading-thread">
+                <ui:VisualElement name="loading-light" class="loading-light" />
+            </ui:VisualElement>
+            <!-- 꿈으로 갈 때: 무엇을 하러 가는지 -->
+            <ui:VisualElement name="loading-quest" class="loading-quest">
+                <ui:Label name="loading-quest-name" text="조용한 저택" class="loading-quest-name" />
+                <ui:VisualElement name="loading-quest-tasks" />
+                <ui:Label name="loading-quest-more" text="안개 낀 꿈" class="loading-quest-more" />
+            </ui:VisualElement>
+            <ui:Button name="cancel" text="취소" class="button--small loading-cancel" />
         </ui:VisualElement>
-        <ui:Button name="cancel" text="취소" class="button--small loading-cancel" />
         <ui:VisualElement name="loading-tip" class="loading-tip">
             <ui:Label text="도움말" class="loading-tip-name" />
             <ui:Label name="loading-tip-text" class="loading-tip-text" />

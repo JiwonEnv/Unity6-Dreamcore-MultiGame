@@ -23,6 +23,23 @@
 /* 게임패드를 쓰는 동안(dm-pad): 버튼 그림이 스스로 모양을 가지므로 바탕을 지운다. */
 .dm-pad .dm-key { background-color: rgba(0, 0, 0, 0); color: var(--dm-text); padding: 0 0 0 6px; min-width: 0; font-size: var(--dm-size-title); }
 .dm-pad .dm-key--down { color: var(--dm-accent); }
+/* 키 여러 개와 하는 일 (DMKeyHints): 나란히, 또는 dm-keys--list로 아래로. */
+.dm-keys { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.dm-keys--list { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; }
+.dm-key-hint { flex-direction: row; align-items: center; flex-shrink: 0; margin: 3px 10px; }
+.dm-keys--list > .dm-key-hint { margin: 3px 0; }
+.dm-key-hint > .dm-key { transition-property: scale, background-color; transition-duration: var(--dm-time-press); }
+.dm-key-hint > .dm-key--down { scale: 0.86 0.86; background-color: var(--dm-accent); }
+.dm-pad .dm-key-hint > .dm-key--down { background-color: rgba(0, 0, 0, 0); }
+.dm-key-words { font-size: var(--dm-size-small); color: var(--dm-text); margin: 0; padding: 0; }
+
+/* 할 일의 종류. 그림은 그 일에 쓰는 도구와 같은 그림이다 (DMTaskIcon). */
+.dm-task-icon { flex-shrink: 0; width: var(--dm-size-title); height: var(--dm-size-title); margin-right: 10px; background-size: contain; -unity-background-image-tint-color: var(--dm-text-soft); }
+.dm-task-icon--carry { background-image: url("../Hud/Icons/Icon_Carry.png"); }
+.dm-task-icon--clean { background-image: url("../Hud/Icons/Icon_Mop.png"); }
+.dm-task-icon--purify { background-image: url("../Hud/Icons/Icon_Lullaby.png"); }
+.dm-task-icon--defeat { background-image: url("../Hud/Icons/Icon_Defeat.png"); }
+
 /* 한쪽 장치에서만 나오는 안내 */
 .dm-only-pad { display: none; }
 .dm-pad .dm-only-pad { display: flex; }

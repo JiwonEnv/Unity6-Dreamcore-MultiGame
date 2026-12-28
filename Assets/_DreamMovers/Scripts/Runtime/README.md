@@ -38,7 +38,7 @@
 | `Titles` | 결과 화면의 이름: 꿈에서 한 일 세기(`DMDeeds`), 한 사람에 하나씩 나누기(`DMTitlePicker`) | `DMTitles` |
 | `MonsterBook` | 몬스터 수첩: 만난 몬스터 적기, 사람마다의 저장, 공방의 수첩 화면 | `DMMonsterBook` |
 | `Wardrobe` | 옷, 모자, 이름표, 탈의실 | `DMWardrobeData` |
-| `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리 | `DMHudView` |
+| `UI` | 꿈속 화면의 조각 (가격표, 할 일). `Hotbar`는 가운데 아래의 주머니와 장비 칸, `Tool`은 조준점 둘레의 고리, `Card`는 물건 카드, `Keys`는 키 안내 | `DMHudView` |
 | `Quirks` | 골동품의 버릇: 뽑기, 들고 있을 때 하는 일, 모습 | `DMQuirky` |
 | `Favors` | 의뢰에 붙는 특별 부탁: 뽑기, 지켰는지 보기 | `DMFavors` |
 | `Strength` | 방장이 고르는 꿈의 세기(몬스터의 빠르기, 알아채기, 보수) | `DMStrength` |
@@ -78,7 +78,7 @@
 | 소리 자막 | 말은 소리 에셋의 `caption`, 화면은 `Sound/Captions/DMSoundCaptions` |
 | 가리키기 표시 | `Pointing/DMPointer`(누르기), `DMPointed`(이름), `DMPointMark`(화면), 숫자는 `DMPointSettings` |
 | 잡힌 친구 · 오르골의 표시, "혼자 남았다!" | `Rescue/DMRescueMarks`(표시), `DMLastStanding`(혼자인지), 오르골 표시가 언제 보이는지는 `DMMusicBoxGuide`, 켜고 끄기와 숫자는 `DMRescueSettings`. 표시의 모양과 자리는 `UI/DMSpotMark` |
-| 보고 있거나 든 물건의 키 안내 말 | `UI/DMHandKeys` |
+| 보고 있거나 든 물건의 키 안내 말 | `UI/Keys/DMHandKeys` (그리는 것은 `DMKeyHints`) |
 | 첫 꿈 전에 장비 선반을 알려 주는 표시 | `Workshop/DMOldToolsGuide`, 켜고 끄기는 `DMWorkshopRules.pointsToOldTools` |
 | 시설을 갖추면 공방에 생기는 것 | `Workshop/DMShowWithLevel` (놓는 곳은 `Editor/WorkshopGrowth`) |
 | 공방의 실뭉치: 놓기 / 제자리로 돌아오기 / 바구니에 들어갔는지 / 가장 멀리 넣은 기록 | `Toys/DMToyShelf` / `DMToy` / `DMToyBasket` / `DMTossBoard`(안내판은 `DMTossSign`), 숫자는 `DMToySettings` |

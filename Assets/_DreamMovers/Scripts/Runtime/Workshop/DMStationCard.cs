@@ -6,6 +6,10 @@ namespace DreamMovers
         public string Title;
         /// <summary>Null: no picture.</summary>
         public UnityEngine.Texture2D Icon;
+        /// <summary>Small at the top right: how many there are of how many; null: nothing.</summary>
+        public string Corner;
+        /// <summary>Not to be had yet: the whole card is dimmer.</summary>
+        public bool IsLocked;
         /// <summary>A bigger picture under the title; null: none.</summary>
         public UnityEngine.RenderTexture Photo;
         /// <summary>The photo only shows as a shadow: not found yet.</summary>
@@ -22,6 +26,8 @@ namespace DreamMovers
         /// <summary>Null: no button.</summary>
         public string Button;
         public bool Enabled;
+        /// <summary>The money for the button is missing: it says so in the warning color.</summary>
+        public bool IsShort;
         /// <summary>Null: no second button.</summary>
         public string Second;
         public bool SecondEnabled;

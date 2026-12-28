@@ -178,7 +178,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 몸짓 8,,DMEmote_8.asset
 {0} {1}개 (지금 {2}개),,DMEquipmentCondition.cs
 장비 없음,,DMEquipmentCondition.cs
-"  ·  챙긴 사람 {0}",,DMEquipmentPage.cs
 가득 참,,DMEquipmentPage.cs
 가진 것 {0},,DMEquipmentPage.cs
 가진 것 {0}/{1},,DMEquipmentPage.cs
@@ -187,9 +186,10 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 내려놓기,,DMEquipmentPage.cs
 먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
 모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
-사기,,DMEquipmentPage.cs
+사기  {0},,DMEquipmentPage.cs
 장비 선반,,DMEquipmentPage.cs DMOldToolsGuide.cs Workshop.unity
 챙기기,,DMEquipmentPage.cs UI_StationCard.uxml
+챙긴 사람 {0},,DMEquipmentPage.cs
 여러 개를 싣고 민다. 덜 깨지지만 구르는 소리가 난다.,,DMEquipment_Cart.asset
 던지면 10초 동안 소리를 내서 몬스터를 부른다.,,DMEquipment_Decoy.asset
 미끼 오르골,,DMEquipment_Decoy.asset
@@ -208,7 +208,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 물건 하나를 감싼다. 금이 갈 충격을 세 번 막는다.,,DMEquipment_Padding.asset
 완충 포장지,,DMEquipment_Padding.asset
 "꺼내 들고 쏜다. 멀리서 맞히지만, 단추는 꿈마다 정해진 개수를 모두 함께 쓴다.",,DMEquipment_Slingshot.asset
-단추 새총,,DMEquipment_Slingshot.asset DMWeapon_ButtonSlingshot.asset
+단추 새총,,DMEquipment_Slingshot.asset DMWeapon_ButtonSlingshot.asset UI_Hotbar.uxml
 발소리가 절반 거리까지만 들린다.,,DMEquipment_Socks.asset
 조용한 양말,,DMEquipment_Socks.asset
 담요 끈,,DMEquipment_Strap.asset
@@ -246,17 +246,17 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 낮음,,DMGraphicsQuality.cs
 높음,,DMGraphicsQuality.cs
 보통,,DMGraphicsQuality.cs
-{0} 누르고 {1}: 돌리기,,DMHandKeys.cs
-{0} 누르고 있기: 잡기,,DMHandKeys.cs
-{0}: 놓기,,DMHandKeys.cs
-{0}: 당기기 · 밀기,,DMHandKeys.cs
-{0}: 던지기,,DMHandKeys.cs
-{0}: 잡기,,DMHandKeys.cs
-{0}: 주머니에 넣기,,DMHandKeys.cs
-"현관 홀의 오르골 위에 놓으면 납품
-{0}",,DMHandKeys.cs
-{0}  ·  {1}: 꺼내기  ·  {2},,DMHotbar.cs
-{0}: 바닥에 놓기,,DMHotbar.cs
+놓기,,DMHandKeys.cs
+누르는 동안 달래기,,DMHandKeys.cs
+누르는 동안 잡기,,DMHandKeys.cs
+당기기 · 밀기,,DMHandKeys.cs
+던지기,,DMHandKeys.cs
+돌리기,,DMHandKeys.cs
+바닥에 놓기,,DMHandKeys.cs
+잡기,,DMHandKeys.cs
+주머니에 넣기,,DMHandKeys.cs
+집기,,DMHandKeys.cs
+꺼내기,,DMHotbar.cs
 {0} 님이 다시 일어났다,,DMHudMoments.cs
 {0}의 솜이 터졌다!  {1},,DMHudMoments.cs
 {0}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다,,DMHudMoments.cs
@@ -268,23 +268,16 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 특별 부탁을 놓쳤다  ·  {0},,DMHudMoments.cs
 특별 부탁을 지켰다  ·  {0},,DMHudMoments.cs
 할 일을 마쳤다  ·  {0},,DMHudMoments.cs
-"  ·  끈",,DMHudView.cs
-"  ·  포장 {0}",,DMHudView.cs
-{0}  ·  오르골에 놓으면 다시 일어난다,,DMHudView.cs
-{0} 납품된다,,DMHudView.cs
-{0} 누르고 있기: 달래기,,DMHudView.cs
-{0} 다시 일어난다,,DMHudView.cs
-{0}: 집기,,DMHudView.cs
-★ {0}  ·  이 꿈의 할 일,,DMHudView.cs
-걸음 {0}%,,DMHudView.cs
-금 {0}/{1},,DMHudView.cs DMMerchantView.cs
 깨뜨린 금액 {0:N0},,DMHudView.cs
-깨지지 않는다,,DMHudView.cs
-"달램 {0:0}%  ·  ",,DMHudView.cs
-모두 손을 놓으면,,DMHudView.cs
-무거움: {0}명 필요 (지금 {1}명),,DMHudView.cs
-손을 놓으면,,DMHudView.cs
-자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다,,DMHudView.cs
+{0} 납품된다,,DMItemCard.cs
+{0} 다시 일어난다,,DMItemCard.cs
+{0}명이 함께 들기,,DMItemCard.cs
+걸음 {0}%,,DMItemCard.cs
+모두 손을 놓으면,,DMItemCard.cs
+손을 놓으면,,DMItemCard.cs
+오르골에 놓으면 다시 일어난다,,DMItemCard.cs
+자장가 태엽통으로 달래면 정화된다. 그 전에 깨지면 겁이 터진다,,DMItemCard.cs
+현관 홀의 오르골 위에 놓으면 납품,,DMItemCard.cs
 '{0}'이(가) 쓰는 키입니다. 다른 키를 눌러 주세요,,DMKeyList.cs
 '{0}'이(가) 쓰는 키입니다. 왼쪽 클릭은 잡기 전용이라 서로 바꿀 수 없어요. 그 키를 먼저 바꿔 주세요,,DMKeyList.cs
 {0}: 새 버튼을 누르세요 ({1} 취소),,DMKeyList.cs
@@ -344,6 +337,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 " · 나",,DMLineupView.cs
 " · 방장",,DMLineupView.cs
 초대 대기,,DMLineupView.cs UI_LineupPlace.uxml UI_Participant.uxml
+특별 부탁: {0},,DMLoadingQuest.cs DMQuestBoardPage.cs DMResultView.cs
 같은 수법만 되풀이하면 몬스터가 배운다. 방법을 바꿔 보자,,DMLoadingTips.cs
 골동품은 어울리는 방에 있을 때가 많다. 회중시계는 시계 서재부터 찾아보자,,DMLoadingTips.cs
 던지기는 공방의 실뭉치와 바구니로 연습할 수 있다,,DMLoadingTips.cs
@@ -374,6 +368,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 친구의 방을 찾는 중…,,DMLoadingView.cs
 판이 끝나고 모두 돌아오면 자동으로 들어갑니다,,DMLoadingView.cs
 {0}개 고름,,DMMerchantView.cs
+금 {0}/{1},,DMMerchantView.cs
 모두 고르기,,DMMerchantView.cs UI_Merchant.uxml
 모두 빼기,,DMMerchantView.cs
 온전함,,DMMerchantView.cs UI_MerchantItem.uxml
@@ -485,7 +480,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 의뢰 게시판,,DMQuestBoardPage.cs UI_Station.uxml Workshop.unity
 출발,,DMQuestBoardPage.cs
 출발 취소,,DMQuestBoardPage.cs
-특별 부탁: {0},,DMQuestBoardPage.cs DMResultView.cs
 평판 +{0},,DMQuestBoardPage.cs
 하나를 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 깊은 저택,,DMQuest_DeepManor.asset
@@ -495,7 +489,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 큰 물건 저택,,DMQuest_HeavyManor.asset
 혼자서는 들 수 없는 것이 많다. 둘 이상이 필요하다.,,DMQuest_HeavyManor.asset
 오래 잠든 저택. 서두르지 않아도 된다.,,DMQuest_QuietManor.asset
-조용한 저택,,DMQuest_QuietManor.asset
+조용한 저택,,DMQuest_QuietManor.asset UI_Loading.uxml
 얕은 잠 속의 저택. 몬스터를 물리쳐야 돌아올 수 있다.,,DMQuest_ShallowSleep.asset
 얕은 잠 저택,,DMQuest_ShallowSleep.asset
 나쁜 꿈이 바닥에 스며들었다. 물건도 나르고 얼룩도 닦아야 한다.,,DMQuest_StainedManor.asset
@@ -758,7 +752,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 깃털 꿈,,DMWeather_Feather.asset
 "천천히 떨어지고, 더 높이 뛴다.",,DMWeather_Feather.asset
 멀리 안 보인다. 몬스터도 그렇다.,,DMWeather_Fog.asset
-안개 낀 꿈,,DMWeather_Fog.asset
+안개 낀 꿈,,DMWeather_Fog.asset UI_Loading.uxml
 골동품이 더 비싸지만 더 잘 깨진다.,,DMWeather_Glass.asset
 유리 꿈,,DMWeather_Glass.asset
 아주 어둡다. 몬스터도 잘 못 본다.,,DMWeather_Night.asset
@@ -823,13 +817,16 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 의뢰,,UI_Departure.uxml
 의뢰 게시판에서 취소할 수 있다,,UI_Departure.uxml
 인원 2/4,,UI_Friends.uxml
-단추 새총  ·  왼쪽 클릭: 당겼다 놓아 쏘기,,UI_Hotbar.uxml
-R 누르고 마우스: 돌리기,,UI_Hud.uxml
-금 0/3,,UI_Hud.uxml
+2명이 함께 들기,,UI_Hud.uxml
+걸음 70%,,UI_Hud.uxml
 깨뜨린 금액 0,,UI_Hud.uxml
-무거움: 2명 필요 (지금 0명),,UI_Hud.uxml
+깨지지 않는다,,UI_Hud.uxml
+달램,,UI_Hud.uxml
+버릇,,UI_Hud.uxml
+오르골 위에 놓으면 납품,,UI_Hud.uxml
 오르골로 모이세요  0/1,,UI_Hud.uxml
 이 꿈에서 할 일,,UI_Hud.uxml
+할 일,,UI_Hud.uxml
 Steam 친구 목록,,UI_JoinRoom.uxml
 "Steam 친구 목록에서 친구 이름을 누르고 ""게임 참가""를 고르거나, 친구가 보낸 초대를 수락하세요. 게임이 꺼져 있어도 초대를 수락하면 게임이 켜지며 들어갑니다.",,UI_JoinRoom.uxml
 초대하기,,UI_LineupPlace.uxml

@@ -1,9 +1,12 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_Hotbar.uss" />
     <!-- 화면 가운데 아래: 주머니 칸, 그 옆에 챙긴 장비. 칸은 DMHotbar가 채운다. -->
     <ui:VisualElement class="dm-safe">
     <ui:VisualElement class="hotbar">
-        <ui:Label name="hotbar-line" text="단추 새총  ·  왼쪽 클릭: 당겼다 놓아 쏘기" class="hotbar-line" />
+        <ui:VisualElement name="hotbar-line" class="hotbar-line">
+            <ui:Label name="hotbar-line-name" text="단추 새총" class="hotbar-line-name" />
+            <dm:DMKeyHints name="hotbar-line-keys" />
+        </ui:VisualElement>
         <ui:VisualElement class="hotbar-row">
             <ui:Label name="pocket-back" text="{SlotBack}" class="dm-key dm-only-pad hotbar-turn" />
             <ui:VisualElement name="pocket" class="hotbar-group" />

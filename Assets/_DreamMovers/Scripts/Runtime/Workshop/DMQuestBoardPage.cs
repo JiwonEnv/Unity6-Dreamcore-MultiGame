@@ -77,7 +77,7 @@ namespace DreamMovers
                 }
                 cards.Add(new DMStationCard
                 {
-                    Title = $"{DMText.Of(quest.displayName)}  {new string('★', quest.difficulty)}",
+                    Title = quest.Headline,
                     Detail = DMText.Of(quest.description),
                     Lines = lines.ToArray(),
                     Notes = notes.ToArray(),
@@ -118,7 +118,7 @@ namespace DreamMovers
         {
             foreach (DMDreamTask task in tasks)
             {
-                lines.Add(new DMStationLine(task.Title, task.AmountText(workshop.PlayerCount)));
+                lines.Add(new DMStationLine(task.Objective.Kind, task.Title, task.AmountText(workshop.PlayerCount)));
             }
         }
 
