@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ProcLevelGen;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -101,21 +102,23 @@ namespace DreamMovers
             return letters;
         }
 
-        /// <summary>Wall behind both ends, and nothing standing in front.</summary>
+        /// <summary>
+        /// Wall behind both ends, and no part of the house in front. Nothing else counts: it may stand somewhere else on another
+        /// machine, and the words would be different there.
+        /// </summary>
         static bool Fits(Pose spot, Vector3 size)
         {
             Vector3 off = spot.rotation * Vector3.forward;
             Vector3 side = spot.rotation * Vector3.right * (size.x * 0.5f + 0.1f);
             for (int end = -1; end <= 1; end += 2)
             {
-                if (!Physics.Raycast(spot.position + off * 0.1f + side * end, -off, out RaycastHit wall, 0.15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                    || !DMPhysics.IsStatic(wall.collider))
+                if (!DMPhysics.HouseRaycast(spot.position + off * 0.1f + side * end, -off, 0.15f, out _))
                 {
                     return false;
                 }
             }
             var half = new Vector3(size.x * 0.5f, size.y * 0.5f, FreeInFront * 0.5f - 0.02f);
-            return !Physics.CheckBox(spot.position + off * (FreeInFront * 0.5f + 0.02f), half, spot.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            return !Physics.OverlapBox(spot.position + off * (FreeInFront * 0.5f + 0.02f), half, spot.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Any(DMPhysics.IsOfTheHouse);
         }
 
         static List<T> Shuffled<T>(IEnumerable<T> from, System.Random random)

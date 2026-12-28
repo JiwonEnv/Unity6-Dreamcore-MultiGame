@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>Where something can hang on the walls of a room of the finished map: not in doors, not behind furniture.</summary>
+    /// <summary>Where something can hang on the walls of a room of the finished map: not in doors, not behind furniture of the house.</summary>
     public static class DMWallSpots
     {
         /// <summary>A wall stands this close (m) to the edge of the plan; further away there is a door.</summary>
@@ -27,8 +27,8 @@ namespace DreamMovers
                 {
                     float beside = ((i + 0.5f) / perWall - 0.5f) * width;
                     Vector3 from = room.position + Vector3.up * height + toWall * Vector3.right * beside;
-                    if (Physics.Raycast(from, way, out RaycastHit wall, half + WallWithin, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                        && wall.distance >= half - WallWithin && DMPhysics.IsStatic(wall.collider))
+                    // The spots have to be the same on every machine.
+                    if (DMPhysics.HouseRaycast(from, way, half + WallWithin, out RaycastHit wall) && wall.distance >= half - WallWithin)
                     {
                         spots.Add(new Pose(wall.point, Quaternion.LookRotation(-way)));
                     }

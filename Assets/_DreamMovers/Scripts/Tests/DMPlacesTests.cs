@@ -128,8 +128,15 @@ namespace DreamMovers.Tests
             {
                 Assert.IsTrue(Physics.Raycast(words.transform.position - words.transform.forward * 0.3f, words.transform.forward, 0.4f), "on a wall, facing the room");
             }
+            // Something carried in front of the words on this machine only.
+            Transform first = DMWallWords.Current.Written[0].transform;
+            var carried = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            carried.AddComponent<Rigidbody>().isKinematic = true;
+            carried.transform.position = first.position - first.forward * 0.3f;
+            Physics.SyncTransforms();
             DMWallWords.PutIn(map, settings);
             Assert.AreEqual(said, Said(), "every machine writes the same");
+            Object.Destroy(carried);
         }
 
         /// <summary>Only while they strike, only there, and never the butler's bell.</summary>

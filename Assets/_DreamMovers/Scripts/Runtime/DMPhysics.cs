@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 namespace DreamMovers
@@ -17,6 +18,12 @@ namespace DreamMovers
                 && collider.GetComponentInParent<DMMonster>() == null;
         }
 
+        /// <summary>
+        /// Static and there on every machine as soon as the map is: a part of the house. What comes over the network (a wardrobe to
+        /// hide in) may turn up at another moment there, so nothing that has to be the same everywhere may look at it.
+        /// </summary>
+        public static bool IsOfTheHouse(Collider collider) => IsStatic(collider) && collider.GetComponentInParent<NetworkObject>() == null;
+
         /// <summary>Nearest hit from a to b, skipping colliders under ignore (and triggers). Everything solid counts.</summary>
         public static bool Linecast(Vector3 a, Vector3 b, Transform ignore, out RaycastHit hit)
         {
@@ -33,6 +40,23 @@ namespace DreamMovers
         public static bool StaticLinecast(Vector3 a, Vector3 b, Transform ignore = null, Transform alsoIgnore = null)
         {
             return Cast(a, b, ignore, alsoIgnore, true, out _);
+        }
+
+        /// <summary>The nearest part of the house this way (normalized), through everything else.</summary>
+        public static bool HouseRaycast(Vector3 from, Vector3 way, float distance, out RaycastHit hit)
+        {
+            hit = default;
+            bool found = false;
+            int count = Physics.RaycastNonAlloc(from, way, Hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (IsOfTheHouse(Hits[i].collider) && (!found || Hits[i].distance < hit.distance))
+                {
+                    hit = Hits[i];
+                    found = true;
+                }
+            }
+            return found;
         }
 
         /// <summary>How far a ball gets from here in this direction (normalized) before anything solid stops it, at most distance.</summary>
