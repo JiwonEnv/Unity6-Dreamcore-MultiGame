@@ -18,4 +18,11 @@ MonoBehaviour:
   longest: 3
   eachPerson: 6
   quietest: 0.015
+  listensForWords: 1
+  speechModel: {fileID: 4900000, guid: 1218f73be8d2edb40abe8763f45a603f, type: 3}
+  sureOfSpeech: 0.5
+  leastWords: 0.2
+  leastWordShare: 0.25
   closeMeters: 10
+  answerWithin: 2.5
+  believable: 1.6

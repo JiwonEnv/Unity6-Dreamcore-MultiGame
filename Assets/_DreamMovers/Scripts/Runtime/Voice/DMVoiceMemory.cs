@@ -23,7 +23,11 @@ namespace DreamMovers
 
         public bool IsEmpty => kept.Count == 0 && open.Count == 0 && heardAt.Count == 0;
 
-        public void Add(ulong speaker, byte[] packed, int length, byte micVolume, float now, float seconds, float level, DMVoiceMoment moment = DMVoiceMoment.None)
+        /// <summary>This player is in the middle of saying something.</summary>
+        public bool IsTalking(ulong speaker, float now) => open.TryGetValue(speaker, out DMVoiceClip clip) && now - clip.EndedAt <= settings.pauseSeconds;
+
+        /// <param name="wordSeconds">How much of it is words; null when nobody listened for them.</param>
+        public void Add(ulong speaker, byte[] packed, int length, byte micVolume, float now, float seconds, float level, DMVoiceMoment moment = DMVoiceMoment.None, float? wordSeconds = null)
         {
             if (open.TryGetValue(speaker, out DMVoiceClip clip) && (now - clip.EndedAt > settings.pauseSeconds || now - clip.StartedAt + seconds > settings.longest))
             {
@@ -35,8 +39,8 @@ namespace DreamMovers
                 clip = new DMVoiceClip(speaker, now, moment);
                 open[speaker] = clip;
             }
-            clip.Add(packed, length, micVolume, now, seconds, level);
-            if (level >= settings.quietest)
+            clip.Add(packed, length, micVolume, now, seconds, level, wordSeconds);
+            if (level >= settings.quietest && (!wordSeconds.HasValue || wordSeconds.Value > 0f))
             {
                 heardAt[speaker] = now + seconds;
             }
@@ -65,7 +69,7 @@ namespace DreamMovers
         void Close(ulong speaker, DMVoiceClip clip)
         {
             open.Remove(speaker);
-            if (clip.Seconds < settings.shortest || clip.Level < settings.quietest)
+            if (clip.Level < settings.quietest || !IsWords(clip))
             {
                 return;
             }
@@ -79,6 +83,9 @@ namespace DreamMovers
             }
             clips.Add(clip);
         }
+
+        /// <summary>Without anyone listening for words, only something long can be told from a knock or a cough.</summary>
+        bool IsWords(DMVoiceClip clip) => clip.WasListenedTo ? clip.Words >= settings.leastWords && clip.WordShare >= settings.leastWordShare : clip.Seconds >= settings.shortest;
 
         /// <summary>Adds everyone something is kept of.</summary>
         public void GetSpeakers(List<ulong> into)

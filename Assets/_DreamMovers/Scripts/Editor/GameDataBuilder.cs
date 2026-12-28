@@ -268,7 +268,9 @@ namespace DreamMovers.Editor
 
         public static DMPocketSettings Pocket() => Get<DMPocketSettings>(Folder + "/Doll/DMPocket_Default.asset");
 
-        public static DMVoiceMemorySettings VoiceMemory() => Get<DMVoiceMemorySettings>(Rules + "/DMVoiceMemory_Default.asset");
+        public static DMVoiceMemorySettings VoiceMemory() => Get<DMVoiceMemorySettings>(Rules + "/DMVoiceMemory_Default.asset",
+            v => v.speechModel = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/ThirdParty/SileroVAD/silero_vad_16k.bytes"));
+
         public static DMVoiceSettings Voice() => Get<DMVoiceSettings>(Rules + "/DMVoiceSettings_Default.asset");
         public static DMConnectionSettings Connection() => Get<DMConnectionSettings>(Rules + "/DMConnectionSettings_Default.asset");
 

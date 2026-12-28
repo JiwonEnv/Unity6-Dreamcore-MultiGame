@@ -292,17 +292,10 @@ namespace DreamMovers
         /// <summary>Host: hands a piece just unpacked into <see cref="samples"/> to whoever keeps voices.</summary>
         void Keep(ulong speaker, byte micVolume, int length, int count)
         {
-            DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
-            if (count <= 0 || keeper == null || !keeper.Keeps(speaker))
+            if (DMVoiceKeeper.Instance != null)
             {
-                return;
+                DMVoiceKeeper.Instance.Note(speaker, packed, length, micVolume, samples, count, backend.SampleRate);
             }
-            float sum = 0f;
-            for (int i = 0; i < count; i++)
-            {
-                sum += samples[i] * samples[i];
-            }
-            keeper.Note(speaker, packed, length, micVolume, (float)count / backend.SampleRate, Mathf.Sqrt(sum / count));
         }
 
         /// <summary>Host: a piece of someone's voice comes out of a monster, for everyone near it, that player too.</summary>

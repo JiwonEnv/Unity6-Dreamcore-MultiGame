@@ -73,6 +73,91 @@ namespace DreamMovers.Tests
             Assert.IsTrue(memory.IsEmpty);
         }
 
+        /// <summary>A mono 16-bit sound of the game as samples.</summary>
+        static float[] Sound(string name)
+        {
+            byte[] file = System.IO.File.ReadAllBytes($"Assets/_DreamMovers/Audio/SFX/{name}.wav");
+            const int header = 44;
+            var samples = new float[(file.Length - header) / 2];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                samples[i] = System.BitConverter.ToInt16(file, header + i * 2) / 32768f;
+            }
+            return samples;
+        }
+
+        static byte[] SpeechModel() => UnityEditor.AssetDatabase.LoadAssetAtPath<DMVoiceMemorySettings>("Assets/_DreamMovers/Data/Rules/DMVoiceMemory_Default.asset").speechModel.bytes;
+
+        /// <summary>Against what the network's own description gives for the same samples, worked out outside the game.</summary>
+        [Test]
+        public void HearsWhatTheNetworkHears()
+        {
+            using var net = new DMSileroNet(SpeechModel());
+            float[] samples = Sound("Temp_Lullaby_1");
+            var sound = new float[DMSileroNet.Before + DMSileroNet.Step];
+            var remembered = new float[DMSileroNet.Memory];
+            float[] expected = { 0.2302f, 0.2482f, 0.1232f, 0.0635f, 0.0475f, 0.0366f };
+            for (int step = 0; step < expected.Length; step++)
+            {
+                System.Array.Copy(sound, DMSileroNet.Step, sound, 0, DMSileroNet.Before);
+                System.Array.Copy(samples, step * DMSileroNet.Step, sound, DMSileroNet.Before, DMSileroNet.Step);
+                Assert.AreEqual(expected[step], net.Hear(sound, remembered), 0.001f, $"step {step}");
+            }
+        }
+
+        [Test]
+        public void TellsWordsFromOtherSounds()
+        {
+            using var detector = new DMSileroSpeech(SpeechModel(), 0.5f);
+            const int rate = 44100;
+            float[] doubt = Sound("Temp_MonsterDoubt");
+            Assert.AreEqual(0.58f, detector.SpeechIn(1, doubt, doubt.Length, rate), 0.04f, "sounds like a voice");
+            // In uneven pieces, with another speaker in between: the same.
+            float inPieces = 0f;
+            for (int at = 0, size = 300; at < doubt.Length; at += size, size = size % 900 + 211)
+            {
+                float[] piece = doubt.Skip(at).Take(size).ToArray();
+                inPieces += detector.SpeechIn(2, piece, piece.Length, rate);
+                detector.SpeechIn(3, new float[500], 500, rate);
+            }
+            Assert.AreEqual(0.58f, inPieces, 0.04f);
+            float[] lullaby = Sound("Temp_Lullaby_1");
+            Assert.AreEqual(0f, detector.SpeechIn(4, lullaby, lullaby.Length, rate), "a music box says nothing");
+
+            double clock = 0d;
+            var babble = new DMToneVoiceBackend(() => clock);
+            babble.SetRecording(true);
+            var packed = new byte[4096];
+            var samples = new float[2048];
+            float words = 0f;
+            for (; clock < 3d; clock += 0.02d)
+            {
+                words += detector.SpeechIn(5, samples, babble.Unpack(packed, babble.ReadPacked(packed), samples), babble.SampleRate);
+            }
+            Assert.Greater(words, 1.8f, "the pretend microphone passes for a voice");
+        }
+
+        [Test]
+        public void ShortWordsAreKeptAndLongNoiseIsNot()
+        {
+            var memory = new DMVoiceMemory(settings);
+            void Hear(float from, float seconds, float share)
+            {
+                for (float at = 0f; at < seconds; at += 0.02f)
+                {
+                    memory.Add(7, new byte[2], 2, 100, from + at, 0.02f, 0.1f, DMVoiceMoment.None, 0.02f * share);
+                }
+                memory.Tick(from + seconds + settings.pauseSeconds + 0.1f);
+            }
+            Hear(10f, 2f, 0f);
+            Assert.AreEqual(0, memory.CountOf(7), "two seconds of typing");
+            Assert.IsTrue(float.IsPositiveInfinity(memory.SecondsQuiet(7, 13f)), "nobody said anything");
+            Hear(20f, 0.5f, 1f);
+            Assert.AreEqual(1, memory.CountOf(7), "\"here!\" is shorter than what counts without listening");
+            Hear(30f, 2.5f, 0.2f);
+            Assert.AreEqual(1, memory.CountOf(7), "a word lost in noise");
+        }
+
         [Test]
         public void SaysWhatFitsTheMoment()
         {

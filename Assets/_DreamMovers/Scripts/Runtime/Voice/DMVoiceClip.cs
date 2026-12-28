@@ -11,6 +11,7 @@ namespace DreamMovers
         readonly List<DMVoicePiece> pieces = new List<DMVoicePiece>();
         float spoken;
         float loudness;
+        float words;
 
         public DMVoiceClip(ulong speaker, float startedAt, DMVoiceMoment moment = DMVoiceMoment.None)
         {
@@ -28,9 +29,15 @@ namespace DreamMovers
         public float Seconds => EndedAt - StartedAt;
         /// <summary>How loud it is on the whole (RMS).</summary>
         public float Level => spoken > 0f ? loudness / spoken : 0f;
+        /// <summary>Somebody listened for words in it; without that, what is loud enough counts as words.</summary>
+        public bool WasListenedTo { get; private set; }
+        /// <summary>How long there were words in it (seconds).</summary>
+        public float Words => words;
+        /// <summary>How much of it is words (0..1).</summary>
+        public float WordShare => spoken > 0f ? words / spoken : 0f;
         public IReadOnlyList<DMVoicePiece> Pieces => pieces;
 
-        public void Add(byte[] packed, int length, byte micVolume, float now, float seconds, float level)
+        public void Add(byte[] packed, int length, byte micVolume, float now, float seconds, float level, float? wordSeconds = null)
         {
             // Pieces come in uneven bursts: said back, they follow each other as they were spoken.
             float at = now - EndedAt > Jitter ? now : EndedAt;
@@ -39,6 +46,11 @@ namespace DreamMovers
             pieces.Add(new DMVoicePiece(copy, micVolume, at - StartedAt));
             spoken += seconds;
             loudness += level * seconds;
+            if (wordSeconds.HasValue)
+            {
+                WasListenedTo = true;
+                words += wordSeconds.Value;
+            }
             EndedAt = at + seconds;
         }
     }
