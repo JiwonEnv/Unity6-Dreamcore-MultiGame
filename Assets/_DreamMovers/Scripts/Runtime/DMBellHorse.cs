@@ -25,6 +25,8 @@ namespace DreamMovers
         readonly NetworkVariable<Vector3> noiseAt = new NetworkVariable<Vector3>();
         /// <summary>A loud sound it could not run to yet (it is winded).</summary>
         Vector3? calledTo;
+        /// <summary>Something faint it heard while searching and has not gone to look at yet (it is winded).</summary>
+        Vector3? wondersAt;
         /// <summary>Until then it only turns its head to a decoy: it knows the trick.</summary>
         float doubtsDecoysUntil;
         /// <summary>When it last heard something faint; it listens on from then.</summary>
@@ -92,9 +94,7 @@ namespace DreamMovers
                 {
                     // It is looking for someone right here: even a faint sound is worth a look.
                     noiseKind = noise.Kind;
-                    Vector3 there = ReachablePoint(noise.Position);
-                    search.Plan(Own.search, there, there, (there - transform.position).normalized, AreaMask);
-                    MoveTo(there, Own.searchSpeed);
+                    wondersAt = ReachablePoint(noise.Position);
                 }
                 return;
             }
@@ -126,6 +126,7 @@ namespace DreamMovers
             Vector3 goal = ReachablePoint(at);
             noiseAt.Value = goal;
             calledTo = null;
+            wondersAt = null;
             if (charge == null || charge.Redirect(goal))
             {
                 return;
@@ -161,6 +162,7 @@ namespace DreamMovers
             ServerPlace(post, transform.eulerAngles.y);
             StopMoving();
             calledTo = null;
+            wondersAt = null;
             hearing.Forget();
             SetState(DMMonsterState.Idle);
         }
@@ -168,6 +170,14 @@ namespace DreamMovers
         /// <summary>Listens at one spot after the other, then goes home.</summary>
         void LookAround()
         {
+            if (wondersAt.HasValue && !IsWinded)
+            {
+                Vector3 there = wondersAt.Value;
+                wondersAt = null;
+                search.Plan(Own.search, there, there, (there - transform.position).normalized, AreaMask);
+                MoveTo(there, Own.searchSpeed);
+                return;
+            }
             DMSearchStep step = Own.search != null ? search.Step(IsMoveDone(), Time.time, StateAge)
                 : StateAge > Own.searchSeconds ? DMSearchStep.InVain : DMSearchStep.Stay;
             if (step == DMSearchStep.Next)

@@ -4,6 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using ProcLevelGen;
 using Unity.Netcode;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -74,6 +75,31 @@ namespace DreamMovers.Tests
 
         static float YawOf(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
 
+        /// <summary>How long until it turns from the doll it is after to one half as far away (99: it never does).</summary>
+        static IEnumerator TimeToTurn(DMButler butler, DMDoll first, DMDoll near, Vector3 aside, Vector3 at, Vector3 ahead, System.Action<float> tell)
+        {
+            near.OwnerTeleport(aside, 0f);
+            first.OwnerTeleport(at + ahead * 3.8f + Vector3.up * 0.05f, 0f);
+            butler.ServerResumePatrol();
+            butler.Perception.Reset();
+            butler.ServerPlace(at, YawOf(ahead));
+            butler.ThinkPaused = false;
+            yield return Until(() => butler.State == DMMonsterState.Chase, 6f, "it is after the first doll");
+            Assert.AreEqual(first, butler.Attention);
+            // Uneasy, it had walked up already: back to where it began.
+            butler.ServerPlace(at, YawOf(ahead));
+            near.OwnerTeleport(at + ahead * 1.5f + Vector3.up * 0.05f, 0f);
+            float from = Time.time;
+            float turned = 99f;
+            while (Time.time - from < 4f && butler.State == DMMonsterState.Chase && turned > 90f)
+            {
+                yield return null;
+                turned = near != null && butler.Attention == near ? Time.time - from : turned;
+            }
+            butler.ThinkPaused = true;
+            tell(turned);
+        }
+
         /// <summary>All the chance on the cells that lie this way of start.</summary>
         static float ChanceThatWay(DMWhereabouts map, Vector3 start, Vector3 way)
         {
@@ -115,6 +141,42 @@ namespace DreamMovers.Tests
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator ItTurnsToSomeoneMuchNearerThanTheDollItIsAfter()
+        {
+            yield return StartDream();
+            DMButler butler = Butler;
+            OpenFloor(out Vector3 at, out Vector3 ahead);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_DreamMovers/Gameplay/DollPlayer.prefab");
+            // The second one becomes the local doll of this machine: keep hold of the first.
+            DMDoll first = Doll;
+            Vector3 aside = first.transform.position + Vector3.up * 0.05f;
+            DMDoll near = Object.Instantiate(prefab, aside, Quaternion.identity).GetComponent<DMDoll>();
+            near.NetworkObject.Spawn(true);
+            DMAwarenessSettings awareness = butler.Profile.awareness;
+            var walk = (DMButlerProfile)butler.Profile;
+            float share = awareness.switchNearerShare;
+            float speed = walk.chaseSpeed;
+            float once = 99f;
+            float never = 0f;
+            try
+            {
+                // So slow that it does not simply bump into the nearer one.
+                walk.chaseSpeed = 0.25f;
+                yield return TimeToTurn(butler, first, near, aside, at, ahead, t => once = t);
+                awareness.switchNearerShare = 0f;
+                yield return TimeToTurn(butler, first, near, aside, at, ahead, t => never = t);
+            }
+            finally
+            {
+                walk.chaseSpeed = speed;
+                awareness.switchNearerShare = share;
+            }
+            Assert.Less(once, 3.5f, "it turns to the one under its nose");
+            Assert.Greater(once, 0.3f, "not in the blink of an eye");
+            Assert.Greater(never, 90f, "turned off: one doll at a time");
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator TheHorseLooksWhereItHearsSomethingFaintWhileSearching()
         {
             yield return StartDream();
@@ -130,12 +192,9 @@ namespace DreamMovers.Tests
             Vector3 there = at + ahead * 3f;
             DMNoise.Report(there, 6f, null, DMNoiseKind.Landing);
             Assert.AreEqual(DMMonsterState.Search, horse.State, "no charge for a faint sound");
-            float nearest = 99f;
-            for (float until = Time.time + 6f; Time.time < until && nearest > 1.2f; nearest = Mathf.Min(nearest, Vector3.Distance(horse.transform.position, there)))
-            {
-                yield return null;
-            }
-            Assert.Less(nearest, 1.6f, "it goes to look there");
+            Vector3 from = horse.transform.position;
+            yield return Until(() => Vector3.Distance(horse.transform.position, from) > 0.5f, 2f, "off as soon as it has its breath back");
+            yield return Until(() => Vector3.Distance(horse.transform.position, there) < 1.6f, 6f, "it goes to look there");
             horse.ThinkPaused = true;
         }
 

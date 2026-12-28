@@ -36,6 +36,7 @@ namespace DreamMovers
         int patrolIndex;
         float pauseUntil;
         DMDoll target;
+        float targetSince;
         /// <summary>Where the search it is on began.</summary>
         Vector3 lostAt;
         /// <summary>When it next looks in where it keeps losing them.</summary>
@@ -280,6 +281,7 @@ namespace DreamMovers
         internal void BeginChase(DMDoll doll, DMCaughtWhy why = DMCaughtWhy.Unknown)
         {
             target = doll;
+            targetSince = Time.time;
             spottedFor = why != DMCaughtWhy.Unknown ? why : doll.TryGetComponent(out DMDollExposure exposure) ? exposure.WhySeen : DMCaughtWhy.Seen;
             Perception.Found(doll);
             wardrobe.Stop();
@@ -289,6 +291,22 @@ namespace DreamMovers
             // Someone new: it calls at once, however lately it rang.
             CallOthers(true);
             Go(ReachablePoint(doll.transform.position), Own.chaseSpeed, true);
+        }
+
+        /// <summary>
+        /// Nobody can lead it around while the others work under its nose: after a moment with one doll it turns to another in
+        /// plain view that is much nearer. Null: it stays with the one it is after.
+        /// </summary>
+        DMDoll SomeoneMuchNearer(float now)
+        {
+            DMAwarenessSettings awareness = Profile.awareness;
+            if (awareness.switchNearerShare <= 0f || target == null || now - targetSince < awareness.switchAfterSeconds || IsReaching)
+            {
+                return null;
+            }
+            Vector3 here = transform.position;
+            float away = Vector3.Distance(Perception.LastKnown(target), here);
+            return Perception.SpottedNearerThan(target, here, away * awareness.switchNearerShare);
         }
 
         /// <summary>Tests: search as if it had lost a doll at lastKnown heading that way (server).</summary>
@@ -369,6 +387,11 @@ namespace DreamMovers
             if (seen != null && (State != DMMonsterState.Chase || lostTarget))
             {
                 BeginChase(seen);
+            }
+            else if (State == DMMonsterState.Chase && SomeoneMuchNearer(now) is DMDoll nearer)
+            {
+                Debug.Log($"[DreamMovers] {name}: someone else is much nearer, after them now");
+                BeginChase(nearer);
             }
 
             switch (State)

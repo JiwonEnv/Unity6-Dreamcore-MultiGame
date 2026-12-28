@@ -39,6 +39,12 @@ namespace DreamMovers
         [Tooltip("아무리 여러 번 의심해도 이보다 더 빨라지지는 않는다.")]
         [Min(0f)] public float maxSuspectBonus = 0.8f;
 
+        [Header("여러 명 중 누구를")]
+        [Tooltip("쫓던 인형까지 거리의 이 비율보다 가까운 다른 인형이 뚜렷이 보이면 그쪽으로 바꾼다. 0이면 한 번 정한 인형만 쫓는다.")]
+        [Range(0f, 1f)] public float switchNearerShare = 0.5f;
+        [Tooltip("한 인형을 적어도 이 시간(초)은 쫓은 뒤에 바꾼다. 둘이 번갈아 약 올려도 갈팡질팡하지 않게.")]
+        [Min(0f)] public float switchAfterSeconds = 2f;
+
         [Header("놓치기")]
         [Tooltip("추격 중 이 시간(초) 동안 못 보면 놓친다. 막혀서 서 있을 때도 이만큼 기다렸다가 포기한다.")]
         [Min(0f)] public float loseSightSeconds = 3f;

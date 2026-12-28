@@ -24,6 +24,8 @@ MonoBehaviour:
   suspectMemorySeconds: 45
   suspectBonus: 0.35
   maxSuspectBonus: 0.8
+  switchNearerShare: 0.5
+  switchAfterSeconds: 2
   loseSightSeconds: 3
   unreachableRadius: 1
   unreachableSeconds: 10
