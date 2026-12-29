@@ -317,9 +317,12 @@ namespace DreamMovers.Editor
             s.maxSeconds = 14f;
         });
 
+        static DMRoamSettings HorseRoam() => Get<DMRoamSettings>(Monsters + "/DMRoam_BellHorse.asset");
+
         public static DMBellHorseProfile BellHorse() => WithGait(Get<DMBellHorseProfile>(Monsters + "/DMMonster_BellHorse.asset", p =>
         {
             p.search = HorseSearch();
+            p.roam = HorseRoam();
             p.hearing = Get<DMHearingSettings>(Monsters + "/DMHearing_BellHorse.asset", h =>
             {
                 // A doll's own steps count however close: walking right past it is the last thing to get away with.

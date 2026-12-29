@@ -7,6 +7,11 @@ namespace DreamMovers
     public class DMBellHorseProfile : DMMonsterProfile
     {
         [Header("움직이기")]
+        [Tooltip("집을 돌아다니는 방법. 비우면 태어난 자리에 서 있다가, 소리를 쫓아간 뒤 그리로 돌아온다.")]
+        public DMRoamSettings roam;
+        [Tooltip("돌아다니다 이만큼(m, 몸 가운데에서) 안으로 인형에 부딪히면 놀라서 앞발을 든다. 소리를 안 내도 길을 막고 서 있으면 들킨다.")]
+        [Min(0f)] public float bumpMetres = 0.7f;
+        [Tooltip("roam이 없을 때 제자리로 돌아가는 속도(m/s).")]
         [Min(0f)] public float returnSpeed = 1.7f;
         [Tooltip("작은 소리 쪽으로 고개를 돌리는 속도(도/초).")]
         [Min(0f)] public float turnSpeed = 240f;

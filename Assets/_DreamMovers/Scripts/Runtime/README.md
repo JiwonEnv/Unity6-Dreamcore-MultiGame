@@ -87,6 +87,7 @@
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
 | 집사의 순찰과 추격 / 고개와 몸 돌리기 / 언제 쉬고 어디로 가는지 | `DMButler` / `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
+| 말이 집을 돌아다니며 다음 갈 곳 고르기 | `Monsters/DMRoaming` (숫자 `DMRoamSettings`) |
 | 집사의 의심과 확인 / 찾는 자리 돌기 / 옷장 열기 / 모양과 촛불 | `Monsters/DMButlerSuspicion` / `DMButlerSpots` / `DMButlerWardrobe` / `DMButlerBody` |
 | 종 달린 말의 행동 | `DMBellHorse` |
 | 판의 시작과 끝, 인형 소환 | `DMGameMode` |

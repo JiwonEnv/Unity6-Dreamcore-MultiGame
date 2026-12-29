@@ -248,8 +248,8 @@ namespace DreamMovers.Tests
             yield return Until(() =>
             {
                 farthest = Mathf.Max(farthest, horse.State == DMMonsterState.Search ? Vector3.Distance(horse.transform.position, ranTo) : 0f);
-                return horse.State == DMMonsterState.Return;
-            }, 20f, "it gives up and goes home");
+                return horse.State != DMMonsterState.Charge && horse.State != DMMonsterState.Search;
+            }, 20f, "it gives up");
             Assert.Greater(farthest, 1f, "it did not only stand there");
         }
 
