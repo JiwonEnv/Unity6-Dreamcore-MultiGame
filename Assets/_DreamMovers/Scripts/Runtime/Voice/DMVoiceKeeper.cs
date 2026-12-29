@@ -40,7 +40,7 @@ namespace DreamMovers
             if (IsServer)
             {
                 memory = new DMVoiceMemory(settings);
-                isOn.Value = settings.enabled && DMSession.AllowVoiceMimic;
+                isOn.Value = settings.enabled;
                 if (isOn.Value && settings.listensForWords && settings.speechModel != null)
                 {
                     // Here and not at the first word: opening it takes long enough to be felt in a dream.

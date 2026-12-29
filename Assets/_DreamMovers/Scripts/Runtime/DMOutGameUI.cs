@@ -328,7 +328,7 @@ namespace DreamMovers
             }
             forms.SaveNickname();
             Show(DMOutGameScreen.None);
-            DMSession.HostWithFriends(forms.Players, forms.InviteOnly, forms.JoinDuringRound, forms.VoiceMimic);
+            DMSession.HostWithFriends(forms.Players, forms.InviteOnly);
         }
 
         void OpenSteamFriends()

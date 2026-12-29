@@ -811,15 +811,10 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 이름,,UI_CollectionNote.uxml UI_CollectionTile.uxml UI_Friends.uxml …
 새것,,UI_CollectionTile.uxml
 입기,,UI_CollectionTile.uxml
-꿈 도중에도 들어오기,,UI_CreateRoom.uxml
 누가 들어올 수 있나,,UI_CreateRoom.uxml
 뒤로,,UI_CreateRoom.uxml UI_Credits.uxml UI_JoinRoom.uxml …
 만들기,,UI_CreateRoom.uxml
-몬스터가 목소리 흉내,,UI_CreateRoom.uxml
 최대 인원,,UI_CreateRoom.uxml
-"친구만: Steam 친구 목록의 ""게임 참가""로 들어옵니다.
-초대만: 내가 초대한 친구만 들어옵니다.
-초대는 방을 만든 뒤 Esc 화면이나 Shift+Tab에서 합니다.",,UI_CreateRoom.uxml
 친구와 하기,,UI_CreateRoom.uxml UI_MainMenu.uxml
 3D 모델 일부는 Tripo AI로 만들었습니다.,,UI_Credits.uxml
 글꼴: SUIT (© 2022 Sun) · LINE Seed KR (© LY Corporation). SIL Open Font License 1.1,,UI_Credits.uxml

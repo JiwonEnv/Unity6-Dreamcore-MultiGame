@@ -124,7 +124,6 @@ namespace DreamMovers
                 DMRoomFromCommandLine.Ask();
                 DMSession.EnterAskedRoom();
             }
-            DMSession.AllowJoinDuringRound = true;
             rooms++;
             yield return WaitFor(() => DMRoomFlow.InWaitingRoom && CanLeaveHere, 90f, "the waiting room");
             if (DMRoomFlow.InWaitingRoom)
@@ -176,7 +175,6 @@ namespace DreamMovers
                 DMGameMode.Instance.SoloGetUp.Left = 0;
                 while (IsPlaying)
                 {
-                    // Also those who come in just now.
                     foreach (DMDoll doll in DMDoll.All.ToArray())
                     {
                         doll.Down();

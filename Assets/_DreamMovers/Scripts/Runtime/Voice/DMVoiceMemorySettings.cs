@@ -6,7 +6,7 @@ namespace DreamMovers
     [CreateAssetMenu(menuName = "Dream Movers/Voice Memory (목소리 흉내에 쓸 말)", fileName = "DMVoiceMemory_New")]
     public class DMVoiceMemorySettings : ScriptableObject
     {
-        [Tooltip("끄면 아무 목소리도 모으지 않고, 어떤 몬스터도 흉내 내지 않는다. 방을 만들 때의 선택도 사라진다.")]
+        [Tooltip("끄면 아무 목소리도 모으지 않고, 어떤 몬스터도 흉내 내지 않는다.")]
         public bool enabled = true;
         [Tooltip("이만큼(초) 말이 없으면 한마디가 끝난 것으로 본다.")]
         [Range(0.1f, 2f)] public float pauseSeconds = 0.5f;

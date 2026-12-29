@@ -61,15 +61,11 @@ namespace DreamMovers.Tests
         }
 
         [Test]
-        public void RoomRemembersWhoDroppedOut()
+        public void RoomRemembersWhoWasSentAway()
         {
             var memory = new DMRoomMemory();
             string friend = DMRoomMemory.KeyFor(77, "토끼");
             Assert.AreEqual(friend, DMRoomMemory.KeyFor(77, "다른 이름"), "the account counts, not the nickname");
-            memory.LeftDuringRound(friend);
-            Assert.IsTrue(memory.MustWait(friend), "not back into the same dream");
-            memory.RoundEnded();
-            Assert.IsFalse(memory.MustWait(friend), "but into the next");
             memory.Kick(friend);
             Assert.IsTrue(memory.IsKicked(friend));
             memory.Clear();
