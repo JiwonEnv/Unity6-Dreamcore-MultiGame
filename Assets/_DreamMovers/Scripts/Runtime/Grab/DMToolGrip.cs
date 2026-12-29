@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DreamMovers
@@ -25,6 +26,9 @@ namespace DreamMovers
         float takenAt;
         Vector3 surface;
         bool lowered;
+        DMValuable item;
+        readonly List<Collider> parts = new List<Collider>();
+        CharacterController passes;
 
         public DMToolGripSettings Settings => settings;
         public Vector3 Tip => transform.TransformPoint(settings.tip);
@@ -35,6 +39,69 @@ namespace DreamMovers
 
         /// <summary>Server: just picked up; it may still lie far from where it is held.</summary>
         public bool IsArriving => Time.time - takenAt < settings.arriveSeconds;
+
+        void Awake()
+        {
+            item = GetComponent<DMValuable>();
+        }
+
+        /// <summary>
+        /// On every machine: the handle does not catch on the body of whoever holds it, or a quick turn would leave the
+        /// working end on the wrong side of them. Let go inside the body, it stays so until the two are apart.
+        /// </summary>
+        void FixedUpdate()
+        {
+            CharacterController holder = item.NumHolders > 0 ? HolderBody() : null;
+            if (holder == null && passes == null)
+            {
+                return;
+            }
+            // Asked for each time: the item may build its shape later, or change it.
+            GetComponentsInChildren(parts);
+            if (passes != null && passes != holder && (holder != null || !Touches(passes)))
+            {
+                Ignore(passes, false);
+                passes = null;
+            }
+            if (holder != null)
+            {
+                // Each step: Unity forgets it when the body is switched off and on, as every teleport does.
+                passes = holder;
+                Ignore(holder, true);
+            }
+        }
+
+        CharacterController HolderBody()
+        {
+            foreach (DMDoll doll in DMDoll.All)
+            {
+                if (doll.Grab.HeldValuable == item)
+                {
+                    return doll.GetComponent<CharacterController>();
+                }
+            }
+            return null;
+        }
+
+        bool Touches(Collider body)
+        {
+            foreach (Collider part in parts)
+            {
+                if (part.bounds.Intersects(body.bounds))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void Ignore(Collider body, bool ignore)
+        {
+            foreach (Collider part in parts)
+            {
+                Physics.IgnoreCollision(part, body, ignore);
+            }
+        }
 
         /// <summary>Server.</summary>
         public void Take()

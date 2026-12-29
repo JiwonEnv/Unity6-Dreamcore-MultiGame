@@ -421,7 +421,8 @@ namespace DreamMovers
                 ServerDropHeld();
                 return;
             }
-            if (DMThreadPull.StandsOn(doll.transform, serverHeld.Body))
+            // A gripped tool passes through its holder, so it cannot carry them; it may well sweep under their feet.
+            if (grip == null && DMThreadPull.StandsOn(doll.transform, serverHeld.Body))
             {
                 ServerDropHeld();
                 return;

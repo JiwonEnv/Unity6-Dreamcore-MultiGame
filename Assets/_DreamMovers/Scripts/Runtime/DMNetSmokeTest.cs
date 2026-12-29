@@ -483,7 +483,8 @@ namespace DreamMovers
             float startY = heavy.transform.position.y;
             yield return new WaitForSeconds(2f);
             Check(heavy.transform.position.y - startY > 0.2f || heavy.transform.position.y > 0.8f, "client_sees_item_lifted", $"item at y {heavy.transform.position.y:0.00}");
-            // Away from the heavy thing, at the floor.
+            // Away from the heavy thing, at the floor; not before the host has measured the lift and let go for both.
+            yield return WaitFor(() => doll.Grab.HeldValuable != heavy, 10f);
             doll.OwnerTeleport(doll.transform.position, doll.Yaw + 180f);
             doll.OwnerSetPitch(40f);
             yield return WaitFor(() => doll.Grab.HeldValuable is DMMop, 10f);

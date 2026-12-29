@@ -65,6 +65,23 @@ namespace DreamMovers.Tests
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator ASnapTurnDoesNotCatchItOnTheBody()
+        {
+            yield return Begin();
+            LookAtFloor(1.1f);
+            yield return PickUp(0f);
+            foreach (float yaw in new[] { 180f, 0f, 120f, -60f, 90f, -90f })
+            {
+                Doll.OwnerTeleport(Doll.transform.position, yaw);
+                yield return new WaitForSeconds(0.6f);
+                Vector3 seen = Doll.transform.position + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 1.1f;
+                Vector3 head = mop.HeadPosition;
+                Assert.Less(Vector2.Distance(new Vector2(head.x, head.z), new Vector2(seen.x, seen.z)), 0.15f, $"turned to {yaw}: the head is where it looks");
+                Assert.IsTrue(mop.Grip.IsTouching, $"turned to {yaw}: on the floor");
+            }
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator LookingToAndFroCleans()
         {
             yield return Begin();
