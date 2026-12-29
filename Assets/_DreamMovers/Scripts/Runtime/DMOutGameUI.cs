@@ -434,11 +434,6 @@ namespace DreamMovers
                 DMRoomQuestions.TellAboutFiles(popup);
             }
 
-            if (current == DMOutGameScreen.None && !PopupOpen && !LoadingVisible)
-            {
-                DMRoomQuestions.AskVoiceMimic(this);
-            }
-
             // Menus close once a room is asked for; the pause menu only exists in a room.
             if (inRoom && current != DMOutGameScreen.None && current != DMOutGameScreen.Pause && current != DMOutGameScreen.Settings
                 && current != DMOutGameScreen.Outfit && current != DMOutGameScreen.Photo)
