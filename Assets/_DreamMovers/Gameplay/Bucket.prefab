@@ -67,6 +67,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 370d0a85dda644f0865907132d5f7d74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMBucket
+  gives: {fileID: 11400000, guid: 34309e0cfe758de42900a3c24d64c9b9, type: 2}
 --- !u!1 &3700983027703691008
 GameObject:
   m_ObjectHideFlags: 0

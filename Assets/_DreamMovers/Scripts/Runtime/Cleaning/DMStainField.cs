@@ -152,6 +152,9 @@ namespace DreamMovers
             return index;
         }
 
+        /// <summary>How much there is to wipe off a whole stain of this kind; a smear or a footprint is only a part of one.</summary>
+        public float WholeStain(int typeIndex) => Mathf.Max(0.0001f, settings.stainAmount * Mathf.Max(0.01f, TypeAt(typeIndex).toughness));
+
         /// <summary>Server: one more of any kind that turns up in this dream, here.</summary>
         public int ServerAddRandom(Vector3 position, Vector3 normal)
         {

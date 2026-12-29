@@ -247,6 +247,17 @@ namespace DreamMovers.Editor
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
         public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");
+        /// <summary>Water, what the bucket gives.</summary>
+        public static DMCleanMethod Water() => Get<DMCleanMethod>(Folder + "/Cleaning/DMCleanMethod_Water.asset");
+
+        /// <summary>The mop that lies in a dream with stains.</summary>
+        public static DMSoilSettings MopSoil() => Soil("Mop");
+
+        /// <summary>The one a fresh run begins with.</summary>
+        public static DMSoilSettings OldMopSoil() => Soil("OldMop");
+
+        static DMSoilSettings Soil(string tool) => Get<DMSoilSettings>($"{Folder}/Cleaning/DMSoil_{tool}.asset", soil => soil.cleanedBy.Add(Water()));
+
         public static DMToolGripSettings MopGrip() => Get<DMToolGripSettings>(Folder + "/Doll/DMToolGrip_Mop.asset");
         public static DMGrabSettings Grab()
         {
@@ -885,7 +896,7 @@ namespace DreamMovers.Editor
             Old("OldNeedle", "낡은 뜨개바늘", "끝이 무뎌진 바늘. 꺼내 들고 휘두른다.", 2, 2, AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_KnittingNeedle.asset"));
             Old("OldSlingshot", "낡은 새총", "고무줄이 늘어난 새총. 꺼내 들고 쏜다.", 1, 1, AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_Slingshot.asset"));
             Old("OldMop", "낡은 대걸레", "꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.", 3, 1,
-                Get<DMMopEffect>($"{WorkshopData}/DMEffect_Mop.asset", m => Set(m, ("mopPrefab", Prefab(GameplayPrefabBuilder.MopPath)))));
+                Get<DMMopEffect>($"{WorkshopData}/DMEffect_Mop.asset", m => Set(m, ("mopPrefab", Prefab(GameplayPrefabBuilder.OldMopPath)))));
             EditorUtility.SetDirty(catalog);
             EditorUtility.SetDirty(rules);
         }

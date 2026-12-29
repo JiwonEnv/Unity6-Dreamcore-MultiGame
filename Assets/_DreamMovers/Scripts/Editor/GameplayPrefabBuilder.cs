@@ -30,6 +30,8 @@ namespace DreamMovers.Editor
         public const string ButlerPath = Folder + "/CandleButler.prefab";
         public const string SpawnedBucketPath = Folder + "/BucketSpawned.prefab";
         public const string MopPath = Folder + "/Mop.prefab";
+        public const string OldMopPath = Folder + "/OldMop.prefab";
+        public const string BucketPath = Folder + "/Bucket.prefab";
         public const string StainFieldPath = Folder + "/StainField.prefab";
         public const string CartPath = Folder + "/Cart.prefab";
         public const string DecoyPath = Folder + "/Decoy.prefab";
@@ -55,10 +57,14 @@ namespace DreamMovers.Editor
             GameObject lullaby = GetOrMake(LullabyBoxPath, () => MakeTool<DMPurifier>("LullabyBox", GameDataBuilder.LullabyBox()));
             GameObject cosmetic = GetOrMake(CosmeticPickupPath, MakeCosmeticPickup);
             WithPart<DMToolGrip>(AssetDatabase.LoadAssetAtPath<GameObject>(MopPath), g => Reference(g, "settings", GameDataBuilder.MopGrip()));
+            WithPart<DMSoils>(AssetDatabase.LoadAssetAtPath<GameObject>(MopPath), soils => Reference(soils, "settings", GameDataBuilder.MopSoil()));
+            GameObject oldMop = GetOrMake(OldMopPath, MakeOldMop);
+            FillEmpty(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath).GetComponent<DMCleanStation>(), "gives", GameDataBuilder.Water());
+            PrefabUtility.SavePrefabAsset(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath));
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {
-                WithPart<DMTossBoard>(WithPart<DMLearning>(WithNotes(WithPart<DMDeparture>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic))))))), l => Reference(l, "settings", GameDataBuilder.Learning()))),
+                WithPart<DMTossBoard>(WithPart<DMLearning>(WithNotes(WithPart<DMDeparture>(WithPart<DMQuestChoice>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic)))))))), l => Reference(l, "settings", GameDataBuilder.Learning()))),
                 WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithPoint(WithThrow(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMQuirkLook>(WithPart<DMQuirky>(WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
@@ -72,6 +78,7 @@ namespace DreamMovers.Editor
                 WithAbility<DMChargeAbility>(WithAbility<DMCatchAbility>(WithPart<DMMonsterSounds>(WithHealth(WithPart<DMMonsterGait>(WithProfile(GetOrMake(BellHorsePath, () => MakeMonster<DMBellHorse>("BellHorse")), GameDataBuilder.BellHorse())), GameDataBuilder.BellHorseHealth()),
                     s => FillMonsterSounds(s, DMSoundCue.HorseStep, (DMMonsterState.Alert, DMSoundCue.HorseListen, null))), GameDataBuilder.BellHorseCatch()), GameDataBuilder.BellHorseCharge()),
                 bucket,
+                oldMop,
                 cart,
                 decoy,
                 needle,
@@ -401,8 +408,20 @@ namespace DreamMovers.Editor
         /// <summary>The cleaning scenes' bucket, for a dream that puts it in while playing. A variant, so its look follows the original.</summary>
         static GameObject MakeSpawnedBucket()
         {
-            var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Bucket.prefab"));
+            var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath));
             root.AddComponent<NetworkObject>();
+            return root;
+        }
+
+        /// <summary>The mop, with its own name and its own number of stains.</summary>
+        static GameObject MakeOldMop()
+        {
+            var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MopPath));
+            root.name = "OldMop";
+            Reference(root.GetComponent<DMSoils>(), "settings", GameDataBuilder.OldMopSoil());
+            var mop = new SerializedObject(root.GetComponent<DMMop>());
+            mop.FindProperty("toolName").stringValue = "낡은 대걸레";
+            mop.ApplyModifiedPropertiesWithoutUndo();
             return root;
         }
 

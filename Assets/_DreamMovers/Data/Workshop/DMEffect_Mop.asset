@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5f747dcacb1545499547c15461d7abe, type: 3}
   m_Name: DMEffect_Mop
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMopEffect
-  mopPrefab: {fileID: 6415886321003366818, guid: d9bb6263cb828e143892a797b62502b9, type: 3}
+  mopPrefab: {fileID: 6329685412033446746, guid: 26f609ce203607e49891e1c752637e82, type: 3}
   distance: 1
