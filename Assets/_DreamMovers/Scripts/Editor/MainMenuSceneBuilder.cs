@@ -40,7 +40,7 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>
-        /// A rug, a floor and a wall. The doll stands at about two thirds of the screen's width: the words are on the left,
+        /// A rug, a floor and a wall. Where on the screen the doll stands is up to the screen (DMMenuFraming): the words are on the left,
         /// and the lamp is over the doll, so the left stays dark behind them.
         /// </summary>
         static void AddStage()
@@ -68,6 +68,9 @@ namespace DreamMovers.Editor
             Camera.main.transform.localRotation = Quaternion.Euler(5f, 0f, 0f);
             Camera.main.fieldOfView = 34f;
             Camera.main.gameObject.AddComponent<DMMenuCamera>();
+            var framing = new SerializedObject(Camera.main.gameObject.AddComponent<DMMenuFraming>());
+            framing.FindProperty("feet").objectReferenceValue = spot;
+            framing.ApplyModifiedPropertiesWithoutUndo();
 
             var serialized = new SerializedObject(root.AddComponent<DMMenuStage>());
             serialized.FindProperty("spot").objectReferenceValue = spot;

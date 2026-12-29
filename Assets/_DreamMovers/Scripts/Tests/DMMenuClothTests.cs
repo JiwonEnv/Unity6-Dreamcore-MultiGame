@@ -67,6 +67,37 @@ namespace DreamMovers.Tests
             }
         }
 
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator EveryLineIsAsLargeAndTheDollStandsOverItsName()
+        {
+            yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+            yield return null;
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
+            Transform doll = GameObject.Find("Spot").transform;
+            foreach (DMOutGameScreen screen in new[] { DMOutGameScreen.Title, DMOutGameScreen.Menu, DMOutGameScreen.JoinRoom, DMOutGameScreen.Menu })
+            {
+                ui.Show(screen);
+                yield return new WaitForSecondsRealtime(2.5f);
+                Rect all = root.panel.visualTree.worldBound, room = ui.DollRoom.worldBound;
+                Vector3 feet = Camera.main.WorldToViewportPoint(doll.position);
+                Assert.AreEqual(room.center.x / all.width, feet.x, 0.01f, $"{screen}: in the middle of its room");
+                Assert.AreEqual(1f - room.yMax / all.height, feet.y, 0.01f, $"{screen}: on its lower edge");
+            }
+            Rect tag = root.Q("main-menu").Q(className: "name-tag").worldBound, place = ui.DollRoom.worldBound;
+            Assert.AreEqual(place.center.x, tag.center.x, 2f, "its name is right below");
+            Assert.Greater(tag.yMin, place.yMax);
+            Assert.AreEqual(ui.Banner.worldBound.xMax, place.xMin, 2f, "all that the cloth leaves free");
+            Vector2 size = ui.MenuLines.Q<DMMenuLine>().layout.size;
+            float letters = ui.MenuLines.Q<Button>().resolvedStyle.fontSize;
+            ui.MenuLines.Query<DMMenuLine>().ForEach(line =>
+            {
+                Assert.AreEqual(size, line.layout.size, line.Button.name);
+                Assert.AreEqual(letters, line.Button.resolvedStyle.fontSize, line.Button.name);
+            });
+        }
+
         static string OnlyOneLit(DMMenuLines lines)
         {
             var lit = lines.Query(className: "menu-line--on").ToList();

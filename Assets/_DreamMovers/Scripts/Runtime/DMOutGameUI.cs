@@ -74,6 +74,8 @@ namespace DreamMovers
         public DMMenuLines TitleLines { get; private set; }
         /// <summary>The long cloth the main menu lies on.</summary>
         public DMMenuBanner Banner { get; private set; }
+        /// <summary>Where the screen that is up has room for the doll behind it; null when it does not say.</summary>
+        public VisualElement DollRoom => screens.TryGetValue(current, out VisualElement screen) ? screen.Q("doll-room") : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()

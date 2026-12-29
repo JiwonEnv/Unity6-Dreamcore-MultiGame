@@ -8,13 +8,14 @@ namespace DreamMovers
     /// The long cloth on a rod that the main menu lies on. What is put into it is sewn onto the cloth. <see cref="Unroll"/>: the
     /// cloth hangs rolled up under the rod, falls out of the roll like a real one (<see cref="DMClothSheet"/>), and swings until it
     /// is still, with all that is sewn on; any press or arrow key while it falls finishes it at once.
-    /// While it does, its parent has the class "menu-unrolling", for what comes last (the name tag). Pictures and sizes:
+    /// While it does, its screen (the class "cloth-screen") has the class "menu-unrolling", for what comes last (the name tag). Pictures and sizes:
     /// ".menu-banner" in UI_OutGame.uss, weight and times: UI_Motion.uss.
     /// </summary>
     [UxmlElement]
     public partial class DMMenuBanner : VisualElement
     {
         const string Unrolling = "menu-unrolling";
+        const string ScreenClass = "cloth-screen";
         const long FrameMs = 16;
         /// <summary>The last of its swinging fades within this, so that it ends just where it was laid out.</summary>
         const float CalmMs = 600f;
@@ -47,6 +48,19 @@ namespace DreamMovers
 
         public override VisualElement contentContainer => cloth;
         public bool IsUnrolling { get; private set; }
+
+        VisualElement Screen
+        {
+            get
+            {
+                VisualElement above = parent;
+                while (above != null && !above.ClassListContains(ScreenClass))
+                {
+                    above = above.parent;
+                }
+                return above;
+            }
+        }
 
         public DMMenuBanner()
         {
@@ -81,7 +95,7 @@ namespace DreamMovers
             }
             IsUnrolling = true;
             since = -1f;
-            parent.AddToClassList(Unrolling);
+            Screen?.AddToClassList(Unrolling);
             running ??= schedule.Execute(Run).Every(FrameMs);
             running.Resume();
             ShowRolledUp(0f, 0f);
@@ -109,7 +123,7 @@ namespace DreamMovers
         void LetGo()
         {
             IsUnrolling = false;
-            parent?.RemoveFromClassList(Unrolling);
+            Screen?.RemoveFromClassList(Unrolling);
             window.style.translate = StyleKeyword.Null;
             hanging.style.translate = StyleKeyword.Null;
             roll.style.opacity = StyleKeyword.Null;
