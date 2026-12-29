@@ -49,7 +49,7 @@ namespace DreamMovers
             {
                 yield break;
             }
-            List<DMWeapon> weapons = DMValuable.All.OfType<DMWeapon>().ToList();
+            List<DMWeapon> weapons = DMHandTool.All<DMWeapon>().ToList();
             Check(weapons.Count == 3, "weapons_beside_the_starts", $"{weapons.Count} for {Crew}");
             DMDoll friend = DMDoll.All.First(d => !d.IsOwner);
             DMMonster[] monsters = DMMonster.All.Where(m => m.Health != null && !m.Health.IsDefeated).Take(line.Target).ToArray();
@@ -94,7 +94,7 @@ namespace DreamMovers
             {
                 yield break;
             }
-            List<DMPurifier> boxes = DMValuable.All.OfType<DMPurifier>().ToList();
+            List<DMPurifier> boxes = DMHandTool.All<DMPurifier>().ToList();
             // One who left asks for less, but what lies in the dream stays.
             int frightened = DMFear.Scared.Count;
             Check(boxes.Count == 2 && frightened >= line.Target, "frightened_antiques", $"{frightened}, {line.Target} to calm, {boxes.Count} boxes for {Crew}");
@@ -115,8 +115,8 @@ namespace DreamMovers
             {
                 dolls[i].ServerTeleport(hall.TransformPoint(new Vector3(-0.6f + i * 1.2f, 0.05f, 0.2f)), hall.eulerAngles.y + 25f - i * 50f);
                 yield return new WaitForSeconds(0.5f);
-                boxes[i].ServerPlace(dolls[i].EyePosition + dolls[i].ViewRotation * Vector3.forward * 0.6f, dolls[i].ViewRotation);
-                Check(dolls[i].Grab.ServerGrab(boxes[i], boxes[i].transform.position), "takes_a_lullaby_box");
+                boxes[i].Tool.ServerPlace(dolls[i].EyePosition + dolls[i].ViewRotation * Vector3.forward * 0.6f, dolls[i].ViewRotation);
+                Check(dolls[i].Grab.ServerGrab(boxes[i].Tool, boxes[i].transform.position), "takes_a_lullaby_box");
                 boxes[i].ServerHold(true);
             }
             while (DMFear.Scared.Count > 0)

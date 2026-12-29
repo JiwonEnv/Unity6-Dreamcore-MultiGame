@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8652596757542104467}
   - component: {fileID: 3640336594092558793}
   - component: {fileID: 640903559089521694}
+  - component: {fileID: 4410031122907750001}
   - component: {fileID: 7123153790395797149}
   m_Layer: 0
   m_Name: KnittingNeedle
@@ -163,9 +164,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7318627740389201139}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a19e4f3cdd419aa3c8d6f2dc7cf016, type: 3}
+  m_Script: {fileID: 11500000, guid: 2eb6214bcadec984ead3141928994b8f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMeleeWeapon
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHandTool
   ShowTopMostFoldoutHeaderGroup: 1
   displayName: "\uACE8\uB3D9\uD488"
   baseValue: 1000
@@ -177,6 +178,19 @@ MonoBehaviour:
   roughness: 0.6
   metallic: 0
   data: {fileID: 11400000, guid: 7601056d9a5481442b03f01ad831b98e, type: 2}
+--- !u!114 &4410031122907750001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7318627740389201139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a19e4f3cdd419aa3c8d6f2dc7cf016, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMeleeWeapon
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &7123153790395797149
 MonoBehaviour:
   m_ObjectHideFlags: 0

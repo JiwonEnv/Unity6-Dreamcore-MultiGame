@@ -217,22 +217,22 @@ namespace DreamMovers.Tests
             yield return StartDream();
             yield return Stand();
             DMGameMode.Instance.IgnoreAllDown = true;
-            DMWeapon[] weapons = DMValuable.All.OfType<DMWeapon>().ToArray();
+            DMWeapon[] weapons = DMHandTool.All<DMWeapon>().ToArray();
             DMWeapon needle = weapons.First(w => w is DMMeleeWeapon);
             DMWeapon slingshot = weapons.First(w => w is DMRangedWeapon);
 
-            Show(needle);
+            Show(needle.Tool);
             yield return Press(new DMDollInput { GrabPressed = true });
-            Assert.AreSame(needle, Doll.Grab.HeldTool);
-            Assert.AreSame(needle, Pocket.Item(0));
+            Assert.AreSame(needle, Doll.Grab.HeldWork);
+            Assert.AreSame(needle.Tool, Pocket.Item(0));
             Assert.AreEqual(0, Pocket.Chosen);
 
             // A second tool: the first goes away, not down.
             Assert.IsTrue(DMFightCheck.Take(Doll, slingshot));
             yield return null;
             yield return null;
-            Assert.AreSame(slingshot, Doll.Grab.HeldTool);
-            Assert.IsTrue(needle.IsPocketed);
+            Assert.AreSame(slingshot, Doll.Grab.HeldWork);
+            Assert.IsTrue(needle.Tool.IsPocketed);
             Assert.AreEqual(1, Pocket.Chosen);
             Assert.AreEqual(State.ShotsLeft.ToString(), Bar.Pocket(1).Count, "the buttons on its slot");
             yield return new WaitForSeconds(0.35f);
@@ -242,27 +242,27 @@ namespace DreamMovers.Tests
             Show(cup);
             yield return Press(new DMDollInput { Interact = true });
             Assert.AreSame(cup, Pocket.Item(2));
-            Assert.AreSame(slingshot, Doll.Grab.HeldTool);
+            Assert.AreSame(slingshot, Doll.Grab.HeldWork);
 
             // Back and forth by key.
             yield return Press(new DMDollInput { Pocket = 1 });
             yield return null;
-            Assert.AreSame(needle, Doll.Grab.HeldTool);
-            Assert.IsTrue(slingshot.IsPocketed && !needle.IsPocketed);
+            Assert.AreSame(needle, Doll.Grab.HeldWork);
+            Assert.IsTrue(slingshot.Tool.IsPocketed && !needle.Tool.IsPocketed);
             Assert.IsTrue(needle.GetComponentsInChildren<Renderer>().Any(r => r.enabled));
             Assert.IsFalse(slingshot.GetComponentsInChildren<Renderer>().Any(r => r.enabled));
             yield return Press(new DMDollInput { Pocket = 1 });
             Assert.IsNull(Doll.Grab.HeldValuable, "empty hands");
-            Assert.IsTrue(needle.IsPocketed);
+            Assert.IsTrue(needle.Tool.IsPocketed);
 
             // In a wardrobe the hands are empty; what is in the pocket stays there.
             yield return new WaitForSeconds(0.35f);
             yield return Press(new DMDollInput { Pocket = 1 });
             Doll.EnterHiding(Object.FindFirstObjectByType<DMHidingSpot>(), Doll.transform.position, 0f);
             yield return null;
-            Assert.IsTrue(needle.IsPocketed);
+            Assert.IsTrue(needle.Tool.IsPocketed);
             Pocket.ServerChoose(1);
-            Assert.IsTrue(slingshot.IsPocketed, "nothing is taken out in there");
+            Assert.IsTrue(slingshot.Tool.IsPocketed, "nothing is taken out in there");
             Doll.LeaveHiding(InHall(0f, 0.05f, 0f));
             yield return new WaitForSeconds(0.3f);
 
@@ -271,7 +271,7 @@ namespace DreamMovers.Tests
             Vector3 at = Doll.transform.position;
             Doll.Down();
             yield return new WaitForSeconds(0.8f);
-            foreach (DMValuable item in new DMValuable[] { needle, slingshot, cup })
+            foreach (DMValuable item in new DMValuable[] { needle.Tool, slingshot.Tool, cup })
             {
                 Assert.IsTrue(item != null && item.IsSpawned && !item.IsPocketed && item.NumHolders == 0, "out of the pocket");
                 Assert.IsTrue(item.GetComponentsInChildren<Collider>().Any(c => c.enabled), item.DisplayName);

@@ -208,7 +208,7 @@ namespace DreamMovers
             else if (armed)
             {
                 // With something in the hand the grab button is for that.
-                if (item.IsScared && doll.Grab.HeldTool is DMPurifier)
+                if (item.IsScared && doll.Grab.HeldWork is DMPurifier)
                 {
                     // Not while the bar at the bottom still tells the same about the box.
                     if (DMHotbar.Instance == null || DMHotbar.Instance.Line.Length == 0)

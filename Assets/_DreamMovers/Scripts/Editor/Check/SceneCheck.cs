@@ -86,6 +86,10 @@ namespace DreamMovers.Editor
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
                 CheckFilled(report, prefab, prefab.name, prefab);
+                if (prefab.TryGetComponent(out DMToolWork work) && prefab.GetComponent<DMHandTool>().ToolData is DMHandToolData data && !work.DataType.IsInstanceOfType(data))
+                {
+                    report.Fail($"{prefab.name}: {work.GetType().Name}에는 {work.DataType.Name} 숫자가 필요한데 {data.name}이(가) 들어 있어요", prefab);
+                }
                 if (!prefab.TryGetComponent(out NetworkObject network))
                 {
                     continue;

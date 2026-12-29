@@ -1,3 +1,4 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -26,6 +27,7 @@ namespace DreamMovers
         /// <summary>Own shots that already fly here; the server's word about them needs no second one.</summary>
         int ownShots;
 
+        public override Type DataType => typeof(DMRangedWeaponData);
         DMRangedWeaponData Own => (DMRangedWeaponData)Data;
         static int ShotsLeft => DMGameState.Instance != null ? DMGameState.Instance.ShotsLeft : 0;
 
@@ -38,9 +40,8 @@ namespace DreamMovers
             Charge = Draw, Readiness = ShotsLeft > 0 ? Readiness : 1f, RefusedAt = RefusedAt
         };
 
-        protected override void Awake()
+        protected override void OnSetUp()
         {
-            base.Awake();
             band = new DMSlingBand(Look, Own);
         }
 
@@ -114,7 +115,7 @@ namespace DreamMovers
 
         public override float ServerPower => drawn.Value ? Mathf.Clamp01((Time.time - serverDrawnAt + DrawSlack) / Own.drawSeconds) : 0f;
 
-        protected override void OnLetGo() => drawn.Value = false;
+        public override void OnLetGo() => drawn.Value = false;
 
         protected override bool ServerCanUse(DMDoll by)
         {
@@ -144,7 +145,7 @@ namespace DreamMovers
 
         // ---- Look ----
 
-        protected override void PoseInHand(Vector3 eye, Quaternion view)
+        public override void PoseInHand(Vector3 eye, Quaternion view)
         {
             float draw = Draw;
             // Up in front of the eye while it is drawn, and a short kick after the shot.
@@ -183,7 +184,7 @@ namespace DreamMovers
             DMSounds.Play(now == steps ? Own.readySound : Own.drawSound, Look.position, Mathf.Lerp(0.5f, 1f, (float)now / steps));
         }
 
-        protected override void PoseLoose()
+        public override void PoseLoose()
         {
             drawHeard = 0;
             drawing = false;

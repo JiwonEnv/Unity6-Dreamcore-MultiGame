@@ -26,8 +26,8 @@ namespace DreamMovers.Tests
         static Transform Hall => DMGameMode.Instance.Generator.transform;
         static DMButler Butler => DMMonster.All.OfType<DMButler>().First();
         static DMBellHorse Horse => DMMonster.All.OfType<DMBellHorse>().First();
-        static DMWeapon Needle => DMValuable.All.OfType<DMWeapon>().First(w => w is DMMeleeWeapon);
-        static DMWeapon Slingshot => DMValuable.All.OfType<DMWeapon>().First(w => w is DMRangedWeapon);
+        static DMWeapon Needle => DMHandTool.All<DMWeapon>().First(w => w is DMMeleeWeapon);
+        static DMWeapon Slingshot => DMHandTool.All<DMWeapon>().First(w => w is DMRangedWeapon);
 
         string settingsPath;
 
@@ -107,13 +107,13 @@ namespace DreamMovers.Tests
         {
             yield return StartDream();
             Assert.AreEqual("몬스터 퇴치 0 / 2", Line().Label);
-            Assert.AreEqual(2, DMValuable.All.OfType<DMWeapon>().Count(), "one of each beside the starts");
+            Assert.AreEqual(2, DMHandTool.All<DMWeapon>().Count(), "one of each beside the starts");
             yield return new WaitForSeconds(1f);
-            foreach (DMWeapon weapon in DMValuable.All.OfType<DMWeapon>())
+            foreach (DMWeapon weapon in DMHandTool.All<DMWeapon>())
             {
                 Vector3 at = Hall.InverseTransformPoint(weapon.transform.position);
-                Assert.That(at.y, Is.InRange(-0.05f, 0.6f), $"{weapon.DisplayName} lies on the floor ({at})");
-                Assert.Less(new Vector2(at.x + 3.6f, at.z).magnitude, 2.5f, $"{weapon.DisplayName} is where it was put ({at})");
+                Assert.That(at.y, Is.InRange(-0.05f, 0.6f), $"{weapon.Tool.DisplayName} lies on the floor ({at})");
+                Assert.Less(new Vector2(at.x + 3.6f, at.z).magnitude, 2.5f, $"{weapon.Tool.DisplayName} is where it was put ({at})");
             }
 
             // One press takes it, letting go of the button does not drop it, its own key does.
@@ -122,12 +122,12 @@ namespace DreamMovers.Tests
             yield return new WaitForSeconds(0.3f);
             DMWeapon needle = Needle;
             needle.transform.SetPositionAndRotation(Doll.EyePosition + Hall.forward * 1.2f, Hall.rotation);
-            needle.Body.position = needle.transform.position;
+            needle.Tool.Body.position = needle.transform.position;
             Physics.SyncTransforms();
             yield return Input(new DMDollInput { GrabPressed = true });
             yield return Input(new DMDollInput { GrabReleased = true });
-            Assert.AreSame(needle, Doll.Grab.HeldTool);
-            Assert.IsTrue(needle.Body.isKinematic);
+            Assert.AreSame(needle, Doll.Grab.HeldWork);
+            Assert.IsTrue(needle.Tool.Body.isKinematic);
             Assert.IsFalse(needle.GetComponentInChildren<Collider>().enabled, "nothing bumps into it");
             yield return new WaitForSeconds(0.3f);
             Assert.Less(Vector3.Distance(needle.transform.position, Doll.EyePosition), 1f, "in the hand");
@@ -144,7 +144,7 @@ namespace DreamMovers.Tests
             butler.transform.position = home;
             yield return Input(new DMDollInput { Drop = true });
             Assert.IsNull(Doll.Grab.HeldValuable, "put down");
-            Assert.IsFalse(needle.Body.isKinematic);
+            Assert.IsFalse(needle.Tool.Body.isKinematic);
             yield return new WaitForSeconds(1f);
             Assert.Greater(Hall.InverseTransformPoint(needle.transform.position).y, -0.1f, "it lies on the floor again");
 
@@ -307,7 +307,7 @@ namespace DreamMovers.Tests
             Assert.Less(Flight(data, 0.2f), Flight(data, 1f) * 0.6f);
 
             // A shot shoves what it meets, and that cracks from the knock like from any other.
-            DMValuable vase = DMValuable.All.First(v => !(v is DMWeapon) && v.MassKg < 3f && v.MaxCracks > 1 && !v.IsSturdy);
+            DMValuable vase = DMValuable.All.First(v => !(v is DMHandTool) && v.MassKg < 3f && v.MaxCracks > 1 && !v.IsSturdy);
             yield return Before(vase, 2.2f);
             int cracks = vase.Cracks;
             Vector3 stood = vase.transform.position;
@@ -327,7 +327,7 @@ namespace DreamMovers.Tests
             Doll.OwnerTeleport(Hall.TransformPoint(new Vector3(0f, 0.05f, 1f)), Hall.eulerAngles.y);
             yield return null;
             Assert.IsTrue(DMFightCheck.Take(Doll, needle));
-            DMValuable box = DMValuable.All.First(v => v != vase && !(v is DMWeapon) && v.MassKg < 4f && v.MaxCracks > 1 && !v.IsSturdy);
+            DMValuable box = DMValuable.All.First(v => v != vase && !(v is DMHandTool) && v.MassKg < 4f && v.MaxCracks > 1 && !v.IsSturdy);
             yield return Before(box, 1.3f);
             stood = box.transform.position;
             Doll.OwnerSetPitch(Mathf.Asin(Mathf.Clamp((Doll.EyePosition.y - stood.y) / 1.5f, -1f, 1f)) * Mathf.Rad2Deg);
@@ -392,7 +392,7 @@ namespace DreamMovers.Tests
             }
             IEnumerator Break(float away)
             {
-                DMValuable cup = DMValuable.All.First(v => v.CanExtract && !(v is DMWeapon) && !v.IsSturdy && v.GetComponent<DMBreakable>() != null);
+                DMValuable cup = DMValuable.All.First(v => v.CanExtract && !(v is DMHandTool) && !v.IsSturdy && v.GetComponent<DMBreakable>() != null);
                 DMBreakable breakable = cup.GetComponent<DMBreakable>();
                 cup.Body.isKinematic = true;
                 cup.transform.position = Doll.transform.position + Vector3.up * away;

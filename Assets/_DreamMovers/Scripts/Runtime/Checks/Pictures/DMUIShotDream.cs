@@ -64,8 +64,8 @@ namespace DreamMovers
             yield return Captions(doll);
             yield return Learned(doll);
             yield return new DMUIShotRooms(shots).Rooms(doll);
-            DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
-            box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
+            DMPurifier box = DMHandTool.All<DMPurifier>().First();
+            box.Tool.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
             DMValuable scared = DMFear.Scared[0].Item;
             Vector3 place = doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.4f;

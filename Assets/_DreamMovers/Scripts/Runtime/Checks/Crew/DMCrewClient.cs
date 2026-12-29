@@ -60,7 +60,7 @@ namespace DreamMovers
                 {
                     break;
                 }
-                if (!shot && DMDoll.Local != null && DMDoll.Local.Grab.HeldTool is DMRangedWeapon weapon)
+                if (!shot && DMDoll.Local != null && DMDoll.Local.Grab.HeldWork is DMRangedWeapon weapon)
                 {
                     shot = true;
                     yield return ShootOnce(weapon);

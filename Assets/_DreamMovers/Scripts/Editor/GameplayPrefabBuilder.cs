@@ -382,11 +382,12 @@ namespace DreamMovers.Editor
             return root;
         }
 
-        static GameObject MakeTool<T>(string name, DMHandToolData data) where T : DMHandTool
+        static GameObject MakeTool<T>(string name, DMHandToolData data) where T : DMToolWork
         {
             var root = new GameObject(name);
             ValuableParts.AddCarryBase(root);
-            Reference(root.AddComponent<T>(), "data", data);
+            Reference(root.AddComponent<DMHandTool>(), "data", data);
+            root.AddComponent<T>();
             return root;
         }
 

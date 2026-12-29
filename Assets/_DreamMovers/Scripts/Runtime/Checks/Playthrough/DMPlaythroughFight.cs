@@ -25,10 +25,10 @@ namespace DreamMovers
             {
                 DMMonster monster = DMMonster.All[i];
                 bool ranged = i > 0;
-                DMWeapon weapon = DMValuable.All.OfType<DMWeapon>().First(w => w is DMRangedWeapon == ranged);
+                DMWeapon weapon = DMHandTool.All<DMWeapon>().First(w => w is DMRangedWeapon == ranged);
                 yield return DMFightCheck.StandBefore(doll, monster, ranged ? 5f : 1.6f);
                 weapon.transform.SetPositionAndRotation(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
-                weapon.Body.position = weapon.transform.position;
+                weapon.Tool.Body.position = weapon.transform.position;
                 Physics.SyncTransforms();
                 // The second one with the needle in the hand: its button would swing that, the pocket's key takes the new one.
                 doll.ScriptedInput = ranged ? new DMDollInput { Interact = true } : new DMDollInput { GrabPressed = true };
@@ -37,7 +37,7 @@ namespace DreamMovers
                 yield return null;
                 doll.ScriptedInput = new DMDollInput();
                 yield return new WaitForSeconds(0.4f);
-                Check(doll.Grab.HeldValuable == weapon, "weapon_in_hand", weapon.DisplayName);
+                Check(doll.Grab.HeldWork == weapon, "weapon_in_hand", weapon.Tool.DisplayName);
                 yield return Capture($"weapon_{i}");
                 doll.ScriptedInput = new DMDollInput { GrabPressed = true };
                 yield return null;
@@ -83,7 +83,7 @@ namespace DreamMovers
             Check(doll.Pocket.InHand == small[0], "small_antique_in_hand");
             yield return Capture("pocket_antique");
             yield return Tap(new DMDollInput { Pocket = 1 });
-            Check(doll.Grab.HeldTool is DMMeleeWeapon, "needle_by_its_key");
+            Check(doll.Grab.HeldWork is DMMeleeWeapon, "needle_by_its_key");
             yield return Capture("pocket_needle");
             yield return OtherScreens();
             yield return Tap(new DMDollInput { Drop = true });
@@ -95,7 +95,7 @@ namespace DreamMovers
         {
             DMDoll doll = DMDoll.Local;
             Check(State.TryGetObjective(DMObjectiveKind.Purify, out DMObjectiveProgress line) && DMFear.Scared.Count == line.Target, "something_is_frightened", line.Label);
-            DMPurifier box = DMValuable.All.OfType<DMPurifier>().First();
+            DMPurifier box = DMHandTool.All<DMPurifier>().First();
             yield return Tap(new DMDollInput { Pocket = 1 });
             while (DMFear.Scared.Count > 0)
             {
@@ -104,9 +104,9 @@ namespace DreamMovers
                 yield return Capture("frightened");
                 if (doll.Grab.HeldTool == null)
                 {
-                    box.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
+                    box.Tool.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
                     yield return Tap(new DMDollInput { Interact = true });
-                    Check(ReferenceEquals(doll.Grab.HeldTool, box), "lullaby_box_in_hand", box.DisplayName);
+                    Check(doll.Grab.HeldWork == box, "lullaby_box_in_hand", box.Tool.DisplayName);
                 }
                 doll.ScriptedInput = new DMDollInput { GrabPressed = true };
                 yield return null;
@@ -152,7 +152,7 @@ namespace DreamMovers
         /// <summary>Drawn half and all the way, then let go, with the button; after that the last buttons one by one on the counter.</summary>
         IEnumerator DrawAndShoot(DMDoll doll)
         {
-            var data = (DMRangedWeaponData)((DMWeapon)doll.Grab.HeldTool).Data;
+            var data = (DMRangedWeaponData)((DMWeapon)doll.Grab.HeldWork).Data;
             yield return new WaitForSeconds(data.drawSeconds * 0.4f);
             yield return Capture("draw_half");
             yield return new WaitForSeconds(data.drawSeconds);

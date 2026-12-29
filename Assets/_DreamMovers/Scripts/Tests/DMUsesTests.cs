@@ -73,7 +73,7 @@ namespace DreamMovers.Tests
             // A needle for two blows: then it is gone, out of the hand and out of the dream.
             DMUses uses = Make("KnittingNeedle", 2, DMUsedUp.Gone);
             var needle = uses.GetComponent<DMWeapon>();
-            Doll.Grab.ServerHold(needle);
+            Doll.Grab.ServerHold(needle.Tool);
             yield return null;
             Doll.Grab.ServerUseTool(Vector3.forward);
             Assert.AreEqual(1, uses.Left);
@@ -89,14 +89,14 @@ namespace DreamMovers.Tests
             // A slingshot for one shot: it stays, takes no more of the shared buttons, and shows nothing left.
             uses = Make("Slingshot", 1, DMUsedUp.Stays);
             var sling = uses.GetComponent<DMWeapon>();
-            Doll.Grab.ServerHold(sling);
+            Doll.Grab.ServerHold(sling.Tool);
             int shots = DMGameState.Instance.ShotsLeft;
             sling.ServerUse(Doll, Vector3.forward, 1f);
             Assert.AreEqual((shots - 1, 0), (DMGameState.Instance.ShotsLeft, uses.Left));
             yield return new WaitForSeconds(sling.Data.cooldown + 0.1f);
             sling.ServerUse(Doll, Vector3.forward, 1f);
             Assert.AreEqual(shots - 1, DMGameState.Instance.ShotsLeft, "it does not shoot any more");
-            Assert.IsTrue(sling != null && Doll.Grab.HeldValuable == sling, "but it is still there");
+            Assert.IsTrue(sling != null && Doll.Grab.HeldWork == sling, "but it is still there");
             Doll.Grab.ServerDropHeld();
             sling.NetworkObject.Despawn(true);
             yield return null;
@@ -104,7 +104,7 @@ namespace DreamMovers.Tests
             // A purifier plays while it has uses left.
             uses = Make("LullabyBox", 1, DMUsedUp.Stays);
             var box = uses.GetComponent<DMPurifier>();
-            Doll.Grab.ServerHold(box);
+            Doll.Grab.ServerHold(box.Tool);
             yield return null;
             lullabies = 0;
             box.ServerHold(true);
