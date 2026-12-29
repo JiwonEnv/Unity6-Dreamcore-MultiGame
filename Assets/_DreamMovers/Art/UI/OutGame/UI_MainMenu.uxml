@@ -5,23 +5,14 @@
         <ui:VisualElement class="menu-side menu-side--tagged">
             <ui:VisualElement class="game-logo" picking-mode="Ignore" />
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
-                <dm:DMMenuTag name="menu-tag" about="menu-about" />
-                <ui:Button name="solo" text="혼자 하기" tooltip="혼자서 꿈을 해결해요" class="menu-item" />
-                <ui:Button name="create-room" text="친구와 하기" tooltip="방을 만들고 친구를 불러요. 네 명까지 함께해요" class="menu-item" />
-                <ui:Button name="join-room" text="친구 방 참가" tooltip="초대받은 방에 들어가요" class="menu-item" />
+                <dm:DMMenuTag name="menu-tag" clicks="2" />
+                <ui:Button name="solo" text="혼자 하기" class="menu-item" />
+                <ui:Button name="create-room" text="친구와 하기" class="menu-item" />
+                <ui:Button name="join-room" text="친구 방 참가" class="menu-item" />
                 <ui:VisualElement class="menu-gap" />
-                <ui:Button name="settings" text="설정" tooltip="화면, 소리, 조작을 바꿔요" class="menu-item menu-item--small" />
-                <ui:Button name="credits" text="크레딧" tooltip="만든 사람들을 봐요" class="menu-item menu-item--small" />
-                <ui:Button name="quit" text="게임 끝내기" tooltip="바탕 화면으로 나가요" class="menu-item menu-item--small" />
+                <ui:Button name="settings" text="설정" class="menu-item menu-item--small" />
+                <ui:Button name="quit" text="게임 끝내기" class="menu-item menu-item--small" />
             </ui:ScrollView>
-            <ui:Label name="menu-about" class="menu-about" picking-mode="Ignore" />
-            <ui:VisualElement class="menu-keys dm-only-keys" picking-mode="Ignore">
-                <ui:Label text="↑" class="dm-key" />
-                <ui:Label text="↓" class="dm-key" />
-                <ui:Label text="고르기" class="dm-key-words" style="margin-right: 28px;" />
-                <ui:Label text="Enter" class="dm-key" />
-                <ui:Label text="들어가기" class="dm-key-words" />
-            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="dm-safe" picking-mode="Ignore">
             <ui:VisualElement class="dm-label menu-profile">

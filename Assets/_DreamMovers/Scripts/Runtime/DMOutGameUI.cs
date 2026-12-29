@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace DreamMovers
 {
     /// <summary>
-    /// Every screen outside play: title, main menu, room create and join, settings, credits, the pause menu, the
+    /// Every screen outside play: title, main menu, room create and join, settings (with the credits), the pause menu, the
     /// loading screen and pop-ups. One per scene (the menu scene and the game scene each have one); what to show
     /// follows <see cref="DMSession"/>. The look is in the UI_*.uxml and UI_OutGame.uss files; this only finds
     /// elements by name, so the layout can change in UI Builder as long as the names stay. This class decides which
@@ -24,7 +24,6 @@ namespace DreamMovers
         [SerializeField] VisualTreeAsset createRoomScreen;
         [SerializeField] VisualTreeAsset joinRoomScreen;
         [SerializeField] VisualTreeAsset settingsScreen;
-        [SerializeField] VisualTreeAsset creditsScreen;
         [SerializeField] VisualTreeAsset pauseScreen;
         [SerializeField] VisualTreeAsset photoScreen;
         [SerializeField] VisualTreeAsset workshopsScreen;
@@ -148,7 +147,6 @@ namespace DreamMovers
             VisualElement create = Add(root, DMOutGameScreen.CreateRoom, createRoomScreen);
             VisualElement join = Add(root, DMOutGameScreen.JoinRoom, joinRoomScreen);
             VisualElement workshops = Add(root, DMOutGameScreen.Workshops, workshopsScreen);
-            VisualElement credits = Add(root, DMOutGameScreen.Credits, creditsScreen);
             VisualElement paused = Add(root, DMOutGameScreen.Pause, pauseScreen);
             VisualElement pictures = Add(root, DMOutGameScreen.Photo, photoScreen);
             VisualElement settings = Add(root, DMOutGameScreen.Settings, settingsScreen);
@@ -177,7 +175,6 @@ namespace DreamMovers
             DMScreenKit.OnClick(menu, "create-room", OpenCreateRoom);
             DMScreenKit.OnClick(menu, "join-room", () => Show(DMOutGameScreen.JoinRoom));
             DMScreenKit.OnClick(menu, "settings", () => OpenSettings(DMOutGameScreen.Menu));
-            DMScreenKit.OnClick(menu, "credits", () => Show(DMOutGameScreen.Credits));
             DMScreenKit.OnClick(menu, "quit", () => DMRoomQuestions.AskQuit(popup));
 
             // Create room
@@ -191,8 +188,6 @@ namespace DreamMovers
             // Join room
             DMScreenKit.OnClick(join, "back", () => Show(DMOutGameScreen.Menu));
             DMScreenKit.OnClick(join, "open-friends", OpenSteamFriends);
-
-            DMScreenKit.OnClick(credits, "back", () => Show(DMOutGameScreen.Menu));
 
             // Pause
             pause = paused != null ? new DMPauseView(paused, AskKick) : null;

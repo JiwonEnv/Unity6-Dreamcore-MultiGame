@@ -391,6 +391,10 @@ namespace DreamMovers.Tests
                 ui.SettingsView.StepTab(-1);
                 ui.SettingsView.StepTab(-1);
                 Assert.AreEqual(DMSettingsScreen.Tabs[^1], ui.SettingsView.ShownTab, "Q: back past the first page to the last");
+                VisualElement about = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen").Q("about");
+                Assert.AreEqual("credits", ui.SettingsView.ShownTab);
+                Assert.AreEqual(DisplayStyle.None, about.style.display.value, "the credits have no rows to tell about");
+                ui.SettingsView.ShowTab("accessibility");
                 VisualElement screen = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen");
                 screen.Query(className: "field").ForEach(row => Assert.IsFalse(string.IsNullOrEmpty(row.tooltip), $"'{row.name}' says what it is for"));
                 Assert.AreEqual(screen.Q($"page-{ui.SettingsView.ShownTab}").Query(className: "field").First().tooltip, screen.Q<Label>("about-text").text, "about the first row of the page");

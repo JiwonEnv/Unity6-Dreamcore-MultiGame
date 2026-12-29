@@ -1,19 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- 설정의 "크레딧" 탭에 들어가는 글 (UI_Settings.uxml의 page-credits). -->
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="credits-screen" class="dm-safe-inside screen screen--dim">
-        <ui:VisualElement class="panel">
-            <ui:Label text="크레딧" class="heading" />
-            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
-                <ui:Label text="꿈 수거반 (Dream Movers)" class="body" />
-                <ui:Label text="기획 · 아트 · 개발: (이름)" class="body" />
-                <ui:Label text="3D 모델 일부는 Tripo AI로 만들었습니다." class="body" />
-                <ui:Label text="엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects" class="body" />
-                <ui:Label text="글꼴: SUIT (© 2022 Sun) · LINE Seed KR (© LY Corporation). SIL Open Font License 1.1" class="hint" />
-                <ui:Label text="사운드: (들어오면 출처와 라이선스를 적습니다)" class="hint" />
-            </ui:ScrollView>
-            <ui:VisualElement class="row">
-                <ui:Button name="back" text="뒤로" class="button--small" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-    </ui:VisualElement>
+    <ui:Label text="꿈 수거반 (Dream Movers)" class="body" />
+    <ui:Label text="기획 · 아트 · 개발: (이름)" class="body" />
+    <ui:Label text="3D 모델 일부는 Tripo AI로 만들었습니다." class="body" />
+    <ui:Label text="엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects" class="body" />
+    <ui:Label text="글꼴: SUIT (© 2022 Sun) · LINE Seed KR (© LY Corporation). SIL Open Font License 1.1" class="hint" />
+    <ui:Label text="사운드: (들어오면 출처와 라이선스를 적습니다)" class="hint" />
 </ui:UXML>

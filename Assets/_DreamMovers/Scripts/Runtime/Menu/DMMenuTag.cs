@@ -6,8 +6,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// A cloth label behind the chosen line of a list. Put it into the list (UI Builder: Project > DreamMovers) before the
-    /// buttons with the class "menu-item": it slides to the one under the mouse or with the keyboard, is sewn on there, and
-    /// writes that button's tooltip into the label named in "about". Colors: UI_Palette.uss (--dm-tag…), times:
+    /// buttons with the class "menu-item": it slides to the one under the mouse or with the keyboard, and is sewn on there.
+    /// The mouse presses a line with as many clicks as "clicks" says; Enter and the gamepad press it at once. Colors: UI_Palette.uss (--dm-tag…), times:
     /// UI_Motion.uss, size and room at the sides: ".menu-tag" in UI_OutGame.uss.
     /// </summary>
     [UxmlElement]
@@ -40,9 +40,9 @@ namespace DreamMovers
         float stepMs;
         bool placed;
 
-        /// <summary>The name of the label for the chosen line's tooltip.</summary>
-        [UxmlAttribute("about")]
-        public string About { get; set; }
+        /// <summary>How many clicks press a line: 1, or 2 so that the first only chooses it.</summary>
+        [UxmlAttribute("clicks")]
+        public int Clicks { get; set; } = 1;
 
         /// <summary>The line it is on.</summary>
         public Button Chosen { get; private set; }
@@ -91,6 +91,8 @@ namespace DreamMovers
             list.Query<Button>(className: "menu-item").ForEach(line =>
             {
                 lines.Add(line);
+                line.clickable.activators.Clear();
+                line.clickable.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = Clicks });
                 line.RegisterCallback<PointerEnterEvent>(_ => OnPointer(line));
                 line.RegisterCallback<FocusInEvent>(_ => Choose(line));
                 line.RegisterCallback<GeometryChangedEvent>(_ => Place());
@@ -127,11 +129,6 @@ namespace DreamMovers
             }
             Chosen = line;
             Chosen.AddToClassList(OnLine);
-            Label about = string.IsNullOrEmpty(About) ? null : panel?.visualTree.Q<Label>(About);
-            if (about != null)
-            {
-                about.text = Chosen.tooltip;
-            }
             Place();
             stitch.Sew();
         }

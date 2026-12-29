@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
+    <ui:Template name="Credits" src="UI_Credits.uxml" />
     <ui:VisualElement name="settings-screen" class="dm-safe-inside screen screen--dim">
         <ui:VisualElement name="safe-frame" class="dm-safe safe-frame" picking-mode="Ignore" />
         <ui:VisualElement class="panel panel--wide">
@@ -13,6 +14,7 @@
                     <ui:Button name="tab-voice" text="보이스챗" class="tab" />
                     <ui:Button name="tab-accessibility" text="접근성" class="tab" />
                     <ui:Button name="tab-language" text="언어" class="tab" />
+                    <ui:Button name="tab-credits" text="크레딧" class="tab" />
                     <ui:Label text="{next}" class="dm-key" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -91,6 +93,9 @@
                     <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-language" class="tab-page">
                         <ui:Label text="언어" class="group group--first" />
                         <ui:DropdownField name="language" label="언어" tooltip="고른 언어는 게임을 껐다 켜면 적용됩니다." class="field" />
+                    </ui:ScrollView>
+                    <ui:ScrollView horizontal-scroller-visibility="Hidden" name="page-credits" class="tab-page">
+                        <ui:Instance template="Credits" />
                     </ui:ScrollView>
                 </ui:VisualElement>
                 <!-- 가리키는 줄의 tooltip이 여기에 나온다. -->

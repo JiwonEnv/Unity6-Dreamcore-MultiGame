@@ -6,7 +6,7 @@ namespace DreamMovers
 {
     /// <summary>
     /// -dmuishot=FOLDER (dev builds and the editor only): walks through every out-game screen, saves a screenshot of
-    /// each (title, menu, create and join room, settings tabs, credits, a pop-up, then hosts and shows
+    /// each (title, menu, create and join room, settings tabs, a pop-up, then hosts and shows
     /// the waiting room, the wardrobe, loading, the workshop's screens, a dream with a tool in the hand, the pause menu and
     /// the result) and quits. For checking the layouts and the Korean font without clicking through by hand:
     /// <see cref="DMLayoutCheck"/> looks for texts that are cut off or lie over each other in each.

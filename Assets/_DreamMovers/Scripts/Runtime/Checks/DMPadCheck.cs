@@ -35,14 +35,14 @@ namespace DreamMovers
             yield return Press(GamepadButton.DpadUp);
             Expect(focus.focusedElement == first, "up goes back", true);
             // The menu's own order may change: straight to the one that opens another screen.
-            ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("credits")?.Focus();
+            ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("join-room")?.Focus();
             yield return Press(GamepadButton.South);
-            Expect(ui.Current == DMOutGameScreen.Credits, "A presses what is chosen", true);
-            ui.Show(DMOutGameScreen.Credits);
+            Expect(ui.Current == DMOutGameScreen.JoinRoom, "A presses what is chosen", true);
+            ui.Show(DMOutGameScreen.JoinRoom);
             yield return Press(GamepadButton.East);
             Expect(ui.Current == DMOutGameScreen.Menu, "B goes back");
             yield return new WaitForSecondsRealtime(0.4f);
-            Expect(ui.MenuTag.Chosen?.name == "credits", $"to the line it came from (now {ui.MenuTag.Chosen?.name})");
+            Expect(ui.MenuTag.Chosen?.name == "join-room", $"to the line it came from (now {ui.MenuTag.Chosen?.name})");
             yield return Settings(ui, focus);
             TakeAway();
             DMLastInput.Use(wasPad);

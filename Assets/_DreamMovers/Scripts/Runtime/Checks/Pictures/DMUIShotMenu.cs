@@ -40,7 +40,6 @@ namespace DreamMovers
             DMSettings.Current.brightness = 1f;
             DMSettings.Current.Apply();
             ui.SettingsView.Close();
-            yield return Shot(ui, DMOutGameScreen.Credits, "06_credits");
             ui.Show(DMOutGameScreen.Menu);
             ui.ShowPopup(DMText.Of("종료"), DMText.Of("게임을 끌까요?"), DMText.Of("끄기"), null, DMText.Of("취소"), null);
             yield return Capture("07_popup");
@@ -48,6 +47,9 @@ namespace DreamMovers
             var pad = new DMPadCheck { Picture = Capture("07b_settings_chosen") };
             yield return pad.Run(ui);
             Report(pad.Problems);
+            var mouse = new DMMouseCheck();
+            yield return mouse.Run(ui);
+            Report(mouse.Problems);
         }
 
         /// <summary>The wardrobe with everything in it.</summary>

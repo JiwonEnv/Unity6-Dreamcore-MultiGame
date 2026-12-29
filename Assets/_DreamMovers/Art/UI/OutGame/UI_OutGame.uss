@@ -60,9 +60,6 @@
 /* 이름표 한 장. 왼쪽 여백은 단추 자리, 오른쪽 여백은 구멍 자리다. */
 .menu-tag { position: absolute; left: 4px; top: 0; padding: 0 56px 0 84px; border-radius: 12px; background-color: var(--dm-tag); --dm-tag-hole-color: var(--dm-on-tag); --dm-tag-thread-color: var(--dm-tag-thread); --dm-tag-seam-color: var(--dm-tag-stitch); --dm-tag-step: var(--dm-step); }
 .menu-tag-stitch { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; --dm-stitch-color: var(--dm-tag-stitch); }
-/* 고른 줄의 설명 (그 단추의 tooltip) */
-.menu-about { min-height: var(--dm-size-row); margin: 28px 0 0 20px; padding: 0; font-size: var(--dm-size-lead); color: var(--dm-text); white-space: normal; }
-.menu-keys { flex-direction: row; align-items: center; margin: 10px 0 0 20px; }
 .menu-side > .blink { -unity-text-align: middle-left; }
 .menu-gap { height: 24px; flex-shrink: 0; }
 .menu-note { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin-bottom: 14px; }
@@ -379,8 +376,6 @@
 .dm-compact .game-logo { width: 460px; height: 103px; margin-bottom: 12px; }
 .dm-compact .menu-tagged .menu-item { margin-top: 0; margin-bottom: 0; }
 .dm-compact .menu-tag { padding: 0 44px 0 64px; }
-.dm-compact .menu-about { margin-top: 8px; font-size: var(--dm-size-small); }
-.dm-compact .menu-keys { display: none; }
 .dm-compact .menu-side > .blink { -unity-text-align: middle-left; }
 .menu-gap { height: 8px; }
 .dm-compact .menu-note { font-size: var(--dm-size-small); margin-bottom: 6px; }

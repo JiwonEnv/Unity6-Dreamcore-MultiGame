@@ -7,7 +7,7 @@ namespace DreamMovers.Editor
 {
     /// <summary>
     /// Builds Assets/_DreamMovers/Scenes/MainMenu.unity, the scene the game starts in: the out-game UI (title, main
-    /// menu, room create and join, settings, credits) over a small graybox stage with the player's doll on the right. Menu: Dream Movers/Build Main Menu Scene.
+    /// menu, room create and join, settings) over a small graybox stage with the player's doll on the right. Menu: Dream Movers/Build Main Menu Scene.
     /// Batch: -executeMethod DreamMovers.Editor.MainMenuSceneBuilder.Build
     /// </summary>
     public static class MainMenuSceneBuilder
