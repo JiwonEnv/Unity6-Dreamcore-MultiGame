@@ -10,16 +10,16 @@
                         <dm:DMMenuLine>
                             <ui:Button name="solo" text="혼자 하기" />
                         </dm:DMMenuLine>
-                        <dm:DMMenuLine>
+                        <dm:DMMenuLine class="menu-line--lilac">
                             <ui:Button name="create-room" text="친구와 하기" />
                         </dm:DMMenuLine>
-                        <dm:DMMenuLine class="menu-line--lilac">
+                        <dm:DMMenuLine>
                             <ui:Button name="join-room" text="친구 방 참가" />
                         </dm:DMMenuLine>
-                        <dm:DMMenuLine class="menu-line--small menu-line--apart">
+                        <dm:DMMenuLine class="menu-line--small menu-line--apart menu-line--lilac">
                             <ui:Button name="settings" text="설정" />
                         </dm:DMMenuLine>
-                        <dm:DMMenuLine class="menu-line--small menu-line--lilac">
+                        <dm:DMMenuLine class="menu-line--small">
                             <ui:Button name="quit" text="게임 끝내기" />
                         </dm:DMMenuLine>
                     </dm:DMMenuLines>

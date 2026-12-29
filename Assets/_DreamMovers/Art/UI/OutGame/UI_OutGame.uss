@@ -86,7 +86,6 @@
 /* 천은 봉보다 양옆이 이만큼 좁다. 그 틈까지가 천과 그림자가 보이는 칸이다. */
 .menu-banner-window { margin-top: 43px; padding: 0 58px; overflow: hidden; flex-shrink: 1; min-height: 0; }
 .menu-banner-hanging { padding-bottom: 34px; flex-shrink: 1; min-height: 0; transform-origin: center top; }
-.menu-banner-hanging.swings--now { rotate: 0.6deg; }
 .menu-banner-shadow { position: absolute; left: -27px; right: -27px; top: -20px; bottom: 0; background-image: url("Cloth/UI_MenuClothShadow.png"); opacity: 0.55; -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 130; -unity-slice-scale: 1.348px; }
 /* 아래 여백은 제비꼬리 자리다. */
 .menu-banner-cloth { align-items: center; min-width: 550px; padding: 30px 0 118px 0; flex-shrink: 1; min-height: 0; background-image: url("Cloth/UI_MenuCloth.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 40; -unity-slice-bottom: 200; -unity-slice-scale: 0.674px; }

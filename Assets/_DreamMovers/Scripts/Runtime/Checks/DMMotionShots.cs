@@ -45,7 +45,7 @@ namespace DreamMovers
             view.Pointed = null;
             yield return new WaitForSecondsRealtime(2f);
             ui.Show(DMOutGameScreen.Menu);
-            yield return Record("1_menu", 2f);
+            yield return Record("1_menu", 3f);
             VisualElement buttons = ui.GetComponent<UIDocument>().rootVisualElement;
             buttons.Q<Button>("solo").Focus();
             yield return Record("1b_pin", 0.8f);

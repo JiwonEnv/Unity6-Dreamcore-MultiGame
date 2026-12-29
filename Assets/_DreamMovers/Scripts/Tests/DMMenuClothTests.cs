@@ -107,11 +107,26 @@ namespace DreamMovers.Tests
             ui.Show(DMOutGameScreen.Menu);
             Assert.IsTrue(ui.Banner.IsUnrolling);
             var quit = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("quit");
-            yield return new WaitForSecondsRealtime(0.1f);
-            Rect place = quit.worldBound;
-            yield return new WaitForSecondsRealtime(2f);
-            Assert.IsFalse(ui.Banner.IsUnrolling, "it ends by itself");
-            Assert.Less(Vector2.Distance(place.center, quit.worldBound.center), 2f, "the buttons were in their places all the time");
+            var scroll = ui.Banner.Q<ScrollView>();
+            yield return new WaitForSecondsRealtime(0.05f);
+            DisplayStyle scroller = scroll.verticalScroller.resolvedStyle.display;
+            float farthest = 0f;
+            Vector2 place = quit.parent.LocalToWorld(quit.layout.center);
+            for (float until = Time.realtimeSinceStartup + 0.3f; Time.realtimeSinceStartup < until;)
+            {
+                yield return null;
+                Assert.Less(Vector2.Distance(place, quit.worldBound.center), 1f, "in the roll it already is where it will come out");
+            }
+            for (float until = Time.realtimeSinceStartup + 1.1f; Time.realtimeSinceStartup < until;)
+            {
+                yield return null;
+                farthest = Mathf.Max(farthest, Vector2.Distance(place, quit.worldBound.center));
+                Assert.AreEqual(scroller, scroll.verticalScroller.resolvedStyle.display, "the swinging does not bring up a scroll bar");
+            }
+            Assert.IsFalse(ui.Banner.IsUnrolling, "it is out within that time");
+            Assert.Greater(farthest, 1f, "the buttons go with the cloth");
+            yield return new WaitForSecondsRealtime(1.6f);
+            Assert.IsNull(quit.parent.style.translate.keyword == StyleKeyword.Null ? null : "moved", "and are let go when it is still");
 
             ui.Show(DMOutGameScreen.JoinRoom);
             yield return null;

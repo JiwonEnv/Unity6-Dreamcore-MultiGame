@@ -48,6 +48,9 @@
 그림은 한 장씩 나뉘어 있고(`OutGame/Cloth`), 화면은 세 조각으로 되어 있다.
 
 - `DMMenuBanner`: 봉, 끈, 긴 천, 말린 천. 안에 넣은 것은 천 위에 놓인다. 풀림은 첫 화면에서 들어올 때만이고, 뒤로 돌아올 때는 펼쳐져 있다. 풀리는 중에 누르거나 방향키를 쓰면 바로 끝난다.
+  - `DMClothSheet`: 천의 움직임 계산. 화면을 모른다. 천을 점과 실의 그물로 보고, 말린 천은 무게로 구르며 점점 빨라진다. 1/240초씩 나눠 세므로 프레임이 달라도 똑같이 떨어진다.
+  - `DMClothDrawing`: 긴 천의 그림을 그 모양대로 휘어 그리고, 접힌 곳을 어둡게 한다. `DMClothRoll`: 말린 천의 앞면. 구르는 만큼 천의 결과 바늘땀이 돈다.
+  - 로고와 단추는 자기 자리의 천을 따라간다. 다 멎으면 계산을 끄고 보통 그림으로 돌아온다.
 - `DMMenuLines` > `DMMenuLine` > `Button`: 천 단추의 목록. 늘 한 줄에 불이 들어와 있다. 아래부터 그림자, 둘레 빛, 천, 켜진 천, 단추 둘, 글자.
 - `DMMenuPin`: 핀 하나. `DMMenuLines`가 저절로 넣는다. 빠르게 훑으면 마지막 줄에만 꽂힌다.
 
@@ -69,12 +72,13 @@
 | 단추 색을 보라로, 작은 줄, 위를 띄우기 | `UI_MainMenu.uxml`의 그 줄에 `menu-line--lilac`, `menu-line--small`, `menu-line--apart` |
 | 천의 너비, 제비꼬리 자리 | `OutGame/UI_OutGame.uss`의 `.menu-banner-cloth` |
 | 이름표 | `OutGame/UI_OutGame.uss`의 `.name-tag` |
-| 풀리는 시간, 불이 켜지는 시간, 핀이 늦게 오는 만큼, 흔들리는 시간 | `Theme/UI_Motion.uss`의 `--dm-unroll-…`, `--dm-time-light`, `--dm-pin-wait-ms`, `--dm-time-stick`, `--dm-time-swing` |
+| 천의 무게, 공기 저항, 끝이 튕기는 세기, 봉이 눌리는 만큼, 흔들리는 시간 | `Theme/UI_Motion.uss`의 `.menu-banner` 안 `--cloth-…` |
+| 말린 채 기다리는 시간, 불이 켜지는 시간, 핀이 늦게 오는 만큼, 흔들리는 시간 | `Theme/UI_Motion.uss`의 `--dm-unroll-wait-ms`, `--dm-time-light`, `--dm-pin-wait-ms`, `--dm-time-stick`, `--dm-time-swing` |
 | 핀이 오는 거리, 흔들리는 각도 | `OutGame/UI_OutGame.uss`의 `.menu-pin--out`, 각 요소의 `.swings--now` |
 
 다른 목록에도 쓰려면 `DMMenuLines` 안에 `DMMenuLine`을 줄마다 하나씩, 그 안에 `Button`을 넣는다 (UI Builder의 Project > DreamMovers).
 
-확인: `DMMenuClothTests`, `DMMouseCheck`(진짜 마우스로 누르기), 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄). 풀림과 핀은 `-dmmotionshot=폴더`의 `1_menu`, `1b_pin`, `1c_pin_after_three_lines`.
+확인: `DMMenuClothTests`, `DMClothSheetTests`, `DMMouseCheck`(진짜 마우스로 누르기), 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄). 풀림과 핀은 `-dmmotionshot=폴더`의 `1_menu`, `1b_pin`, `1c_pin_after_three_lines`.
 
 ## 움직임
 
@@ -87,7 +91,7 @@
 | 사라짐 | 0.12초, 끝에서 빨라짐 | 나갈 때는 기다리게 하지 않는다 (Microsoft, Nielsen Norman Group) |
 | 숫자가 튐 | 0.25초 | 바뀐 것을 눈이 따라오게 |
 | 막대 · 로딩 뒤 장면 | 0.35 · 0.45초 | 크게 바뀌는 것만 길게 |
-| 메뉴의 천이 풀림 | 0.7초 | 첫 화면에서 들어올 때 한 번뿐이고, 누르면 바로 끝난다 |
+| 메뉴의 천이 풀림 | 약 0.8초 (무게로 정해짐), 그 뒤 1.5초 안에 멎음 | 첫 화면에서 들어올 때 한 번뿐이고, 누르면 바로 끝난다 |
 
 - 보이고 숨기는 것은 `DMMotion.Show(요소, 켜기)`로 한다. `style.display`를 바로 바꾸면 움직이지 않는다. 켜져 있는지는 `DMMotion.IsShown`으로 묻는다(사라지는 중이면 이미 꺼진 것이다).
 - 숫자가 바뀌면 `DMMotion.Pop`, 돈처럼 큰 숫자는 `DMCountUp`.

@@ -59,7 +59,10 @@ namespace DreamMovers
             RemoveFromClassList(Out);
         }
 
-        void OnLineMoved(GeometryChangedEvent _)
+        void OnLineMoved(GeometryChangedEvent _) => Follow();
+
+        /// <summary>Its line has moved: along with it.</summary>
+        public void Follow()
         {
             if (IsIn)
             {
