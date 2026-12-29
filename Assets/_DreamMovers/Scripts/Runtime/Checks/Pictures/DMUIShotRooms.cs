@@ -1,4 +1,5 @@
 using System.Collections;
+using ProcLevelGen;
 using UnityEngine;
 
 namespace DreamMovers
@@ -8,6 +9,34 @@ namespace DreamMovers
     {
         public DMUIShotRooms(DMUIShots uishots) : base(uishots)
         {
+        }
+
+        /// <summary>A desk as one stands before it, and the room from under it.</summary>
+        IEnumerator UnderDesk(DMDoll doll)
+        {
+            PLGGenerator map = DMLevelSync.Map;
+            int room = map.Layout.Modules.FindIndex(m => !m.Removed && map.Modules[m.Def].Desks.Count > 0);
+            if (room < 0)
+            {
+                yield break;
+            }
+            Pose at = map.GetModulePose(room);
+            PLGDesk desk = map.Modules[map.Layout.Modules[room].Def].Desks[0];
+            Vector3 front = at.position + at.rotation * PLGSpace.ToUnity(desk.Center + new Vector2(0f, desk.Size.y * 0.5f + 120f));
+            Vector3 under = at.position + at.rotation * PLGSpace.ToUnity(desk.Center);
+            float toward = Quaternion.LookRotation(under - front).eulerAngles.y;
+            doll.OwnerTeleport(front + Vector3.up * 0.05f, toward);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Capture("10z_desk");
+            DMDollInput? before = doll.ScriptedInput;
+            doll.ScriptedInput = new DMDollInput { Crouch = true };
+            yield return new WaitForSecondsRealtime(0.4f);
+            doll.OwnerTeleport(under + Vector3.up * 0.05f, toward + 180f);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Capture("10z_under_desk");
+            doll.OwnerTeleport(front + Vector3.up * 0.05f, toward);
+            doll.ScriptedInput = before;
+            yield return new WaitForSecondsRealtime(0.4f);
         }
 
         /// <summary>The carousel, and a room that says something under its name. The doll comes back afterwards.</summary>
@@ -43,6 +72,7 @@ namespace DreamMovers
             doll.OwnerTeleport(parlor.position + parlor.rotation * new Vector3(-2f, 0.05f, -2f), parlor.rotation.eulerAngles.y + 45f);
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("10z_room_parlor");
+            yield return UnderDesk(doll);
             DMPlaces.TryFindRoom(DMLevelSync.Map, "AtticBedroom", out Pose attic);
             doll.OwnerTeleport(attic.position + attic.rotation * new Vector3(-2f, 0.05f, -3f), attic.rotation.eulerAngles.y + 45f);
             yield return new WaitForSecondsRealtime(1f);

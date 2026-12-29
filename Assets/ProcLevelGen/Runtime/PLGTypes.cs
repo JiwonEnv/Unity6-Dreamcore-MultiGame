@@ -78,6 +78,68 @@ namespace ProcLevelGen
         public Vector3 Size;
     }
 
+    /// <summary>A desk to crawl under in a module: where and how long. How high they all are is in <see cref="PLGDeskShape"/>.</summary>
+    [Serializable]
+    public struct PLGDesk
+    {
+        [Tooltip("Module plan space (cm).")]
+        public Vector2 Center;
+
+        public Vector2 Size;
+    }
+
+    /// <summary>
+    /// The one shape of every desk: a top on four legs with a tablecloth hanging on all sides. Someone crouching goes in under
+    /// the cloth and is covered from the low angles light reaches them at from a few meters away.
+    /// </summary>
+    [Serializable]
+    public class PLGDeskShape
+    {
+        [Tooltip("바닥에서 상판 아래까지(cm). 웅크린 인형은 60, 선 인형은 110.")]
+        [Min(10f)] public float Clearance = 90f;
+
+        [Tooltip("바닥에서 테이블보 끝까지(cm). 웅크린 인형(60)보다 높아야 들어가고, 높을수록 멀리서 밑이 보인다.")]
+        [Min(10f)] public float ClothBottom = 72f;
+
+        [Tooltip("상판 두께(cm).")]
+        [Min(1f)] public float Top = 5f;
+
+        [Tooltip("다리 굵기(cm).")]
+        [Min(1f)] public float Leg = 8f;
+
+        [Tooltip("테이블보 두께(cm).")]
+        [Min(1f)] public float Cloth = 3f;
+
+        /// <summary>The top first, then the cloth, then the legs. Plan space (cm).</summary>
+        public List<PLGPropBox> Boxes(PLGDesk desk)
+        {
+            float x = desk.Center.x, y = desk.Center.y, sizeX = desk.Size.x, sizeY = desk.Size.y;
+            var boxes = new List<PLGPropBox>
+            {
+                new PLGPropBox { Center = new Vector3(x, y, Clearance + Top * 0.5f), Size = new Vector3(sizeX, sizeY, Top) }
+            };
+            float clothZ = (ClothBottom + Clearance) * 0.5f;
+            float clothHeight = Clearance - ClothBottom;
+            if (clothHeight > 0f)
+            {
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    boxes.Add(new PLGPropBox { Center = new Vector3(x, y + side * (sizeY - Cloth) * 0.5f, clothZ), Size = new Vector3(sizeX, Cloth, clothHeight) });
+                    boxes.Add(new PLGPropBox { Center = new Vector3(x + side * (sizeX - Cloth) * 0.5f, y, clothZ), Size = new Vector3(Cloth, sizeY - 2f * Cloth, clothHeight) });
+                }
+            }
+            foreach (Vector2 corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
+            {
+                boxes.Add(new PLGPropBox
+                {
+                    Center = new Vector3(x + corner.x * (sizeX - Leg) * 0.5f, y + corner.y * (sizeY - Leg) * 0.5f, Clearance * 0.5f),
+                    Size = new Vector3(Leg, Leg, Clearance)
+                });
+            }
+            return boxes;
+        }
+    }
+
     [Serializable]
     public class PLGModuleDef
     {
@@ -95,6 +157,7 @@ namespace ProcLevelGen
 
         public List<PLGSpawnPoint> SpawnPoints = new List<PLGSpawnPoint>();
         public List<PLGPropBox> Props = new List<PLGPropBox>();
+        public List<PLGDesk> Desks = new List<PLGDesk>();
     }
 
     /// <summary>Furniture a theme adds to one of the room frames.</summary>
