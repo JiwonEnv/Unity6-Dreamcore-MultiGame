@@ -28,7 +28,8 @@ namespace DreamMovers
             {
                 keys.Add(GrabFor(DMText.Of("놓기")));
             }
-            keys.Add(new DMKeyHint(DMControls.AlongName, DMText.Of("당기기 · 밀기")));
+            keys.Add(item.Grip != null ? new DMKeyHint(DMControls.LookName, DMText.Of("바닥 보며 문지르기"))
+                : new DMKeyHint(DMControls.AlongName, DMText.Of("당기기 · 밀기")));
             if (doll.Grab.CanRotateHeld)
             {
                 keys.Add(new DMKeyHint(DMControls.KeyName(DMControls.Rotate), DMText.Of("돌리기"), DMControls.Rotate, DMControls.LookName));

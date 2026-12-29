@@ -42,6 +42,9 @@ namespace DreamMovers
             return Cast(a, b, ignore, alsoIgnore, true, out _);
         }
 
+        /// <summary>The nearest static geometry between them.</summary>
+        public static bool StaticLinecast(Vector3 a, Vector3 b, out RaycastHit hit) => Cast(a, b, null, null, true, out hit);
+
         /// <summary>The nearest part of the house this way (normalized), through everything else.</summary>
         public static bool HouseRaycast(Vector3 from, Vector3 way, float distance, out RaycastHit hit)
         {

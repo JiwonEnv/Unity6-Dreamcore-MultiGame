@@ -78,6 +78,8 @@ namespace DreamMovers
         public int MaxCracks => breakable != null ? breakable.MaxCracks : 0;
         /// <summary>How a holder may turn it, or null when it cannot be turned.</summary>
         public DMRotatable Rotatable { get; private set; }
+        /// <summary>Null for what hangs on the thread by the point it was grabbed at.</summary>
+        public DMToolGrip Grip { get; private set; }
         /// <summary>Null when it can never be frightened.</summary>
         public DMFear Fear { get; private set; }
         public int NumHolders => numHolders.Value;
@@ -132,6 +134,7 @@ namespace DreamMovers
             deliverable = GetComponent<DMDeliverable>();
             priceTag = GetComponent<DMPriceTag>();
             Rotatable = GetComponent<DMRotatable>();
+            Grip = GetComponent<DMToolGrip>();
             Fear = GetComponent<DMFear>();
             quirky = GetComponent<DMQuirky>();
             if (breakable != null)

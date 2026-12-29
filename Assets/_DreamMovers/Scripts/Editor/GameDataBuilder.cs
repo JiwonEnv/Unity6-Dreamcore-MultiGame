@@ -247,6 +247,7 @@ namespace DreamMovers.Editor
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
         public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");
+        public static DMToolGripSettings MopGrip() => Get<DMToolGripSettings>(Folder + "/Doll/DMToolGrip_Mop.asset");
         public static DMGrabSettings Grab()
         {
             var grab = Get<DMGrabSettings>(Folder + "/Doll/DMGrab_Default.asset");

@@ -29,16 +29,21 @@ namespace DreamMovers
         /// <param name="strength">0..1: too heavy to lift alone also turns slowly alone.</param>
         public void Apply(Rigidbody body, DMRotatePreset preset, Quaternion facing, float strength)
         {
-            Quaternion delta = facing * rotation * Quaternion.Inverse(body.rotation);
+            Toward(body, facing * rotation, preset.frequency, preset.dampingRatio, preset.maxAcceleration * strength);
+        }
+
+        /// <summary>One physics step of a damped spring toward a rotation, never harder than this (rad/s²).</summary>
+        public static void Toward(Rigidbody body, Quaternion target, float frequency, float dampingRatio, float maxAcceleration)
+        {
+            Quaternion delta = target * Quaternion.Inverse(body.rotation);
             if (delta.w < 0f)
             {
                 delta = new Quaternion(-delta.x, -delta.y, -delta.z, -delta.w);
             }
             delta.ToAngleAxis(out float degrees, out Vector3 axis);
             Vector3 error = degrees < 0.01f ? Vector3.zero : axis * (degrees * Mathf.Deg2Rad);
-            float w = preset.frequency;
-            Vector3 accel = error * (w * w) - body.angularVelocity * (2f * preset.dampingRatio * w);
-            body.AddTorque(Vector3.ClampMagnitude(accel, preset.maxAcceleration * strength), ForceMode.Acceleration);
+            Vector3 accel = error * (frequency * frequency) - body.angularVelocity * (2f * dampingRatio * frequency);
+            body.AddTorque(Vector3.ClampMagnitude(accel, maxAcceleration), ForceMode.Acceleration);
         }
     }
 }

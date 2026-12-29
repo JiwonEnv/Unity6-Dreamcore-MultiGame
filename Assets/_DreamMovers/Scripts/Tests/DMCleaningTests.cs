@@ -110,7 +110,8 @@ namespace DreamMovers.Tests
                 Check(doll != null && mop != null && bucket != null, "cleaning_fixture", "host doll, mop and bucket available");
                 if (doll != null && mop != null && bucket != null)
                 {
-                    settings.dirtEnabled = true;
+                    // Only from the scrubbing on: this small a mop would be full from being put in its place.
+                    settings.dirtEnabled = false;
                     settings.noiseEnabled = true;
                     settings.footprintsEnabled = true;
                     settings.dirtCapacity = 5f;
@@ -130,11 +131,14 @@ namespace DreamMovers.Tests
                     doll.ScriptedInput = new DMDollInput();
                     yield return new WaitForSeconds(0.3f);
                     bool held = doll.Grab.HeldValuable == mop;
+                    // At the floor it mops: looking ahead it would only be carried.
+                    doll.OwnerSetPitch(35f);
                     PlaceMop(mop, floor + Vector3.up * 0.08f);
                     yield return new WaitForSeconds(0.3f);
                     byte remaining = stain >= 0 ? field[stain].Remaining : (byte)0;
                     yield return new WaitForSeconds(0.5f);
                     Check(held && stain >= 0 && field[stain].Remaining == remaining && !mop.IsScrubbing, "still_mop_does_not_clean", $"held {held}, remaining {remaining}");
+                    settings.dirtEnabled = true;
                     noiseMop = mop;
                     mopNoises = 0;
                     yield return Scrub(mop, floor + Vector3.up * 0.08f, 1f);

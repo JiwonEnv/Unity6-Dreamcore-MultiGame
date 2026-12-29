@@ -73,6 +73,14 @@ namespace DreamMovers
             }
         }
 
+        /// <summary>The head turns on the end of the handle: flat on the floor while someone mops with it.</summary>
+        void LateUpdate()
+        {
+            Vector3 along = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            headRenderer.transform.rotation = NumHolders > 0 && Grip != null && along.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(along, Vector3.up) : transform.rotation;
+        }
+
         void FixedUpdate()
         {
             if (!IsSpawned || !IsServer)
@@ -85,7 +93,8 @@ namespace DreamMovers
             float speed = hasPreviousHead ? Vector3.Distance(head, previousHead) / Time.fixedDeltaTime : 0f;
             previousHead = head;
             hasPreviousHead = true;
-            IsScrubbing = settings != null && NumHolders > 0 && speed >= settings.minimumScrubSpeed;
+            // Carried through the air it neither cleans nor makes a sound.
+            IsScrubbing = settings != null && NumHolders > 0 && speed >= settings.minimumScrubSpeed && (Grip == null || Grip.IsTouching);
             if (!IsScrubbing)
             {
                 return;

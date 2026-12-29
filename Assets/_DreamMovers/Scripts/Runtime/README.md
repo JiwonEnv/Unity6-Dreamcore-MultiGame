@@ -8,7 +8,7 @@
 | 폴더 | 하는 일 | 처음 열 파일 |
 |---|---|---|
 | (바로 아래) | 인형, 거미줄, 몬스터, 판의 진행, 방, 메뉴 | 아래 표 |
-| `Grab` | 실로 잡기: 잡아도 되는지(`DMGrabReach`), 당기는 힘(`DMThreadPull`), 돌리기(`DMHeldTurn`), 실의 모습(`DMThread`), 숫자(`DMGrabSettings`) | `DMGrab` |
+| `Grab` | 실로 잡기: 잡아도 되는지(`DMGrabReach`), 당기는 힘(`DMThreadPull`), 돌리기(`DMHeldTurn`), 손잡이로 쥐는 긴 도구(`DMToolGrip`), 실의 모습(`DMThread`), 숫자(`DMGrabSettings`) | `DMGrab` |
 | `Doll` | 인형의 조작, 걷기와 뛰기, 발소리, 모양과 옷, 몬스터 눈에 보이는 몸 부위, 숫자 | `DMDollSettings` |
 | `Monsters` | 몬스터의 눈·귀·기억·수색, 집사의 몸·고개·의심·옷장 열기·긴장 조절 | `DMPerception` |
 | `Parts` | 오브젝트에 붙이는 부품 (깨짐, 소음, 가격표…). [부품 설명서](Parts/README.md) | `DMBreakable` |
@@ -73,6 +73,7 @@
 | 혼자일 때 다시 일어나기 (횟수와 초는 `DMRoundSettings`) | `Rules/DMSoloGetUp` |
 | 실로 잡고 들고 돌리기 | `Grab/DMGrab` |
 | 든 물건을 돌려 둔 채로 유지하기 | `Grab/DMHeldTurn` |
+| 대걸레를 쥐는 자세와 바닥을 따라가는 것 | `Grab/DMToolGrip` (숫자는 `Data/Doll/DMToolGrip_Mop`) |
 | 꿈의 날씨: 언제 무엇이 나오는지 / 빛 · 안개 · 중력을 바꾸고 되돌리기 / 규칙이 물어보는 곳 | `Weather/DMDreamWeatherSet` / `DMWeatherSky` / `DMWeather` |
 | 특별 부탁: 무엇을 지키는지 / 지켰는지 보기 / 화면의 한 줄 | `Favors/DMFavorRule` / `DMFavors` / `UI/DMFavorLine` |
 | 소리 자막 | 말은 소리 에셋의 `caption`, 화면은 `Sound/Captions/DMSoundCaptions` |
