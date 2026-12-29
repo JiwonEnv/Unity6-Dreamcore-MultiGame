@@ -21,7 +21,9 @@ namespace DreamMovers
                 return DMText.Key("대걸레를 놓을 자리가 없다");
             }
             // Its middle is this far above the head that stands on the floor.
-            Instantiate(mopPrefab, floor.point + Vector3.up * 0.73f, Quaternion.Euler(0f, by.Doll.Yaw, 0f)).Spawn(true);
+            NetworkObject mop = Instantiate(mopPrefab, floor.point + Vector3.up * 0.73f, Quaternion.Euler(0f, by.Doll.Yaw, 0f));
+            DMTakeHome.Mark(mop, by.Using);
+            mop.Spawn(true);
             return null;
         }
     }

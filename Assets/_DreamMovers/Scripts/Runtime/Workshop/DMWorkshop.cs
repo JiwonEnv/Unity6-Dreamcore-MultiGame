@@ -89,8 +89,8 @@ namespace DreamMovers
             return index >= 0 && index < equipment.Count ? equipment[index] : 0;
         }
 
-        /// <summary>Server: the dreams each piece of something that wears out still lasts, the most worn first.</summary>
-        public List<int> PiecesOf(DMEquipmentData item) => book.PiecesOf(item);
+        /// <summary>For how many dreams more, the coming one included, this lies on the shelf for free. 0: it does not.</summary>
+        public int FreeDreamsLeft(DMEquipmentData item) => rules.IsFree(item) ? Mathf.Max(0, rules.freeDreams - status.Value.RoundsPlayed) : 0;
 
         public DMQuestData QuestOf(DMQuestOffer offer) => rules.questBoard != null ? rules.questBoard.Find(offer.Key.ToString()) : null;
 
@@ -203,6 +203,7 @@ namespace DreamMovers
             }
             // A dream that was called off never got to its settlement; after one that did, nothing is left to settle.
             SettleEquipment(new DMDreamSettling());
+            book.GiveFree();
             Publish(true);
             // Quests that no longer exist (an asset was removed) do not hang on the board as blanks.
             book.Save.offers.RemoveAll(offer => rules.questBoard == null || rules.questBoard.Find(offer.quest) == null);
@@ -240,8 +241,11 @@ namespace DreamMovers
             {
                 return;
             }
-            SettleEquipment(new DMDreamSettling { Finished = true, Lost = !success });
+            var dream = new DMDreamSettling { Finished = true, Lost = !success };
+            SettleEquipment(dream);
             DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest, DMWeather.Of(ActiveQuest, ActiveSeed), KeptFavor);
+            result.ToolsHome = Kinds(dream.Home);
+            result.ToolsLost = Kinds(dream.LostTools);
             loot.Clear();
             ActiveQuest = null;
             if (result.GameOver != DMGameOverReason.None)
@@ -261,14 +265,23 @@ namespace DreamMovers
 
         static DMFavor KeptFavor => DMFavors.Instance != null && DMFavors.Instance.State == DMFavorState.Kept ? DMFavors.Instance.Current : null;
 
+        /// <summary>Which things of the equipment catalog, a bit for each place in it (<see cref="DMRoundSettlement"/>).</summary>
+        uint Kinds(List<DMEquipmentData> items)
+        {
+            uint kinds = 0;
+            foreach (DMEquipmentData item in items)
+            {
+                int place = rules.equipment.items.IndexOf(item);
+                kinds |= place >= 0 ? 1u << place : 0u;
+            }
+            return kinds;
+        }
+
         void SettleEquipment(DMDreamSettling dream)
         {
             Settling?.Invoke(dream);
-            foreach ((DMEquipmentData item, int left) in dream.Worn)
-            {
-                book.Wear(item, left);
-            }
             dream.Gone.ForEach(book.Lose);
+            dream.Home.ForEach(book.Give);
         }
 
         void RollOffers()

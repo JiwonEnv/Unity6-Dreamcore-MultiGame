@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: settings
       value: 
       objectReference: {fileID: 11400000, guid: 7fa328a443aa6114186a46a28d79ecc0, type: 2}
+    - target: {fileID: 4871433534244276640, guid: d9bb6263cb828e143892a797b62502b9, type: 3}
+      propertyPath: item
+      value: 
+      objectReference: {fileID: 11400000, guid: 9c6e67a34c52f0843950a6bf26870dc2, type: 2}
     - target: {fileID: 6415886321003366818, guid: d9bb6263cb828e143892a797b62502b9, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 2148105427

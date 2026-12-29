@@ -13,6 +13,9 @@ namespace DreamMovers
     {
         public DMDoll Doll { get; private set; }
 
+        /// <summary>Server: what is being used, for the effect that puts it into the dream.</summary>
+        public DMEquipmentData Using { get; private set; }
+
         void Awake() => Doll = GetComponent<DMDoll>();
 
         public DMEquipmentData Item(int slot) => DMLoadouts.Instance != null && IsSpawned ? DMLoadouts.Instance.ItemOf(OwnerClientId, slot) : null;
@@ -74,6 +77,7 @@ namespace DreamMovers
             {
                 return false;
             }
+            Using = item;
             string why = DMLoadouts.Instance.Of(OwnerClientId).IsUsed(slot) ? DMText.Pack($"{item.displayName}: 이번 꿈에서는 다 썼다") : item.effect.Use(this);
             if (why != null)
             {

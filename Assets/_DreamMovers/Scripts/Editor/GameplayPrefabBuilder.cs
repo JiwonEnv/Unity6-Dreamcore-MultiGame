@@ -62,9 +62,14 @@ namespace DreamMovers.Editor
             FillEmpty(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath).GetComponent<DMCleanStation>(), "gives", GameDataBuilder.Water());
             PrefabUtility.SavePrefabAsset(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath));
             GameDataBuilder.Build();
+            TakesHome(MopPath, "Mop");
+            TakesHome(OldMopPath, "OldMop");
+            TakesHome(KnittingNeedlePath, "KnittingNeedle");
+            TakesHome(SlingshotPath, "Slingshot");
+            TakesHome(LullabyBoxPath, "LullabyBox");
             var prefabs = new List<GameObject>
             {
-                WithPart<DMTossBoard>(WithPart<DMLearning>(WithNotes(WithPart<DMDeparture>(WithPart<DMQuestChoice>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState)))), cosmetic)))))))), l => Reference(l, "settings", GameDataBuilder.Learning()))),
+                WithPart<DMTossBoard>(WithPart<DMLearning>(WithNotes(WithPart<DMDeparture>(WithPart<DMQuestChoice>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithPart<DMToolsHome>(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState))))), cosmetic)))))))), l => Reference(l, "settings", GameDataBuilder.Learning()))),
                 WithPart<DMDollEmote>(WithPart<DMDollExposure>(WithPart<DMDollLamp>(WithPocket(WithPart<DMDollEquipment>(WithPart<DMDollSounds>(WithPoint(WithThrow(WithDollNumbers(GetOrMake(DollPath, MakeDoll)))))))),
                     e => Reference(e, "settings", GameDataBuilder.Exposure())), e => Reference(e, "set", EmoteDataBuilder.Set())),
                 WithPart<DMQuirkLook>(WithPart<DMQuirky>(WithPart<DMFearLook>(WithPart<DMFear>(GetOrMake(ValuablePath, MakeAntique), fear => Reference(fear, "settings", GameDataBuilder.Fear()))),
@@ -284,6 +289,21 @@ namespace DreamMovers.Editor
             WithPart<DMRunRecorder>(WithPart<DMMonsterSighting>(WithPart<DMDeedWatch>(WithPart<DMTitles>(prefab, titles => Reference(titles, "set", TitleDataBuilder.Set())))));
 
         /// <summary>Adds a part to a prefab made before the part existed. One that is there already stays as it is.</summary>
+        /// <summary>It can be carried out of a dream, and is this on the shelf then. A variant has its base's part, not its base's thing.</summary>
+        static void TakesHome(string path, string equipment)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            DMEquipmentData item = GameDataBuilder.EquipmentOf(equipment);
+            WithPart<DMTakeHome>(prefab);
+            var part = prefab.GetComponent<DMTakeHome>();
+            var inherited = PrefabUtility.GetCorrespondingObjectFromSource(part);
+            if (part.Item == null || (inherited != null && part.Item == inherited.Item))
+            {
+                Reference(part, "item", item);
+                PrefabUtility.SavePrefabAsset(prefab);
+            }
+        }
+
         static GameObject WithPart<T>(GameObject prefab, System.Action<T> fill = null) where T : Component
         {
             if (prefab.GetComponent<T>() != null)

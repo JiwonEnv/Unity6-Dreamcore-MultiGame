@@ -81,9 +81,27 @@
 **있는 효과를 쓰는 장비 (코드 없음)**
 
 1. 효과 에셋을 골라요 (`DMEffect_…`). 숫자를 다르게 하려면 복제해요.
-2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지, 꿈 몇 번이면 닳는지(`dreams`, 0이면 닳지 않음)를 적어요. 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
+2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지(`afterUse`)를 적어요. 꿈에서 진짜 물건으로 꺼내는 도구는 `TakenHome`이에요(아래 "가지고 돌아오는 도구"). 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
 3. `DMEquipmentCatalog_Default`의 목록에 넣어요. 선반에 이 순서로 나와요. 팔지 않는 것(`forSale` 끔)은 가지고 있을 때만 맨 앞에 나와요.
-4. 처음부터 주고 싶으면 `DMWorkshopRules_Default`의 `startEquipment`에 개수와 함께 넣어요. 첫 꿈에 가기 전에 선반의 자리를 알려 주는 표시는 같은 에셋의 `pointsToOldTools`로 끄고, 하는 일은 `Workshop/DMOldToolsGuide` 하나예요.
+4. 처음 몇 번의 꿈에 공짜로 주고 싶으면 `DMWorkshopRules_Default`의 `startEquipment`에 개수와 함께 넣어요. 몇 번의 꿈까지인지는 `freeDreams`예요. 첫 꿈에 가기 전에 선반의 자리를 알려 주는 표시는 같은 에셋의 `pointsToOldTools`로 끄고, 하는 일은 `Workshop/DMOldToolsGuide` 하나예요.
+
+**가지고 돌아오는 도구 (코드 없음)**
+
+꿈에서 나갈 때 나가는 자리에 있는 도구만 공방으로 와요. 도구 프리팹에 붙은 `DMTakeHome` 부품이 정해요. 빼면 그 도구는 꿈에 남아요.
+
+1. 도구 프리팹(`Gameplay` 폴더)에 `DMTakeHome`을 붙이고, 공방에서 무엇이 되는지(`item`) 장비 에셋을 넣어요.
+2. 그 장비 에셋의 `afterUse`를 `TakenHome`으로 하고 `DMEquipmentCatalog_Default`에 넣어요. 목록은 32가지까지예요.
+3. 효과(`DMWeaponEffect`, `DMMopEffect`)가 꺼낸 도구에는 선반에서 온 장비가 자동으로 적혀요. 새 효과에서 도구를 꺼내면 `Spawn` 앞에 `DMTakeHome.Mark(도구, by.Using)` 한 줄을 넣어요.
+
+| 무엇 | 어디 |
+|---|---|
+| 처음 몇 번의 꿈까지 공짜인지 | `DMWorkshopRules_Default`의 `freeDreams` |
+| 무엇을 몇 개 공짜로 주는지 (팀 전체) | 같은 에셋의 `startEquipment` |
+| 실패하면 가져간 도구를 잃는지 | 같은 에셋의 `losesToolsOnFailure` |
+| 꿈마다 아무 데나 놓이는 도구와 개수 | `DMRoundSettings_Default`의 `foundTools` |
+| 도구가 돌아오는 규칙 전체를 끄기 | GameState 프리팹에서 `DMToolsHome`을 빼요 |
+
+확인: `DMToolsHomeTests`, 프로젝트 점검.
 
 **새 효과 (코드 한 파일)**
 
@@ -152,7 +170,6 @@
 |---|---|
 | 꿈에 놓인 대걸레가 헹구기 전까지 닦는 얼룩 수 | `Data/Cleaning/DMSoil_Mop`의 `stainsPerRinse` (0이면 더러워지지 않음) |
 | 처음에 주는 낡은 대걸레가 닦는 얼룩 수 | `Data/Cleaning/DMSoil_OldMop`의 `stainsPerRinse` |
-| 낡은 대걸레를 몇 번의 꿈까지 쓰는지 | `Data/Workshop/DMEquipment_OldMop`의 `dreams` |
 | 헹구는 데 걸리는 시간 | `Data/Cleaning/DMCleanMethod_Water`의 `seconds` |
 
 **다른 도구에 붙이기**

@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 6794085209156083717}
   - component: {fileID: 8367942708860882952}
   - component: {fileID: 2933145713778810200}
+  - component: {fileID: 4871433534244276640}
   m_Layer: 0
   m_Name: Mop
   m_TagString: Untagged
@@ -206,3 +207,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMSoils
   ShowTopMostFoldoutHeaderGroup: 1
   settings: {fileID: 11400000, guid: a0a71b0ee3f03dc42a1310130565db52, type: 2}
+--- !u!114 &4871433534244276640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323977770017018867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a9e23297d0bb37458a307ffe741a0e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTakeHome
+  item: {fileID: 11400000, guid: 545b8a524a0cfe745bc118376f241202, type: 2}

@@ -66,10 +66,10 @@ namespace DreamMovers
         }
 
         /// <param name="left">Dreams it still lasts, or 0 when it does not wear.</param>
-        public void ShowEquipment(Texture2D picture, string name, int left, bool used, bool on)
+        public void ShowEquipment(Texture2D picture, string name, bool used, bool on)
         {
             Fill(picture, null, picture != null ? "" : name);
-            SetCount(left > 0 ? left : -1, left == 1);
+            SetCount(-1, false);
             EnableInClassList("slot--spent", used);
             EnableInClassList("slot--on", on);
         }

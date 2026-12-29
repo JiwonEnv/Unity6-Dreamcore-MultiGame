@@ -8464,7 +8464,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMDreamGate
   sign: {fileID: 738012445}
-  nothingChosen: "\uC758\uB8B0 \uAC8C\uC2DC\uD310\uC5D0\uC11C \uACE0\uB974\uAE30"
 --- !u!114 &390288640
 MonoBehaviour:
   m_ObjectHideFlags: 0

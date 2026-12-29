@@ -456,6 +456,7 @@ GameObject:
   - component: {fileID: 126670723173370093}
   - component: {fileID: 2504804760551119245}
   - component: {fileID: 529503794801588021}
+  - component: {fileID: 4249420065200665332}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -820,6 +821,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuestChoice
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &4249420065200665332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 467bd420266f866469f994075c85485f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMToolsHome
 --- !u!1 &5143414293024278147
 GameObject:
   m_ObjectHideFlags: 0

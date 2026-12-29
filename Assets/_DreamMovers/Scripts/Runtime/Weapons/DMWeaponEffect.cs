@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>Equipment that is a weapon: its key takes it out, straight into the hand.</summary>
+    /// <summary>Equipment that is a tool for the hand (a weapon, a purifier): its key takes it out, straight into the hand.</summary>
     [CreateAssetMenu(menuName = "Dream Movers/Equipment/Weapon (무기)", fileName = "DMEffect_NewWeapon")]
     public class DMWeaponEffect : DMEquipmentEffect
     {
@@ -22,6 +22,7 @@ namespace DreamMovers
                 return DMText.Key("앞이 막혀 꺼낼 수 없다");
             }
             NetworkObject weapon = Instantiate(weaponPrefab, doll.EyePosition + aim * 0.5f, doll.ViewRotation);
+            DMTakeHome.Mark(weapon, by.Using);
             weapon.Spawn(true);
             Physics.SyncTransforms();
             if (!doll.Grab.ServerGrab(weapon.GetComponent<DMValuable>(), weapon.transform.position))

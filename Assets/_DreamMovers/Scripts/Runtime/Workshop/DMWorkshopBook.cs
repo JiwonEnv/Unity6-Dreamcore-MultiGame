@@ -31,9 +31,19 @@ namespace DreamMovers
         public void StartOver()
         {
             Save = new DMWorkshopSave { started = true, money = rules.startMoney, strength = Save.strength };
+            GiveFree();
+        }
+
+        /// <summary>Before each of the first dreams the free tools lie there again: what is missing is filled up, never more.</summary>
+        public void GiveFree()
+        {
+            if (Save.roundsPlayed >= rules.freeDreams)
+            {
+                return;
+            }
             foreach (DMStartEquipment start in rules.startEquipment)
             {
-                for (int i = 0; start.item != null && i < start.count; i++)
+                while (start.item != null && CountOf(start.item) < start.count)
                 {
                     Give(start.item);
                 }
@@ -270,67 +280,17 @@ namespace DreamMovers
                 saved = new DMSavedEquipment { key = item.name };
                 Save.equipment.Add(saved);
             }
-            saved.dreamsLeft = PiecesOf(item);
             saved.count = CountOf(item) + 1;
-            if (item.Wears)
-            {
-                saved.dreamsLeft.Add(item.dreams);
-            }
         }
 
-        /// <summary>For something that wears out: the dreams each piece still lasts, the most worn first. Else empty.</summary>
-        public List<int> PiecesOf(DMEquipmentData item)
-        {
-            var pieces = new List<int>();
-            if (item == null || !item.Wears)
-            {
-                return pieces;
-            }
-            DMSavedEquipment saved = Save.equipment.Find(e => e.key == item.name);
-            int count = CountOf(item);
-            for (int i = 0; i < count; i++)
-            {
-                // Pieces the file says nothing about (the number was set later) are as good as new.
-                pieces.Add(i < saved.dreamsLeft.Count ? Mathf.Max(1, saved.dreamsLeft[i]) : item.dreams);
-            }
-            pieces.Sort();
-            return pieces;
-        }
-
-        /// <summary>One less: used up or lost in a dream.</summary>
+        /// <summary>One less: used up, left behind or lost in a dream.</summary>
         public void Lose(DMEquipmentData item)
-        {
-            List<int> pieces = PiecesOf(item);
-            Lose(item, pieces.Count > 0 ? pieces[0] : 0);
-        }
-
-        void Lose(DMEquipmentData item, int left)
         {
             DMSavedEquipment saved = item != null ? Save.equipment.Find(e => e.key == item.name) : null;
             if (saved != null)
             {
-                saved.dreamsLeft = PiecesOf(item);
-                saved.dreamsLeft.Remove(left);
                 saved.count = Mathf.Max(0, saved.count - 1);
             }
-        }
-
-        /// <summary>The piece with this many dreams left has been along on one more; after its last it is gone.</summary>
-        public void Wear(DMEquipmentData item, int left)
-        {
-            List<int> pieces = PiecesOf(item);
-            int at = pieces.IndexOf(left);
-            if (at < 0)
-            {
-                return;
-            }
-            if (left <= 1)
-            {
-                Lose(item, left);
-                return;
-            }
-            pieces[at] = left - 1;
-            Save.equipment.Find(e => e.key == item.name).dreamsLeft = pieces;
         }
 
         static int RoundsUntil(int every, int played) => every - played % every;

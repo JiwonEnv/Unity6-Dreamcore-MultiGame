@@ -11,8 +11,10 @@ namespace DreamMovers
         [Tooltip("재화의 이름. 화면의 모든 곳이 이 글자를 쓴다.")]
         public string currencyName = "재화";
         [Min(0)] public int startMoney = 1000;
-        [Tooltip("처음 시작할 때 장비 선반에 놓여 있는 것. 낡은 도구는 장비 에셋의 '몇 번의 꿈에 가져갈 수 있는지'로 정한다.")]
+        [Tooltip("처음 몇 번의 꿈까지 장비 선반에 공짜로 놓이는 것과 그 개수 (모두 합쳐서).")]
         public List<DMStartEquipment> startEquipment = new List<DMStartEquipment>();
+        [Tooltip("공짜 도구가 놓이는 꿈의 수. 3이면 저장된 공방마다 처음 세 번의 꿈까지. 가진 것이 모자랄 때만 채운다. 0이면 주지 않는다.")]
+        [Range(0, 20)] public int freeDreams = 3;
         [Tooltip("켜면 첫 꿈에 가기 전, 아무것도 챙기지 않은 사람에게 장비 선반의 자리를 표시한다.")]
         public bool pointsToOldTools = true;
 
@@ -42,6 +44,8 @@ namespace DreamMovers
         public bool keepsDeliveredOnFailure;
         [Tooltip("켜면 실패했을 때 챙겨 간 장비를 잃는다 (장비마다 '실패해도 잃지 않는다'가 켜진 것은 빼고).")]
         public bool losesEquipmentOnFailure = true;
+        [Tooltip("켜면 실패했을 때 꿈으로 가져간 도구(대걸레, 새총처럼 꺼내서 쓰는 것)를 잃는다. 장비의 '쓴 뒤에'가 TakenHome인 것.")]
+        public bool losesToolsOnFailure = true;
 
         [Header("출발")]
         [Tooltip("둘 이상일 때, 방장이 의뢰를 고르고 몇 초를 센 뒤 떠나는지. 모두의 화면에 보이고 방장이 취소할 수 있다. 0이면 바로 떠난다. 혼자면 늘 바로 떠난다.")]
@@ -65,6 +69,7 @@ namespace DreamMovers
 
         /// <summary>Null while there is no quilt.</summary>
         public DMPatchworkSettings Quilt => patchwork != null && patchwork.on ? patchwork : null;
+        public bool IsFree(DMEquipmentData item) => startEquipment.Exists(start => start.item == item);
         public int PaymentAmount(int paymentsMade) => firstPayment + paymentIncrease * paymentsMade;
         public string Money(int amount) => $"{amount:N0} {DMText.Of(currencyName)}";
         public int PriceOf(in DMMerchantItem item) => appraisal != null ? appraisal.Appraise(item) : item.RemainingValue;

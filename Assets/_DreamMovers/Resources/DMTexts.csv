@@ -188,9 +188,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 가득 참,,DMEquipmentPage.cs
 가진 것 {0},,DMEquipmentPage.cs
 가진 것 {0}/{1},,DMEquipmentPage.cs
-꿈 {0}번이면 다 닳는다,,DMEquipmentPage.cs
-내가 챙긴 것: 꿈 {0}번 더 쓸 수 있다,,DMEquipmentPage.cs
+꿈 {0}번 더 공짜로 놓인다,,DMEquipmentPage.cs
 내려놓기,,DMEquipmentPage.cs
+들고 나와야 돌아온다. 실패하면 잃는다,,DMEquipmentPage.cs
 먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
 모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
 사기  {0},,DMEquipmentPage.cs
@@ -204,9 +204,12 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 어두운 방을 비춘다. 켜면 집사 눈에 더 잘 띈다.,,DMEquipment_Flashlight.asset
 꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.,,DMEquipment_KnittingNeedle.asset
 큰 뜨개바늘,,DMEquipment_KnittingNeedle.asset DMWeapon_KnittingNeedle.asset
+꺼내 들고 겁먹은 물건을 달랜다.,,DMEquipment_LullabyBox.asset
+자장가 태엽통,,DMEquipment_LullabyBox.asset DMPurifier_LullabyBox.asset
+"꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",,DMEquipment_Mop.asset DMEquipment_OldMop.asset
+대걸레,,DMEquipment_Mop.asset Mop.prefab
 가까운 솜뭉치를 그 자리에서 살린다. 한 번 쓰면 없어진다.,,DMEquipment_Needle.asset
 응급 바늘,,DMEquipment_Needle.asset
-"꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",,DMEquipment_OldMop.asset
 낡은 대걸레,,DMEquipment_OldMop.asset OldMop.prefab
 끝이 무뎌진 바늘. 꺼내 들고 휘두른다.,,DMEquipment_OldNeedle.asset
 낡은 뜨개바늘,,DMEquipment_OldNeedle.asset
@@ -480,7 +483,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 오르골,,DMPointed.cs DMRescueMarks.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
-자장가 태엽통,,DMPurifier_LullabyBox.asset
 가고 싶어요,,DMQuestBoardPage.cs
 가고 싶어요 취소,,DMQuestBoardPage.cs
 가고 싶은 사람: {0},,DMQuestBoardPage.cs
@@ -528,6 +530,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 나르는 중,,DMRescueMarks.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
+가져온 도구,,DMResultView.cs
 가져온 회수품 {0}개 · 새 기록!,,DMResultView.cs
 가진 돈,,DMResultView.cs
 골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다,,DMResultView.cs
@@ -538,11 +541,13 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 납품한 회수품,,DMResultView.cs
 놓침,,DMResultView.cs
+두고 온 도구,,DMResultView.cs
 마친 할 일,,DMResultView.cs
 받지 못함,,DMResultView.cs
 수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 의뢰 보수,,DMResultView.cs
 인형 수선비,,DMResultView.cs
+잃은 도구,,DMResultView.cs
 잃은 회수품 {0}개,,DMResultView.cs
 평판,,DMResultView.cs
 다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs
@@ -818,7 +823,6 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 장비 챙기기 · 사기,,DMWorkshopStation.cs
 창문 보기 (골동품상 도착까지 {0}),,DMWorkshopStation.cs
 창문 보기 (골동품상은 {0}판 뒤에 온다),,DMWorkshopStation.cs
-대걸레,,Mop.prefab
 닫기 ({back}),,UI_Collection.uxml UI_MonsterBook.uxml UI_People.uxml …
 모두 벗기,,UI_Collection.uxml
 꿈 3번 성공하기,,UI_CollectionChallenge.uxml

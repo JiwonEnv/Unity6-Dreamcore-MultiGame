@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace DreamMovers
 {
@@ -9,7 +8,5 @@ namespace DreamMovers
     {
         public string key;
         public int count;
-        /// <summary>For something that wears out: how many dreams each piece still lasts.</summary>
-        public List<int> dreamsLeft = new List<int>();
     }
 }
