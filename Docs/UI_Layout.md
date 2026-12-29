@@ -8,7 +8,7 @@
 
 | 화면 | 잰 것 | 우리 게임 |
 |---|---|---|
-| 메인 메뉴 | Overwatch 2: 왼쪽 3%, 큰 줄 58px(간격 72), 작은 줄 23px, 이름 칸 높이 56 · 가장자리 50. Fall Guys: 시작 단추 높이 118 · 글자 105 | 왼쪽 3%에 긴 천, 큰 단추 90(간격 103) · 글자 46, 작은 단추 76 · 글자 38, 이름표 높이 84, 내 인형이 오른쪽에 |
+| 메인 메뉴 | Overwatch 2: 왼쪽 3%, 큰 줄 58px(간격 72), 작은 줄 23px, 이름 칸 높이 56 · 가장자리 50. Fall Guys: 시작 단추 높이 118 · 글자 105 | 왼쪽 3%에 긴 천, 단추 다섯 개 모두 90(간격 103) · 글자 46, 남은 오른쪽의 가운데에 내 인형, 발밑에 이름표 높이 84 |
 | 일시정지 | Deep Rock Galactic: 단추 높이 60 · 간격 70 · 글자 40, 왼쪽에 사람 목록 | 왼쪽 목록 56, 오른쪽에 사람 목록(한 줄 78) |
 | 설정 | Deep Rock Galactic: 위쪽 탭 28, 한 줄 60 · 글자 30. Fall Guys: 한 줄 64 · 글자 28~30 | 위쪽 탭 28(Q · E), 한 줄 68 · 글자 26, 오른쪽 설명 칸 |
 | 꿈속 HUD | R.E.P.O.: 왼쪽 70, 숫자 60~78. Valorant · Content Warning: 할 일은 가장자리에 짧게, 글자 25. Peak: 기력 막대 하나(왼쪽 3.4%, 너비 606 · 높이 34). Lethal Company: 왼쪽 위 몸 그림 320, 위 가운데 시계 267×130, 오른쪽 위 쓸 수 있는 키 글자 28(줄 62) | 왼쪽 48 · 위 40, 할 일 26, 개수 28~32 노란색 |
@@ -43,7 +43,7 @@
 
 ## 메인 메뉴 고치기
 
-🙋 12/29: 봉에 걸린 긴 천 위에 천 단추, 아래에 이름표. 고르면 천이 밝아지며 빛나고, 핀은 그것과 따로 와서 꽂힌다. 첫 화면에서 들어올 때 말린 천이 풀려 내려온다.
+🙋 12/29: 봉에 걸린 긴 천 위에 크기가 같은 천 단추 다섯, 남은 오른쪽의 가운데에 내 인형과 그 발밑의 이름표. 고르면 천이 밝아지며 빛나고, 핀은 그것과 따로 와서 꽂힌다. 첫 화면에서 들어올 때 말린 천이 풀려 내려온다.
 
 그림은 한 장씩 나뉘어 있고(`OutGame/Cloth`), 화면은 세 조각으로 되어 있다.
 
@@ -62,16 +62,17 @@
 |---|---|
 | 첫 화면의 글자 | `OutGame/UI_Title.uxml` |
 | 카메라가 마우스를 따라가는 각도, 거리, 빠르기 | 메뉴 장면의 `Main Camera`에 있는 `DMMenuCamera` (`turn`, `shift`, `followSeconds`) |
-| 첫 화면에서 인형이 비켜서는 거리 | 메뉴 장면의 `MenuStage`에 있는 `titleAside` |
+| 인형의 자리 | `OutGame/UI_OutGame.uss`의 `.doll-room`. 인형의 발이 이 칸의 아래 가운데에 온다(`DMMenuFraming`). 창 모양과 UI 크기가 달라도 저절로 맞는다. 첫 화면과 방 만들기처럼 가운데에 창이 있는 화면은 `.doll-room--aside` |
+| 인형이 자리를 옮기는 빠르기 | 메뉴 장면의 `Main Camera`에 있는 `DMMenuFraming`의 `followSeconds` |
 | 글자, 순서 | `OutGame/UI_MainMenu.uxml` (UI Builder) |
 | 크레딧의 글 | `OutGame/UI_Credits.uxml`. 설정의 마지막 탭에 나온다 |
 | 게임 이름 그림 | `OutGame/UI_Logo.png`를 같은 이름으로 덮어쓰기 (영어 로고. 원본은 `ArtSource/UIConcepts/Logo/FluffBusters/English/02_one_line_transparent.png`, 가로세로 비가 바뀌면 `UI_OutGame.uss`의 `.game-logo` 크기도 맞추기) |
 | 천, 단추, 핀의 그림 | `OutGame/Cloth`의 PNG를 같은 이름으로 덮어쓰기. 가로세로가 바뀌면 `UI_OutGame.uss`의 `-unity-slice-…`(늘어나지 않는 가장자리)도 맞춘다. `UI_MenuStrip`과 `UI_MenuStripOn`은 모양이 같아야 겹쳐 바뀐다. 원본은 `ArtSource/UIConcepts/MainMenu_Banner_1229` |
 | 천 위의 글자 색, 크기 | `Theme/UI_Palette.uss`의 `--dm-on-cloth`, `Theme/UI_Sizes.uss`의 `--dm-size-cloth…` |
 | 단추의 크기, 간격 | `OutGame/UI_OutGame.uss`의 `.menu-line` |
-| 단추 색을 보라로, 작은 줄, 위를 띄우기 | `UI_MainMenu.uxml`의 그 줄에 `menu-line--lilac`, `menu-line--small`, `menu-line--apart` |
+| 단추 색을 보라로, 위를 띄우기 | `UI_MainMenu.uxml`의 그 줄에 `menu-line--lilac`, `menu-line--apart` |
 | 천의 너비, 제비꼬리 자리 | `OutGame/UI_OutGame.uss`의 `.menu-banner-cloth` |
-| 이름표 | `OutGame/UI_OutGame.uss`의 `.name-tag` |
+| 이름표 | `OutGame/UI_OutGame.uss`의 `.name-tag` (높이는 `top`) |
 | 천의 무게, 공기 저항, 끝이 튕기는 세기, 봉이 눌리는 만큼, 흔들리는 시간 | `Theme/UI_Motion.uss`의 `.menu-banner` 안 `--cloth-…` |
 | 말린 채 기다리는 시간, 불이 켜지는 시간, 핀이 늦게 오는 만큼, 흔들리는 시간 | `Theme/UI_Motion.uss`의 `--dm-unroll-wait-ms`, `--dm-time-light`, `--dm-pin-wait-ms`, `--dm-time-stick`, `--dm-time-swing` |
 | 핀이 오는 거리, 흔들리는 각도 | `OutGame/UI_OutGame.uss`의 `.menu-pin--out`, 각 요소의 `.swings--now` |

@@ -208,7 +208,8 @@ namespace DreamMovers.Tests
             int buttons = State.ShotsLeft;
             Assert.AreEqual(State.Settings.shots, buttons);
             Assert.AreEqual(buttons, State.ShotsTotal);
-            Doll.Grab.ServerUseTool(-Doll.transform.forward);
+            // Up, not back: off a wall behind it a button can still come back and hit the horse.
+            Doll.Grab.ServerUseTool(Vector3.up);
             Assert.AreEqual(buttons - 1, State.ShotsLeft, "a miss costs one too");
             yield return new WaitForSeconds(slingshot.Data.cooldown);
             Assert.AreEqual(horse.Health.Max, horse.Health.Left);

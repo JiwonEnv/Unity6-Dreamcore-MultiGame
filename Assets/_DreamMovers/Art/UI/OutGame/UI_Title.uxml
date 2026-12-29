@@ -1,6 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_OutGame.uss" />
     <ui:VisualElement name="title-screen" class="dm-safe-inside screen title-screen">
+        <!-- 뒤의 인형이 비켜서는 자리 (DMMenuFraming) -->
+        <ui:VisualElement name="doll-room" class="doll-room doll-room--aside" picking-mode="Ignore" />
         <ui:VisualElement class="title-middle">
             <ui:VisualElement class="game-logo" picking-mode="Ignore" />
             <dm:DMMenuLines name="title-lines">

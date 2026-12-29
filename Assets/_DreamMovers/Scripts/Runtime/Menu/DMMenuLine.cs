@@ -6,7 +6,7 @@ namespace DreamMovers
     /// <summary>
     /// One cloth button: put a Button into it. Behind the button's words lie, each a picture of its own, the shadow, the glow,
     /// the cloth, the lit cloth and the two sewn-on buttons. Pictures, sizes and room: ".menu-line" in UI_OutGame.uss.
-    /// "menu-line--lilac" changes the color of its sewn-on buttons, "menu-line--small" is a less important line.
+    /// "menu-line--lilac" changes the color of its sewn-on buttons, "menu-line--apart" leaves a gap above it.
     /// </summary>
     [UxmlElement]
     public partial class DMMenuLine : VisualElement

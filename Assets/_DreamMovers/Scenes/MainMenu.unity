@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 237806886}
   - component: {fileID: 237806885}
   - component: {fileID: 237806888}
+  - component: {fileID: 237806889}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -226,6 +227,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMenuCamera
   turn: {x: 1.6, y: 1}
   shift: {x: 0.04, y: 0.02}
+  followSeconds: 0.35
+--- !u!114 &237806889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237806884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93eee97b02034cb9916dbbe26b41c810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMenuFraming
+  feet: {fileID: 2015103986}
   followSeconds: 0.35
 --- !u!1 &297102168
 GameObject:

@@ -21,6 +21,8 @@ namespace DreamMovers
             // All the way down and still: rolled up there is no layout to look at.
             ui.Show(DMOutGameScreen.Menu);
             ui.Banner?.Finish();
+            // The doll has come over from its place on the title.
+            yield return new WaitForSecondsRealtime(1.5f);
             yield return Shot(ui, DMOutGameScreen.Menu, "02_menu");
             yield return MenuLine(ui, "join-room", "02b_menu_third");
             yield return MenuLine(ui, "settings", "02c_menu_settings");

@@ -86,7 +86,7 @@
 }
 /* 이름표는 천이 다 풀린 뒤에 와서 매달린다. */
 .name-tag { transition-property: opacity, translate, rotate; transition-duration: var(--dm-time-enter), var(--dm-time-enter), var(--dm-time-swing); transition-timing-function: var(--dm-ease-enter), var(--dm-ease-enter), var(--dm-ease-swing); }
-.menu-unrolling > .name-tag { opacity: 0; translate: 0 -30px; rotate: 9deg; transition-duration: 0s; }
+.menu-unrolling .name-tag { opacity: 0; translate: 0 -30px; rotate: 9deg; transition-duration: 0s; }
 
 /* ---- 숫자가 바뀔 때 (DMMotion.Pop) ---- */
 

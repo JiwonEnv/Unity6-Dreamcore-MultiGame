@@ -16,15 +16,19 @@
                         <dm:DMMenuLine>
                             <ui:Button name="join-room" text="친구 방 참가" />
                         </dm:DMMenuLine>
-                        <dm:DMMenuLine class="menu-line--small menu-line--apart menu-line--lilac">
+                        <dm:DMMenuLine class="menu-line--apart menu-line--lilac">
                             <ui:Button name="settings" text="설정" />
                         </dm:DMMenuLine>
-                        <dm:DMMenuLine class="menu-line--small">
+                        <dm:DMMenuLine>
                             <ui:Button name="quit" text="게임 끝내기" />
                         </dm:DMMenuLine>
                     </dm:DMMenuLines>
                 </ui:ScrollView>
             </dm:DMMenuBanner>
+        </ui:VisualElement>
+        <!-- 천의 오른쪽 전부. 인형은 doll-room의 아래 가운데에 선다 (DMMenuFraming). -->
+        <ui:VisualElement class="doll-side" picking-mode="Ignore">
+            <ui:VisualElement name="doll-room" class="doll-room" picking-mode="Ignore" />
             <ui:VisualElement class="name-tag">
                 <ui:VisualElement class="name-tag-cloth" picking-mode="Ignore" />
                 <ui:VisualElement class="name-tag-string" picking-mode="Ignore" />
