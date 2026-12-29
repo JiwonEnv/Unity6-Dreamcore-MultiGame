@@ -50,6 +50,7 @@ namespace DreamMovers
         readonly DMKeyList keys;
         DropdownField voiceMode;
         SliderInt micVolume;
+        readonly DMMicRow mic;
         Toggle showRoomBar;
         Slider collapseIntensity;
         Toggle soundCaptions;
@@ -126,7 +127,7 @@ namespace DreamMovers
 
             voiceMode = Bind<DropdownField, string>("voice-mode", _ => { Settings.voiceMode = (DMVoiceMode)Mathf.Max(0, voiceMode.index); Changed(); });
             micVolume = Bind<SliderInt, int>("mic-volume", v => { Settings.micVolume = v / 100f; Changed(); });
-
+            mic = new DMMicRow(root, Changed);
 
             collapseIntensity = Bind<Slider, float>("collapse-intensity", v => { Settings.collapseIntensity = v; Changed(); });
             fieldOfView = Bind<SliderInt, int>("field-of-view", v => { Settings.fieldOfView = v; Changed(); });
@@ -204,6 +205,9 @@ namespace DreamMovers
         /// <summary>The pages there are. Without a second language there is nothing to choose, so no page for it.</summary>
         public static List<string> Tabs => AllTabs.Where(tab => tab != LanguageTab || DMLanguages.Current.Ready.Count > 1).ToList();
 
+        /// <summary>The rows about the microphone (tests, pictures).</summary>
+        public DMMicRow Mic => mic;
+
         /// <summary>Which page is up (tests).</summary>
         public string ShownTab => shownTab;
 
@@ -220,6 +224,8 @@ namespace DreamMovers
         public void ShowTab(string name)
         {
             shownTab = name;
+            mic.Stop();
+            mic.Watch(name == "voice");
             foreach (string tab in AllTabs)
             {
                 VisualElement page = root.Q<VisualElement>($"page-{tab}");
@@ -304,6 +310,7 @@ namespace DreamMovers
             // In the order of DMVoiceMode.
             SetChoices(voiceMode, new List<string> { DMText.Of("누르고 말하기"), DMText.Of("항상 켜기"), DMText.Of("끄기") }, (int)settings.voiceMode);
             micVolume?.SetValueWithoutNotify(Mathf.RoundToInt(settings.micVolume * 100f));
+            mic.Show();
 
             showRoomBar?.SetValueWithoutNotify(settings.showRoomBar);
             collapseIntensity?.SetValueWithoutNotify(settings.collapseIntensity);
@@ -388,6 +395,8 @@ namespace DreamMovers
         public void Close()
         {
             keys.Cancel();
+            mic.Stop();
+            mic.Watch(false);
             Settings.Save();
             dirty = false;
         }
@@ -409,6 +418,7 @@ namespace DreamMovers
         public void Dispose()
         {
             keys.Dispose();
+            mic.Stop();
             if (dirty)
             {
                 Settings.Save();

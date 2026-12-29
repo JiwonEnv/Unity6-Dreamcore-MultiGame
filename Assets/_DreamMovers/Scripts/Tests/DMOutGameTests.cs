@@ -394,7 +394,12 @@ namespace DreamMovers.Tests
                 VisualElement about = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen").Q("about");
                 Assert.AreEqual("credits", ui.SettingsView.ShownTab);
                 Assert.AreEqual(DisplayStyle.None, about.style.display.value, "the credits have no rows to tell about");
+                ui.SettingsView.ShowTab("voice");
+                ui.SettingsView.Mic.Start(DMVoiceBackends.Pretend(() => Time.realtimeSinceStartupAsDouble));
+                yield return new WaitForSecondsRealtime(0.5f);
+                Assert.Greater(ui.SettingsView.Mic.Shown, 0.1f, "the bar moves with the voice");
                 ui.SettingsView.ShowTab("accessibility");
+                Assert.IsFalse(ui.SettingsView.Mic.Test.IsOn, "another page: nobody records any more");
                 VisualElement screen = ui.GetComponent<UIDocument>().rootVisualElement.Q("settings-screen");
                 screen.Query(className: "field").ForEach(row => Assert.IsFalse(string.IsNullOrEmpty(row.tooltip), $"'{row.name}' says what it is for"));
                 Assert.AreEqual(screen.Q($"page-{ui.SettingsView.ShownTab}").Query(className: "field").First().tooltip, screen.Q<Label>("about-text").text, "about the first row of the page");

@@ -31,6 +31,18 @@ namespace DreamMovers
                 ui.SettingsView.ShowTab(tab);
                 yield return Shot(ui, DMOutGameScreen.Settings, $"05_settings_{tab}");
             }
+            // A voice in the microphone test.
+            DMMicrophones.Pretend = new[] { "마이크 (USB Audio Device)", "헤드셋 마이크 (Wireless Gaming Headset Chat)", "마이크 배열 (Realtek(R) Audio)" };
+            DMSettings.Current.microphone = DMMicrophones.Pretend[1];
+            // Seen, not heard.
+            DMSettings.Current.masterVolume = 0f;
+            DMSettings.Current.Apply();
+            ui.SettingsView.ShowTab("voice");
+            ui.SettingsView.Mic.Start(DMVoiceBackends.Pretend(() => Time.realtimeSinceStartupAsDouble));
+            yield return Shot(ui, DMOutGameScreen.Settings, "05c_microphone");
+            DMSettings.Current.microphone = string.Empty;
+            DMSettings.Current.masterVolume = 1f;
+            DMMicrophones.Pretend = null;
             // The row with a picture of its own beside it, at another brightness.
             DMSettings.Current.brightness = 1.3f;
             ui.SettingsView.Open();

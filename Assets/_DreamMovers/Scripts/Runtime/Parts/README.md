@@ -86,7 +86,7 @@
 
 - 참가자 목록(음량·음소거·내보내기·초대)은 Esc 화면 오른쪽에 있어요. 한 줄의 모양은 `Art/UI/OutGame/UI_Participant.uxml`이에요. 바로 여는 키는 처음엔 비어 있고, 설정 > 조작에서 정할 수 있어요.
 - 셋 중 하나를 **빼면** 그 기능만 사라져요.
-- 목소리는 무료인 Steam Voice를 써요. 다른 것으로 바꾸려면 `IDMVoiceBackend`를 새로 만들어 `DMVoiceChat`에서 갈아 끼우면 돼요.
+- 목소리는 게임이 마이크를 직접 녹음해서 보내요(`Voice/Microphone`). 고치는 법은 `Docs/AddingContent.md`의 "마이크와 목소리 보내기"에 있어요.
 - 개발용 IP 방에서는 목소리가 꺼져 있어요. IP 방의 강퇴와 재접속은 닉네임으로 구분하고, Steam 방은 계정으로 구분해요.
 - 혼자 점검하기: 한 PC에서 `-dmnettest -dmfakevoice`에 `-dmhost`와 `-dmclient=127.0.0.1`을 붙여 두 번 실행해요. `-dmkick`을 더하면 강퇴를 봐요.
 

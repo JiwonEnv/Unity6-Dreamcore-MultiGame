@@ -81,6 +81,9 @@ namespace DreamMovers
             // Both in the same clothes, so the checks below see real changes, not last run's values.
             DMSettings.Current.SetLook(FirstLook);
             DMSettings.Current.voiceMode = DMVoiceMode.AlwaysOn;
+            // Nobody at this computer has to listen to it.
+            DMSettings.Current.masterVolume = 0f;
+            DMSettings.Current.Apply();
             yield return new WaitUntil(() => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening);
             yield return NetworkManager.Singleton.IsServer ? RunHost() : RunClient();
             Debug.Log($"[DMNetTest] {(failures == 0 ? "ALL PASSED" : "FAILED")}, {failures} failure(s)");
@@ -106,6 +109,19 @@ namespace DreamMovers
             }
             yield return WaitFor(() => DMVoiceChat.Instance != null && DMVoiceChat.Instance.IsSpeaking(clientId), 10f);
             Check(DMVoiceChat.Instance != null && DMVoiceChat.Instance.IsSpeaking(clientId), name);
+        }
+
+        /// <summary>The settings' microphone test: heard here, not sent, and the voice goes on afterwards.</summary>
+        IEnumerator TryMicrophone()
+        {
+            ulong me = NetworkManager.Singleton.LocalClientId;
+            var test = new DMMicTest();
+            test.Start();
+            yield return new WaitForSeconds(0.6f);
+            Check(test.Loudness > 0f && !DMVoiceChat.Instance.IsSpeaking(me), "microphone_test_is_not_sent", $"loudness {test.Loudness:0.000}");
+            test.Stop();
+            yield return WaitFor(() => DMVoiceChat.Instance.IsSpeaking(me), 5f);
+            Check(DMVoiceChat.Instance.IsSpeaking(me), "voice_goes_on_after_the_test");
         }
 
         /// <summary>A monster says what the client just said; both have to hear it.</summary>
@@ -471,6 +487,7 @@ namespace DreamMovers
             yield return CheckHears(NetworkManager.ServerClientId, "client_hears_host");
             if (DMArgs.Has("dmfakevoice"))
             {
+                yield return TryMicrophone();
                 yield return WaitFor(() => DMMonster.All.Any(DMVoiceChat.Instance.IsSpeaking), 15f);
                 Check(DMMonster.All.Any(DMVoiceChat.Instance.IsSpeaking), "client_hears_monster_with_its_voice");
             }

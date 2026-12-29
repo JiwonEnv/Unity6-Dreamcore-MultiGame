@@ -124,14 +124,17 @@ namespace DreamMovers.Tests
             Assert.AreEqual(0f, detector.SpeechIn(4, lullaby, lullaby.Length, rate), "a music box says nothing");
 
             double clock = 0d;
-            var babble = new DMToneVoiceBackend(() => clock);
+            IDMVoiceBackend babble = DMVoiceBackends.Pretend(() => clock);
             babble.SetRecording(true);
             var packed = new byte[4096];
             var samples = new float[2048];
             float words = 0f;
             for (; clock < 3d; clock += 0.02d)
             {
-                words += detector.SpeechIn(5, samples, babble.Unpack(packed, babble.ReadPacked(packed), samples), babble.SampleRate);
+                for (int length = babble.ReadPacked(packed); length > 0; length = babble.ReadPacked(packed))
+                {
+                    words += detector.SpeechIn(5, samples, babble.Unpack(packed, length, samples), babble.SampleRate);
+                }
             }
             Assert.Greater(words, 1.8f, "the pretend microphone passes for a voice");
         }
