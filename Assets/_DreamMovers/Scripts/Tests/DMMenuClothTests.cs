@@ -10,8 +10,8 @@ using UnityEngine.UIElements;
 
 namespace DreamMovers.Tests
 {
-    /// <summary>The cloth label on the main menu (<see cref="DMMenuTag"/>): it is where the chosen line is, and how that line is pressed. Settings go to a temporary file.</summary>
-    public class DMMenuTagTests
+    /// <summary>The main menu's cloth: which button is lit and pinned (<see cref="DMMenuLines"/>), how it is pressed, and how the cloth unrolls (<see cref="DMMenuBanner"/>). Settings go to a temporary file.</summary>
+    public class DMMenuClothTests
     {
         const string MenuScenePath = "Assets/_DreamMovers/Scenes/MainMenu.unity";
 
@@ -33,29 +33,111 @@ namespace DreamMovers.Tests
 
         [UnityTest]
         [Timeout(60000)]
-        public IEnumerator ItGoesToTheChosenLine()
+        public IEnumerator TheChosenLineIsLitAndPinned()
         {
             yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
             yield return null;
             DMOutGameUI ui = DMOutGameUI.Instance;
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(1f);
-            DMMenuTag tag = ui.MenuTag;
+            DMMenuLines lines = ui.MenuLines;
             VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
-            Assert.IsNotNull(tag);
+            Assert.IsNotNull(lines);
+            Assert.AreEqual("solo", lines.Chosen?.name, "one is lit from the start");
+            Assert.IsFalse(lines.Pin.IsIn, "but nobody has chosen yet");
             foreach (string name in new[] { "solo", "join-room", "quit" })
             {
-                var line = root.Q<Button>(name);
-                line.Focus();
+                var button = root.Q<Button>(name);
+                button.Focus();
+                for (float until = Time.realtimeSinceStartup + 0.6f; Time.realtimeSinceStartup < until;)
+                {
+                    yield return null;
+                    Rect pin = lines.Pin.worldBound, room = lines.worldBound;
+                    Assert.IsTrue(pin.yMin >= room.yMin && pin.xMax <= room.xMax, $"{name}: the pin {pin} would be cut off by {room}");
+                }
                 yield return new WaitForSecondsRealtime(0.8f);
-                Assert.AreEqual(line, tag.Chosen, name);
-                Assert.AreEqual(line.worldBound.center.y, tag.worldBound.center.y, 1.5f, $"{name}: beside its line");
-                Assert.Greater(tag.worldBound.xMax, line.worldBound.xMin + line.resolvedStyle.paddingLeft, $"{name}: around its words");
-                Assert.AreEqual(0f, line.resolvedStyle.backgroundColor.a, 0.01f, $"{name}: the cloth is its background");
-                Color words = line.resolvedStyle.color;
-                Color cloth = tag.resolvedStyle.backgroundColor;
-                Assert.Greater(Mathf.Abs(words.grayscale - cloth.grayscale), 0.5f, $"{name}: {words} can be read on {cloth}");
+                Assert.AreEqual(button, lines.Chosen, name);
+                Assert.AreEqual(name, OnlyOneLit(lines), "only that one is lit");
+                Assert.IsTrue(lines.Pin.IsIn, $"{name}: the pin is in");
+                Vector2 point = lines.Pin.LocalToWorld(new Vector2(0f, lines.Pin.layout.height));
+                Rect sewn = button.parent.Q(className: "menu-line-sewn--right").worldBound;
+                Assert.Less(Vector2.Distance(point, sewn.center), 3f, $"{name}: its point is in the sewn-on button");
+                Assert.LessOrEqual(button.resolvedStyle.paddingLeft + button.MeasureTextSize(button.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x,
+                    button.layout.width - button.resolvedStyle.paddingRight + 1f, $"{name}: its words fit between the sewn-on buttons");
             }
+        }
+
+        static string OnlyOneLit(DMMenuLines lines)
+        {
+            var lit = lines.Query(className: "menu-line--on").ToList();
+            Assert.AreEqual(1, lit.Count);
+            return lit[0].Q<Button>().name;
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator ThePinOnlyGoesIntoTheLastOfManyLines()
+        {
+            yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+            yield return null;
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            ui.Show(DMOutGameScreen.Menu);
+            yield return new WaitForSecondsRealtime(0.5f);
+            VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
+            foreach (string name in new[] { "solo", "create-room", "join-room", "settings", "quit" })
+            {
+                root.Q<Button>(name).Focus();
+                Assert.IsFalse(ui.MenuLines.Pin.IsIn, $"{name}: out at once");
+            }
+            Assert.AreEqual(1, root.Q("main-menu").Query<DMMenuPin>().ToList().Count);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsTrue(ui.MenuLines.Pin.IsIn);
+            Assert.AreEqual(root.Q<Button>("quit").worldBound.center.y, ui.MenuLines.Pin.LocalToWorld(new Vector2(0f, ui.MenuLines.Pin.layout.height)).y, 3f);
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator TheClothUnrollsOnlyFromTheTitle()
+        {
+            yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+            yield return null;
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            ui.Show(DMOutGameScreen.Title);
+            yield return null;
+            ui.Show(DMOutGameScreen.Menu);
+            Assert.IsTrue(ui.Banner.IsUnrolling);
+            var quit = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("quit");
+            yield return new WaitForSecondsRealtime(0.1f);
+            Rect place = quit.worldBound;
+            yield return new WaitForSecondsRealtime(2f);
+            Assert.IsFalse(ui.Banner.IsUnrolling, "it ends by itself");
+            Assert.Less(Vector2.Distance(place.center, quit.worldBound.center), 2f, "the buttons were in their places all the time");
+
+            ui.Show(DMOutGameScreen.JoinRoom);
+            yield return null;
+            ui.Show(DMOutGameScreen.Menu);
+            Assert.IsFalse(ui.Banner.IsUnrolling, "back from another screen it just hangs there");
+
+            // An arrow key does not wait for it.
+            ui.Show(DMOutGameScreen.Title);
+            yield return null;
+            ui.Show(DMOutGameScreen.Menu);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsTrue(ui.Banner.IsUnrolling);
+            VisualElement top = quit.panel.visualTree;
+            using (NavigationMoveEvent move = NavigationMoveEvent.GetPooled(NavigationMoveEvent.Direction.Down))
+            {
+                move.target = top;
+                top.SendEvent(move);
+            }
+            Assert.IsFalse(ui.Banner.IsUnrolling);
+
+            DMSettings.Current.reduceMotion = true;
+            DMSettings.Current.Apply();
+            ui.Show(DMOutGameScreen.Title);
+            yield return null;
+            ui.Show(DMOutGameScreen.Menu);
+            Assert.IsFalse(ui.Banner.IsUnrolling, "nor does it move for who has turned that off");
         }
 
         [UnityTest]
@@ -77,7 +159,7 @@ namespace DreamMovers.Tests
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(0.5f);
             DMLastInput.Use(false);
-            Assert.AreEqual(join, ui.MenuTag.Chosen);
+            Assert.AreEqual(join, ui.MenuLines.Chosen);
         }
 
         [UnityTest]
@@ -91,8 +173,13 @@ namespace DreamMovers.Tests
             yield return new WaitForSecondsRealtime(0.5f);
             var join = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("join-room");
             Click(join);
+            // The panel outlives the scene and would remember the pointer there.
+            using (PointerMoveEvent away = PointerMoveEvent.GetPooled(new Event { type = EventType.MouseMove, mousePosition = Vector2.one }))
+            {
+                join.panel.visualTree.SendEvent(away);
+            }
             yield return null;
-            Assert.AreEqual(join, ui.MenuTag.Chosen);
+            Assert.AreEqual(join, ui.MenuLines.Chosen);
             Assert.AreEqual(DMOutGameScreen.JoinRoom, ui.Current);
         }
 

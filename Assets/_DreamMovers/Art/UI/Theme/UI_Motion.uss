@@ -9,12 +9,21 @@
     --dm-time-leave: 0.12s;       /* 사라질 때. 나타날 때보다 짧게 */
     --dm-time-pop: 0.25s;         /* 숫자가 바뀌어 튈 때 */
     --dm-time-fill: 0.35s;        /* 막대가 차오를 때 */
-    --dm-time-reveal: 0.45s;      /* 로딩이 끝나 장면이 드러날 때, 빛이 가실 때, 이름표가 꿰매질 때 */
-    --dm-step: 45;                /* 줄이 차례로 나올 때 한 줄마다 늦어지는 만큼 (1000분의 1초). 0이면 한꺼번에 */
+    --dm-time-reveal: 0.45s;      /* 로딩이 끝나 장면이 드러날 때, 빛이 가실 때 */
+    --dm-time-light: 0.12s;       /* 천 단추에 불이 들어올 때 */
+    --dm-time-stick: 0.09s;       /* 핀이 와서 꽂힐 때 */
+    --dm-time-swing: 0.9s;        /* 꽂힌 핀, 다 풀린 천, 이름표가 흔들리다 멎을 때까지 */
+
+    /* 코드가 읽는 시간 (1000분의 1초) */
+    --dm-pin-wait-ms: 60;         /* 불이 들어오고 핀이 오기까지 */
+    --dm-unroll-wait-ms: 120;     /* 메뉴가 열리고 천이 말린 채로 있는 동안 */
+    --dm-unroll-ms: 700;          /* 천이 다 풀리기까지 */
+
 
     --dm-ease-enter: ease-out-cubic;    /* 빠르게 와서 살며시 선다 */
     --dm-ease-leave: ease-in-cubic;     /* 살며시 떠나 빠르게 간다 */
     --dm-ease-pop: ease-out-back;       /* 조금 지나쳤다 돌아온다 */
+    --dm-ease-swing: ease-out-elastic;  /* 좌우로 점점 작게 흔들린다 */
 }
 
 /* 움직임 줄이기: 설정 > 접근성에서 켠다. 모두 바로 바뀐다. */
@@ -27,7 +36,12 @@
     --dm-time-pop: 0s;
     --dm-time-fill: 0s;
     --dm-time-reveal: 0s;
-    --dm-step: 0;
+    --dm-time-light: 0s;
+    --dm-time-stick: 0s;
+    --dm-time-swing: 0s;
+    --dm-pin-wait-ms: 0;
+    --dm-unroll-wait-ms: 0;
+    --dm-unroll-ms: 0;
 }
 
 /* ---- 나타나고 사라지기 (DMMotion.Show). 무엇이든 .moves가 붙고, 처음과 끝에만 --from, --to가 잠깐 붙는다 ---- */
@@ -44,19 +58,30 @@
 .moves--to .panel, .moves--to .station-panel, .moves--to .people-panel { translate: 0 12px; scale: 0.98 0.98; transition-duration: var(--dm-time-leave); transition-timing-function: var(--dm-ease-leave); }
 
 /* 왼쪽 글자 목록은 왼쪽에서 들어온다. */
-.menu-side, .pause-menu { transition-property: translate; transition-duration: var(--dm-time-enter); transition-timing-function: var(--dm-ease-enter); }
-.moves--from .menu-side, .moves--from .pause-menu { translate: -44px 0; transition-duration: 0s; }
-.moves--to .menu-side, .moves--to .pause-menu { translate: -24px 0; transition-duration: var(--dm-time-leave); transition-timing-function: var(--dm-ease-leave); }
+.pause-menu { transition-property: translate; transition-duration: var(--dm-time-enter); transition-timing-function: var(--dm-ease-enter); }
+.moves--from .pause-menu { translate: -44px 0; transition-duration: 0s; }
+.moves--to .pause-menu { translate: -24px 0; transition-duration: var(--dm-time-leave); transition-timing-function: var(--dm-ease-leave); }
 
-/* 그 안의 줄은 하나씩 차례로 들어온다 (DMMenuTag). */
-.menu-item.moves--from { translate: -28px 0; }
+/* ---- 흔들리다 멎기 (DMMotion.Swing). 얼마나 기우는지는 그 요소의 .swings--now에 적는다 ---- */
 
-/* ---- 고른 줄의 이름표 (DMMenuTag): 옆줄로 미끄러지고, 테두리가 한 땀씩 꿰매진다 ---- */
+.swings { transition-property: rotate; transition-duration: var(--dm-time-swing); transition-timing-function: var(--dm-ease-swing); }
+.swings.swings--now { transition-duration: var(--dm-time-press); transition-timing-function: var(--dm-ease-enter); }
 
-.menu-tag { transition-property: translate, width, height, scale; transition-duration: var(--dm-time-slide), var(--dm-time-slide), var(--dm-time-slide), var(--dm-time-press); transition-timing-function: var(--dm-ease-enter); }
-.menu-tag.menu-tag--placed-now { transition-duration: 0s; }
-.menu-tag.menu-tag--pressed { scale: 0.97 0.97; }
-.menu-tag-stitch { transition-property: opacity; transition-duration: var(--dm-time-reveal); }
+/* ---- 메뉴의 천 단추 (DMMenuLine): 불이 먼저 들어오고, 핀(DMMenuPin)이 따로 와서 꽂힌다 ---- */
+
+.menu-line { transition-property: scale; transition-duration: var(--dm-time-press); }
+.menu-line--pressed { scale: 0.97 0.97; }
+.menu-line-cloth-on, .menu-line-glow, .menu-line-sewn-on { transition-property: opacity; transition-duration: var(--dm-time-light); }
+.menu-pin { --pin-wait: var(--dm-pin-wait-ms); transition-property: translate, opacity, rotate; transition-duration: var(--dm-time-stick), var(--dm-time-press), var(--dm-time-swing); transition-timing-function: var(--dm-ease-leave), linear, var(--dm-ease-swing); }
+.menu-pin.menu-pin--out { transition-duration: var(--dm-time-press); transition-timing-function: linear; }
+.menu-pin.swings--now { transition-duration: var(--dm-time-press); transition-timing-function: var(--dm-ease-enter); }
+
+/* ---- 메인 메뉴의 긴 천 (DMMenuBanner). 풀리는 시간은 위의 --dm-unroll-ms ---- */
+
+.menu-banner { --unroll-wait: var(--dm-unroll-wait-ms); --unroll-time: var(--dm-unroll-ms); --unroll-thinnest: 0.35; }    /* 다 풀릴 무렵 말린 천의 굵기 (처음은 1) */
+/* 이름표는 천이 다 풀린 뒤에 와서 매달린다. */
+.name-tag { transition-property: opacity, translate, rotate; transition-duration: var(--dm-time-enter), var(--dm-time-enter), var(--dm-time-swing); transition-timing-function: var(--dm-ease-enter), var(--dm-ease-enter), var(--dm-ease-swing); }
+.menu-unrolling > .name-tag { opacity: 0; translate: 0 -30px; rotate: 9deg; transition-duration: 0s; }
 
 /* ---- 숫자가 바뀔 때 (DMMotion.Pop) ---- */
 

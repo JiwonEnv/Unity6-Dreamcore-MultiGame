@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
@@ -44,7 +45,16 @@ namespace DreamMovers
             view.Pointed = null;
             yield return new WaitForSecondsRealtime(2f);
             ui.Show(DMOutGameScreen.Menu);
-            yield return Record("1_menu", 0.5f);
+            yield return Record("1_menu", 2f);
+            VisualElement buttons = ui.GetComponent<UIDocument>().rootVisualElement;
+            buttons.Q<Button>("solo").Focus();
+            yield return Record("1b_pin", 0.8f);
+            foreach (string passed in new[] { "create-room", "join-room", "settings" })
+            {
+                buttons.Q<Button>(passed).Focus();
+                yield return new WaitForSecondsRealtime(0.03f);
+            }
+            yield return Record("1c_pin_after_three_lines", 0.8f);
             ui.Show(DMOutGameScreen.CreateRoom);
             yield return Record("2_create_room", 0.5f);
             ui.Show(DMOutGameScreen.Menu);

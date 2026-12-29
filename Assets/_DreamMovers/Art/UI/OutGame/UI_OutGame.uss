@@ -24,9 +24,8 @@
 /* 설정처럼 줄이 많은 창 */
 .panel--wide { width: 1680px; max-width: 95%; height: 960px; }
 
-/* 메인 메뉴 · 타이틀 · 일시정지: 왼쪽에 글자 목록, 나머지는 비워서 인형이나 게임이 보인다. */
+/* 일시정지: 왼쪽에 글자 목록, 나머지는 비워서 게임이 보인다. */
 .menu-screen { align-items: flex-start; padding-left: 5%; }
-.menu-side { max-width: 760px; max-height: 96%; }
 /* 게임 이름 그림. 바꾸려면 UI_Logo.png를 같은 이름으로 덮어쓴다. */
 .game-logo { width: 760px; height: 170px; flex-shrink: 0; margin: 0 0 56px 8px; background-image: url("UI_Logo.png"); background-size: contain; background-repeat: no-repeat; background-position-x: left; }
 /* 글자 뒤만 어둡게: 오른쪽으로 갈수록 사라진다. */
@@ -50,30 +49,69 @@
 .menu-item:hover:enabled, .menu-item:focus:enabled { background-color: var(--dm-accent); border-color: var(--dm-accent); color: var(--dm-on-accent); padding-left: 24px; }
 .menu-item:active:enabled { background-color: var(--dm-accent-light); }
 .menu-item--small { font-size: var(--dm-size-menu-small); margin: 1px 0; padding-top: 4px; padding-bottom: 4px; }
-/* 이름표가 있는 목록 (DMMenuTag가 menu-tagged를 붙인다): 고른 줄은 천 이름표가 대신 보여 준다. */
-.menu-side--tagged { width: 760px; }
-.menu-side--tagged .unity-scroll-view__content-container { padding-left: 20px; }
-.menu-tagged .menu-item { margin-top: 6px; margin-bottom: 6px; }
-.menu-tagged .menu-item--small { margin-top: 2px; margin-bottom: 2px; }
-.menu-tagged .menu-item:hover:enabled, .menu-tagged .menu-item:focus:enabled, .menu-tagged .menu-item:active:enabled { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); color: var(--dm-text); padding-left: 0; }
-.menu-tagged .menu-item.menu-item--on:enabled { color: var(--dm-on-tag); }
-/* 이름표 한 장. 왼쪽 여백은 단추 자리, 오른쪽 여백은 구멍 자리다. */
-.menu-tag { position: absolute; left: 4px; top: 0; padding: 0 56px 0 84px; border-radius: 12px; background-color: var(--dm-tag); --dm-tag-hole-color: var(--dm-on-tag); --dm-tag-thread-color: var(--dm-tag-thread); --dm-tag-seam-color: var(--dm-tag-stitch); --dm-tag-step: var(--dm-step); }
-.menu-tag-stitch { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; --dm-stitch-color: var(--dm-tag-stitch); }
-/* 첫 화면: 로고와 시작 단추를 화면의 한가운데에. 단추의 너비는 이름표와 같다. */
+/* ---- 천 단추 (DMMenuLines > DMMenuLine > Button). 그림은 Cloth 폴더에 한 장씩: 같은 이름으로 덮어쓰면 바뀐다.
+   -unity-slice는 늘어나지 않는 가장자리(그림의 px), -unity-slice-scale은 그림을 얼마나 줄여 쓰는지. ---- */
+.menu-lines { padding: 60px 28px 22px 28px; flex-shrink: 0; }
+.menu-line { min-width: 446px; min-height: 90px; margin-bottom: 13px; flex-shrink: 0; }
+.menu-line--small { min-height: 76px; }
+.menu-line--apart { margin-top: 13px; }
+.menu-line > .unity-button { flex-grow: 1; margin: 0; padding: 4px 86px; border-width: 0; font-size: var(--dm-size-cloth); -unity-text-align: middle-center; }
+.menu-line > .unity-button, .menu-line > .unity-button:hover:enabled, .menu-line > .unity-button:focus:enabled, .menu-line > .unity-button:active:enabled { background-color: rgba(0, 0, 0, 0); color: var(--dm-on-cloth); scale: 1 1; }
+.menu-line--small > .unity-button { font-size: var(--dm-size-cloth-small); }
+.menu-line-cloth, .menu-line-cloth-on { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-left: 105; -unity-slice-right: 105; -unity-slice-top: 85; -unity-slice-bottom: 85; -unity-slice-scale: 0.42px; }
+.menu-line-cloth { background-image: url("Cloth/UI_MenuStrip.png"); }
+.menu-line-cloth-on { background-image: url("Cloth/UI_MenuStripOn.png"); opacity: 0; }
+.menu-line-shadow { position: absolute; left: -13px; right: -13px; top: -8px; bottom: -18px; background-image: url("Cloth/UI_MenuStripShadow.png"); opacity: 0.5; -unity-slice-left: 75; -unity-slice-right: 75; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.84px; }
+.menu-line-glow { position: absolute; left: -25px; right: -25px; top: -25px; bottom: -25px; background-image: url("Cloth/UI_MenuStripGlow.png"); opacity: 0; -unity-slice-left: 85; -unity-slice-right: 85; -unity-slice-top: 75; -unity-slice-bottom: 75; -unity-slice-scale: 0.84px; }
+.menu-line-sewn { position: absolute; top: 50%; translate: 0 -50%; width: 68px; height: 68px; background-image: url("Cloth/UI_MenuButtonYellow.png"); background-size: contain; }
+.menu-line-sewn--left { left: 13px; }
+.menu-line-sewn--right { right: 13px; }
+.menu-line--lilac > .menu-line-sewn { background-image: url("Cloth/UI_MenuButtonLilac.png"); }
+.menu-line--small > .menu-line-sewn { width: 58px; height: 58px; }
+.menu-line-sewn-on { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("Cloth/UI_MenuButtonRose.png"); background-size: contain; opacity: 0; }
+/* 고른 줄: 켜진 천과 둘레 빛, 분홍 단추가 겹쳐 떠오른다. */
+.menu-line--on > .menu-line-cloth-on, .menu-line--on > .menu-line-glow, .menu-line--on .menu-line-sewn-on { opacity: 1; }
+/* 핀 (DMMenuPin): 끝이 왼쪽 아래. 빠져 있을 때는 비스듬히 위에 있다. */
+.menu-pin { position: absolute; width: 66px; height: 120px; transform-origin: left bottom; }
+.menu-pin--out { opacity: 0; translate: 26px -50px; }
+.menu-pin.swings--now { rotate: 7deg; }
+.menu-pin-needle { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("Cloth/UI_MenuPin.png"); background-size: contain; }
+.menu-pin-shadow { position: absolute; left: 3px; top: 4px; right: -10px; bottom: -8px; background-image: url("Cloth/UI_MenuPinShadow.png"); background-size: contain; opacity: 0.35; }
+
+/* ---- 메인 메뉴: 봉에 걸린 긴 천 (DMMenuBanner)과 그 아래의 이름표 ---- */
+.cloth-screen { align-items: flex-start; justify-content: flex-start; padding: 0 0 0 52px; }
+.cloth-side { align-items: flex-start; max-height: 100%; padding-top: 62px; }
+.menu-banner { flex-shrink: 1; min-height: 0; }
+.menu-banner-rod { position: absolute; left: 0; right: 0; top: 0; height: 62px; background-image: url("Cloth/UI_MenuRod.png"); -unity-slice-left: 108; -unity-slice-right: 108; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.674px; }
+/* 천은 봉보다 양옆이 이만큼 좁다. 그 틈까지가 천과 그림자가 보이는 칸이다. */
+.menu-banner-window { margin-top: 43px; padding: 0 58px; overflow: hidden; flex-shrink: 1; min-height: 0; }
+.menu-banner-hanging { padding-bottom: 34px; flex-shrink: 1; min-height: 0; transform-origin: center top; }
+.menu-banner-hanging.swings--now { rotate: 0.6deg; }
+.menu-banner-shadow { position: absolute; left: -27px; right: -27px; top: -20px; bottom: 0; background-image: url("Cloth/UI_MenuClothShadow.png"); opacity: 0.55; -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 130; -unity-slice-scale: 1.348px; }
+/* 아래 여백은 제비꼬리 자리다. */
+.menu-banner-cloth { align-items: center; min-width: 550px; padding: 30px 0 118px 0; flex-shrink: 1; min-height: 0; background-image: url("Cloth/UI_MenuCloth.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 40; -unity-slice-bottom: 200; -unity-slice-scale: 0.674px; }
+.menu-banner-roll { position: absolute; left: 54px; right: 54px; top: 43px; height: 98px; transform-origin: center top; background-image: url("Cloth/UI_MenuRoll.png"); opacity: 0; -unity-slice-left: 150; -unity-slice-right: 150; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.367px; }
+.menu-banner-cord { position: absolute; top: -253px; width: 21px; height: 305px; background-image: url("Cloth/UI_MenuCord.png"); background-size: 100% 100%; }
+.menu-banner-cord--left { left: 118px; }
+.menu-banner-cord--right { right: 118px; }
+/* 핀은 스크롤 칸을 벗어나면 잘리므로, 첫 줄 위와 양옆에 핀 자리를 둔다. 위의 자리는 로고와 겹친다. */
+.menu-banner .dm-scroll { margin-top: -76px; }
+.menu-banner .menu-lines { padding: 136px 50px 22px 50px; }
+.menu-banner .game-logo { width: 440px; height: 98px; margin: 0; background-position-x: center; }
+
+.name-tag { height: 84px; min-width: 370px; flex-shrink: 0; flex-direction: row; align-items: center; margin: -6px 0 0 142px; padding: 0 22px 0 92px; transform-origin: left center; }
+.name-tag-cloth { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("Cloth/UI_MenuTag.png"); -unity-slice-left: 90; -unity-slice-right: 90; -unity-slice-top: 80; -unity-slice-bottom: 80; -unity-slice-scale: 0.385px; }
+.name-tag-string { position: absolute; left: -68px; top: 23px; width: 90px; height: 78px; background-image: url("Cloth/UI_MenuTagString.png"); background-size: contain; }
+.name-tag-sewn { position: absolute; left: 21px; top: 6px; width: 72px; height: 72px; background-image: url("Cloth/UI_MenuButtonRose.png"); background-size: contain; }
+.name-tag-name { width: var(--dm-size-wide); margin: 0; }
+.name-tag-name > .unity-base-text-field__input { font-size: var(--dm-size-title); color: var(--dm-on-cloth); background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); --unity-cursor-color: var(--dm-on-cloth); }
+/* 고칠 수 있다는 표시: 올리거나 쓰는 동안 테두리가 생긴다. */
+.name-tag-name:hover > .unity-base-text-field__input, .name-tag-name:focus > .unity-base-text-field__input { border-color: var(--dm-on-cloth); }
+
+/* 첫 화면: 로고와 시작 단추를 화면의 한가운데에. */
 .title-middle { align-items: center; }
 .title-middle > .game-logo { margin-left: 0; background-position-x: center; }
-.title-start > .menu-tag { left: 0; }
-.title-start > .menu-item { padding-right: 56px; }
-.dm-compact .title-start > .menu-item { padding-right: 44px; }
-.menu-gap { height: 24px; flex-shrink: 0; }
 .menu-note { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin-bottom: 14px; }
-
-/* 오른쪽 위: 내 이름 */
-.menu-profile { position: absolute; right: 48px; top: 48px; }
-.menu-profile .dm-stitch { flex-direction: row; align-items: center; }
-.menu-profile Label { font-size: var(--dm-size-body); color: var(--dm-text); margin-right: 10px; }
-.menu-name { width: var(--dm-size-wide); font-size: var(--dm-size-body); margin: 0; }
 
 .title {
     font-size: var(--dm-size-logo);
@@ -386,11 +424,38 @@
 .dm-compact .menu-item { font-size: var(--dm-size-title); margin: 0; padding-top: 2px; padding-bottom: 2px; }
 .dm-compact .menu-item--small { font-size: var(--dm-size-lead); }
 .dm-compact .game-logo { width: 460px; height: 103px; margin-bottom: 12px; }
-.dm-compact .menu-tagged .menu-item { margin-top: 0; margin-bottom: 0; }
-.dm-compact .menu-tag { padding: 0 44px 0 64px; }
-.menu-gap { height: 8px; }
+.dm-compact .cloth-screen { padding-left: 16px; }
+.dm-compact .cloth-side { padding-top: 8px; }
+.dm-compact .menu-banner .dm-scroll { margin-top: -56px; }
+.dm-compact .menu-banner .menu-lines { padding: 96px 38px 10px 38px; }
+.dm-compact .menu-line { min-width: 360px; min-height: 50px; margin-bottom: 6px; }
+.dm-compact .menu-line--small { min-height: 44px; }
+.dm-compact .menu-line--apart { margin-top: 6px; }
+.dm-compact .menu-line > .unity-button { font-size: var(--dm-size-title); padding: 0 54px; }
+.dm-compact .menu-line--small > .unity-button { font-size: var(--dm-size-lead); }
+.dm-compact .menu-line-cloth, .dm-compact .menu-line-cloth-on { -unity-slice-scale: 0.24px; }
+.dm-compact .menu-line-shadow { -unity-slice-scale: 0.48px; left: -7px; right: -7px; top: -4px; bottom: -10px; }
+.dm-compact .menu-line-glow { -unity-slice-scale: 0.48px; left: -15px; right: -15px; top: -15px; bottom: -15px; }
+.dm-compact .menu-line-sewn { width: 40px; height: 40px; }
+.dm-compact .menu-line-sewn--left { left: 8px; }
+.dm-compact .menu-line-sewn--right { right: 8px; }
+.dm-compact .menu-pin--out { translate: 16px -32px; }
+.dm-compact .menu-pin { width: 42px; height: 76px; }
+.dm-compact .menu-banner-rod { height: 44px; -unity-slice-scale: 0.478px; }
+.dm-compact .menu-banner-window { margin-top: 31px; padding: 0 42px; }
+.dm-compact .menu-banner-cloth { min-width: 420px; padding: 16px 0 78px 0; -unity-slice-scale: 0.45px; }
+.dm-compact .menu-banner-shadow { -unity-slice-scale: 0.9px; }
+.dm-compact .menu-banner-roll { left: 39px; right: 39px; top: 31px; height: 70px; -unity-slice-scale: 0.262px; }
+.dm-compact .menu-banner-cord { width: 15px; height: 218px; top: -181px; }
+.dm-compact .menu-banner-cord--left { left: 84px; }
+.dm-compact .menu-banner-cord--right { right: 84px; }
+.dm-compact .menu-banner .game-logo { width: 340px; height: 76px; margin: 0; }
+.dm-compact .name-tag { height: 60px; min-width: 280px; margin: -14px 0 0 104px; padding: 0 14px 0 66px; }
+.dm-compact .name-tag-cloth { -unity-slice-scale: 0.275px; }
+.dm-compact .name-tag-string { left: -48px; top: 16px; width: 64px; height: 56px; }
+.dm-compact .name-tag-sewn { left: 14px; top: 4px; width: 52px; height: 52px; }
+.dm-compact .name-tag-name > .unity-base-text-field__input { font-size: var(--dm-size-body); padding: 0 8px; }
 .dm-compact .menu-note { font-size: var(--dm-size-small); margin-bottom: 6px; }
-.dm-compact .menu-profile { right: 16px; top: 12px; }
 .dm-compact .button { font-size: var(--dm-size-body); min-height: 46px; margin: 3px 0; }
 .dm-compact .button--small { font-size: var(--dm-size-small); min-height: 42px; min-width: 110px; }
 .dm-compact .workshop-choose { padding: 6px 16px; }

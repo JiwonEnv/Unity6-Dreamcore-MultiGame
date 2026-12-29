@@ -34,7 +34,7 @@ namespace DreamMovers
                 // Only what presses a button; once it has the focus it takes these itself.
                 if (DMMenuKeys.Confirm && focus.IsNothingFocused)
                 {
-                    ui.TitleTag?.Press();
+                    ui.TitleLines?.Press();
                 }
                 return;
             }
@@ -45,7 +45,7 @@ namespace DreamMovers
             else if (DMMenuKeys.Enter && Time.frameCount - menuWasCovered > 1 && focus.IsNothingFocused)
             {
                 // The marked line looks chosen, so Enter has to press it.
-                ui.MenuTag?.Press();
+                ui.MenuLines?.Press();
                 return;
             }
             // The people in the room are on the pause screen; a key of their own is there for who sets one.

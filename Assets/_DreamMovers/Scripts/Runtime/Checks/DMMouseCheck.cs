@@ -33,7 +33,8 @@ namespace DreamMovers
             Vector2 place = On(line);
             InputSystem.QueueStateEvent(mouse, new MouseState { position = place });
             yield return new WaitForSecondsRealtime(0.2f);
-            Expect(ui.MenuTag.Chosen == line, $"the mouse on a line chooses it (now {ui.MenuTag.Chosen?.name})");
+            Expect(ui.MenuLines.Chosen == line, $"the mouse on a line chooses it (now {ui.MenuLines.Chosen?.name})");
+            Expect(ui.MenuLines.Pin.IsIn, "and the pin is stuck into it");
             yield return Click(mouse, place);
             Expect(ui.Current == DMOutGameScreen.JoinRoom, $"a click presses it (now {ui.Current})");
             InputSystem.RemoveDevice(mouse);
