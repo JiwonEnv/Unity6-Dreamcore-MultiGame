@@ -64,6 +64,8 @@ namespace DreamMovers
         public string bindingOverrides = string.Empty;
 
         // Voice chat.
+        /// <summary>The chosen microphone's name; empty = the one chosen in Windows (<see cref="DMMicrophones"/>).</summary>
+        public string microphone = string.Empty;
         public DMVoiceMode voiceMode = DMVoiceMode.PushToTalk;
         /// <summary>How loud the others hear this player, 0..2.</summary>
         public float micVolume = 1f;
@@ -225,6 +227,7 @@ namespace DreamMovers
             language = DMLanguages.Current.Fit(language);
             nickname = CleanNickname(nickname);
             bindingOverrides ??= string.Empty;
+            microphone ??= string.Empty;
             micVolume = Mathf.Clamp(micVolume, 0f, 2f);
             voicePeople ??= new List<DMVoicePerson>();
             lastAddress = string.IsNullOrWhiteSpace(lastAddress) ? "127.0.0.1" : lastAddress.Trim();

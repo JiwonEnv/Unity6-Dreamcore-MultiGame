@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f123b73bfd348ab83b26f7bba524388, type: 3}
+  m_Name: DMMic
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMicSettings
+  useSteam: 0
+  rate: 16000
+  pieceSeconds: 0.02
+  quietBelow: 0.004
+  quietAfter: 0.4
+  lowCut: 80
+  tailSeconds: 0.2
+  keepOpenSeconds: 20
+  barFull: 0.12
+  barFall: 2
+  heardWith: {fileID: 11400000, guid: ba46a434b995a5848b997c3687967e29, type: 2}

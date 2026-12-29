@@ -138,6 +138,11 @@ namespace DreamMovers
             // One more unit of room: the width is rounded to whole pixels, and a hair less would count as a second line.
             bool wraps = text.resolvedStyle.whiteSpace == WhiteSpace.Normal;
             Vector2 size = text.MeasureTextSize(text.text, text.contentRect.width + 1f, wraps ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            if (text.resolvedStyle.textOverflow == TextOverflow.Ellipsis && !wraps)
+            {
+                // Shortened with "…" on purpose.
+                size.x = Mathf.Min(size.x, inside.width);
+            }
             TextAnchor align = text.resolvedStyle.unityTextAlign;
             int column = (int)align % 3;
             int row = (int)align / 3;

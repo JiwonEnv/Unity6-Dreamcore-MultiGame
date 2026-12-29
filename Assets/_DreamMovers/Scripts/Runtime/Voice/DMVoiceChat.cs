@@ -22,6 +22,8 @@ namespace DreamMovers
         /// <summary>More pieces than this per second from one player are not passed on.</summary>
         const int MaxPiecesPerSecond = 120;
         const float OwnMarkSeconds = 0.3f;
+        /// <summary>After a microphone test its last words are still coming out, for this long: not for the others.</summary>
+        const float TestTailSeconds = 1f;
 
         [SerializeField] DMVoiceSettings settings;
 
@@ -35,11 +37,25 @@ namespace DreamMovers
         ushort sequence;
         float lastSentAt = float.NegativeInfinity;
         float secondStartedAt;
+        DMMicTest test;
+        float quietUntil = float.NegativeInfinity;
 
         public static DMVoiceChat Instance { get; private set; }
 
         /// <summary>This room has voice chat.</summary>
         public bool IsOn => backend != null && backend.IsAvailable;
+        /// <summary>Of the voices here (<see cref="IDMVoiceBackend.SampleRate"/>).</summary>
+        public int SampleRate => backend.SampleRate;
+
+        /// <summary>The own voice goes to this test instead of to the others while there is one.</summary>
+        public DMMicTest Test
+        {
+            set
+            {
+                test = value;
+                quietUntil = Time.unscaledTime + TestTailSeconds;
+            }
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -93,14 +109,7 @@ namespace DreamMovers
             monsterMouths.Clear();
         }
 
-        static IDMVoiceBackend MakeBackend()
-        {
-            if (DMArgs.Has("dmfakevoice"))
-            {
-                return new DMToneVoiceBackend(() => Time.realtimeSinceStartupAsDouble);
-            }
-            return DMSession.Connection == DMConnection.Steam && DMSteam.IsReady ? new DMSteamVoiceBackend() : null;
-        }
+        static IDMVoiceBackend MakeBackend() => DMVoiceBackends.IsPretend || DMSession.Connection == DMConnection.Steam ? DMVoiceBackends.Open() : null;
 
         void Forget(ulong clientId)
         {
@@ -118,12 +127,19 @@ namespace DreamMovers
             {
                 return;
             }
-            backend.SetRecording(WantsToTalk());
+            backend.SetRecording(test != null || WantsToTalk());
             // Also after letting go of the key: the end of the sentence is still coming out.
             for (int length = backend.ReadPacked(packed); length > 0; length = backend.ReadPacked(packed))
             {
-                lastSentAt = Time.unscaledTime;
-                SendOwn(length);
+                if (test != null)
+                {
+                    test.Hear(samples, backend.Unpack(packed, length, samples), DMSettings.Current.micVolume);
+                }
+                else if (Time.unscaledTime >= quietUntil)
+                {
+                    lastSentAt = Time.unscaledTime;
+                    SendOwn(length);
+                }
             }
             DMSettings options = DMSettings.Current;
             foreach (DMVoiceMouth mouth in mouths.Values)

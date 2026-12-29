@@ -374,6 +374,11 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0}개 고름,,DMMerchantView.cs
 모두 고르기,,DMMerchantView.cs UI_Merchant.uxml
 모두 빼기,,DMMerchantView.cs
+{0} (빠져 있음),,DMMicRow.cs
+그만 듣기,,DMMicRow.cs
+기본,,DMMicRow.cs
+기본: {0},,DMMicRow.cs
+들어 보기,,DMMicRow.cs UI_Settings.uxml
 몬스터 수첩,,DMMonsterBook.cs UI_MonsterBook.uxml Workshop.unity
 딸랑… 딸랑…,,DMMonsterCues.cs
 딸랑딸랑딸랑! 종소리가 달려온다,,DMMonsterCues.cs
@@ -876,6 +881,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 조작 키 보기,,UI_Pause.uxml
 찍기    위아래    당기기    돌아가기,,UI_Photo.uxml
 첫 번째 꿈,,UI_Result.uxml
+'기본'은 Windows에서 고른 마이크입니다. 고른 마이크를 뽑으면 기본 마이크를 씁니다.,,UI_Settings.uxml
 1초에 그리는 장면 수의 끝. 컴퓨터가 뜨겁거나 시끄러우면 낮추세요.,,UI_Settings.uxml
 가장자리가 잘려 보이는 TV나 아주 넓은 모니터에서 올리세요. 할 일과 주머니 칸이 하얀 테두리 안으로 들어옵니다.,,UI_Settings.uxml
 게임이 뒤에 있는 동안 모든 소리를 끕니다. 친구 목소리도 들리지 않습니다.,,UI_Settings.uxml
@@ -892,6 +898,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 꿈에서 실패했을 때 그림이 스케치로 바래는 정도. 0이면 색이 그대로 남습니다.,,UI_Settings.uxml
 끄면 물건을 보거나 들 때 나오는 키 설명을 숨깁니다. 문이나 게시판 앞의 안내는 그대로 나옵니다.,,UI_Settings.uxml
 내 목소리 크기,,UI_Settings.uxml
+내 목소리가 친구에게 들리는 그대로 나에게 들립니다. 소리가 울리면 이어폰을 쓰세요. 테스트하는 동안에는 친구에게 들리지 않습니다.,,UI_Settings.uxml
 내가 잡혔을 때와 가까이에서 물건이 깨졌을 때 게임패드가 약하게 떱니다.,,UI_Settings.uxml
 누르고 있지 않기,,UI_Settings.uxml
 다른 창과 자주 오가면 '테두리 없는 전체 화면'이 편합니다.,,UI_Settings.uxml
@@ -905,11 +912,13 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 마우스를 움직일 때 시선이 도는 빠르기.,,UI_Settings.uxml
 마이크,,UI_Settings.uxml
 마이크 켜기,,UI_Settings.uxml
+마이크 테스트,,UI_Settings.uxml
+마이크를 찾지 못했습니다. 꽂으면 바로 나타납니다.,,UI_Settings.uxml
 막대 Y축 반전,,UI_Settings.uxml
 막대 감도,,UI_Settings.uxml
 막대 빈 구간 (%),,UI_Settings.uxml
 막대를 이만큼 밀 때까지는 움직이지 않습니다. 손을 뗐는데 저절로 움직이면 올리세요.,,UI_Settings.uxml
-말하는 키는 조작 탭에서 바꿉니다. 어떤 마이크를 쓸지는 Steam 설정의 음성에서 고릅니다.,,UI_Settings.uxml
+말하는 키는 조작 탭에서 바꿉니다.,,UI_Settings.uxml
 모든 소리의 크기.,,UI_Settings.uxml
 몬스터가 나를 알아채기 시작하면 조준점 둘레에 그쪽을 가리키는 활이 나옵니다. 다 차면 들킨 것입니다.,,UI_Settings.uxml
 바꾸면 바로 한 번 떨어서 세기를 알려 줍니다.,,UI_Settings.uxml

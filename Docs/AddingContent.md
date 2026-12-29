@@ -300,6 +300,26 @@
 
 확인: `DMGrabFeelTests`, `DMDollMoverTests`, `DMRulesTests`.
 
+## 마이크와 목소리 보내기
+
+숫자는 모두 `Resources/DMMic`에 있어요.
+
+- 잡음: `quietBelow`보다 작은 소리는 보내지 않아요. 팬 소리가 들리면 올리고, 작은 말이 끊기면 내려요. 웅웅거림은 `lowCut`.
+- 말하기 키: 떼고 나서 더 보내는 시간은 `tailSeconds`, 마이크를 켜 두는 시간은 `keepOpenSeconds`.
+- 또렷함과 인터넷: `rate`. 16000이면 말하는 한 사람이 1초에 65킬로비트쯤 써요. 말하지 않으면 보내지 않아요.
+- 설정의 막대: `barFull`, `barFall`. 내 목소리를 들려줄 때의 소리는 `heardWith`(친구가 듣는 것과 같은 에셋).
+- Steam의 음성으로 돌아가려면 `useSteam`을 켜요. 그러면 마이크는 Steam 설정에서만 고를 수 있어요. `rate`와 `useSteam`은 같은 방의 모두가 같아야 해서 플레이어 설정이 아니에요.
+
+갈아 끼우는 곳은 `Voice/DMVoiceBackends` 하나예요.
+
+| 바꾸고 싶은 것 | 새로 만들 부품 | 지금 쓰는 것 |
+|---|---|---|
+| 압축 (Opus 등) | `IDMVoiceCodec` | `DMAdpcmCodec` |
+| 소리가 들어오는 곳 | `IDMMicSource` | `DMUnityMic`(진짜 마이크), `DMToneMic`(점검용) |
+| 전부 | `IDMVoiceBackend` | `DMMicVoiceBackend`, `DMSteamVoiceBackend` |
+
+테스트와 자동 점검은 진짜 마이크를 켜지 않아요(`DMMicrophones.MayRecord`). 확인: `DMMicrophoneTests`, 두 명 점검은 `-dmnettest -dmfakevoice`.
+
 ## 몸짓
 
 몸짓 하나는 `Data/Emotes`의 에셋 하나(`DMEmote`)이고, 바퀴에 놓이는 순서는 `DMEmoteSet_Default`에 있어요. 코드는 고치지 않아요.

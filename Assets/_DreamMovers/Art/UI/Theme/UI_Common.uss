@@ -78,7 +78,8 @@
 }
 .unity-base-text-field__input:focus, .unity-base-popup-field__input:hover { border-color: var(--dm-accent); }
 .field.unity-base-popup-field.unity-base-field > .unity-base-popup-field__input.unity-base-field__input:active, .unity-base-popup-field__input:active, .unity-base-popup-field:focus > .unity-base-popup-field__input, .unity-base-popup-field__input:hover:active, .unity-base-popup-field__input:disabled { background-color: var(--dm-solid); border-color: var(--dm-accent); }
-.unity-base-popup-field__text { color: var(--dm-text); }
+/* 긴 이름(마이크)은 끝을 …로 줄인다. 다 보려면 목록을 연다. */
+.unity-base-popup-field__text { color: var(--dm-text); flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .unity-base-popup-field__arrow { -unity-background-image-tint-color: var(--dm-accent); }
 
 /* 펼친 목록은 화면 바깥(패널 맨 위)에 열려서 여기에 적는다. */
