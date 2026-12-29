@@ -1,8 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="title-screen" class="dm-safe-inside screen menu-screen">
-        <ui:VisualElement class="menu-shade" picking-mode="Ignore" />
-        <ui:VisualElement class="menu-side">
+    <ui:VisualElement name="title-screen" class="dm-safe-inside screen title-screen">
+        <ui:VisualElement class="title-middle">
             <ui:VisualElement class="game-logo" picking-mode="Ignore" />
             <ui:Label name="press-any-key" text="아무 키나 누르세요" class="blink" />
         </ui:VisualElement>
