@@ -4,9 +4,9 @@
     <ui:VisualElement class="dm-safe">
         <ui:VisualElement name="spectate" class="spectate">
             <ui:Label name="spectate-title" text="친구의 화면을 볼 수 있다" class="spectate-title" />
-            <ui:VisualElement class="spectate-line">
+            <!-- 이름은 두 키 사이에 들어간다. -->
+            <ui:VisualElement name="spectate-row" class="spectate-row">
                 <ui:Label name="spectate-left" text="A" class="dm-key spectate-key" />
-                <ui:VisualElement name="spectate-row" class="spectate-row" />
                 <ui:Label name="spectate-right" text="D" class="dm-key spectate-key" />
             </ui:VisualElement>
             <ui:VisualElement name="spectate-home" class="spectate-home">

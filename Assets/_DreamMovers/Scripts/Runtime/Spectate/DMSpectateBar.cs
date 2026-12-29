@@ -47,7 +47,7 @@ namespace DreamMovers
             right = root.Q<Label>("spectate-right");
             home = root.Q("spectate-home");
             homeKey = root.Q<Label>("spectate-home-key");
-            row.Clear();
+            places.ForEach(place => place.RemoveFromHierarchy());
             places.Clear();
             root.pickingMode = PickingMode.Ignore;
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
@@ -120,7 +120,7 @@ namespace DreamMovers
             {
                 var added = new Label { pickingMode = PickingMode.Ignore };
                 added.AddToClassList("spectate-place");
-                row.Add(added);
+                row.Insert(row.IndexOf(right), added);
                 places.Add(added);
             }
             Label place = places[index];
