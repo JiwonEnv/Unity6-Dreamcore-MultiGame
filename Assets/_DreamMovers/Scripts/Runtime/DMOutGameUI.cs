@@ -68,10 +68,12 @@ namespace DreamMovers
         public DMOutfitView OutfitView => outfitView;
         public DMPhotoView PhotoView => photo;
         public DMWorkshopPicker Picker => picker;
-        /// <summary>The label on the main menu's chosen line.</summary>
-        public DMMenuTag MenuTag { get; private set; }
-        /// <summary>The label on the title's only button.</summary>
-        public DMMenuTag TitleTag { get; private set; }
+        /// <summary>The main menu's buttons, one of them lit.</summary>
+        public DMMenuLines MenuLines { get; private set; }
+        /// <summary>The title's only button.</summary>
+        public DMMenuLines TitleLines { get; private set; }
+        /// <summary>The long cloth the main menu lies on.</summary>
+        public DMMenuBanner Banner { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -171,11 +173,12 @@ namespace DreamMovers
             DMScreenKit.SetText(menu, "version", version);
 
             // Title
-            TitleTag = title?.Q<DMMenuTag>();
+            TitleLines = title?.Q<DMMenuLines>();
             DMScreenKit.OnClick(title, "start", () => Show(DMOutGameScreen.Menu));
 
             // Main menu
-            MenuTag = menu?.Q<DMMenuTag>();
+            MenuLines = menu?.Q<DMMenuLines>();
+            Banner = menu?.Q<DMMenuBanner>();
             forms = new DMRoomForms(menu, create);
             DMScreenKit.OnClick(menu, "solo", () => AskWorkshop(PlaySolo));
             DMScreenKit.OnClick(menu, "create-room", OpenCreateRoom);
@@ -234,6 +237,7 @@ namespace DreamMovers
         {
             DMScreenKit.DropFocus(GetComponent<UIDocument>().rootVisualElement);
             bool opened = current != screen;
+            bool fromTitle = current == DMOutGameScreen.Title;
             current = screen;
             foreach (KeyValuePair<DMOutGameScreen, VisualElement> entry in screens)
             {
@@ -259,16 +263,17 @@ namespace DreamMovers
             {
                 case DMOutGameScreen.Title:
                     titleShown = true;
-                    if (opened)
-                    {
-                        TitleTag?.Open();
-                    }
                     break;
                 case DMOutGameScreen.Menu:
                     forms?.ShowNickname();
-                    if (opened)
+                    if (fromTitle)
                     {
-                        MenuTag?.Open();
+                        Banner?.Unroll();
+                    }
+                    else if (opened)
+                    {
+                        // Back from another screen: it has been seen already.
+                        Banner?.Finish();
                     }
                     break;
                 case DMOutGameScreen.Pause:

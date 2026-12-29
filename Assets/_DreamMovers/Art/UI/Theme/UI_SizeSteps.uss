@@ -11,6 +11,8 @@
     --dm-size-logo: 141px;
     --dm-size-menu: 62px;
     --dm-size-menu-small: 40px;
+    --dm-size-cloth: 51px;
+    --dm-size-cloth-small: 42px;
     --dm-size-row: 51px;
     --dm-size-number: 101px;
     --dm-size-col: 143px;
@@ -43,6 +45,8 @@
     --dm-size-logo: 154px;
     --dm-size-menu: 67px;
     --dm-size-menu-small: 43px;
+    --dm-size-cloth: 55px;
+    --dm-size-cloth-small: 46px;
     --dm-size-row: 55px;
     --dm-size-number: 110px;
     --dm-size-col: 156px;
@@ -75,6 +79,8 @@
     --dm-size-logo: 166px;
     --dm-size-menu: 73px;
     --dm-size-menu-small: 47px;
+    --dm-size-cloth: 60px;
+    --dm-size-cloth-small: 49px;
     --dm-size-row: 60px;
     --dm-size-number: 120px;
     --dm-size-col: 169px;
@@ -107,6 +113,8 @@
     --dm-size-logo: 179px;
     --dm-size-menu: 78px;
     --dm-size-menu-small: 50px;
+    --dm-size-cloth: 64px;
+    --dm-size-cloth-small: 53px;
     --dm-size-row: 64px;
     --dm-size-number: 129px;
     --dm-size-col: 182px;
@@ -139,6 +147,8 @@
     --dm-size-logo: 192px;
     --dm-size-menu: 84px;
     --dm-size-menu-small: 54px;
+    --dm-size-cloth: 69px;
+    --dm-size-cloth-small: 57px;
     --dm-size-row: 69px;
     --dm-size-number: 138px;
     --dm-size-col: 195px;
@@ -171,6 +181,8 @@
     --dm-size-logo: 205px;
     --dm-size-menu: 90px;
     --dm-size-menu-small: 58px;
+    --dm-size-cloth: 74px;
+    --dm-size-cloth-small: 61px;
     --dm-size-row: 74px;
     --dm-size-number: 147px;
     --dm-size-col: 208px;
@@ -203,6 +215,8 @@
     --dm-size-logo: 218px;
     --dm-size-menu: 95px;
     --dm-size-menu-small: 61px;
+    --dm-size-cloth: 78px;
+    --dm-size-cloth-small: 65px;
     --dm-size-row: 78px;
     --dm-size-number: 156px;
     --dm-size-col: 221px;
@@ -235,6 +249,8 @@
     --dm-size-logo: 230px;
     --dm-size-menu: 101px;
     --dm-size-menu-small: 65px;
+    --dm-size-cloth: 83px;
+    --dm-size-cloth-small: 68px;
     --dm-size-row: 83px;
     --dm-size-number: 166px;
     --dm-size-col: 234px;
@@ -267,6 +283,8 @@
     --dm-size-logo: 243px;
     --dm-size-menu: 106px;
     --dm-size-menu-small: 68px;
+    --dm-size-cloth: 87px;
+    --dm-size-cloth-small: 72px;
     --dm-size-row: 87px;
     --dm-size-number: 175px;
     --dm-size-col: 247px;
@@ -299,6 +317,8 @@
     --dm-size-logo: 256px;
     --dm-size-menu: 112px;
     --dm-size-menu-small: 72px;
+    --dm-size-cloth: 92px;
+    --dm-size-cloth-small: 76px;
     --dm-size-row: 92px;
     --dm-size-number: 184px;
     --dm-size-col: 260px;

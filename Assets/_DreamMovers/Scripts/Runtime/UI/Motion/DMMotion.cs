@@ -15,6 +15,8 @@ namespace DreamMovers
         const string To = "moves--to";
         const string Pops = "pops";
         const string PopNow = "pops--now";
+        const string Swings = "swings";
+        const string SwingNow = "swings--now";
         /// <summary>A style has to be on for a frame before leaving it can be seen.</summary>
         const long NextFrameMs = 16;
 
@@ -98,6 +100,15 @@ namespace DreamMovers
             element.AddToClassList(Pops);
             element.AddToClassList(PopNow);
             element.schedule.Execute(() => element.RemoveFromClassList(PopNow)).StartingIn(NextFrameMs);
+        }
+
+        /// <summary>Something that hangs or is stuck in was moved: a little to the side, and back in ever smaller swings. How far: its style with "swings--now".</summary>
+        public static void Swing(VisualElement element)
+        {
+            element.AddToClassList(Swings);
+            element.AddToClassList(SwingNow);
+            // The style with its time is there a frame later.
+            element.schedule.Execute(() => element.schedule.Execute(() => element.RemoveFromClassList(SwingNow)).StartingIn(LongestMs(element))).StartingIn(NextFrameMs);
         }
     }
 }

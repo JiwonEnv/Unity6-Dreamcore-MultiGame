@@ -34,7 +34,7 @@ namespace DreamMovers
             DMLastInput.Use(false);
             ui.Show(DMOutGameScreen.Menu);
             DMScreenKit.DropFocus(ui.GetComponent<UIDocument>().rootVisualElement);
-            Button marked = ui.MenuTag.Chosen;
+            Button marked = ui.MenuLines.Chosen;
             yield return Press(GamepadButton.DpadDown);
             Focusable first = focus.focusedElement;
             Expect(first is Button && first != marked, $"the first press goes on from the marked line (now {(first as VisualElement)?.name})", true);
@@ -50,7 +50,7 @@ namespace DreamMovers
             yield return Press(GamepadButton.East);
             Expect(ui.Current == DMOutGameScreen.Menu, "B goes back");
             yield return new WaitForSecondsRealtime(0.4f);
-            Expect(ui.MenuTag.Chosen?.name == "join-room", $"to the line it came from (now {ui.MenuTag.Chosen?.name})");
+            Expect(ui.MenuLines.Chosen?.name == "join-room", $"to the line it came from (now {ui.MenuLines.Chosen?.name})");
             yield return Settings(ui, focus);
             TakeAway();
             DMLastInput.Use(wasPad);

@@ -1,26 +1,38 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_OutGame.uss" />
-    <ui:VisualElement name="main-menu" class="dm-safe-inside screen menu-screen">
+    <ui:VisualElement name="main-menu" class="dm-safe-inside screen cloth-screen">
         <ui:VisualElement class="menu-shade" picking-mode="Ignore" />
-        <ui:VisualElement class="menu-side menu-side--tagged">
-            <ui:VisualElement class="game-logo" picking-mode="Ignore" />
-            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
-                <dm:DMMenuTag name="menu-tag" />
-                <ui:Button name="solo" text="혼자 하기" class="menu-item" />
-                <ui:Button name="create-room" text="친구와 하기" class="menu-item" />
-                <ui:Button name="join-room" text="친구 방 참가" class="menu-item" />
-                <ui:VisualElement class="menu-gap" />
-                <ui:Button name="settings" text="설정" class="menu-item menu-item--small" />
-                <ui:Button name="quit" text="게임 끝내기" class="menu-item menu-item--small" />
-            </ui:ScrollView>
+        <ui:VisualElement class="cloth-side" picking-mode="Ignore">
+            <dm:DMMenuBanner name="menu-banner">
+                <ui:VisualElement class="game-logo" picking-mode="Ignore" />
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
+                    <dm:DMMenuLines name="menu-lines">
+                        <dm:DMMenuLine>
+                            <ui:Button name="solo" text="혼자 하기" />
+                        </dm:DMMenuLine>
+                        <dm:DMMenuLine class="menu-line--lilac">
+                            <ui:Button name="create-room" text="친구와 하기" />
+                        </dm:DMMenuLine>
+                        <dm:DMMenuLine>
+                            <ui:Button name="join-room" text="친구 방 참가" />
+                        </dm:DMMenuLine>
+                        <dm:DMMenuLine class="menu-line--small menu-line--apart menu-line--lilac">
+                            <ui:Button name="settings" text="설정" />
+                        </dm:DMMenuLine>
+                        <dm:DMMenuLine class="menu-line--small">
+                            <ui:Button name="quit" text="게임 끝내기" />
+                        </dm:DMMenuLine>
+                    </dm:DMMenuLines>
+                </ui:ScrollView>
+            </dm:DMMenuBanner>
+            <ui:VisualElement class="name-tag">
+                <ui:VisualElement class="name-tag-cloth" picking-mode="Ignore" />
+                <ui:VisualElement class="name-tag-string" picking-mode="Ignore" />
+                <ui:VisualElement class="name-tag-sewn" picking-mode="Ignore" />
+                <ui:TextField name="nickname" max-length="12" class="name-tag-name" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="dm-safe" picking-mode="Ignore">
-            <ui:VisualElement class="dm-label menu-profile">
-                <dm:DMStitchBorder class="dm-stitch">
-                    <ui:Label text="내 이름" />
-                    <ui:TextField name="nickname" max-length="12" class="menu-name" />
-                </dm:DMStitchBorder>
-            </ui:VisualElement>
             <ui:Label name="version" text="v0" class="version" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>

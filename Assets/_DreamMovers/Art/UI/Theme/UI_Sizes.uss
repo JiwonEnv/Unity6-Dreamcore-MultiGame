@@ -13,6 +13,8 @@
     --dm-size-logo:                 128px;    /* 게임 이름 */
     --dm-size-menu:                 56px;     /* 왼쪽 목록의 큰 줄 */
     --dm-size-menu-small:           36px;     /* 왼쪽 목록의 작은 줄 */
+    --dm-size-cloth:                46px;     /* 천 단추의 글자 */
+    --dm-size-cloth-small:          38px;     /* 작은 천 단추의 글자 */
     --dm-size-row:                  46px;     /* 목록 한 줄의 높이 */
     --dm-size-number:               92px;     /* 숫자 칸 */
     --dm-size-col:                  130px;    /* 표의 한 칸 */
