@@ -78,6 +78,11 @@ namespace DreamMovers
             var mirror = Object.FindAnyObjectByType<DMCollectionMirror>();
             yield return StandAt(mirror.Interactable);
             yield return Capture("at_mirror");
+            // Up at its sign: the line around it goes around it alone, not over the wall.
+            DMDoll.Local.OwnerSetPitch(-30f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("up_at_mirror");
+            DMDoll.Local.OwnerSetPitch(0f);
             yield return Press();
             Check(mirror.IsOpen, "opens_mirror");
             yield return Capture("screen_mirror");

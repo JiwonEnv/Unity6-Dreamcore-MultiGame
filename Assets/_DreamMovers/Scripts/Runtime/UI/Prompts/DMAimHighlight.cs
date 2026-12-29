@@ -24,6 +24,7 @@ namespace DreamMovers
         static readonly int WidthId = Shader.PropertyToID("_Width");
         static readonly int MiddleId = Shader.PropertyToID("_Middle");
 
+        static readonly List<Material> Materials = new List<Material>();
         readonly List<MeshFilter> meshes = new List<MeshFilter>();
         MaterialPropertyBlock properties;
         Component target;
@@ -95,11 +96,26 @@ namespace DreamMovers
                     layer = renderer.gameObject.layer, matProps = properties, shadowCastingMode = ShadowCastingMode.Off,
                     receiveShadows = false, worldBounds = renderer.bounds
                 };
-                for (int i = 0; i < filter.sharedMesh.subMeshCount; i++)
+                PartOf(filter, renderer, out int first, out int count, out Matrix4x4 place);
+                for (int i = first; i < first + count; i++)
                 {
-                    Graphics.RenderMesh(how, filter.sharedMesh, i, filter.transform.localToWorldMatrix);
+                    Graphics.RenderMesh(how, filter.sharedMesh, i, place);
                 }
             }
+        }
+
+        /// <summary>
+        /// Which parts of its mesh are this thing's own, and where they go. What never moves is joined with others into one
+        /// mesh (static batching): there only the parts from its own first one on belong to it, and they are in place already.
+        /// </summary>
+        public static void PartOf(MeshFilter filter, MeshRenderer renderer, out int first, out int count, out Matrix4x4 place)
+        {
+            bool joined = renderer.isPartOfStaticBatch;
+            first = joined ? renderer.subMeshStartIndex : 0;
+            renderer.GetSharedMaterials(Materials);
+            count = joined ? Mathf.Min(Materials.Count, filter.sharedMesh.subMeshCount - first) : filter.sharedMesh.subMeshCount;
+            // The renderer knows where a joined mesh stands; the transform does not.
+            place = renderer.localToWorldMatrix;
         }
     }
 }
