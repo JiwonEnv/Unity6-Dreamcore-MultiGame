@@ -22,10 +22,10 @@ namespace DreamMovers
         {
             this.settings = settings;
             PieceSamples = settings.PieceSamples;
-            turned = new float[settings.rate];
-            waiting = new float[settings.rate * 2];
+            turned = new float[settings.Rate];
+            waiting = new float[settings.Rate * 2];
             float slow = 1f / (2f * MathF.PI * settings.lowCut);
-            lowPull = slow / (slow + 1f / settings.rate);
+            lowPull = slow / (slow + 1f / settings.Rate);
         }
 
         public int PieceSamples { get; }
@@ -42,7 +42,7 @@ namespace DreamMovers
         {
             if (resampler == null || resampler.From != rate)
             {
-                resampler = new DMResampler(rate, settings.rate);
+                resampler = new DMResampler(rate, settings.Rate);
             }
             int made = Math.Min(resampler.Run(samples, count, turned), waiting.Length - stored);
             for (int i = 0; i < made; i++)
@@ -66,7 +66,7 @@ namespace DreamMovers
                 {
                     sum += piece[i] * piece[i];
                 }
-                openFor = MathF.Sqrt(sum / PieceSamples) >= settings.quietBelow ? settings.quietAfter : openFor - settings.pieceSeconds;
+                openFor = MathF.Sqrt(sum / PieceSamples) >= settings.quietBelow ? settings.quietAfter : openFor - settings.PieceSeconds;
                 if (openFor > 0f)
                 {
                     return true;

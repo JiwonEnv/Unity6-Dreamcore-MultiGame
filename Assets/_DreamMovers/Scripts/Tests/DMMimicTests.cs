@@ -133,7 +133,7 @@ namespace DreamMovers.Tests
             {
                 for (int length = babble.ReadPacked(packed); length > 0; length = babble.ReadPacked(packed))
                 {
-                    words += detector.SpeechIn(5, samples, babble.Unpack(packed, length, samples), babble.SampleRate);
+                    words += detector.SpeechIn(5, samples, babble.Unpack(5, packed, length, samples), babble.SampleRate);
                 }
             }
             Assert.Greater(words, 1.8f, "the pretend microphone passes for a voice");

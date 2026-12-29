@@ -822,6 +822,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 글꼴: SUIT (© 2022 Sun) · LINE Seed KR (© LY Corporation). SIL Open Font License 1.1,,UI_Credits.uxml
 기획 · 아트 · 개발: (이름),,UI_Credits.uxml
 꿈 수거반 (Dream Movers),,UI_Credits.uxml
+"목소리 압축: Concentus (Opus). © Skype Limited, Xiph.Org Foundation, CSIRO, Microsoft Corporation, Jean-Marc Valin, Gregory Maxwell, Mark Borgerding, Timothy B. Terriberry, Logan Stromberg. BSD 3-Clause",,UI_Credits.uxml
 사운드: (들어오면 출처와 라이선스를 적습니다),,UI_Credits.uxml
 엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects,,UI_Credits.uxml
 5초 뒤 출발,,UI_Departure.uxml

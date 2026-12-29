@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: DMMic
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMicSettings
   useSteam: 0
-  rate: 16000
-  pieceSeconds: 0.02
+  sharpness: 24000
+  bitrate: 24000
+  effort: 5
+  pieceLength: 20
   quietBelow: 0.004
   quietAfter: 0.4
   lowCut: 80

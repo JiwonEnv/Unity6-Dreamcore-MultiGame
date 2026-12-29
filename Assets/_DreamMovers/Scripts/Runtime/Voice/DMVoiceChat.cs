@@ -16,6 +16,8 @@ namespace DreamMovers
         const string ToPlayers = "dm_voice";
         /// <summary>A monster speaks with a player's voice.</summary>
         const string FromMonster = "dm_voice_mimic";
+        /// <summary>Sets a monster's voice apart from a player's (<see cref="IDMVoiceBackend.Unpack"/>).</summary>
+        const ulong MonsterVoice = 1UL << 63;
         /// <summary>One piece must fit in a single unreliable packet.</summary>
         const int MaxPacked = 1000;
         const int HeaderBytes = 32;
@@ -133,7 +135,7 @@ namespace DreamMovers
             {
                 if (test != null)
                 {
-                    test.Hear(samples, backend.Unpack(packed, length, samples), DMSettings.Current.micVolume);
+                    test.Hear(samples, backend.Unpack(NetworkManager.LocalClientId, packed, length, samples), DMSettings.Current.micVolume);
                 }
                 else if (Time.unscaledTime >= quietUntil)
                 {
@@ -218,7 +220,7 @@ namespace DreamMovers
             {
                 if (DMVoiceKeeper.Instance != null && DMVoiceKeeper.Instance.Keeps(NetworkManager.LocalClientId))
                 {
-                    Keep(NetworkManager.LocalClientId, micVolume, length, Unpack(micVolume, length));
+                    Keep(NetworkManager.LocalClientId, micVolume, length, Unpack(NetworkManager.LocalClientId, micVolume, length));
                 }
                 PassOn(NetworkManager.LocalClientId, sequence, micVolume, length);
                 return;
@@ -356,7 +358,7 @@ namespace DreamMovers
 
         void HearMonster(ulong monster, ulong speaker, ushort number, byte micVolume, int length)
         {
-            int count = Unpack(micVolume, length);
+            int count = Unpack(monster | MonsterVoice, micVolume, length);
             if (count > 0)
             {
                 monsterMouths.Hear(monster, speaker, number, samples, count);
@@ -379,9 +381,9 @@ namespace DreamMovers
         }
 
         /// <summary><see cref="packed"/> into <see cref="samples"/>, as loud as the speaker set it. How many there are, 0 for a broken piece.</summary>
-        int Unpack(byte micVolume, int length)
+        int Unpack(ulong voice, byte micVolume, int length)
         {
-            int count = backend.Unpack(packed, length, samples);
+            int count = backend.Unpack(voice, packed, length, samples);
             float loud = Mathf.Min(micVolume, (byte)200) / 100f;
             for (int i = 0; i < count; i++)
             {
@@ -393,7 +395,7 @@ namespace DreamMovers
         /// <returns>How many samples it was.</returns>
         int Hear(ulong speaker, ushort number, byte micVolume, int length)
         {
-            int count = Unpack(micVolume, length);
+            int count = Unpack(speaker, micVolume, length);
             if (count <= 0)
             {
                 return 0;

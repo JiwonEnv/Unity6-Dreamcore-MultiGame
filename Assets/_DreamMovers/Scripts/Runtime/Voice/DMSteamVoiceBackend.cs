@@ -56,7 +56,7 @@ namespace DreamMovers
             return packedOut.Read(buffer, 0, length);
         }
 
-        public int Unpack(byte[] packed, int length, float[] samples)
+        public int Unpack(ulong voice, byte[] packed, int length, float[] samples)
         {
             if (!IsAvailable || length <= 0)
             {
