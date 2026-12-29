@@ -209,13 +209,5 @@ namespace DreamMovers
             return Vector3.Lerp(Vector3.Lerp(points[i], points[i + 1], x - column),
                 Vector3.Lerp(points[i + Columns], points[i + Columns + 1], x - column), y - row);
         }
-
-        /// <summary>How far it leans there: above 0 its lower part comes to the viewer, so it faces the light above.</summary>
-        public float Lean(float across, float down)
-        {
-            const float Near = 1f / (Rows - 1);
-            Vector3 along = At(across, down + Near) - At(across, down - Near);
-            return along.z / Mathf.Max(along.magnitude, 0.001f);
-        }
     }
 }

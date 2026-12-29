@@ -78,7 +78,6 @@
 
 .menu-banner {
     --unroll-wait: var(--dm-unroll-wait-ms);
-    --unroll-thinnest: 0.3;    /* 다 풀릴 무렵 말린 천의 굵기 (처음은 1) */
     --cloth-gravity: 4.5;      /* 무게. 크면 빨리 떨어진다 */
     --cloth-air: 3.2;          /* 공기의 저항. 크면 흔들림이 빨리 멎는다 */
     --cloth-flick: 1.4;        /* 다 풀릴 때 천의 끝이 앞으로 튕기는 세기 */

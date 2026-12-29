@@ -6,15 +6,13 @@ namespace DreamMovers
 {
     /// <summary>
     /// Draws the picture of a cloth element (its background, with its slices) bent like a <see cref="DMClothSheet"/>. With
-    /// "shade" it only draws the shadows of the folds, to lie over what is sewn on.
+    /// "shade" it only draws the shadow of the roll, to lie over what is sewn on.
     /// </summary>
     public class DMClothDrawing : VisualElement
     {
         /// <summary>How far away the viewer is, in heights of the cloth.</summary>
         const float ViewerAway = 2.4f;
         const float EyeHeight = 0.35f;
-        const float DarkestFold = 0.6f;
-        const float DarkByLean = 1.7f;
         const float RollShadow = 0.6f;
         const float RollShadowReach = 0.12f;
         const int Across = 8;
@@ -82,7 +80,7 @@ namespace DreamMovers
                     mesh.SetNextVertex(new Vertex
                     {
                         position = new Vector3(seen.x, seen.y, Vertex.nearZ),
-                        tint = shade ? new Color(0f, 0f, 0f, Darkness(column.x, row.x)) : Color.white,
+                        tint = shade ? new Color(0f, 0f, 0f, UnderRoll(row.x)) : Color.white,
                         uv = new Vector2(region.x + column.y * region.width, region.y + (1f - row.y) * region.height)
                     });
                 }
@@ -100,12 +98,9 @@ namespace DreamMovers
             }
         }
 
-        float Darkness(float across, float down) =>
-            Mathf.Clamp(-sheet.Lean(across, down) * DarkByLean + UnderRoll(down), 0f, DarkestFold) * bent;
-
-        /// <summary>The roll in front of it throws a shadow on what is just above.</summary>
+        /// <summary>The roll in front of it throws a shadow on what is just above, and takes it along when it is gone.</summary>
         float UnderRoll(float down) =>
-            sheet.Out < 1f ? RollShadow * Mathf.Clamp01(1f - (sheet.Out - down) / RollShadowReach) : 0f;
+            RollShadow * Mathf.Clamp01(1f - (sheet.Out - down) / RollShadowReach) * Mathf.Clamp01((1f - sheet.Out) / RollShadowReach);
 
         /// <summary>Which part of a sliced picture (0..1) is at this part of the element.</summary>
         public static float InPicture(float at, float length, float pictureLength, float first, float last, float scale)

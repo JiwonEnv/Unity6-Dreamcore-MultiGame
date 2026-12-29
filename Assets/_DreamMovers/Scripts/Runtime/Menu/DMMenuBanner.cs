@@ -16,14 +16,11 @@ namespace DreamMovers
     {
         const string Unrolling = "menu-unrolling";
         const long FrameMs = 16;
-        /// <summary>The roll is gone over the last part of the way, where the cloth's two tips fall out of it.</summary>
-        const float RollFadesFrom = 0.93f;
         /// <summary>The last of its swinging fades within this, so that it ends just where it was laid out.</summary>
         const float CalmMs = 600f;
 
         static readonly CustomStyleProperty<float> Wait = new CustomStyleProperty<float>("--unroll-wait");
         static readonly CustomStyleProperty<float> SwingTime = new CustomStyleProperty<float>("--cloth-swing-ms");
-        static readonly CustomStyleProperty<float> Thinnest = new CustomStyleProperty<float>("--unroll-thinnest");
         static readonly CustomStyleProperty<float> Gravity = new CustomStyleProperty<float>("--cloth-gravity");
         static readonly CustomStyleProperty<float> Air = new CustomStyleProperty<float>("--cloth-air");
         static readonly CustomStyleProperty<float> Flick = new CustomStyleProperty<float>("--cloth-flick");
@@ -37,14 +34,13 @@ namespace DreamMovers
         readonly VisualElement roll = Part("menu-banner-roll");
         readonly DMClothRoll turning;
         readonly DMClothDrawing drawing;
-        readonly DMClothDrawing folds;
+        readonly DMClothDrawing rollShadow;
         readonly List<VisualElement> sewnOn = new List<VisualElement>();
         IVisualElementScheduledItem running;
         DMClothSheet sheet;
         DMClothSheet.Feel feel;
         float waitMs;
         float swingMs;
-        float thinnest = 1f;
         float since;
         float last;
         float outSince;
@@ -58,7 +54,7 @@ namespace DreamMovers
             hanging.Add(Part("menu-banner-shadow"));
             hanging.Add(drawing = new DMClothDrawing(cloth, shade: false));
             hanging.Add(cloth);
-            hanging.Add(folds = new DMClothDrawing(cloth, shade: true));
+            hanging.Add(rollShadow = new DMClothDrawing(cloth, shade: true));
             window.Add(hanging);
             roll.Add(turning = new DMClothRoll(cloth));
             hierarchy.Add(window);
@@ -100,7 +96,7 @@ namespace DreamMovers
             LetGo();
             cloth.style.unityBackgroundImageTintColor = StyleKeyword.Null;
             drawing.Show(null, 0f);
-            folds.Show(null, 0f);
+            rollShadow.Show(null, 0f);
             foreach (VisualElement sewn in sewnOn)
             {
                 sewn.style.translate = StyleKeyword.Null;
@@ -164,7 +160,7 @@ namespace DreamMovers
             }
             style.translate = new Translate(0f, sheet.RodDown * bent);
             drawing.Show(sheet, bent);
-            folds.Show(sheet, bent);
+            rollShadow.Show(sheet, bent);
             foreach (VisualElement sewn in sewnOn)
             {
                 Carry(sewn, size, bent);
@@ -197,21 +193,21 @@ namespace DreamMovers
             float hidden = whole > 0f ? whole - Mathf.Min(edge, whole) : 0f;
             window.style.translate = whole > 0f ? new Translate(0f, -hidden) : new Translate(0f, Length.Percent(-100f));
             hanging.style.translate = whole > 0f ? new Translate(0f, hidden) : new Translate(0f, Length.Percent(100f));
-            // As much cloth as is still in it: its thickness goes with the root of that. It hangs under the rod at first, and
+            // As much cloth as is still in it: its thickness goes with the root of that, down to
+            // nothing at the end. It hangs under the rod at first, and
             // soon has the edge of the cloth behind its middle, so that it always covers the cut.
-            float thick = Mathf.Sqrt(Mathf.Lerp(1f, thinnest * thinnest, part));
+            float thick = Mathf.Sqrt(1f - part);
             float above = roll.layout.height * thick * 0.5f * Mathf.Clamp01(part * 5f);
             roll.style.translate = new Translate(0f, edge - above);
             roll.style.scale = new Scale(new Vector2(1f, thick));
             turning.Turn(part, thick);
-            roll.style.opacity = Mathf.InverseLerp(1f, RollFadesFrom, part);
+            roll.style.opacity = 1f;
         }
 
         void OnStyle(CustomStyleResolvedEvent e)
         {
             e.customStyle.TryGetValue(Wait, out waitMs);
             e.customStyle.TryGetValue(SwingTime, out swingMs);
-            e.customStyle.TryGetValue(Thinnest, out thinnest);
             e.customStyle.TryGetValue(Gravity, out feel.Gravity);
             e.customStyle.TryGetValue(Air, out feel.Air);
             e.customStyle.TryGetValue(Flick, out feel.Flick);
