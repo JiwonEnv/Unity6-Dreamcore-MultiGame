@@ -362,21 +362,5 @@ namespace DreamMovers
             }
             return string.Empty;
         }
-
-        /// <summary>One line per key of the device in use, for the pause menu's key list.</summary>
-        public static string Summary()
-        {
-            var lines = new List<string>();
-            if (DMLastInput.IsPad)
-            {
-                lines.Add(DMText.With($"이동: {KeyName(Move)}"));
-            }
-            foreach (Rebindable key in Rebindables(DMLastInput.IsPad))
-            {
-                lines.Add($"{key.Label}: {KeyName(key)}");
-            }
-            lines.Add(DMLastInput.IsPad ? DMText.With($"시점: {LookName}  ·  일시정지: {DMMenuKeys.PauseName}") : DMText.Of("시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc"));
-            return string.Join("\n", lines);
-        }
     }
 }

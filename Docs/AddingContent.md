@@ -207,7 +207,7 @@
 
 **몬스터 수첩의 글 바꾸기 (코드 없음)**: `Data/MonsterBook`의 `DMMonsterPage_…`에 있어요. 몬스터가 하는 일이 바뀌면 이 글도 함께 고쳐요. 얼마나 오래, 얼마나 가까이에서 보아야 "만난 것"인지는 `GameState` 프리팹의 `DMMonsterSighting`이에요. 공방의 수첩은 물건 하나(`MonsterBook`)라 씬에서 지우면 그것만 빠져요.
 
-**배우는 몬스터 (코드 없음)**: `Data/Monsters/DMLearning_Default`에 수법마다 한 칸이 있어요. 몇 번 통하면 배우는지(`times`), 얼마나 달라지는지(`amount`), 그때 화면에 나오는 말(`words`)을 단계마다 적어요. 배운 것은 일시정지 화면에도 "누가(`who`): 말의 둘째 줄"로 남아요. `enabled`를 끄면 모두 꺼지고, 수법 하나만 끌 수도 있어요. `keepsToNextDream`을 켜면 다음 꿈에서도 기억해요. 배운 수법이 `forgetSeconds`초 동안 다시 안 통하면 한 단계 잊어요(0이면 안 잊어요). 배운 뒤에 몬스터가 걸치는 것은 `DMShowWhenLearned`를 붙인 물건이에요. 진짜 모델에도 그대로 붙이면 돼요. 새 수법(코드)은 `DMTrick` 맨 끝에 더하고, 통한 순간에 `DMLearning.Saw`를, 달라질 곳에서 `DMLearning.Amount`를 불러요.
+**배우는 몬스터 (코드 없음)**: `Data/Monsters/DMLearning_Default`에 수법마다 한 칸이 있어요. 몇 번 통하면 배우는지(`times`), 얼마나 달라지는지(`amount`), 그때 화면에 나오는 말(`words`)을 단계마다 적어요. `enabled`를 끄면 모두 꺼지고, 수법 하나만 끌 수도 있어요. `keepsToNextDream`을 켜면 다음 꿈에서도 기억해요. 배운 수법이 `forgetSeconds`초 동안 다시 안 통하면 한 단계 잊어요(0이면 안 잊어요). 배운 뒤에 몬스터가 걸치는 것은 `DMShowWhenLearned`를 붙인 물건이에요. 진짜 모델에도 그대로 붙이면 돼요. 새 수법(코드)은 `DMTrick` 맨 끝에 더하고, 통한 순간에 `DMLearning.Saw`를, 달라질 곳에서 `DMLearning.Amount`를 불러요.
 
 **손맛 (코드 없음)**: 실이 뻗고 튕겨 돌아가는 시간과 출렁임은 `DMGrab_Default`의 `castSeconds`, `recoilSeconds`, `recoilWave`예요. 던지기 전에 물건을 당기는 거리는 `DMThrow_Default`의 `drawBack`, 새총 고무줄의 떨림과 당기는 소리는 `DMWeapon_ButtonSlingshot`의 `band…`과 `draw…`이에요. 집사가 눈치챌수록 촛불이 붉어지고 떨리는 정도는 집사 프로필의 `candleBlush`, `candleFlicker`예요. 보기만 떨리고 알아채는 규칙은 그대로예요. 규칙이 읽으면 안 되는 떨리는 빛을 새로 만들면 `DMSteadyLight`를 붙여요.
 

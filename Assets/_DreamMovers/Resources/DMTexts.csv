@@ -92,8 +92,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 몸짓 바퀴 (누르고 있기),,DMControls.cs
 빠른 말 바퀴 (누르고 있기),,DMControls.cs
 손에 든 것 바닥에 놓기,,DMControls.cs
-시점: {0}  ·  일시정지: {1},,DMControls.cs
-시점: 마우스 · 주머니 넘기기 · 실 거리: 휠 · 일시정지: Esc,,DMControls.cs
 앞,,DMControls.cs
 없음,,DMControls.cs DMResultView.cs
 오른쪽,,DMControls.cs
@@ -101,7 +99,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 웅크리기 (누르고 있기),,DMControls.cs
 웅크리기 (켜고 끄기),,DMControls.cs
 이동,,DMControls.cs
-이동: {0},,DMControls.cs
 잡기 (누르고 있기) · 무기 쓰기,,DMControls.cs
 잡기 (켜고 끄기) · 무기 쓰기,,DMControls.cs
 잡은 물건 던지기 (누를수록 세게),,DMControls.cs
@@ -291,7 +288,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 버튼을 고르면 바꿀 수 있습니다,,DMKeyList.cs
 키,,DMKeyList.cs
 키를 누르면 바꿀 수 있습니다,,DMKeyList.cs
-다른 방법을 쓰면 조금씩 잊는다,,DMLearnedList.cs UI_Pause.uxml
 "말이 더 배웠다
 미끼에 거의 안 속는다",,DMLearning_Default.asset
 "말이 배웠다
@@ -874,11 +870,9 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 음소거,,UI_Participant.uxml
 이름 (방장),,UI_Participant.uxml
 계속하기,,UI_Pause.uxml
-몬스터가 배운 것,,UI_Pause.uxml
 방에 있는 사람 2/4,,UI_Pause.uxml UI_People.uxml
 사진 찍기,,UI_Pause.uxml
 일시정지,,UI_Pause.uxml
-조작 키 보기,,UI_Pause.uxml
 찍기    위아래    당기기    돌아가기,,UI_Photo.uxml
 첫 번째 꿈,,UI_Result.uxml
 '기본'은 Windows에서 고른 마이크입니다. 고른 마이크를 뽑으면 기본 마이크를 씁니다.,,UI_Settings.uxml

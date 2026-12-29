@@ -376,15 +376,12 @@
 .pause-menu { width: 480px; flex-shrink: 0; }
 .pause-side { width: 920px; min-width: 0; flex-shrink: 1; }
 .pause-people { max-width: 920px; min-width: 0; max-height: none; margin: 8px 0; flex-shrink: 0; }
-.learned-line { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 0 0 8px 0; }
-.learned-note { font-size: var(--dm-size-small); color: var(--dm-text-soft); white-space: normal; margin-top: 4px; }
 /* ---- 사진 찍기 ---- */
 
 .photo-screen { justify-content: flex-end; align-items: center; padding-bottom: 40px; }
 .photo-line { font-size: var(--dm-size-body); color: var(--dm-text); background-color: var(--dm-shade); border-radius: 12px; padding: 6px 22px; margin: 6px 0 0 0; max-width: 92%; white-space: normal; -unity-text-align: middle-center; }
 .photo-note { color: var(--dm-accent); }
 
-.pause-keys { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin: 4px 0 12px 0; }
 
 /* 로딩 화면의 말은 게임 이름보다 작게 */
 /* 도움말은 늘 아래에, 나머지는 남은 자리 가운데에: 할 일이 많아도 겹치지 않는다. */

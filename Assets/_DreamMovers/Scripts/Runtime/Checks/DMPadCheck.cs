@@ -111,6 +111,28 @@ namespace DreamMovers
             yield return Hold(new GamepadState { leftStick = Vector2.down }, 0.6f);
             Expect(UnityEngine.Cursor.lockState == CursorLockMode.Locked, "touching the gamepad is enough to play", true);
             Expect(Vector3.Distance(from, doll.transform.position) > 0.3f, "the left stick walks", true);
+            // Taking pictures the same sticks and buttons fly the camera, and the doll stays as it is.
+            ui.Show(DMOutGameScreen.Photo);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Vector3 stood = doll.transform.position;
+            float looked = doll.transform.eulerAngles.y;
+            yield return Hold(new GamepadState(GamepadButton.RightShoulder) { leftStick = Vector2.up, rightStick = Vector2.right }, 0.4f);
+            yield return Press(GamepadButton.RightStick);
+            yield return Press(GamepadButton.South);
+            Expect(ui.Current == DMOutGameScreen.Photo && UnityEngine.Cursor.lockState == CursorLockMode.Locked, "the camera has the mouse", true);
+            Expect(Vector3.Distance(stood, doll.transform.position) < 0.05f && Mathf.Abs(Mathf.DeltaAngle(looked, doll.transform.eulerAngles.y)) < 1f, "taking pictures does not move the doll");
+            // On the keyboard the camera goes down with the key that crouches.
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.LeftCtrl));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Expect(!doll.IsCrouched, "nor crouch it");
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return new WaitForSecondsRealtime(0.1f);
+            InputSystem.RemoveDevice(keyboard);
+            DMLastInput.Use(true);
+            ui.Show(DMOutGameScreen.None);
+            DMMenuCursor.GiveToPlay();
+            yield return new WaitForSecondsRealtime(0.2f);
             yield return Hold(new GamepadState { rightStick = Vector2.right }, 0.4f);
             Expect(Mathf.Abs(Mathf.DeltaAngle(facing, doll.transform.eulerAngles.y)) > 15f, "the right stick turns", true);
             yield return Hold(new GamepadState(GamepadButton.DpadUp) { rightStick = Vector2.right }, 0.3f);
