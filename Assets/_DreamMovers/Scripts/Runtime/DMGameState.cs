@@ -288,7 +288,6 @@ namespace DreamMovers
         /// <summary>Server: back in the waiting room. No map, so no seed: a dream scene opened next waits for its new one.</summary>
         public void EnterWaiting()
         {
-            DMDoorkeeper.Memory.RoundEnded();
             SetWeather(null);
             collectedValue.Value = 0;
             brokenValue.Value = 0;

@@ -287,8 +287,8 @@ namespace DreamMovers
                 Debug.LogWarning("[DreamMovers] round started with no tasks");
             }
             State.StartRound(quest != null && quest.shots > 0 ? quest.shots : settings.shots);
-            // Friends may walk in during the dream only if the host said so when making the room.
-            DMSteamLobby.SetPhase(DMSession.AllowJoinDuringRound);
+            // Nobody walks into a running dream: friends wait in the lobby until everyone is back.
+            DMSteamLobby.SetPhase(false);
             SoloGetUp.Begin();
             MeasureObjectives();
             if (check != null)

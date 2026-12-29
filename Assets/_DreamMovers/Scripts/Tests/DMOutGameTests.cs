@@ -220,17 +220,16 @@ namespace DreamMovers.Tests
             Assert.AreEqual("0.1", request.Version);
             Assert.AreEqual("토끼", request.Nickname);
 
-            Assert.IsTrue(DMJoinRules.Evaluate(request, "0.1", 1, 4, false, true, out string reason));
+            Assert.IsTrue(DMJoinRules.Evaluate(request, "0.1", 1, 4, false, out string reason));
             Assert.IsEmpty(reason);
-            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.2", 1, 4, false, true, out reason));
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.2", 1, 4, false, out reason));
             StringAssert.Contains("버전", reason);
-            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 4, 4, false, true, out reason));
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 4, 4, false, out reason));
             StringAssert.Contains("가득", reason);
-            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 1, 1, false, true, out reason), "a solo room takes nobody");
-            Assert.IsTrue(DMJoinRules.Evaluate(request, "0.1", 2, 4, true, true, out reason), "joining mid-round allowed when the room allows it");
-            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 2, 4, true, false, out reason));
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 1, 1, false, out reason), "a solo room takes nobody");
+            Assert.IsFalse(DMJoinRules.Evaluate(request, "0.1", 2, 4, true, out reason), "nobody walks into a dream");
             StringAssert.Contains("진행 중", reason);
-            Assert.IsFalse(DMJoinRules.Evaluate(DMJoinRequest.Read(null), "0.1", 1, 4, false, true, out reason), "no payload");
+            Assert.IsFalse(DMJoinRules.Evaluate(DMJoinRequest.Read(null), "0.1", 1, 4, false, out reason), "no payload");
         }
 
         [Test]

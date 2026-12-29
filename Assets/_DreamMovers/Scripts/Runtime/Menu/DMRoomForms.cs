@@ -10,13 +10,9 @@ namespace DreamMovers
         readonly TextField nickname;
         readonly DropdownField maxPlayers;
         readonly DropdownField visibility;
-        readonly Toggle joinDuringRound;
-        readonly Toggle voiceMimic;
 
         public int Players => maxPlayers != null && maxPlayers.index >= 0 ? maxPlayers.index + 2 : DMSession.MaxRoomSize;
         public bool InviteOnly => visibility != null && visibility.index == 1;
-        public bool JoinDuringRound => joinDuringRound != null && joinDuringRound.value;
-        public bool VoiceMimic => voiceMimic != null && voiceMimic.value;
 
         public DMRoomForms(VisualElement menu, VisualElement createRoom)
         {
@@ -39,8 +35,6 @@ namespace DreamMovers
                 visibility.choices = new List<string> { DMText.Of("친구만"), DMText.Of("초대만") };
                 visibility.index = 0;
             }
-            joinDuringRound = createRoom?.Q<Toggle>("join-during-round");
-            voiceMimic = createRoom?.Q<Toggle>("voice-mimic");
         }
 
         public void ShowNickname()

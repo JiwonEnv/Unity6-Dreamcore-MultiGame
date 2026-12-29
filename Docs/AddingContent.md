@@ -205,6 +205,15 @@
 
 **집사가 여러 명 중 누구를 쫓는지 바꾸기**: `Data/Monsters/DMAwareness_Butler`의 "여러 명 중 누구를"이에요. 쫓던 인형보다 훨씬 가까운 인형이 뚜렷이 보이면 그쪽으로 바꿔요. `switchNearerShare`를 0으로 하면 한 번 정한 인형만 쫓고, `switchAfterSeconds`를 늘리면 덜 바꿔요. 코드는 `DMButler.SomeoneMuchNearer`.
 
+**말이 집을 돌아다니는 방법 바꾸기 (코드 없음)**: 숫자는 `Data/Monsters/DMRoam_BellHorse`에 있어요. 말은 집 전체에 고르게 뿌린 곳들 가운데, 다녀온 지 오래되고 가깝고 앞쪽에 있는 곳을 골라 걸어가요. 인형이 어디 있는지는 쓰지 않아요.
+
+- `speed`: 걷는 빠르기. `spacing`: 들를 곳의 간격. 작을수록 구석구석 다녀요
+- `forgetSeconds`: 다녀온 곳에 다시 가고 싶어지기까지의 시간. `nearMetres`를 키우면 먼 방도 자주 골라요. `choices`가 1이면 길이 뻔해져요
+- `stopChance`, `stopSeconds`: 멈춰서 귀 기울이는 확률과 시간
+- `checksFaintSounds`: 작은 소리를 들은 뒤 걸어가서 살펴볼지
+- `DMMonster_BellHorse`의 `roam`을 비우면 예전처럼 한자리를 지켜요. `bumpMetres`는 이만큼 안으로 부딪히면 놀라는 거리예요. 0이면 부딪혀도 몰라요
+- 다른 몬스터도 `DMRoaming`을 쓰면 똑같이 돌아다닐 수 있어요. 코드는 `Monsters/DMRoaming`, 확인: `DMRoamingTests`
+
 **말이 작은 소리에 달려오는 빠르기 바꾸기**: 작은 소리는 난 자리마다 의심으로 쌓이고(가까울수록 많이), 시간이 지나면 식어요. 가득 차면 큰 소리처럼 달려와요. 숫자는 `Data/Monsters/DMHearing_BellHorse`에 있어요.
 
 - `faintNear`, `faintFar`: 바로 옆에서, 겨우 들리는 곳에서 한 번 났을 때 쌓이는 의심

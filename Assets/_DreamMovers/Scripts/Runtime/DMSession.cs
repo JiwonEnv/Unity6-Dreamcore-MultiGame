@@ -54,10 +54,6 @@ namespace DreamMovers
         public static bool IsSolo { get; private set; }
         /// <summary>A Steam join waits this long for the host (the relay can take a few seconds to set up).</summary>
         public const float SteamConnectTimeoutSeconds = 20f;
-        /// <summary>The room also takes players outside the waiting room (during a dream). Off (the rule): waiting room only.</summary>
-        public static bool AllowJoinDuringRound { get; set; }
-        /// <summary>Host: monsters of this room may speak with a player's voice (<see cref="DMVoiceKeeper"/>).</summary>
-        public static bool AllowVoiceMimic { get; set; } = true;
         /// <summary>This client got into the room at least once (decides what a drop means).</summary>
         public static bool WasConnected { get; private set; }
         /// <summary>A message for the menu to show once (why we left the room).</summary>
@@ -89,8 +85,6 @@ namespace DreamMovers
             WasConnected = false;
             MenuMessage = null;
             DMJoinRetry.Forget();
-            AllowJoinDuringRound = false;
-            AllowVoiceMimic = true;
             MaxPlayers = MaxRoomSize;
             InviteOnly = false;
             IsSolo = false;
@@ -121,7 +115,6 @@ namespace DreamMovers
         {
             DMJoinRetry.Forget();
             MaxPlayers = 1;
-            AllowJoinDuringRound = false;
             IsSolo = true;
             InviteOnly = false;
             Connection = DMConnection.Address;
@@ -130,11 +123,9 @@ namespace DreamMovers
         }
 
         /// <summary>A room for friends over Steam; its Steam lobby is made once the room is up.</summary>
-        public static void HostWithFriends(int maxPlayers, bool inviteOnly, bool joinDuringRound = false, bool voiceMimic = true)
+        public static void HostWithFriends(int maxPlayers, bool inviteOnly)
         {
             DMJoinRetry.Forget();
-            AllowJoinDuringRound = joinDuringRound;
-            AllowVoiceMimic = voiceMimic;
             MaxPlayers = Mathf.Clamp(maxPlayers, 2, MaxRoomSize);
             IsSolo = false;
             InviteOnly = inviteOnly;
@@ -406,12 +397,6 @@ namespace DreamMovers
             }
             if (net.IsServer)
             {
-                // Under the name they sent, as the next join request is checked: in the room it may have got a "(2)".
-                // Someone approved who never got in has not been in this dream.
-                if (!DMRoomFlow.InWaitingRoom && DMRoomPlayers.IsKnown(clientId) && !DMRoomPlayers.Arriving.ContainsKey(clientId))
-                {
-                    DMDoorkeeper.Memory.LeftDuringRound(DMRoomMemory.KeyFor(DMRoomPlayers.SteamIdFor(clientId), DMRoomPlayers.NameFor(clientId)));
-                }
                 DMRoomPlayers.Remove(clientId);
                 return;
             }

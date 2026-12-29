@@ -17,6 +17,8 @@ MonoBehaviour:
   awareness: {fileID: 0}
   search: {fileID: 11400000, guid: 900b6ab012e14b30b661f185a2f3126e, type: 2}
   gait: {fileID: 11400000, guid: 53c332722d2f22841bc750dbacb424f7, type: 2}
+  roam: {fileID: 11400000, guid: 038f99a815da49c1a8856efed22f584d, type: 2}
+  bumpMetres: 0.7
   returnSpeed: 1.7
   turnSpeed: 240
   searchSpeed: 1.4

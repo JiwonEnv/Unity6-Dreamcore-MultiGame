@@ -6,12 +6,12 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// The host at the door: answers every player who knocks (same game version, room not full, not sent away before, and no
-    /// joining while a round runs unless the room allows it), knows who is still on the way in, and sends players away.
+    /// The host at the door: answers every player who knocks (same game version, room not full, not sent away before, and
+    /// everyone in the waiting room or the workshop: nobody walks into a dream), knows who is still on the way in, and sends players away.
     /// </summary>
     public static class DMDoorkeeper
     {
-        /// <summary>Host: who dropped out and who was sent away, for as long as the room is open.</summary>
+        /// <summary>Host: who was sent away, for as long as the room is open.</summary>
         public static readonly DMRoomMemory Memory = new DMRoomMemory();
         /// <summary>Host: someone let in who still has not arrived after this long is dropped (they would hold back every dream).</summary>
         const float ApprovedTimeoutSeconds = DMSession.SyncTimeoutSeconds + 15f;
@@ -45,7 +45,7 @@ namespace DreamMovers
             bool isHost = net != null && request.ClientNetworkId == NetworkManager.ServerClientId;
             // Players let in on an earlier knock this frame are not in the connected list yet.
             int inRoom = net != null ? net.ConnectedClientsIds.Count + DMRoomPlayers.Arriving.Keys.Count(id => !net.ConnectedClientsIds.Contains(id)) : 0;
-            // Players come in only while the host sits in the waiting room (not in a dream, not mid scene change).
+            // Players come in only while the host is in the waiting room or the workshop (not in a dream, not mid scene change).
             bool roundRunning = !DMRoomFlow.InWaitingRoom;
             string reason = string.Empty;
             bool approved;
@@ -58,11 +58,8 @@ namespace DreamMovers
             else
             {
                 string person = DMRoomMemory.KeyFor(join.SteamId, join.Nickname);
-                // Mid-dream only while it is really running, and not for someone who dropped out of this very one.
-                bool duringRound = DMSession.AllowJoinDuringRound && !DMRoomFlow.IsChangingScene && !Memory.MustWait(person)
-                    && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
                 approved = isHost || (IsWelcome(net, join, person, out reason)
-                    && DMJoinRules.Evaluate(join, Application.version, inRoom, DMSession.MaxPlayers, roundRunning, duringRound, out reason));
+                    && DMJoinRules.Evaluate(join, Application.version, inRoom, DMSession.MaxPlayers, roundRunning, out reason));
             }
             response.Approved = approved;
             response.Reason = approved ? string.Empty : reason;

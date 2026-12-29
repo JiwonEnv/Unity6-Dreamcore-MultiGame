@@ -4,7 +4,7 @@ namespace DreamMovers
     public static class DMJoinRules
     {
         /// <summary>The host's rule for a knocking player. Empty reason when let in.</summary>
-        public static bool Evaluate(DMJoinRequest request, string hostVersion, int playersInRoom, int maxPlayers, bool roundRunning, bool allowDuringRound, out string reason)
+        public static bool Evaluate(DMJoinRequest request, string hostVersion, int playersInRoom, int maxPlayers, bool roundRunning, out string reason)
         {
             if (string.IsNullOrEmpty(request.Version) || request.Version != hostVersion)
             {
@@ -16,7 +16,7 @@ namespace DreamMovers
                 reason = DMConnectionMessages.RoomFull(maxPlayers);
                 return false;
             }
-            if (roundRunning && !allowDuringRound)
+            if (roundRunning)
             {
                 reason = DMConnectionMessages.RoundRunning;
                 return false;
