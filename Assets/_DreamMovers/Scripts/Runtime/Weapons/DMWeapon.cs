@@ -23,7 +23,7 @@ namespace DreamMovers
 
         public override void ServerUse(DMDoll by, Vector3 aim, float power)
         {
-            if (!IsServer || Time.time < nextUse || !DMMonster.RoundIsOn || !ServerCanUse(by))
+            if (!IsServer || Time.time < nextUse || !DMMonster.RoundIsOn || !HasUsesLeft || !ServerCanUse(by))
             {
                 return;
             }
@@ -32,6 +32,17 @@ namespace DreamMovers
             DMSounds.PlayForEveryone(Data.useSound, by.Center);
             DMNoise.Report(by.Center, Data.noiseRadius, by.gameObject, DMNoiseKind.Weapon);
             ServerStart(by, aim, power);
+            if (Uses != null)
+            {
+                Uses.ServerTake();
+            }
+        }
+
+        /// <summary>Its holder's machine: a try in vain, seen and heard.</summary>
+        protected void Refuse()
+        {
+            RefusedAt = Time.time;
+            DMSounds.Play(DMSoundCue.Click);
         }
 
         /// <summary>Server: anything that keeps it from working now (nothing left), told to the holder.</summary>

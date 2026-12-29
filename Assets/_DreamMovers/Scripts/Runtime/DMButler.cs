@@ -74,14 +74,16 @@ namespace DreamMovers
         // About 190 cm: a head taller than the dolls' whole body.
         public override float Radius => 0.3f;
         public override float Height => 1.9f;
+        public override bool ShowsItsMind => true;
         /// <summary>0..1, how close it is to spotting someone. Drives the "?" over its head.</summary>
-        public float Suspicion => suspicion.Value / 255f;
+        public override float Suspicion => suspicion.Value / 255f;
         public override float NoticeOf(ulong clientId) => noticing.Value == clientId ? Suspicion : 0f;
         public Light Candlelight => body.Candlelight;
         /// <summary>Director pressure, 0..1 (tests and traces).</summary>
         public float Menace => director.Menace;
         /// <summary>On a breather after a hard chase: patrolling away and noticing slower.</summary>
         public bool OnBreather => director.OnBreather;
+        public override bool IsResting => director != null && director.OnBreather;
         /// <summary>How many spots the current search covers (tests).</summary>
         public int SearchSpotCount => spots.Count;
         /// <summary>Going to (or standing at) a wardrobe it saw someone climb into.</summary>

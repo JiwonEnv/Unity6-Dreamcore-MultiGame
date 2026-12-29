@@ -31,6 +31,10 @@ namespace DreamMovers
         protected Transform Look { get; private set; }
         /// <summary>Whose hand it is in, on every machine; null on the floor.</summary>
         protected DMDoll Holder { get; private set; }
+        /// <summary>How often it can be used, if that is limited; else null.</summary>
+        protected DMUses Uses { get; private set; }
+        protected bool HasUsesLeft => Uses == null || Uses.HasLeft;
+
         protected override void Awake()
         {
             keepOwnModel = true;
@@ -44,6 +48,12 @@ namespace DreamMovers
             }
             solid = AddSolid();
             base.Awake();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            base.OnNetworkSpawn();
+            Uses = TryGetComponent(out DMUses uses) ? uses : null;
         }
 
         Collider AddSolid()

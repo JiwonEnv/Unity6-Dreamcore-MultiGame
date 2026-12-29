@@ -35,7 +35,7 @@ namespace DreamMovers
                     Charge = target != null ? target.Calm : 0f,
                     Readiness = 1f,
                     RefusedAt = -100f,
-                    Blocked = pressed && !foundOne ? DMText.Of("겁먹은 물건에 대야 한다") : null
+                    Blocked = !HasUsesLeft ? DMText.Of("다 써서 이제 쓸 수 없다") : pressed && !foundOne ? DMText.Of("겁먹은 물건에 대야 한다") : null
                 };
             }
         }
@@ -63,7 +63,7 @@ namespace DreamMovers
 
         public override bool OwnerPress(DMDoll by)
         {
-            pressed = true;
+            pressed = HasUsesLeft;
             foundOne = false;
             return false;
         }
@@ -78,7 +78,7 @@ namespace DreamMovers
 
         // ---- Server ----
 
-        public override void ServerHold(bool on) => playing.Value = on && DMMonster.RoundIsOn;
+        public override void ServerHold(bool on) => playing.Value = on && DMMonster.RoundIsOn && HasUsesLeft;
 
         protected override void OnLetGo() => playing.Value = false;
 
@@ -88,7 +88,7 @@ namespace DreamMovers
             {
                 return;
             }
-            if (!DMMonster.RoundIsOn || Holder.IsDowned || Holder.IsHiding)
+            if (!DMMonster.RoundIsOn || !HasUsesLeft || Holder.IsDowned || Holder.IsHiding)
             {
                 playing.Value = false;
                 return;
@@ -107,6 +107,10 @@ namespace DreamMovers
                 {
                     DMDeeds.Add(Holder.OwnerClientId, DMDeed.Soothed);
                     DMSounds.PlayForEveryone(DMSoundCue.Purified, target.transform.position);
+                    if (Uses != null)
+                    {
+                        Uses.ServerTake();
+                    }
                 }
             }
         }

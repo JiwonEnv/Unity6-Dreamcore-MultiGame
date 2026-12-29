@@ -242,7 +242,7 @@ namespace DreamMovers
                     watched.State = now;
                     watched.Got = false;
                 }
-                bool resting = monster is DMButler { OnBreather: true };
+                bool resting = monster.IsResting;
                 if (resting && !watched.Resting)
                 {
                     Add(DMRunEvent.Rested, monster: watched.Name, at: monster.transform.position);

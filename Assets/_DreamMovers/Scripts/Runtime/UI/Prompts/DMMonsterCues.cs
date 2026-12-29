@@ -52,7 +52,7 @@ namespace DreamMovers
                 }
                 marks[used++].Show(monster, view);
                 // Its bells ring while it moves (charging, searching, walking back), not while it stands listening.
-                if (monster is DMBellHorse && monster.State != DMMonsterState.Idle && monster.State != DMMonsterState.Alert
+                if (monster.Jingles && monster.State != DMMonsterState.Idle && monster.State != DMMonsterState.Alert
                     && Vector3.Distance(view.transform.position, monster.transform.position) < jingleDistance)
                 {
                     jingles = true;

@@ -52,6 +52,11 @@ namespace DreamMovers
             {
                 return false;
             }
+            if (!HasUsesLeft)
+            {
+                Refuse();
+                return false;
+            }
             UsedAt = Time.time;
             return true;
         }

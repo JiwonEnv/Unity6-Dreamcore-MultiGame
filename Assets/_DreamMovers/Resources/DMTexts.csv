@@ -482,6 +482,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 여기  ·  {0},,DMPointed.cs
 오르골,,DMPointed.cs DMRescueMarks.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
+다 써서 이제 쓸 수 없다,,DMPurifier.cs DMUses.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
 가고 싶어요,,DMQuestBoardPage.cs
 가고 싶어요 취소,,DMQuestBoardPage.cs
@@ -730,6 +731,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 초록 실뭉치,,DMToy_YarnGreen.asset
 빨간 실뭉치,,DMToy_YarnRed.asset
 노란 실뭉치,,DMToy_YarnYellow.asset
+앞으로 {0}번 쓸 수 있다,,DMUses.cs
 겁먹은 {0},,DMValuable.cs
 회전목마 말,,DMValuable_CarouselHorse.asset
 크리스탈 쿠페 잔,,DMValuable_CrystalCoupe.asset

@@ -60,9 +60,8 @@ namespace DreamMovers
             bool chasing = state == DMMonsterState.Chase;
             bool wary = state == DMMonsterState.Wary || state == DMMonsterState.Search;
             bool uneasy = wary || state == DMMonsterState.Suspicious;
-            // Only the butler notices bit by bit.
-            float suspicion = monster is DMButler butler ? butler.Suspicion : 0f;
-            if (monster is not DMButler || (!chasing && !uneasy && suspicion < LeastSuspicion))
+            float suspicion = monster.Suspicion;
+            if (!monster.ShowsItsMind || (!chasing && !uneasy && suspicion < LeastSuspicion))
             {
                 return false;
             }
