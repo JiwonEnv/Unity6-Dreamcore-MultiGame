@@ -13,6 +13,8 @@ namespace DreamMovers
         public bool useMotion = true;
         [Tooltip("가로: 빠르기(m/s). 가만히 0, 웅크려 이동 1.5, 걷기 3.3, 달리기 5.2.")]
         public AnimationCurve speedSpot = DMSightSettings.Line(0f, 0.45f, 0.3f, 0.5f, 1.5f, 0.75f, 3.3f, 1f, 5.2f, 1.7f);
+        [Tooltip("움직임이 이만큼 넘게 눈에 띄면, 잡혔을 때 '뛰다가 들켰다'고 알려 준다. 들키는 빠르기와는 관계없다.")]
+        [Min(0f)] public float ranFrom = 1.2f;
 
         [Header("자세와 짐")]
         public bool usePosture = true;

@@ -13,9 +13,6 @@ namespace DreamMovers
         /// <summary>The light is measured this often (s), once for all the monsters looking.</summary>
         const float LightSeconds = 0.1f;
 
-        /// <summary>From this much quicker than walking it counts as having run.</summary>
-        const float RunsFrom = 1.2f;
-
         [SerializeField] DMExposureSettings settings;
 
         DMDoll doll;
@@ -58,7 +55,7 @@ namespace DreamMovers
 
         /// <summary>What makes it stand out most to eyes right now, for telling its player afterwards.</summary>
         public DMCaughtWhy WhySeen =>
-            settings.useMotion && settings.speedSpot.Evaluate(doll.ServerSpeed) > RunsFrom ? DMCaughtWhy.SeenRunning
+            settings.useMotion && settings.speedSpot.Evaluate(doll.ServerSpeed) > settings.ranFrom ? DMCaughtWhy.SeenRunning
             : settings.usePosture && IsCarryingHeavy ? DMCaughtWhy.SeenCarrying
             : settings.useLight && Brightness >= settings.brightFrom ? DMCaughtWhy.SeenInLight
             : DMCaughtWhy.Seen;

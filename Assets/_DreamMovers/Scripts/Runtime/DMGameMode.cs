@@ -65,6 +65,8 @@ namespace DreamMovers
         /// <summary>Generated maps: antiques that should be in the map, and how many spawn spots were already blocked.</summary>
         public int ExpectedAntiques => filler?.ExpectedAntiques ?? 0;
         public int BlockedAntiqueSpawns => filler?.BlockedAntiqueSpawns ?? 0;
+        /// <summary>What one doll can lift.</summary>
+        float LiftKg => dollPrefab.GetComponent<DMGrab>().MaxLiftKg;
         public int Wardrobes => filler?.Wardrobes ?? 0;
         public PLGGenerator Generator => generator;
         public DMDollSpawner Dolls => dolls;
@@ -203,7 +205,7 @@ namespace DreamMovers
             filler = new DMLevelFiller(built, quest, tasks, new DMLevelFiller.Prefabs
             {
                 Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab,
-                StainField = stainFieldPrefab
+                StainField = stainFieldPrefab, LiftKg = LiftKg
             });
             filler.PlaceThings(quest != null ? quest.valuables : valuableSet);
             PlaceCosmetics();
@@ -363,7 +365,7 @@ namespace DreamMovers
                 leaving.RemoveWhere(id => !Net.ConnectedClientsIds.Contains(id));
             }
             int players = Net.ConnectedClientsIds.Count - leaving.Count;
-            tasks.Measure(players, dollPrefab.GetComponent<DMGrab>().MaxLiftKg, measured);
+            tasks.Measure(players, LiftKg, measured);
             State.SetObjectives(measured);
         }
 

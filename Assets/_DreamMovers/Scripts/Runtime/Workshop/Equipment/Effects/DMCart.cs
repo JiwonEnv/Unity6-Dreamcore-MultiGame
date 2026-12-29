@@ -13,12 +13,14 @@ namespace DreamMovers
         /// <summary>The tray's height above the floor.</summary>
         public const float TrayHeight = 0.24f;
         const float WheelRadius = 0.12f;
-        /// <summary>Wheels: one player moves it, whatever it weighs.</summary>
-        const float WheelHelp = 3f;
         static readonly Vector3 Inner = new Vector3(0.9f, 0.4f, 1.2f);
         /// <summary>From the floor to the rim.</summary>
         public static readonly Vector3 OuterSize = new Vector3(1f, TrayHeight + 0.4f, 1.3f);
         static readonly Color Wood = new Color(0.55f, 0.36f, 0.2f);
+
+        // On the prefab, not in the effect: whoever pulls it asks on their own machine, and only the server knows the effect.
+        [Tooltip("바퀴 덕분에 한 사람이 끄는 힘이 이만큼 커진다 (배).")]
+        [SerializeField, Min(1f)] float pullHelp = 3f;
 
         readonly HashSet<DMBreakable> cushioned = new HashSet<DMBreakable>();
         readonly HashSet<DMBreakable> before = new HashSet<DMBreakable>();
@@ -70,7 +72,7 @@ namespace DreamMovers
         GameObject Part(string name, DMShape form, Vector3 at, Vector3 full) =>
             DMShapes.AddPart(transform, name, form, at, full, form == DMShape.Sphere ? new Color(0.15f, 0.13f, 0.12f) : Wood).gameObject;
 
-        public override float PullScale(float maxLiftKg) => WheelHelp;
+        public override float PullScale(float maxLiftKg) => pullHelp;
 
         /// <summary>It rolls; it is not lifted.</summary>
         public override Vector3 LimitPull(Vector3 force) => new Vector3(force.x, 0f, force.z);

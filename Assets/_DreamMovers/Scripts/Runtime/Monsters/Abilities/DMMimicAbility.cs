@@ -106,12 +106,9 @@ namespace DreamMovers
 
         Vector3 Head => transform.position + Vector3.up * (Monster.Height * 0.9f);
 
-        bool IsSeenBy(DMDoll doll)
-        {
-            const float HalfView = 60f;
-            return Vector3.Angle(doll.ViewRotation * Vector3.forward, Head - doll.EyePosition) < HalfView
+        bool IsSeenBy(DMDoll doll) =>
+            Vector3.Angle(doll.ViewRotation * Vector3.forward, Head - doll.EyePosition) < Own.seenWithin
                 && !DMPhysics.StaticLinecast(doll.EyePosition, Head, doll.transform, transform);
-        }
 
         void Rest(float atLeast) => notBefore = Time.time + atLeast + Random.value * Own.cooldownSpread;
 

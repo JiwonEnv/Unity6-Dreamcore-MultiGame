@@ -14,16 +14,16 @@ namespace DreamMovers
         {
             public DMValuableData Data;
             public Vector3 BurstAt;
-            public float Away;
+            public DMFearSettings How;
             public float At;
         }
 
-        readonly Action<DMValuableData, Vector3, float> placeAgain;
+        readonly Action<DMValuableData, Vector3, DMFearSettings> placeAgain;
         readonly Dictionary<DMFear, DMValuableData> watched = new Dictionary<DMFear, DMValuableData>();
         readonly List<Waiting> waiting = new List<Waiting>();
 
-        /// <param name="placeAgain">Puts one down somewhere at least this far (m) from where it burst.</param>
-        public DMFearReturn(Action<DMValuableData, Vector3, float> placeAgain)
+        /// <param name="placeAgain">Puts one down somewhere away from where it burst and from the dolls, as its settings say.</param>
+        public DMFearReturn(Action<DMValuableData, Vector3, DMFearSettings> placeAgain)
         {
             this.placeAgain = placeAgain;
             DMFear.Burst += OnBurst;
@@ -37,7 +37,7 @@ namespace DreamMovers
         {
             if (watched.Remove(fear, out DMValuableData data))
             {
-                waiting.Add(new Waiting { Data = data, BurstAt = fear.transform.position, Away = fear.Settings.returnDistance, At = Time.time + fear.Settings.returnAfterSeconds });
+                waiting.Add(new Waiting { Data = data, BurstAt = fear.transform.position, How = fear.Settings, At = Time.time + fear.Settings.returnAfterSeconds });
             }
         }
 
@@ -50,7 +50,7 @@ namespace DreamMovers
                 {
                     Waiting now = waiting[i];
                     waiting.RemoveAt(i);
-                    placeAgain(now.Data, now.BurstAt, now.Away);
+                    placeAgain(now.Data, now.BurstAt, now.How);
                 }
             }
         }

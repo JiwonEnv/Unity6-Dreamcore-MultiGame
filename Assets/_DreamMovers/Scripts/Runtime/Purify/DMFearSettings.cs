@@ -25,6 +25,8 @@ namespace DreamMovers
         [Min(0f)] public float returnAfterSeconds = 8f;
         [Tooltip("다시 나타나는 곳은 터진 자리에서 적어도 이만큼(m) 떨어진다. 그런 자리가 없으면 가장 먼 곳.")]
         [Min(0f)] public float returnDistance = 8f;
+        [Tooltip("되도록 어느 인형에게서도 이만큼(m) 떨어진 곳에 나타난다. 눈앞에 갑자기 생기지 않게.")]
+        [Min(0f)] public float returnAwayFromDolls = 5f;
 
         [Header("모양")]
         [Tooltip("둘레를 맴도는 겁의 색.")]

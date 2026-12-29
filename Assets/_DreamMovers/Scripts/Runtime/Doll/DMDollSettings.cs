@@ -12,6 +12,8 @@ namespace DreamMovers
         [Min(0f)] public float sprintSpeed = 5.2f;
         [Tooltip("웅크린 걸음은 소리가 나지 않는다.")]
         [Min(0f)] public float crouchSpeed = 1.5f;
+        [Tooltip("무거운 것을 들거나 놓을 때 걸음이 바뀌는 빠르기 (1초에 걸음의 몇 배). 클수록 바로 느려진다.")]
+        [Min(0.1f)] public float loadPerSecond = 1.5f;
         [Min(0f)] public float jumpSpeed = 3.8f;
         [Tooltip("땅에 닿기 이만큼 전(초)에 눌러도 닿자마자 점프한다.")]
         [Range(0f, 0.3f)] public float jumpEarlySeconds = 0.12f;

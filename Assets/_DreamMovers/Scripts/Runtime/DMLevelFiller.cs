@@ -19,6 +19,8 @@ namespace DreamMovers
             public NetworkObject Butler;
             public NetworkObject BellHorse;
             public NetworkObject StainField;
+            /// <summary>What one doll can lift (kg).</summary>
+            public float LiftKg;
         }
 
         readonly PLGGenerator generator;
@@ -36,7 +38,7 @@ namespace DreamMovers
             this.generator = generator;
             this.tasks = tasks;
             this.prefabs = prefabs;
-            antiques = new DMAntiqueFiller(generator, tasks, prefabs.Valuable, quest != null && quest.quirks, placed);
+            antiques = new DMAntiqueFiller(generator, tasks, prefabs.Valuable, prefabs.LiftKg, quest != null && quest.quirks, placed);
             stains = new DMStainFiller(generator, prefabs.StainField);
             tools = new DMToolFiller(generator, placed);
             monsters = new DMMonsterFiller(generator, quest, prefabs.Butler, prefabs.BellHorse);

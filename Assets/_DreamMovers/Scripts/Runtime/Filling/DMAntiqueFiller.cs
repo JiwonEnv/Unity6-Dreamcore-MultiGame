@@ -11,16 +11,18 @@ namespace DreamMovers
         readonly PLGGenerator generator;
         readonly DMDreamTasks tasks;
         readonly NetworkObject prefab;
+        readonly float liftKg;
         readonly DMPlacedThings placed;
         readonly DMFearReturn returning;
         /// <summary>Which antiques have a quirk. Its own numbers: the seed also draws the map. Null: none do.</summary>
         readonly System.Random quirkDice;
 
-        public DMAntiqueFiller(PLGGenerator generator, DMDreamTasks tasks, NetworkObject prefab, bool quirks, DMPlacedThings placed)
+        public DMAntiqueFiller(PLGGenerator generator, DMDreamTasks tasks, NetworkObject prefab, float liftKg, bool quirks, DMPlacedThings placed)
         {
             this.generator = generator;
             this.tasks = tasks;
             this.prefab = prefab;
+            this.liftKg = liftKg;
             this.placed = placed;
             quirkDice = quirks ? new System.Random(generator.Seed ^ 0x9111) : null;
             returning = new DMFearReturn(PlaceAgain);
@@ -54,7 +56,7 @@ namespace DreamMovers
             List<DMValuableData> others = set != null ? set.CopyItems().FindAll(item => !antiques.Contains(item)) : new List<DMValuableData>();
             Shuffle(ItemSlots, rng);
             Shuffle(others, rng);
-            Scared = TakeScared(antiques, others, tasks.ScaredPieces());
+            Scared = TakeScared(antiques, others, tasks.ScaredPieces(), liftKg);
             antiques.AddRange(others);
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
             Expected = antiques.Count;
@@ -103,9 +105,8 @@ namespace DreamMovers
         }
 
         /// <summary>The first few that one doll can lift go from the others to the antiques; the same again when there are not enough. How many.</summary>
-        static int TakeScared(List<DMValuableData> antiques, List<DMValuableData> others, int wanted)
+        static int TakeScared(List<DMValuableData> antiques, List<DMValuableData> others, int wanted, float oneDollLifts)
         {
-            const float oneDollLifts = 20f;
             var chosen = new List<DMValuableData>();
             for (int i = 0; i < others.Count && chosen.Count < wanted; i++)
             {
@@ -124,9 +125,8 @@ namespace DreamMovers
         }
 
         /// <summary>A frightened antique that broke is back, on a free spot away from there and not right in front of anybody.</summary>
-        void PlaceAgain(DMValuableData antique, Vector3 burstAt, float away)
+        void PlaceAgain(DMValuableData antique, Vector3 burstAt, DMFearSettings how)
         {
-            const float awayFromDolls = 5f;
             int best = -1;
             float bestScore = float.MinValue;
             for (int i = 0; i < ItemSlots.Count; i++)
@@ -135,9 +135,9 @@ namespace DreamMovers
                 Vector3 spot = slot.Pose.position + Vector3.up * (antique.size.y * 0.5f + 0.01f);
                 float far = Vector3.Distance(spot, burstAt);
                 bool free = !Physics.CheckBox(spot, antique.size * 0.5f, slot.Pose.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                bool alone = DMDoll.All.TrueForAll(doll => Vector3.Distance(doll.transform.position, spot) > awayFromDolls);
+                bool alone = DMDoll.All.TrueForAll(doll => Vector3.Distance(doll.transform.position, spot) > how.returnAwayFromDolls);
                 // Any spot that will do, by chance; without one, the least bad.
-                float score = (free ? 1000f : 0f) + (alone ? 100f : 0f) + (far >= away ? 100f + Random.value : far * 0.1f);
+                float score = (free ? 1000f : 0f) + (alone ? 100f : 0f) + (far >= how.returnDistance ? 100f + Random.value : far * 0.1f);
                 if (score > bestScore)
                 {
                     bestScore = score;
