@@ -23,7 +23,6 @@ namespace DreamMovers.Editor
             ("joinRoomScreen", "UI_JoinRoom.uxml"),
             ("workshopsScreen", "UI_Workshops.uxml"),
             ("settingsScreen", "UI_Settings.uxml"),
-            ("creditsScreen", "UI_Credits.uxml"),
             ("pauseScreen", "UI_Pause.uxml"),
             ("photoScreen", "UI_Photo.uxml"),
             ("outfitScreen", "UI_Outfit.uxml"),

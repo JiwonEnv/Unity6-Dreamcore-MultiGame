@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 
 namespace DreamMovers.Tests
 {
-    /// <summary>The cloth label on the main menu (<see cref="DMMenuTag"/>): it is where the chosen line is and tells about it. Settings go to a temporary file.</summary>
+    /// <summary>The cloth label on the main menu (<see cref="DMMenuTag"/>): it is where the chosen line is, and how that line is pressed. Settings go to a temporary file.</summary>
     public class DMMenuTagTests
     {
         const string MenuScenePath = "Assets/_DreamMovers/Scenes/MainMenu.unity";
@@ -51,12 +51,10 @@ namespace DreamMovers.Tests
                 Assert.AreEqual(line, tag.Chosen, name);
                 Assert.AreEqual(line.worldBound.center.y, tag.worldBound.center.y, 1.5f, $"{name}: beside its line");
                 Assert.Greater(tag.worldBound.xMax, line.worldBound.xMin + line.resolvedStyle.paddingLeft, $"{name}: around its words");
-                Assert.AreEqual(line.tooltip, root.Q<Label>("menu-about").text, name);
                 Assert.AreEqual(0f, line.resolvedStyle.backgroundColor.a, 0.01f, $"{name}: the cloth is its background");
                 Color words = line.resolvedStyle.color;
                 Color cloth = tag.resolvedStyle.backgroundColor;
                 Assert.Greater(Mathf.Abs(words.grayscale - cloth.grayscale), 0.5f, $"{name}: {words} can be read on {cloth}");
-                Assert.IsNotEmpty(line.tooltip, $"{name}: something to say about it");
             }
         }
 
@@ -71,15 +69,46 @@ namespace DreamMovers.Tests
             DMLastInput.Use(withPad);
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(0.5f);
-            var credits = root.Q<Button>("credits");
-            credits.Focus();
+            var join = root.Q<Button>("join-room");
+            join.Focus();
             yield return null;
-            ui.Show(DMOutGameScreen.Credits);
+            ui.Show(DMOutGameScreen.JoinRoom);
             yield return new WaitForSecondsRealtime(0.5f);
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(0.5f);
             DMLastInput.Use(false);
-            Assert.AreEqual(credits, ui.MenuTag.Chosen);
+            Assert.AreEqual(join, ui.MenuTag.Chosen);
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator OneClickChoosesAndTwoPress()
+        {
+            yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
+            yield return null;
+            DMOutGameUI ui = DMOutGameUI.Instance;
+            ui.Show(DMOutGameScreen.Menu);
+            yield return new WaitForSecondsRealtime(0.5f);
+            var join = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("join-room");
+            Click(join, 1);
+            yield return null;
+            Assert.AreEqual(join, ui.MenuTag.Chosen, "one click chooses it");
+            Assert.AreEqual(DMOutGameScreen.Menu, ui.Current, "and does not press it");
+            Click(join, 2);
+            yield return null;
+            Assert.AreEqual(DMOutGameScreen.JoinRoom, ui.Current, "the second one does");
+        }
+
+        /// <summary>The nth click in a row. Without a window in front no real mouse gets here: that is DMMouseCheck.</summary>
+        static void Click(VisualElement on, int nth)
+        {
+            foreach (EventType type in new[] { EventType.MouseDown, EventType.MouseUp })
+            {
+                var mouse = new Event { type = type, mousePosition = on.worldBound.center, button = 0, clickCount = nth };
+                using EventBase pointer = type == EventType.MouseDown ? PointerDownEvent.GetPooled(mouse) : PointerUpEvent.GetPooled(mouse);
+                pointer.target = on;
+                on.SendEvent(pointer);
+            }
         }
 
         [UnityTest]
@@ -101,17 +130,17 @@ namespace DreamMovers.Tests
                 VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
                 ui.Show(DMOutGameScreen.Menu);
                 yield return new WaitForSecondsRealtime(0.5f);
-                var credits = root.Q<Button>("credits");
+                var join = root.Q<Button>("join-room");
                 // Marked, as by the mouse, but without the focus.
-                credits.Focus();
+                join.Focus();
                 yield return null;
-                credits.Blur();
+                join.Blur();
                 yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
                 yield return new WaitForSecondsRealtime(0.2f);
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return new WaitForSecondsRealtime(0.2f);
-                Assert.AreEqual(DMOutGameScreen.Credits, ui.Current);
+                Assert.AreEqual(DMOutGameScreen.JoinRoom, ui.Current);
             }
             finally
             {

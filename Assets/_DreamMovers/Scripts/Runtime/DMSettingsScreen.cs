@@ -13,7 +13,7 @@ namespace DreamMovers
     public class DMSettingsScreen : IDisposable
     {
         const string LanguageTab = "language";
-        static readonly string[] AllTabs = { "graphics", "audio", "controls", "voice", "accessibility", LanguageTab };
+        static readonly string[] AllTabs = { "graphics", "audio", "controls", "voice", "accessibility", LanguageTab, "credits" };
         static readonly (string Label, FullScreenMode Mode)[] WindowModes =
         {
             (DMText.Of("전체 화면"), FullScreenMode.ExclusiveFullScreen),

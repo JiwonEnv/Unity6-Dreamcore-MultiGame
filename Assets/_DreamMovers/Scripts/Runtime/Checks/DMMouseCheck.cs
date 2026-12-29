@@ -1,0 +1,60 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+
+namespace DreamMovers
+{
+    /// <summary>The main menu with a made-up mouse: one click only chooses a line, two press it. Part of -dmuishot. UI Toolkit
+    /// listens to a mouse only in the window in front, so with several running the others skip it.</summary>
+    public class DMMouseCheck
+    {
+        public int Problems { get; private set; }
+
+        public IEnumerator Run(DMOutGameUI ui)
+        {
+            if (!Application.isFocused)
+            {
+                Debug.Log("[DMMouse] skipped: not the window in front");
+                yield break;
+            }
+            ui.Show(DMOutGameScreen.Menu);
+            yield return new WaitForSecondsRealtime(0.6f);
+            var line = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("join-room");
+            Rect all = line.panel.visualTree.worldBound;
+            var at = new Vector2(line.worldBound.xMin + line.worldBound.height, line.worldBound.center.y);
+            var place = new Vector2(at.x / all.width * Screen.width, (1f - at.y / all.height) * Screen.height);
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = place });
+            yield return new WaitForSecondsRealtime(0.2f);
+            Expect(ui.MenuTag.Chosen == line, $"the mouse on a line chooses it (now {ui.MenuTag.Chosen?.name})");
+            yield return Click(mouse, place);
+            yield return new WaitForSecondsRealtime(1f);
+            Expect(ui.Current == DMOutGameScreen.Menu, "one click does not press it");
+            yield return Click(mouse, place);
+            yield return Click(mouse, place);
+            Expect(ui.Current == DMOutGameScreen.JoinRoom, $"two clicks press it (now {ui.Current})");
+            InputSystem.RemoveDevice(mouse);
+            ui.Show(DMOutGameScreen.Menu);
+            Debug.Log($"[DMMouse] {(Problems == 0 ? "ALL FINE" : Problems + " PROBLEM(S)")}");
+        }
+
+        static IEnumerator Click(Mouse mouse, Vector2 place)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = place }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+            yield return new WaitForSecondsRealtime(0.05f);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = place });
+            yield return new WaitForSecondsRealtime(0.05f);
+        }
+
+        void Expect(bool fine, string what)
+        {
+            if (!fine)
+            {
+                Problems++;
+                Debug.LogWarning($"[DMMouse] PROBLEM {what}");
+            }
+        }
+    }
+}

@@ -94,7 +94,6 @@ namespace DreamMovers
                     break;
                 case DMOutGameScreen.CreateRoom:
                 case DMOutGameScreen.JoinRoom:
-                case DMOutGameScreen.Credits:
                     ui.Show(DMOutGameScreen.Menu);
                     break;
                 case DMOutGameScreen.Workshops:

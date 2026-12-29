@@ -24,7 +24,8 @@ namespace DreamMovers
         {
             var element = click.target as VisualElement;
             Button button = element as Button ?? element?.GetFirstAncestorOfType<Button>();
-            if (button != null && button.enabledInHierarchy)
+            // Not for the first click on what needs two.
+            if (button != null && button.enabledInHierarchy && button.clickable.activators.Exists(way => way.Matches(click)))
             {
                 DMSounds.Play(DMSoundCue.Click);
             }

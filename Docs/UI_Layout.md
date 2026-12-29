@@ -45,9 +45,13 @@
 
 🙋 12/28: 시안 3개 가운데 "왼쪽 글자 목록". 고른 줄이 바느질 이름표로 바뀐다.
 
+🙋 12/29: 줄마다의 설명과 조작 안내("↑↓ 고르기, Enter 들어가기")는 넣지 않는다. 마우스 더블 클릭이나 Enter로 들어간다. 크레딧은 메뉴가 아니라 설정 안에 있다.
+
 | 바꾸고 싶은 것 | 고칠 곳 |
 |---|---|
-| 글자, 순서, 설명 한 줄 | `OutGame/UI_MainMenu.uxml` (UI Builder). 설명은 단추의 `tooltip` |
+| 글자, 순서 | `OutGame/UI_MainMenu.uxml` (UI Builder) |
+| 몇 번 눌러야 들어가는지 | 같은 파일의 `DMMenuTag`에 있는 `clicks`. 2면 한 번은 고르기, 두 번은 들어가기. Enter와 게임패드는 늘 바로 들어간다 |
+| 크레딧의 글 | `OutGame/UI_Credits.uxml`. 설정의 마지막 탭에 나온다 |
 | 게임 이름 그림 | `OutGame/UI_Logo.png`를 같은 이름으로 덮어쓰기 (영어 로고. 원본은 `ArtSource/UIConcepts/Logo/FluffBusters/English/02_one_line_transparent.png`, 가로세로 비가 바뀌면 `UI_OutGame.uss`의 `.game-logo` 크기도 맞추기) |
 | 이름표 색 | `Theme/UI_Palette.uss`의 `--dm-tag…`와 `--dm-on-tag` |
 | 이름표 둥글기, 양옆 여백 | `OutGame/UI_OutGame.uss`의 `.menu-tag` |
@@ -55,7 +59,7 @@
 
 다른 목록에도 쓰려면 `menu-item` 단추들이 든 상자의 맨 앞에 `DMMenuTag`를 하나 넣는다 (UI Builder의 Project > DreamMovers).
 
-확인: `DMMenuTagTests`, 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄).
+확인: `DMMenuTagTests`, `DMMouseCheck`(진짜 마우스로 누르기), 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄).
 
 ## 움직임
 

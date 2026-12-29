@@ -809,7 +809,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 새것,,UI_CollectionTile.uxml
 입기,,UI_CollectionTile.uxml
 누가 들어올 수 있나,,UI_CreateRoom.uxml
-뒤로,,UI_CreateRoom.uxml UI_Credits.uxml UI_JoinRoom.uxml …
+뒤로,,UI_CreateRoom.uxml UI_JoinRoom.uxml UI_Workshops.uxml
 만들기,,UI_CreateRoom.uxml
 최대 인원,,UI_CreateRoom.uxml
 친구와 하기,,UI_CreateRoom.uxml UI_MainMenu.uxml
@@ -819,7 +819,6 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 꿈 수거반 (Dream Movers),,UI_Credits.uxml
 사운드: (들어오면 출처와 라이선스를 적습니다),,UI_Credits.uxml
 엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects,,UI_Credits.uxml
-크레딧,,UI_Credits.uxml UI_MainMenu.uxml
 5초 뒤 출발,,UI_Departure.uxml
 의뢰,,UI_Departure.uxml
 의뢰 게시판에서 취소할 수 있다,,UI_Departure.uxml
@@ -840,16 +839,8 @@ Steam 친구 목록,,UI_JoinRoom.uxml
 꿈으로 들어가는 중…,,UI_Loading.uxml
 도움말,,UI_Loading.uxml
 게임 끝내기,,UI_MainMenu.uxml
-고르기,,UI_MainMenu.uxml UI_StationCard.uxml
 내 이름,,UI_MainMenu.uxml
-들어가기,,UI_MainMenu.uxml
-만든 사람들을 봐요,,UI_MainMenu.uxml
-바탕 화면으로 나가요,,UI_MainMenu.uxml
-방을 만들고 친구를 불러요. 네 명까지 함께해요,,UI_MainMenu.uxml
-초대받은 방에 들어가요,,UI_MainMenu.uxml
 혼자 하기,,UI_MainMenu.uxml
-혼자서 꿈을 해결해요,,UI_MainMenu.uxml
-"화면, 소리, 조작을 바꿔요",,UI_MainMenu.uxml
 0개 고름,,UI_Merchant.uxml
 꿈 마차 골동품상,,UI_Merchant.uxml
 꿈에서 납품한 골동품이 공방에 오면 여기서 팔 수 있다,,UI_Merchant.uxml
@@ -963,6 +954,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 "켜면 한 번 눌러 웅크리고, 다시 눌러 일어납니다. 게임패드는 늘 이렇게 합니다.",,UI_Settings.uxml
 "켜면 한 번 눌러 잡고, 다시 눌러 놓습니다. 도구와 무기는 그대로입니다. 게임패드도 같습니다.",,UI_Settings.uxml
 크기,,UI_Settings.uxml
+크레딧,,UI_Settings.uxml
 키보드 · 마우스,,UI_Settings.uxml
 표시,,UI_Settings.uxml
 품질,,UI_Settings.uxml
@@ -982,6 +974,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 내 자리로 돌아가기,,UI_Spectate.uxml
 고르는 것,,UI_Station.uxml
 "1,350 재화",,UI_StationCard.uxml
+고르기,,UI_StationCard.uxml
 평판 +12,,UI_StationCard.uxml
 아무 키나 누르세요,,UI_Title.uxml
 골동품상,,UI_WorkshopHud.uxml
