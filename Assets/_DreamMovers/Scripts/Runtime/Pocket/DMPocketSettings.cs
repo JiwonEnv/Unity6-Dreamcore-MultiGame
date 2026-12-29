@@ -34,7 +34,7 @@ namespace DreamMovers
                 return true;
             }
             Vector3 size = item.Size;
-            return !(item is DMCottonBall) && item.CanExtract && item.MassKg <= mostKg && Mathf.Max(size.x, size.y, size.z) <= mostSize;
+            return !item.IsFriend && item.CanExtract && item.MassKg <= mostKg && Mathf.Max(size.x, size.y, size.z) <= mostSize;
         }
     }
 }

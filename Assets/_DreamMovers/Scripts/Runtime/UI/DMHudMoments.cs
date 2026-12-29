@@ -145,7 +145,7 @@ namespace DreamMovers
         {
             foreach (DMValuable item in DMValuable.All)
             {
-                if (!item.ShowsPrice || item is DMCottonBall)
+                if (!item.ShowsPrice)
                 {
                     continue;
                 }

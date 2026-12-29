@@ -12,7 +12,7 @@ namespace DreamMovers
         {
             DMGrab grab = by.Doll.Grab;
             DMValuable item = grab.HeldOrAimedAt;
-            if (item == null || item is DMCottonBall)
+            if (item == null || item.IsFriend)
             {
                 return DMText.Key("묶을 물건을 잡거나 바라보고 써야 한다");
             }

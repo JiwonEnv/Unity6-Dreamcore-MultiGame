@@ -71,6 +71,8 @@ namespace DreamMovers
         public virtual bool CanExtract => deliverable != null && deliverable.enabled && !IsScared;
         /// <summary>Can be thrown off the thread (<see cref="DMThrow"/>).</summary>
         public virtual bool CanThrow => true;
+        /// <summary>It is somebody, not a thing: never pocketed or strapped, and shown as a friend.</summary>
+        public virtual bool IsFriend => false;
         public virtual bool ShowsPrice => priceTag != null && priceTag.enabled;
         protected virtual int InitialValue => baseValue;
         public int CurrentValue => currentValue.Value;

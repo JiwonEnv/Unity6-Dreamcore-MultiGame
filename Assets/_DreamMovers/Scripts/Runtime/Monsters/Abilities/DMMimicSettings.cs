@@ -25,6 +25,8 @@ namespace DreamMovers
 
         [Tooltip("듣는 사람이 몬스터를 보고 있으면 말하지 않는다. 모퉁이 너머에서만 들려야 믿는다.")]
         public bool onlyUnseen = true;
+        [Tooltip("듣는 사람이 바라보는 쪽에서 이 각도(도) 안에 있고 벽에 가리지 않으면 보고 있는 것이다.")]
+        [Range(10f, 180f)] public float seenWithin = 60f;
         [Tooltip("흉내 내는 사람이 듣는 사람과 이보다 가까우면(m) 말하지 않는다. 옆에 있는 친구의 목소리가 멀리서 들리면 바로 들통난다.")]
         [Min(0f)] public float apart = 8f;
         [Tooltip("흉내 내는 사람이 이 시간(초) 안에 진짜로 말했으면 말하지 않는다. 같은 목소리가 겹치지 않게.")]

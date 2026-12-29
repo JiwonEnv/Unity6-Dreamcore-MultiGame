@@ -98,6 +98,7 @@
 | 처음 몇 번의 꿈까지 공짜인지 | `DMWorkshopRules_Default`의 `freeDreams` |
 | 무엇을 몇 개 공짜로 주는지 (팀 전체) | 같은 에셋의 `startEquipment` |
 | 실패하면 가져간 도구를 잃는지 | 같은 에셋의 `losesToolsOnFailure` |
+| 할 일마다 시작 지점 옆에 놓이는 도구와 자리 | `DMRoundSettings_Default`의 `taskTools` |
 | 꿈마다 아무 데나 놓이는 도구와 개수 | `DMRoundSettings_Default`의 `foundTools` |
 | 도구가 돌아오는 규칙 전체를 끄기 | GameState 프리팹에서 `DMToolsHome`을 빼요 |
 
@@ -131,7 +132,7 @@
 
 1. `Data/Purify`의 `DMPurifier_LullabyBox`를 복제해요. 걸리는 시간(`seconds`), 닿는 거리(`reach`), 들리는 거리(`noiseRadius`), 소리, 모양을 바꿔요. 돌아가는 조각이 있으면 그 이름을 `turningPiece`에 적어요.
 2. `Gameplay/LullabyBox` 프리팹을 복제하고 `data`에 새 에셋을 넣어요. `Gameplay/NetworkPrefabs`에도 넣어요.
-3. 꿈 씬 `GameMode`의 `purifiers` 목록에 넣어요.
+3. `DMRoundSettings_Default`의 `taskTools`에서 `Purify` 줄에 넣어요.
 
 쓰는 동안 물건으로 날아가는 빛은 같은 에셋의 `notes`(개수)와 `noteColor`예요.
 
@@ -329,7 +330,7 @@
    - `OnHeard`: 들었을 때. 눈과 귀는 프로필에 에셋을 넣으면 저절로 달려요.
    - 능력: 잡기(`DMCatchAbility`) · 손종(`DMBellAbility`) · 돌진(`DMChargeAbility`)을 프리팹에 붙이고 숫자 에셋을 끼워요. 행동 코드는 언제 쓸지만 불러요.
    - `OnHurt`: 맞았을 때 어떻게 할지. 프리팹에 `DMMonsterHealth`와 `DMMonsterHurtLook`을 붙이고 체력 에셋(`DMHealth_…`)을 넣어야 물리칠 수 있어요.
-3. 나오게 하기: `DMLevelFiller`의 `Prefabs`와 `SpawnMonsters`, `DMGameMode`의 프리팹 칸, `DMQuestData`의 켜고 끄는 칸(`butler`, `bellHorse` 옆)에 하나씩 더해요.
+3. 나오게 하기: `DMLevelFiller`의 `Prefabs`와 `DMMonsterFiller`의 `Spawn`, `DMGameMode`의 프리팹 칸, `DMQuestData`의 켜고 끄는 칸(`butler`, `bellHorse` 옆)에 하나씩 더해요.
 4. 도구: `GameDataBuilder`에 프로필, `GameplayPrefabBuilder.Build`에 프리팹 한 줄. 그다음 메뉴 **Build Gameplay Prefabs**를 누르면 프리팹이 생기고 목록에도 들어가요.
 5. 소리: 새 순간이면 `DMSoundCue`에 새 번호로 더하고(있는 번호는 바꾸지 않아요) `DMSoundList`에 짝을 지어요.
 6. 수첩: `Data/MonsterBook`의 한 쪽(`DMMonsterPage`)을 복제해 프리팹과 글을 넣고 `Resources/DMMonsterPages` 맨 끝에 더해요. 이름과 사진은 프리팹에서 저절로 나와요. 빠뜨리면 프로젝트 점검이 알려 줘요.

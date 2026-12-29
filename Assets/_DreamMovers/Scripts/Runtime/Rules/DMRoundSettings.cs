@@ -27,6 +27,8 @@ namespace DreamMovers
         [Tooltip("의뢰에 붙는 특별 부탁의 목록과 나올 확률. 비우면 부탁이 없다.")]
         public DMFavorSet favors;
 
+        [Tooltip("할 일 종류마다 시작 지점 옆에 놓이는 도구. 그 할 일이 있는 꿈에만 놓인다.")]
+        public List<DMTaskTools> taskTools = new List<DMTaskTools>();
         [Tooltip("모든 꿈의 아무 방에나 놓이는 도구. 비우면 없다.")]
         public List<DMFoundTool> foundTools = new List<DMFoundTool>();
 

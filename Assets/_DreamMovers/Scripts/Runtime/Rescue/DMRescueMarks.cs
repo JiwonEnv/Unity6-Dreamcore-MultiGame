@@ -65,7 +65,7 @@ namespace DreamMovers
                         }
                     }
                 }
-                bool friend = inHand is DMCottonBall;
+                bool friend = inHand != null && inHand.IsFriend;
                 string note = guide.Note(friend, inHand != null && !friend && inHand.CanExtract, DMHudMoments.SawDelivery, state.EscapeOpen, Time.time, settings);
                 // A message stands where the mark may be: it is read first. The way for a caught friend stays up.
                 if (note != null && DMExtractionZone.Instance != null && (friend || !DMPrompts.IsMessageUp))

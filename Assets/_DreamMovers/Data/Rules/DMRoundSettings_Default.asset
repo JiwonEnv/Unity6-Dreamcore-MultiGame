@@ -19,6 +19,27 @@ MonoBehaviour:
   rescue: {fileID: 11400000, guid: bcd71c1aee592954284abd183dd9dca5, type: 2}
   weathers: {fileID: 11400000, guid: 1cb7743e8d1f8fa4699b6affde1a3b82, type: 2}
   favors: {fileID: 11400000, guid: e8441f18b0ac2c343ab091c0042ea76e, type: 2}
+  taskTools:
+  - kind: 1
+    tools:
+    - {fileID: 6415886321003366818, guid: d9bb6263cb828e143892a797b62502b9, type: 3}
+    - {fileID: 5127223419304310031, guid: 445d2e4132fbb89408962c2b5678e69e, type: 3}
+    first: {x: 3.6, y: 1, z: -1.5}
+    step: 1.2
+    oneMoreFrom: 0
+  - kind: 2
+    tools:
+    - {fileID: 3241517512640239999, guid: 75a88ed4f19f2be47acb5dbc43a91389, type: 3}
+    first: {x: -2.6, y: 0.6, z: -1.5}
+    step: 1.2
+    oneMoreFrom: 3
+  - kind: 3
+    tools:
+    - {fileID: 5157748698393114004, guid: bf0f97d356a33a147b075c2fe828a9f2, type: 3}
+    - {fileID: 297601794042944940, guid: 2a31df62f8256a646ba4f23522fcb798, type: 3}
+    first: {x: -3.6, y: 0.6, z: -1.5}
+    step: 1.2
+    oneMoreFrom: 3
   foundTools:
   - prefab: {fileID: 6329685412033446746, guid: 26f609ce203607e49891e1c752637e82, type: 3}
     count: 1
