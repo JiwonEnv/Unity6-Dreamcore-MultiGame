@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace DreamMovers
 {
-    /// <summary>The main menu with a made-up mouse: one click only chooses a line, two press it. Part of -dmuishot. UI Toolkit
+    /// <summary>The main menu with a made-up mouse: being on a line chooses it, a click presses it. Part of -dmuishot. UI Toolkit
     /// listens to a mouse only in the window in front, so with several running the others skip it.</summary>
     public class DMMouseCheck
     {
@@ -30,11 +30,7 @@ namespace DreamMovers
             yield return new WaitForSecondsRealtime(0.2f);
             Expect(ui.MenuTag.Chosen == line, $"the mouse on a line chooses it (now {ui.MenuTag.Chosen?.name})");
             yield return Click(mouse, place);
-            yield return new WaitForSecondsRealtime(1f);
-            Expect(ui.Current == DMOutGameScreen.Menu, "one click does not press it");
-            yield return Click(mouse, place);
-            yield return Click(mouse, place);
-            Expect(ui.Current == DMOutGameScreen.JoinRoom, $"two clicks press it (now {ui.Current})");
+            Expect(ui.Current == DMOutGameScreen.JoinRoom, $"a click presses it (now {ui.Current})");
             InputSystem.RemoveDevice(mouse);
             ui.Show(DMOutGameScreen.Menu);
             Debug.Log($"[DMMouse] {(Problems == 0 ? "ALL FINE" : Problems + " PROBLEM(S)")}");
