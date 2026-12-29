@@ -67,9 +67,6 @@ namespace DreamMovers
         public DMVoiceMode voiceMode = DMVoiceMode.PushToTalk;
         /// <summary>How loud the others hear this player, 0..2.</summary>
         public float micVolume = 1f;
-        /// <summary>Monsters may speak with this player's voice (<see cref="DMVoiceKeeper"/>). Only counts once they were asked.</summary>
-        public bool voiceMimic = true;
-        public bool voiceMimicAsked;
         /// <summary>Players whose own volume was changed.</summary>
         public List<DMVoicePerson> voicePeople = new List<DMVoicePerson>();
 
@@ -177,8 +174,6 @@ namespace DreamMovers
             settings.textSize = Percent("dmtextsize=", settings.textSize);
             settings.screenMargin = Percent("dmmargin=", settings.screenMargin);
             settings.highContrast |= DMArgs.Has("dmcontrast");
-            // A pretend microphone is nobody's voice.
-            settings.voiceMimicAsked |= DMArgs.Has("dmfakevoice");
         }
 
         static float Percent(string flag, float otherwise) => DMArgs.TryGet(flag, out string text) && int.TryParse(text, out int percent) ? percent / 100f : otherwise;
@@ -195,7 +190,7 @@ namespace DreamMovers
             DMSafeFile.Write(FilePath, this, What);
         }
 
-        /// <summary>Back to the defaults, keeping the profile (nickname, last address, workshop and clothes) and the answer about the own voice.</summary>
+        /// <summary>Back to the defaults, keeping the profile (nickname, last address, workshop and clothes).</summary>
         public void ResetOptions()
         {
             var defaults = new DMSettings
@@ -205,9 +200,7 @@ namespace DreamMovers
                 workshopSlot = workshopSlot,
                 look = look,
                 lookPicked = lookPicked,
-                voicePeople = voicePeople,
-                voiceMimic = voiceMimic,
-                voiceMimicAsked = voiceMimicAsked
+                voicePeople = voicePeople
             };
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(defaults), this);
         }
@@ -236,9 +229,6 @@ namespace DreamMovers
             voicePeople ??= new List<DMVoicePerson>();
             lastAddress = string.IsNullOrWhiteSpace(lastAddress) ? "127.0.0.1" : lastAddress.Trim();
         }
-
-        /// <summary>Said yes to it: never assumed.</summary>
-        public bool LetsVoiceBeMimicked => voiceMimicAsked && voiceMimic;
 
         /// <summary>Volume of one player's voice, 0..2 (0 when muted). People not changed are at 1.</summary>
         public float VolumeOf(string person) => IsMuted(person) ? 0f : SavedVolumeOf(person);

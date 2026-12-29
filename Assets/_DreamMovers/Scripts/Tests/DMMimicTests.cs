@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -186,17 +185,6 @@ namespace DreamMovers.Tests
             Assert.Less(memory.TakeFitting(7, DMVoiceMoment.None, 0f).Seconds, settings.believable, "of two that fit, the short one");
         }
 
-        [Test]
-        public void NobodyIsKeptUnasked()
-        {
-            var options = new DMSettings();
-            Assert.IsFalse(options.LetsVoiceBeMimicked, "not before they were asked");
-            options.voiceMimicAsked = true;
-            options.voiceMimic = false;
-            options.ResetOptions();
-            Assert.IsFalse(options.LetsVoiceBeMimicked, "a no stays a no after resetting the options");
-        }
-
         /// <summary>Within one frame, so that nothing walks: seen it keeps quiet, behind the back it begins.</summary>
         static void SpeaksFromBehindOnly()
         {
@@ -241,40 +229,14 @@ namespace DreamMovers.Tests
                 monster.ThinkPaused = true;
             }
             DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
-            DMSettings options = DMSettings.Current;
-            bool asked = options.voiceMimicAsked;
-            bool may = options.voiceMimic;
-            try
-            {
-                Assert.IsTrue(keeper.IsOn);
-                options.voiceMimicAsked = false;
-                options.Apply();
-                yield return new WaitForSeconds(0.2f);
-                Assert.IsFalse(keeper.Keeps(0), "not asked yet");
-                options.voiceMimicAsked = options.voiceMimic = true;
-                options.Apply();
-                yield return Until(() => keeper.Keeps(0), 3f, "said yes");
-
-                Say(keeper.Memory, 0, Time.time - 10f, 1.5f);
-                yield return Until(() => keeper.Memory.CountOf(0) == 1, 3f, "kept");
-                options.voiceMimic = false;
-                options.Apply();
-                yield return Until(() => keeper.Memory.IsEmpty, 3f, "taken back: gone at once");
-                options.voiceMimic = true;
-                options.Apply();
-                yield return Until(() => keeper.Keeps(0), 3f, "yes again");
-                Say(keeper.Memory, 0, Time.time - 10f, 1.5f);
-                yield return Until(() => !keeper.Memory.IsEmpty, 3f, "kept again");
-                SpeaksFromBehindOnly();
-                DMGameState.Instance.EndRound(DMRoundState.Failed);
-                yield return Until(() => keeper.Memory.IsEmpty, 3f, "gone with the dream");
-            }
-            finally
-            {
-                options.voiceMimicAsked = asked;
-                options.voiceMimic = may;
-                options.Apply();
-            }
+            Assert.IsTrue(keeper.IsOn);
+            Assert.IsTrue(keeper.Keeps(0), "everyone, without asking");
+            Say(keeper.Memory, 0, Time.time - 10f, 1.5f);
+            yield return Until(() => keeper.Memory.CountOf(0) == 1, 3f, "kept");
+            SpeaksFromBehindOnly();
+            DMGameState.Instance.EndRound(DMRoundState.Failed);
+            yield return Until(() => keeper.Memory.IsEmpty, 3f, "gone with the dream");
+            Assert.IsFalse(keeper.Keeps(0), "and nothing more after it");
         }
 
         /// <summary>The whole way: a player says something, the butler answers from behind with a friend's words, and waits there.</summary>
@@ -314,7 +276,6 @@ namespace DreamMovers.Tests
             butler.ServerPlace(Plan(-100f, 0f), Yaw(180f));
             DMMimicAbility mimic = butler.GetComponent<DMMimicAbility>();
             DMVoiceKeeper keeper = DMVoiceKeeper.Instance;
-            ((HashSet<ulong>)typeof(DMVoiceKeeper).GetField("allowed", Hidden).GetValue(keeper)).Add(Friend);
             // A room of the start's size is too small for the real distances.
             var own = Object.Instantiate((DMMimicSettings)mimic.Settings);
             own.nearest = own.apart = 2f;

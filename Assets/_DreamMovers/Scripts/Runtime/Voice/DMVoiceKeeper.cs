@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -6,9 +5,8 @@ namespace DreamMovers
 {
     /// <summary>
     /// Host: remembers a little of what is said in a dream, on the room's state object, for monsters that speak with a
-    /// player's voice (<see cref="DMMimicAbility"/>, as Mirage for Lethal Company does). Only players who said yes are
-    /// kept (each machine tells the host its own answer, <see cref="DMSettings.LetsVoiceBeMimicked"/>), only while a dream
-    /// is on and they stand in it, only in memory; it is all dropped with the dream, or at once when they take it back.
+    /// player's voice (<see cref="DMMimicAbility"/>, as Mirage for Lethal Company does). Everyone who uses the
+    /// voice chat is kept, only while a dream is on and they stand in it, only in memory; it is all dropped with the dream.
     /// </summary>
     [RequireComponent(typeof(DMGameState))]
     public class DMVoiceKeeper : NetworkBehaviour
@@ -17,13 +15,11 @@ namespace DreamMovers
 
         [SerializeField] DMVoiceMemorySettings settings;
 
-        /// <summary>Monsters of this room may do it at all: the game's own switch, and what the host picked for the room.</summary>
+        /// <summary>Monsters may do it at all: the host's <see cref="DMVoiceMemorySettings.enabled"/>, for the developer only.</summary>
         readonly NetworkVariable<bool> isOn = new NetworkVariable<bool>();
-        readonly HashSet<ulong> allowed = new HashSet<ulong>();
         DMVoiceMemory memory;
         /// <summary>Host only; null when it goes by loudness alone.</summary>
         IDMSpeechDetector detector;
-        bool told;
 
         public bool IsOn => IsSpawned && isOn.Value;
         public DMVoiceMemorySettings Settings => settings;
@@ -31,7 +27,7 @@ namespace DreamMovers
         public DMVoiceMemory Memory => memory;
 
         /// <summary>Host: this player's voice is being kept right now.</summary>
-        public bool Keeps(ulong speaker) => IsServer && isOn.Value && allowed.Contains(speaker)
+        public bool Keeps(ulong speaker) => IsServer && isOn.Value
             && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.ForClient(speaker) != null;
 
         public override void OnNetworkSpawn()
@@ -48,19 +44,14 @@ namespace DreamMovers
                 }
                 NetworkManager.OnClientDisconnectCallback += Forget;
             }
-            DMSettings.Changed += Tell;
-            told = false;
-            Tell();
         }
 
         public override void OnNetworkDespawn()
         {
-            DMSettings.Changed -= Tell;
             if (NetworkManager != null)
             {
                 NetworkManager.OnClientDisconnectCallback -= Forget;
             }
-            allowed.Clear();
             memory?.Clear();
             detector?.Dispose();
             detector = null;
@@ -70,34 +61,8 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>Every machine: tells the host whether this player's voice may be kept, whenever that changes.</summary>
-        void Tell()
-        {
-            bool may = DMSettings.Current.LetsVoiceBeMimicked;
-            if (IsSpawned && may != told)
-            {
-                told = may;
-                AllowRpc(may);
-            }
-        }
-
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        void AllowRpc(bool may, RpcParams rpc = default)
-        {
-            ulong who = rpc.Receive.SenderClientId;
-            if (may)
-            {
-                allowed.Add(who);
-            }
-            else
-            {
-                Forget(who);
-            }
-        }
-
         void Forget(ulong clientId)
         {
-            allowed.Remove(clientId);
             memory.Forget(clientId);
             detector?.Forget(clientId);
         }
