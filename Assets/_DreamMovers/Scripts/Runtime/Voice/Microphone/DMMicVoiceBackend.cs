@@ -30,7 +30,7 @@ namespace DreamMovers
         }
 
         public bool IsAvailable => true;
-        public int SampleRate => settings.rate;
+        public int SampleRate => settings.Rate;
 
         public void SetRecording(bool on)
         {
@@ -83,7 +83,7 @@ namespace DreamMovers
             }
         }
 
-        public int Unpack(byte[] packed, int length, float[] samples) => codec.Unpack(packed, length, samples);
+        public int Unpack(ulong voice, byte[] packed, int length, float[] samples) => codec.Unpack(voice, packed, length, samples);
 
         void Drop()
         {

@@ -19,6 +19,7 @@ namespace DreamMovers
         int ReadPacked(byte[] buffer);
 
         /// <summary>Unpacks a received piece to samples (-1..1). Returns how many were written, 0 for a broken piece.</summary>
-        int Unpack(byte[] packed, int length, float[] samples);
+        /// <param name="voice">Which running voice it belongs to: every speaker, and every monster that speaks, is one.</param>
+        int Unpack(ulong voice, byte[] packed, int length, float[] samples);
     }
 }

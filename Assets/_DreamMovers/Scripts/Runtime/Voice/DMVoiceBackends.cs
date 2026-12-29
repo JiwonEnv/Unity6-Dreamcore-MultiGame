@@ -27,12 +27,16 @@ namespace DreamMovers
                 return DMSteam.IsReady ? new DMSteamVoiceBackend() : null;
             }
             // Also without a microphone: the others are heard all the same, and one may be plugged in later.
-            return DMMicrophones.MayRecord ? Own(new DMUnityMic(DMMicSettings.Current.rate), () => Time.realtimeSinceStartupAsDouble) : null;
+            return DMMicrophones.MayRecord ? Own(new DMUnityMic(DMMicSettings.Current.Rate), () => Time.realtimeSinceStartupAsDouble) : null;
         }
 
         /// <summary>All the same as the real thing, but for the microphone.</summary>
         public static IDMVoiceBackend Pretend(Func<double> clock) => Own(new DMToneMic(clock), clock);
 
-        static IDMVoiceBackend Own(IDMMicSource mic, Func<double> clock) => new DMMicVoiceBackend(mic, new DMAdpcmCodec(), DMMicSettings.Current, clock);
+        static IDMVoiceBackend Own(IDMMicSource mic, Func<double> clock)
+        {
+            DMMicSettings numbers = DMMicSettings.Current;
+            return new DMMicVoiceBackend(mic, new DMOpusCodec(numbers.Rate, numbers.bitrate, numbers.effort), numbers, clock);
+        }
     }
 }

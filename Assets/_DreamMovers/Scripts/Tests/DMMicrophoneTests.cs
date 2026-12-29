@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace DreamMovers.Tests
 {
@@ -13,23 +14,43 @@ namespace DreamMovers.Tests
 
         static float Loudness(float[] samples, int from, int count) => Mathf.Sqrt(samples.Skip(from).Take(count).Sum(s => s * s) / count);
 
+        /// <summary>As the other side hears it: also with a lost piece, and from someone who comes in later.</summary>
         [Test]
-        public void APieceComesBackAlmostTheSameOnItsOwn()
+        public void VoicesComeBackAlmostTheSame()
         {
-            const int count = 320;
-            float[] said = Wave(16000, 200f, 0.3f, 1f).Zip(Wave(16000, 1700f, 0.1f, 1f), (low, high) => low + high).Take(count).ToArray();
-            var packer = new DMAdpcmCodec();
-            var packed = new byte[4096];
-            // The second time, as in the middle of talking.
-            packer.Pack(said, count, packed);
-            int length = packer.Pack(said, count, packed);
-            Assert.AreEqual(count / 2f, length, 4f, "four bits a sample");
-            var heard = new float[4096];
-            Assert.AreEqual(count, new DMAdpcmCodec().Unpack(packed, length, heard), "by one who heard nothing before");
-            float off = Loudness(said.Zip(heard, (a, b) => a - b).ToArray(), 0, count);
-            Assert.Less(off, Loudness(said, 0, count) * 0.1f, "20 dB under the voice");
-            packed[2] = 200;
-            Assert.AreEqual(0, new DMAdpcmCodec().Unpack(packed, length, heard), "a broken piece");
+            const int rate = 24000, count = rate / 50, pieces = 100;
+            float[] said = Wave(rate, 200f, 0.2f, 2f).Zip(Wave(rate, 1700f, 0.1f, 2f), (low, high) => low + high).ToArray();
+            var packer = new DMOpusCodec(rate, 24000, 5);
+            var other = new DMOpusCodec(rate, 24000, 5);
+            var packed = new byte[1000];
+            var heard = new float[rate];
+            int bytes = 0;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < pieces; i++)
+            {
+                int length = packer.Pack(said.Skip(i * count).Take(count).ToArray(), count, packed);
+                Assert.Greater(length, 0);
+                bytes += length;
+                if (i == 40)
+                {
+                    continue;
+                }
+                Assert.AreEqual(count, other.Unpack(1, packed, length, heard));
+                if (i > 45)
+                {
+                    Assert.AreEqual(Loudness(said, 0, rate), Loudness(heard, 0, count), 0.03f, $"piece {i}");
+                }
+                if (i >= 60)
+                {
+                    other.Unpack(2, packed, length, heard);
+                    Assert.AreEqual(i > 65 ? Loudness(said, 0, rate) : Loudness(heard, 0, count), Loudness(heard, 0, count), 0.03f, "another voice, begun in the middle");
+                }
+            }
+            Debug.Log($"[DMMic] {watch.Elapsed.TotalMilliseconds / pieces:0.00} ms a piece, packed and unpacked");
+            Assert.AreEqual(24000f, bytes * 8 / 2f, 6000f, "bits a second");
+            LogAssert.ignoreFailingMessages = true;
+            Assert.AreEqual(0, other.Unpack(1, new byte[] { 255, 255, 255, 255, 1, 2 }, 6, heard), "a broken piece");
+            LogAssert.ignoreFailingMessages = false;
         }
 
         [TestCase(48000, 1000f, 1f)]
@@ -77,7 +98,7 @@ namespace DreamMovers.Tests
             }
             Assert.AreEqual(0, Pieces(Wave(48000, 300f, settings.quietBelow * 0.7f, 1f)), "a fan");
             Assert.AreEqual(50, Pieces(Wave(48000, 300f, 0.1f, 1f)), 3);
-            Assert.AreEqual(settings.quietAfter / settings.pieceSeconds, Pieces(new float[48000]), 2f, "the end of the word, then nothing");
+            Assert.AreEqual(settings.quietAfter / settings.PieceSeconds, Pieces(new float[48000]), 2f, "the end of the word, then nothing");
         }
 
         [Test]
@@ -86,7 +107,7 @@ namespace DreamMovers.Tests
             var clock = new Clock();
             var mic = new DMToneMic(() => clock.Now);
             DMMicSettings settings = DMMicSettings.Current;
-            var backend = new DMMicVoiceBackend(mic, new DMAdpcmCodec(), settings, () => clock.Now);
+            var backend = new DMMicVoiceBackend(mic, new DMOpusCodec(settings.Rate, settings.bitrate, settings.effort), settings, () => clock.Now);
             var packed = new byte[1000];
             int bytes = 0;
             int Talk(float seconds)
@@ -109,9 +130,9 @@ namespace DreamMovers.Tests
             backend.SetRecording(true);
             Assert.AreEqual(50, Talk(1f), 4);
             Debug.Log($"[DMMic] {bytes * 8 / 1000f:0.0} kbit/s while talking");
-            Assert.Less(bytes, 9000, "a second of talking");
+            Assert.Less(bytes, 4500, "a second of talking");
             backend.SetRecording(false);
-            Assert.AreEqual(settings.tailSeconds / settings.pieceSeconds, Talk(1f), 3f, "the last word");
+            Assert.AreEqual(settings.tailSeconds / settings.PieceSeconds, Talk(1f), 3f, "the last word");
             Assert.IsTrue(mic.IsOpen, "ready for the next word");
             Talk(settings.keepOpenSeconds);
             Assert.IsFalse(mic.IsOpen, "and off after a while");

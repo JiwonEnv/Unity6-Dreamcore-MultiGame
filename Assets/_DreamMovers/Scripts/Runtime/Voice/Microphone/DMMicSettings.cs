@@ -12,10 +12,14 @@ namespace DreamMovers
         [Header("보내기")]
         [Tooltip("켜면 게임이 직접 녹음하지 않고 Steam의 음성을 쓴다. 이때 마이크는 Steam 설정에서만 고를 수 있다. 같은 방의 모두가 같아야 한다.")]
         public bool useSteam;
-        [Tooltip("1초에 보내는 점의 수. 16000이면 전화보다 또렷하다. 높이면 그만큼 인터넷을 더 쓴다. 같은 방의 모두가 같아야 한다.")]
-        [Range(8000, 24000)] public int rate = 16000;
-        [Tooltip("한 번에 보내는 길이(초). 길면 인터넷을 조금 덜 쓰고 늦게 들린다.")]
-        [Range(0.01f, 0.04f)] public float pieceSeconds = 0.02f;
+        [Tooltip("또렷함: 1초에 담는 점의 수. Phone은 전화, Wide는 인터넷 전화, Clear는 그보다 또렷하다. 같은 방의 모두가 같아야 한다.")]
+        public Sharpness sharpness = Sharpness.Clear;
+        [Tooltip("말하는 동안 1초에 보내는 비트. 24000이면 또렷하고, 12000이면 조금 뭉개진다.")]
+        [Range(6000, 64000)] public int bitrate = 24000;
+        [Tooltip("압축에 들이는 힘. 올리면 소리가 조금 좋아지고 컴퓨터가 더 일한다.")]
+        [Range(0, 10)] public int effort = 5;
+        [Tooltip("한 번에 보내는 길이. 길면 인터넷을 조금 덜 쓰고 늦게 들린다.")]
+        public PieceLength pieceLength = PieceLength.Ms20;
 
         [Header("잡음")]
         [Tooltip("이보다 작은 소리는 보내지 않는다. 컴퓨터 팬 소리가 들리면 올리고, 작은 말이 끊기면 내린다.")]
@@ -39,7 +43,26 @@ namespace DreamMovers
         [Tooltip("내 목소리를 들려줄 때 쓰는 음성 설정. 친구가 듣는 것과 같은 것.")]
         public DMVoiceSettings heardWith;
 
-        public int PieceSamples => Mathf.RoundToInt(rate * pieceSeconds) & ~1;
+        /// <summary>Only what Opus takes.</summary>
+        public enum Sharpness
+        {
+            Phone = 8000,
+            Wide = 16000,
+            Clear = 24000,
+        }
+
+        /// <summary>Only what Opus takes (milliseconds).</summary>
+        public enum PieceLength
+        {
+            Ms10 = 10,
+            Ms20 = 20,
+            Ms40 = 40,
+        }
+
+        /// <summary>Samples per second.</summary>
+        public int Rate => (int)sharpness;
+        public float PieceSeconds => (int)pieceLength / 1000f;
+        public int PieceSamples => Rate * (int)pieceLength / 1000;
 
         public static DMMicSettings Current
         {
