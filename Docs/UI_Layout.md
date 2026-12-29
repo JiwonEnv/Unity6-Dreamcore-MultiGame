@@ -8,7 +8,7 @@
 
 | 화면 | 잰 것 | 우리 게임 |
 |---|---|---|
-| 메인 메뉴 | Overwatch 2: 왼쪽 3%, 큰 줄 58px(간격 72), 작은 줄 23px, 이름 칸 높이 56 · 가장자리 50. Fall Guys: 시작 단추 높이 118 · 글자 105 | 왼쪽 5%, 게임 이름 128, 큰 줄 56, 작은 줄 36, 내 인형이 오른쪽에 |
+| 메인 메뉴 | Overwatch 2: 왼쪽 3%, 큰 줄 58px(간격 72), 작은 줄 23px, 이름 칸 높이 56 · 가장자리 50. Fall Guys: 시작 단추 높이 118 · 글자 105 | 왼쪽 3%에 긴 천, 큰 단추 90(간격 103) · 글자 46, 작은 단추 76 · 글자 38, 이름표 높이 84, 내 인형이 오른쪽에 |
 | 일시정지 | Deep Rock Galactic: 단추 높이 60 · 간격 70 · 글자 40, 왼쪽에 사람 목록 | 왼쪽 목록 56, 오른쪽에 사람 목록(한 줄 78) |
 | 설정 | Deep Rock Galactic: 위쪽 탭 28, 한 줄 60 · 글자 30. Fall Guys: 한 줄 64 · 글자 28~30 | 위쪽 탭 28(Q · E), 한 줄 68 · 글자 26, 오른쪽 설명 칸 |
 | 꿈속 HUD | R.E.P.O.: 왼쪽 70, 숫자 60~78. Valorant · Content Warning: 할 일은 가장자리에 짧게, 글자 25. Peak: 기력 막대 하나(왼쪽 3.4%, 너비 606 · 높이 34). Lethal Company: 왼쪽 위 몸 그림 320, 위 가운데 시계 267×130, 오른쪽 위 쓸 수 있는 키 글자 28(줄 62) | 왼쪽 48 · 위 40, 할 일 26, 개수 28~32 노란색 |
@@ -43,7 +43,13 @@
 
 ## 메인 메뉴 고치기
 
-🙋 12/28: 시안 3개 가운데 "왼쪽 글자 목록". 고른 줄이 바느질 이름표로 바뀐다.
+🙋 12/29: 봉에 걸린 긴 천 위에 천 단추, 아래에 이름표. 고르면 천이 밝아지며 빛나고, 핀은 그것과 따로 와서 꽂힌다. 첫 화면에서 들어올 때 말린 천이 풀려 내려온다.
+
+그림은 한 장씩 나뉘어 있고(`OutGame/Cloth`), 화면은 세 조각으로 되어 있다.
+
+- `DMMenuBanner`: 봉, 끈, 긴 천, 말린 천. 안에 넣은 것은 천 위에 놓인다. 풀림은 첫 화면에서 들어올 때만이고, 뒤로 돌아올 때는 펼쳐져 있다. 풀리는 중에 누르거나 방향키를 쓰면 바로 끝난다.
+- `DMMenuLines` > `DMMenuLine` > `Button`: 천 단추의 목록. 늘 한 줄에 불이 들어와 있다. 아래부터 그림자, 둘레 빛, 천, 켜진 천, 단추 둘, 글자.
+- `DMMenuPin`: 핀 하나. `DMMenuLines`가 저절로 넣는다. 빠르게 훑으면 마지막 줄에만 꽂힌다.
 
 🙋 12/29: 줄마다의 설명과 조작 안내("↑↓ 고르기, Enter 들어가기")는 넣지 않는다. 마우스 클릭이나 Enter로 들어간다 (더블 클릭은 해 보고 뺐다). 크레딧은 메뉴가 아니라 설정 안에 있다.
 
@@ -57,13 +63,18 @@
 | 글자, 순서 | `OutGame/UI_MainMenu.uxml` (UI Builder) |
 | 크레딧의 글 | `OutGame/UI_Credits.uxml`. 설정의 마지막 탭에 나온다 |
 | 게임 이름 그림 | `OutGame/UI_Logo.png`를 같은 이름으로 덮어쓰기 (영어 로고. 원본은 `ArtSource/UIConcepts/Logo/FluffBusters/English/02_one_line_transparent.png`, 가로세로 비가 바뀌면 `UI_OutGame.uss`의 `.game-logo` 크기도 맞추기) |
-| 이름표 색 | `Theme/UI_Palette.uss`의 `--dm-tag…`와 `--dm-on-tag` |
-| 이름표 둥글기, 양옆 여백 | `OutGame/UI_OutGame.uss`의 `.menu-tag` |
-| 미끄러짐, 꿰매지는 시간, 차례로 나오는 간격 | `Theme/UI_Motion.uss`의 `--dm-time-slide`, `--dm-time-reveal`, `--dm-step` |
+| 천, 단추, 핀의 그림 | `OutGame/Cloth`의 PNG를 같은 이름으로 덮어쓰기. 가로세로가 바뀌면 `UI_OutGame.uss`의 `-unity-slice-…`(늘어나지 않는 가장자리)도 맞춘다. `UI_MenuStrip`과 `UI_MenuStripOn`은 모양이 같아야 겹쳐 바뀐다. 원본은 `ArtSource/UIConcepts/MainMenu_Banner_1229` |
+| 천 위의 글자 색, 크기 | `Theme/UI_Palette.uss`의 `--dm-on-cloth`, `Theme/UI_Sizes.uss`의 `--dm-size-cloth…` |
+| 단추의 크기, 간격 | `OutGame/UI_OutGame.uss`의 `.menu-line` |
+| 단추 색을 보라로, 작은 줄, 위를 띄우기 | `UI_MainMenu.uxml`의 그 줄에 `menu-line--lilac`, `menu-line--small`, `menu-line--apart` |
+| 천의 너비, 제비꼬리 자리 | `OutGame/UI_OutGame.uss`의 `.menu-banner-cloth` |
+| 이름표 | `OutGame/UI_OutGame.uss`의 `.name-tag` |
+| 풀리는 시간, 불이 켜지는 시간, 핀이 늦게 오는 만큼, 흔들리는 시간 | `Theme/UI_Motion.uss`의 `--dm-unroll-…`, `--dm-time-light`, `--dm-pin-wait-ms`, `--dm-time-stick`, `--dm-time-swing` |
+| 핀이 오는 거리, 흔들리는 각도 | `OutGame/UI_OutGame.uss`의 `.menu-pin--out`, 각 요소의 `.swings--now` |
 
-다른 목록에도 쓰려면 `menu-item` 단추들이 든 상자의 맨 앞에 `DMMenuTag`를 하나 넣는다 (UI Builder의 Project > DreamMovers).
+다른 목록에도 쓰려면 `DMMenuLines` 안에 `DMMenuLine`을 줄마다 하나씩, 그 안에 `Button`을 넣는다 (UI Builder의 Project > DreamMovers).
 
-확인: `DMMenuTagTests`, `DMMouseCheck`(진짜 마우스로 누르기), 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄).
+확인: `DMMenuClothTests`, `DMMouseCheck`(진짜 마우스로 누르기), 빌드를 `-dmuishot=폴더`로 켜면 나오는 `02_menu`(첫 줄), `02b_menu_third`(셋째 줄), `02c_menu_settings`(설정 줄). 풀림과 핀은 `-dmmotionshot=폴더`의 `1_menu`, `1b_pin`, `1c_pin_after_three_lines`.
 
 ## 움직임
 
@@ -76,6 +87,7 @@
 | 사라짐 | 0.12초, 끝에서 빨라짐 | 나갈 때는 기다리게 하지 않는다 (Microsoft, Nielsen Norman Group) |
 | 숫자가 튐 | 0.25초 | 바뀐 것을 눈이 따라오게 |
 | 막대 · 로딩 뒤 장면 | 0.35 · 0.45초 | 크게 바뀌는 것만 길게 |
+| 메뉴의 천이 풀림 | 0.7초 | 첫 화면에서 들어올 때 한 번뿐이고, 누르면 바로 끝난다 |
 
 - 보이고 숨기는 것은 `DMMotion.Show(요소, 켜기)`로 한다. `style.display`를 바로 바꾸면 움직이지 않는다. 켜져 있는지는 `DMMotion.IsShown`으로 묻는다(사라지는 중이면 이미 꺼진 것이다).
 - 숫자가 바뀌면 `DMMotion.Pop`, 돈처럼 큰 숫자는 `DMCountUp`.
@@ -94,7 +106,7 @@
 ## 새 화면을 만들 때
 
 1. 눈앞(가운데)은 비운다. 늘 보이는 것은 가장자리에, 가운데에는 지금 보고 있는 물건의 것만 둔다.
-2. 고르는 목록은 `menu-item`(큰 줄)과 `menu-item--small`(작은 줄)을 쓴다. 자주 누르는 것이 위로 온다.
+2. 고르는 목록은 게임 밖에서는 천 단추(`DMMenuLines`), 게임 위에서는 `menu-item`(큰 줄)과 `menu-item--small`(작은 줄)을 쓴다. 자주 누르는 것이 위로 온다.
 3. 설정 한 줄은 `field`를 붙이고, 설명은 `tooltip`에 적는다. 오른쪽 설명 칸에 저절로 나온다.
 4. 키를 알려 줄 때는 문장에 섞지 않고 `DMKeyHints`에 `DMKeyHint(키, 짧은 말)`을 넣는다. 세로로 놓으려면 `dm-keys--list`. 손에 든 것의 키는 `DMHandKeys` 한 곳에 있다.
 5. Esc는 언제나 뒤로 간다.
