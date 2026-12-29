@@ -22,6 +22,7 @@
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
 | `HandTools` | 손에 남는 도구의 공통 부분: 집기, 들고 있는 모습, 바닥에 놓인 모습. 무기와 정화 도구가 물려받는다 | `DMHandTool` |
 | `Purify` | 겁먹은 물건과 달래는 도구, 깨졌을 때 터지는 겁 | `DMFear` |
+| `Filling` | 생성된 맵을 채우기: 종류마다 놓는 부품 하나. 무엇을 어떤 순서로 놓는지는 `DMLevelFiller` | `DMAntiqueFiller` |
 | `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 정화, 퇴치 | `DMObjectiveSet` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Patchwork` | 공방 벽에 붙는 자수 조각 | `DMPatchworkWall` |
@@ -93,7 +94,9 @@
 | 종 달린 말의 행동 | `DMBellHorse` |
 | 판의 시작과 끝, 인형 소환 | `DMGameMode` |
 | 할 일을 뽑는 방법 / 하나하나의 조건 / 얼마나 했는지 재기 | `Tasks/DMObjectiveSet` / `DMCarryObjective`, `DMCleanObjective`, `DMDefeatObjective` / `DMDreamTasks` |
-| 생성된 맵에 물건과 몬스터 놓기 | `DMLevelFiller` |
+| 생성된 맵에 무엇을 어떤 순서로 놓는지 | `DMLevelFiller` |
+| 골동품 / 도구 / 얼룩 / 몬스터 / 장식품을 실제로 놓기 | `Filling/DMAntiqueFiller` / `DMToolFiller` / `DMStainFiller` / `DMMonsterFiller` / `DMCosmeticFiller` |
+| 바닥의 빈 곳 찾기 / 맵 밖으로 떨어진 것 되돌리기 | `Filling/DMFloorRoom` / `DMPlacedThings` |
 | 모두에게 맞추는 판의 상태 (할 일, 점수) | `DMGameState` |
 | 대기실 → 공방 → 꿈으로 옮겨 가기 / 혼자일 때 대기실을 건너뛸지 | `DMRoomFlow` / `Session/DMRoomFlowSettings` (`Resources/DMRoomFlow`) |
 | 방 만들기, 참가, 나가기 | `DMSession` |

@@ -50,7 +50,7 @@ namespace DreamMovers
             value = newItem.CurrentValue;
             crackCount = newItem.Cracks;
             wanted = newWanted;
-            bool priced = newItem.ShowsPrice && !(newItem is DMCottonBall);
+            bool priced = newItem.ShowsPrice;
             text.text = wanted ? $"★ {newItem.Title}  {value:N0}" : priced ? value.ToString("N0") : DMText.Of(newItem.DisplayName);
             // One stitch per crack.
             cracks.text = new string('×', Mathf.Min(crackCount, 9));

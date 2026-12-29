@@ -375,6 +375,16 @@ namespace DreamMovers.Editor
             }
             foreach (DMRoundSettings round in All<DMRoundSettings>())
             {
+                // None at all: for a scene built by hand, with its tools in it.
+                DMObjectiveKind[] kinds = round.taskTools.Count > 0 ? new[] { DMObjectiveKind.Clean, DMObjectiveKind.Purify, DMObjectiveKind.Defeat } : new DMObjectiveKind[0];
+                foreach (DMObjectiveKind kind in kinds)
+                {
+                    DMTaskTools needed = round.taskTools.Find(entry => entry.kind == kind);
+                    if (needed == null || needed.tools.Length == 0 || System.Array.Exists(needed.tools, tool => tool == null))
+                    {
+                        report.Fail($"{round.name}: 할 일 {kind}에 필요한 도구(taskTools)가 비어 있어요", round);
+                    }
+                }
                 if (round.foundTools.Exists(tool => tool.prefab == null || !tool.prefab.TryGetComponent(out DMValuable _)))
                 {
                     report.Fail($"{round.name}: 꿈마다 놓이는 도구에 빈 칸이 있거나, 잡을 수 없는 것이 있어요", round);

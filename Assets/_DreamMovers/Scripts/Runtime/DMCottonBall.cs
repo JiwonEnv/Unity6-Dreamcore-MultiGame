@@ -24,6 +24,7 @@ namespace DreamMovers
         float startYaw;
         DMCaughtCause startCause;
 
+        public override bool IsFriend => true;
         public ulong DownedClient => downedClient.Value;
         public float FacingYaw => facingYaw.Value;
         /// <summary>Who caught this player and what gave them away.</summary>

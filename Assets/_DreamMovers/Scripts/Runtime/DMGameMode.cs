@@ -29,12 +29,6 @@ namespace DreamMovers
         [SerializeField] NetworkObject bellHorsePrefab;
         [Tooltip("청소가 할 일에 있을 때 놓는 얼룩 장부.")]
         [SerializeField] NetworkObject stainFieldPrefab;
-        [Tooltip("청소가 할 일에 있을 때 시작 지점 옆에 놓는 도구 (대걸레, 양동이).")]
-        [SerializeField] NetworkObject[] cleaningTools = new NetworkObject[0];
-        [Tooltip("퇴치가 할 일에 있을 때 시작 지점 옆에 놓는 무기. 사람이 많으면 첫 번째를 하나 더 놓는다.")]
-        [SerializeField] NetworkObject[] weapons = new NetworkObject[0];
-        [Tooltip("정화가 할 일일 때 시작 지점 옆에 놓이는 도구 (생성 맵). 세 명부터 첫째 것이 하나 더 놓인다.")]
-        [SerializeField] NetworkObject[] purifiers = new NetworkObject[0];
 
         [Header("Scene")]
         [Tooltip("Empty when the scene has no generated map (a hand-built level).")]
@@ -209,7 +203,7 @@ namespace DreamMovers
             filler = new DMLevelFiller(built, quest, tasks, new DMLevelFiller.Prefabs
             {
                 Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab,
-                StainField = stainFieldPrefab, CleaningTools = cleaningTools, Weapons = weapons, Purifiers = purifiers
+                StainField = stainFieldPrefab
             });
             filler.PlaceThings(quest != null ? quest.valuables : valuableSet);
             PlaceCosmetics();

@@ -25,7 +25,7 @@ namespace DreamMovers.Editor
         /// <summary>Slots that may not be empty. When one of these is renamed in the code, rename it here too (the check says so).</summary>
         static readonly Dictionary<Type, string[]> Filled = new Dictionary<Type, string[]>
         {
-            [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab", "cleaningTools", "weapons", "purifiers" },
+            [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab" },
             [typeof(DMGameState)] = new[] { "settings" },
             [typeof(DMRoundEffects)] = new[] { "shardMaterial", "sparkMaterial", "moments" },
             [typeof(DMHudView)] = new[] { "priceTagLayout" },

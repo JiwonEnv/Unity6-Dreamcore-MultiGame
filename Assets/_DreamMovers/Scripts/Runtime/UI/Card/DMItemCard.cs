@@ -127,14 +127,14 @@ namespace DreamMovers
             }
             shown = now;
             keysAt = Time.unscaledTime;
-            bool ball = item is DMCottonBall;
-            name.text = ball ? item.DisplayName : item.Title;
-            Show(task, wanted && !ball);
-            TellWorth(item, !ball && item.ShowsPrice);
+            bool friend = item.IsFriend;
+            name.text = friend ? item.DisplayName : item.Title;
+            Show(task, wanted && !friend);
+            TellWorth(item, item.ShowsPrice);
             TellWeight(item, item.PeopleNeeded(doll.Grab.MaxLiftKg), speed);
             Say(quirk, item.Quirk != null ? DMText.Of(item.Quirk.effect) : null);
             string own = notes.Line(out bool urgent);
-            Say(note, own ?? NoteOn(item, ball, held, armed, letGo));
+            Say(note, own ?? NoteOn(item, friend, held, armed, letGo));
             note.EnableInClassList("card-note--now", letGo);
             note.EnableInClassList("card-note--bad", urgent);
             hints.Clear();
@@ -179,14 +179,14 @@ namespace DreamMovers
             Say(pace, speed < 100 ? DMText.With($"걸음 {speed}%") : null);
         }
 
-        static string NoteOn(DMValuable item, bool ball, bool held, bool armed, bool letGo)
+        static string NoteOn(DMValuable item, bool friend, bool held, bool armed, bool letGo)
         {
             if (letGo)
             {
                 string who = item.NumHolders > 1 ? DMText.Of("모두 손을 놓으면") : DMText.Of("손을 놓으면");
-                return ball ? DMText.With($"{who} 다시 일어난다") : DMText.With($"{who} 납품된다");
+                return friend ? DMText.With($"{who} 다시 일어난다") : DMText.With($"{who} 납품된다");
             }
-            if (ball)
+            if (friend)
             {
                 return DMText.Of("오르골에 놓으면 다시 일어난다");
             }
