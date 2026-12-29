@@ -5,7 +5,7 @@
         <ui:VisualElement class="menu-side menu-side--tagged">
             <ui:VisualElement class="game-logo" picking-mode="Ignore" />
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="dm-scroll">
-                <dm:DMMenuTag name="menu-tag" clicks="2" />
+                <dm:DMMenuTag name="menu-tag" />
                 <ui:Button name="solo" text="혼자 하기" class="menu-item" />
                 <ui:Button name="create-room" text="친구와 하기" class="menu-item" />
                 <ui:Button name="join-room" text="친구 방 참가" class="menu-item" />

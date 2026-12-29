@@ -82,7 +82,7 @@ namespace DreamMovers.Tests
 
         [UnityTest]
         [Timeout(60000)]
-        public IEnumerator OneClickChoosesAndTwoPress()
+        public IEnumerator AClickPressesTheLine()
         {
             yield return SceneManager.LoadSceneAsync(MenuScenePath, LoadSceneMode.Single);
             yield return null;
@@ -90,21 +90,18 @@ namespace DreamMovers.Tests
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(0.5f);
             var join = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("join-room");
-            Click(join, 1);
+            Click(join);
             yield return null;
-            Assert.AreEqual(join, ui.MenuTag.Chosen, "one click chooses it");
-            Assert.AreEqual(DMOutGameScreen.Menu, ui.Current, "and does not press it");
-            Click(join, 2);
-            yield return null;
-            Assert.AreEqual(DMOutGameScreen.JoinRoom, ui.Current, "the second one does");
+            Assert.AreEqual(join, ui.MenuTag.Chosen);
+            Assert.AreEqual(DMOutGameScreen.JoinRoom, ui.Current);
         }
 
-        /// <summary>The nth click in a row. Without a window in front no real mouse gets here: that is DMMouseCheck.</summary>
-        static void Click(VisualElement on, int nth)
+        /// <summary>Without a window in front no real mouse gets here: that is DMMouseCheck.</summary>
+        static void Click(VisualElement on)
         {
             foreach (EventType type in new[] { EventType.MouseDown, EventType.MouseUp })
             {
-                var mouse = new Event { type = type, mousePosition = on.worldBound.center, button = 0, clickCount = nth };
+                var mouse = new Event { type = type, mousePosition = on.worldBound.center, button = 0, clickCount = 1 };
                 using EventBase pointer = type == EventType.MouseDown ? PointerDownEvent.GetPooled(mouse) : PointerUpEvent.GetPooled(mouse);
                 pointer.target = on;
                 on.SendEvent(pointer);
