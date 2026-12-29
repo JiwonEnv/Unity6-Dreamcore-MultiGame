@@ -142,6 +142,33 @@
 
 손에 딱 붙어 보이는 도구(무기, 정화 도구)는 이것이 아니라 `DMHandTool`이에요. 확인: `DMToolGripTests`, `DMCleaningTests`.
 
+## 도구에 더러워짐 붙이기
+
+대걸레는 얼룩을 몇 개 닦으면 더러워지고, 그대로 쓰면 번져요. 더러워짐은 `DMSoils`라는 부품 하나예요. 빼면 더러워지지 않는 도구가 돼요.
+
+**횟수 바꾸기 (코드 없음)**
+
+| 무엇 | 어디 |
+|---|---|
+| 꿈에 놓인 대걸레가 헹구기 전까지 닦는 얼룩 수 | `Data/Cleaning/DMSoil_Mop`의 `stainsPerRinse` (0이면 더러워지지 않음) |
+| 처음에 주는 낡은 대걸레가 닦는 얼룩 수 | `Data/Cleaning/DMSoil_OldMop`의 `stainsPerRinse` |
+| 낡은 대걸레를 몇 번의 꿈까지 쓰는지 | `Data/Workshop/DMEquipment_OldMop`의 `dreams` |
+| 헹구는 데 걸리는 시간 | `Data/Cleaning/DMCleanMethod_Water`의 `seconds` |
+
+**다른 도구에 붙이기**
+
+1. `Create > Dream Movers > Cleaning`에서 더러워짐 숫자 에셋(`DMSoilSettings`)을 만들고, 얼룩 수와 깨끗해지는 방법(`cleanedBy`, 여러 개 가능)을 넣어요.
+2. 도구 프리팹에 `DMSoils`를 붙이고 그 에셋을 넣어요. 남은 수와 "더러워졌다"는 안내는 물건 이름표에 저절로 나와요.
+3. (코드) 도구가 일을 한 만큼 방장 쪽에서 `ServerSoil(얼룩 수)`를 불러요. 더러운지는 `IsDirty`로 봐요. 예: `DMMop`.
+
+**새 세척 방법 만들기 (코드 없음)**
+
+1. `DMCleanMethod_Water`를 복제해요. 이름(물, 햇볕…), 하는 법 한 줄, 걸리는 시간, 소리를 적어요.
+2. 그 방법으로 씻는 곳에 `DMCleanStation`과 통과하는 콜라이더(Is Trigger)를 붙이고 `gives`에 새 에셋을 넣어요. 예: `Gameplay/Bucket`.
+3. 그 방법으로 깨끗해질 도구의 `cleanedBy`에 더해요. 맞지 않는 곳에 대면 무엇이 필요한지 알려 줘요.
+
+확인: `DMSoilsTests`, `DMCleaningTests`.
+
 ## 도구에 화면 붙이기
 
 당긴 정도와 다시 쓰기까지의 시간은 조준점 둘레의 고리(`DMToolHud`)가, 그림과 남은 개수는 화면 가운데 아래의 주머니 칸(`DMHotbar`)이 그려요. 어느 도구든 같은 화면을 써요. 도구는 숫자만 알려 주면 돼요.
@@ -426,6 +453,13 @@
 
 `Scripts/Runtime/Menu/DMLoadingTips.cs`의 `HowTo`에 한 줄을 더한다. 규칙을 없애거나 바꾸면 여기 말도 함께 고친다. 몬스터 이야기는 `DMCaughtWords`의 도움말을 그대로 쓴다.
 
+## 의뢰 고르기와 출발
+
+- 의뢰 게시판은 **고르기만** 하고(`DMQuestChoice`), 출발은 출동 장치의 문(`DMDreamGate`)에서 한다. 떠나기 전에 세는 초는 `DMDeparture`가 맡는다. 셋은 서로 다른 부품이라 하나씩 바꿀 수 있다.
+- 출발하는 곳을 옮기거나 더하려면 `DMInteractable`이 있는 자리에 `DMDreamGate`를 붙인다. `sign`에 글자를 끼우면 고른 의뢰가 거기에 보인다.
+
+확인: `DMQuestWishTests`.
+
 ## 공방 안내판
 
 `WorkshopSceneBuilder.AddSigns`에 한 줄을 더하고 메뉴 Dream Movers > Build Workshop Scene을 누른다. 판의 크기는 글자 수에 맞춰진다.
@@ -469,6 +503,8 @@
 - **방의 특징 한 줄 (코드 없음)**: `Data/Rules/DMRoomNames_Default`의 `note`. 규칙을 바꾸면 이 말도 함께 고친다. 현관 말고 비어 있는 방이 있으면 `DMPlacesTests`가 알려 준다.
 - **규칙을 다른 방으로 옮기기 (코드 없음)**: 그 에셋의 `room`에 다른 방 이름을 적는다. 이름은 `DMRoomNames_Default`에 있는 `room`과 같다.
 - **테마의 가구 (코드 없음)**: `ProcGen` 씬의 생성기 → Themes → 테마 → Props. `Module`에는 방 틀(`RoomSmall`, `RoomLarge`)을 적고, 자리와 크기는 cm다. 문 앞, 한가운데, 물건이 놓이는 자리는 비워 둔다. 씬을 새로 만들어도 남게 하려면 `ProcGenSceneBuilder`의 `ThemeProps`에도 같은 줄을 적는다.
+- **책상의 높이와 테이블보 (코드 없음)**: `ProcGen` 씬의 생성기 → **Desk** 하나가 모든 방의 책상 모양이다. `Clearance`는 상판 아래 높이, `ClothBottom`은 테이블보가 끝나는 높이(cm). 웅크린 인형은 60이다. 방마다의 자리와 크기는 그 방 틀의 `Desks`에 있다.
+- **낮은 가구 밑**: 웅크린 인형은 앞이 낮으면 계단 오르듯 몸을 들지 않는다(`DMDollMover`). 그래서 60cm보다 조금만 높아도 들어간다. 확인: `DMLowPlacesTests`.
 - **골동품이 어울리는 방 (코드 없음)**: 골동품 에셋의 `homeRoom`. 그 방에 놓일 확률은 `homeRoomChance`다. 0이면 어디에나 놓인다.
 - **새 규칙 만들기**: `Places/DMClockRoom`과 `DMClockRoomSettings`를 본보기로 삼는다. `DMRoundSettings`에 칸을 하나 만들고, `DMLevelSync.PutThingsIn`에 한 줄을 더한다. 모든 컴퓨터가 제 맵에 스스로 놓고 서버 시계로 맞추므로 네트워크로 보낼 것이 없다. 벽에 거는 것은 `DMWallSpots.Find`가 자리를 찾아 준다.
 
