@@ -3,15 +3,15 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// A tool that strikes. Its numbers are in its <see cref="DMWeaponData"/>; how it strikes is in the subclass. The server
+    /// Striking with a tool (<see cref="DMToolWork"/>). Its numbers are in its <see cref="DMWeaponData"/>; how it strikes is in the subclass. The server
     /// decides what it hits and when it may be used again.
     /// </summary>
-    public abstract class DMWeapon : DMHandTool
+    public abstract class DMWeapon : DMToolWork
     {
         /// <summary>Server: when it may be used again.</summary>
         float nextUse;
 
-        public DMWeaponData Data => (DMWeaponData)ToolData;
+        public DMWeaponData Data => (DMWeaponData)Tool.ToolData;
 
         /// <summary>When this machine last saw it used (<see cref="Time.time"/>).</summary>
         protected float UsedAt { get; set; } = -100f;

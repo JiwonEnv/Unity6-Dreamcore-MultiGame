@@ -20,7 +20,7 @@
 | `Learning` | 배우는 몬스터: 되풀이된 수법을 방장이 세고, 배우면 모두에게 알린다. 수법을 쓰는 곳이 `Saw`, 달라지는 곳이 `Amount`를 부른다 | `DMLearning` |
 | `Defeat` | 몬스터의 체력: 맞기, 비틀거림, 사라짐과 그 모양. 어떤 방법으로 물리치든 여기로 온다 | `DMMonsterHealth` |
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
-| `HandTools` | 손에 남는 도구의 공통 부분: 집기, 들고 있는 모습, 바닥에 놓인 모습. 무기와 정화 도구가 물려받는다 | `DMHandTool` |
+| `HandTools` | 손에 남는 도구. 집기, 들고 있기, 바닥에 놓이기는 `DMHandTool`이, 하는 일(휘두르기, 쏘기, 달래기)은 옆에 붙인 부품 `DMToolWork` 하나가 한다 | `DMHandTool`, `DMToolWork` |
 | `Purify` | 겁먹은 물건과 달래는 도구, 깨졌을 때 터지는 겁 | `DMFear` |
 | `Filling` | 생성된 맵을 채우기: 종류마다 놓는 부품 하나. 무엇을 어떤 순서로 놓는지는 `DMLevelFiller` | `DMAntiqueFiller` |
 | `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 정화, 퇴치 | `DMObjectiveSet` |

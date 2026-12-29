@@ -260,9 +260,9 @@ namespace DreamMovers.Tests
             {
                 Give(weapon);
                 Assert.IsTrue(gear.ServerUse(0), weapon);
-                Assert.IsInstanceOf<DMWeapon>(Doll.Grab.HeldTool);
+                Assert.IsInstanceOf<DMWeapon>(Doll.Grab.HeldWork);
                 Assert.IsFalse(gear.ServerUse(0), "one per dream");
-                var taken = (DMWeapon)Doll.Grab.HeldTool;
+                var taken = (DMWeapon)Doll.Grab.HeldWork;
                 Doll.Grab.ServerDropHeld();
                 yield return null;
                 taken.NetworkObject.Despawn(true);

@@ -17,7 +17,7 @@ namespace DreamMovers
                 return look;
             }
             DMPadSettings pad = DMPadSettings.Current;
-            if (!(doll.Grab.HeldTool is DMWeapon))
+            if (!(doll.Grab.HeldWork is DMWeapon))
             {
                 return doll.Grab.HeldValuable == null && doll.Grab.TraceForValuable() != null ? look * pad.slowdown : look;
             }

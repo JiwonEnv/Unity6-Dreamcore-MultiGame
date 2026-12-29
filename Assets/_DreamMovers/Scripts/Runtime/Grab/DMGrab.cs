@@ -136,6 +136,8 @@ namespace DreamMovers
 
         /// <summary>What it holds, when that is something that stays in the hand; else null.</summary>
         public IDMHandTool HeldTool => HeldValuable as IDMHandTool;
+        /// <summary>What the tool in the hand does; null without one.</summary>
+        public DMToolWork HeldWork => HeldValuable is DMHandTool tool ? tool.Work : null;
 
         // ---- Owner input ----
 

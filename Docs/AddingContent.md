@@ -114,6 +114,17 @@
 
 확인: `DMEquipmentTests`. 새 효과라면 확인하는 줄도 더해요.
 
+## 손에 드는 도구의 구조
+
+도구 프리팹에는 두 가지가 붙어요.
+
+- `DMHandTool`: 물건 자체예요. 집기, 손에 들고 있기, 내려놓기, 주머니를 맡고, 모양과 이름은 `data` 에셋에 있어요.
+- `DMToolWork` 하나: 버튼을 누르면 하는 일이에요. 지금은 휘두르기(`DMMeleeWeapon`), 쏘기(`DMRangedWeapon`), 달래기(`DMPurifier`)가 있어요.
+
+**하는 일 바꾸기 (코드 없음)**: 프리팹에서 하는 일 부품을 다른 것으로 바꾸고, `DMHandTool`의 `data`에 그 일의 숫자 에셋을 넣어요. 둘이 맞지 않으면 프로젝트 점검이 알려 줘요. 부품이 없으면 들고 다니기만 하는 도구예요.
+
+**새로운 일 만들기 (코드)**: `DMToolWork`를 물려받아 누를 때(`OwnerPress`), 서버가 할 일(`ServerUse`나 `ServerHold`), 손에 든 모습(`PoseInHand`), 화면 숫자(`HudState`)를 채워요. 숫자는 `DMHandToolData`를 물려받은 에셋에 둬요.
+
 ## 무기
 
 **숫자나 모양만 다른 무기 (코드 없음)**
@@ -124,7 +135,7 @@
 
 맞는 느낌은 무기 에셋에서 바꿔요: 걸리는 시간(`catchSeconds`), 휘두른 자국(`trailSeconds`, `trailWidth`). 모습만 바뀌고 맞는 판정은 그대로예요.
 
-**다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 밀어내려면 마지막 값에 방향과 거리(m)를 넣어요. 쓰는 방법이 새로운 무기는 `DMWeaponData`(숫자)와 `DMWeapon`(`OwnerPress`, `ServerStart`, `PoseInHand`)을 물려받아요. `DMMeleeWeapon`이 가장 짧아요. 맞혔을 때는 `Data.ServerStrike`를 불러요.
+**다른 방법으로 물리치기 (코드)**: 덫이나 떨어지는 물건도 몬스터의 `DMMonsterHealth.ServerHit`에 `DMDefeatHit`(세기, 비틀거리는 시간, 온 곳)을 주면 돼요. 할 일은 저절로 세어요. 밀어내려면 마지막 값에 방향과 거리(m)를 넣어요. 쓰는 방법이 새로운 무기는 `DMWeaponData`(숫자)와 `DMWeapon`(`OwnerPress`, `ServerStart`, `PoseInHand`)을 물려받아서 도구 프리팹에 붙여요. `DMMeleeWeapon`이 가장 짧아요. 맞혔을 때는 `Data.ServerStrike`를 불러요.
 
 확인: `DMDefeatTests`
 

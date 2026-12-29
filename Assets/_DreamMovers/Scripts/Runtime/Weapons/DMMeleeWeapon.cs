@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace DreamMovers
 {
@@ -25,6 +27,7 @@ namespace DreamMovers
         float caughtAt = -100f;
         DMSwingTrail trail;
 
+        public override Type DataType => typeof(DMMeleeWeaponData);
         DMMeleeWeaponData Own => (DMMeleeWeaponData)Data;
 
         public override DMToolHudState HudState => new DMToolHudState { Readiness = Readiness, Charge = -1f, RefusedAt = RefusedAt };
@@ -40,9 +43,8 @@ namespace DreamMovers
             }
         }
 
-        protected override void Awake()
+        protected override void OnSetUp()
         {
-            base.Awake();
             trail = new DMSwingTrail(Look, Own);
         }
 
@@ -90,7 +92,7 @@ namespace DreamMovers
             }
         }
 
-        protected override void OnLetGo() => swinger = null;
+        public override void OnLetGo() => swinger = null;
 
         void FixedUpdate()
         {
@@ -141,7 +143,7 @@ namespace DreamMovers
             for (int i = 0; i < count; i++)
             {
                 Rigidbody body = Touched[i].attachedRigidbody;
-                if (body == null || body.isKinematic || body == Body || hit.Contains(body))
+                if (body == null || body.isKinematic || body == Tool.Body || hit.Contains(body))
                 {
                     continue;
                 }
@@ -167,7 +169,7 @@ namespace DreamMovers
             }
         }
 
-        protected override void PoseInHand(Vector3 eye, Quaternion view)
+        public override void PoseInHand(Vector3 eye, Quaternion view)
         {
             float age = ShownAge;
             Vector3 rest = eye + view * Data.holdPosition;
@@ -188,6 +190,6 @@ namespace DreamMovers
             trail.Draw(age >= Own.windupSeconds && back < 0f);
         }
 
-        protected override void PoseLoose() => trail.Clear();
+        public override void PoseLoose() => trail.Clear();
     }
 }

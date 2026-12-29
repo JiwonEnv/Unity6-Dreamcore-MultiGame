@@ -22,7 +22,7 @@ namespace DreamMovers.Tests
         static DMGameState State => DMGameState.Instance;
         static DMDoll Doll => DMDoll.Local;
         static Transform Hall => DMGameMode.Instance.Generator.transform;
-        static DMPurifier Box => DMValuable.All.OfType<DMPurifier>().First();
+        static DMPurifier Box => DMHandTool.All<DMPurifier>().First();
 
         string settingsPath;
 
@@ -135,10 +135,10 @@ namespace DreamMovers.Tests
             Assert.IsFalse(item.IsSturdy, "it can break");
 
             yield return StandBefore(item);
-            Box.ServerPlace(Doll.EyePosition + Hall.forward * 0.7f, Hall.rotation);
+            Box.Tool.ServerPlace(Doll.EyePosition + Hall.forward * 0.7f, Hall.rotation);
             yield return Press(new DMDollInput { GrabPressed = true });
             yield return Press(new DMDollInput { GrabReleased = true });
-            Assert.AreSame(Box, Doll.Grab.HeldTool, "taken like any tool");
+            Assert.AreSame(Box, Doll.Grab.HeldWork, "taken like any tool");
             int heard = 0;
             void Listen(Vector3 at, float radius, GameObject source, DMNoiseKind kind) => heard += kind == DMNoiseKind.Lullaby ? 1 : 0;
             DMNoise.Heard += Listen;

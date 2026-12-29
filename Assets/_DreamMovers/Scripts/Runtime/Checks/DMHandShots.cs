@@ -66,7 +66,7 @@ namespace DreamMovers
         {
             doll.OwnerSetPitch(10f);
             yield return null;
-            doll.Grab.ServerHold(DMValuable.All.OfType<DMPurifier>().First());
+            doll.Grab.ServerHold(DMHandTool.All<DMPurifier>().First().Tool);
             DMFear fear = DMFear.Scared[0];
             fear.Item.Body.isKinematic = true;
             fear.Item.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 1.6f, Quaternion.identity);
@@ -117,10 +117,10 @@ namespace DreamMovers
             {
                 yield break;
             }
-            foreach (DMPurifier box in DMValuable.All.OfType<DMPurifier>())
+            foreach (DMPurifier box in DMHandTool.All<DMPurifier>())
             {
                 // Out of the picture.
-                box.ServerPlace(box.transform.position + Vector3.up * 30f, Quaternion.identity);
+                box.Tool.ServerPlace(box.transform.position + Vector3.up * 30f, Quaternion.identity);
             }
             field.ServerAdd(floor.point, floor.normal, 0.9f, 0, DMStainOrigin.Placed);
             mop.ServerPlace(floor.point + Vector3.up * 0.1f, Quaternion.Euler(90f, doll.Yaw + 70f, 0f));
@@ -150,7 +150,7 @@ namespace DreamMovers
         {
             DMMonster butler = DMMonster.All.OfType<DMButler>().First();
             yield return DMFightCheck.StandBefore(doll, butler, 1.5f);
-            DMFightCheck.Take(doll, DMValuable.All.OfType<DMMeleeWeapon>().First());
+            DMFightCheck.Take(doll, DMHandTool.All<DMMeleeWeapon>().First());
             yield return new WaitForSecondsRealtime(0.3f);
             doll.Grab.UseTool();
             yield return record("12_strike", 0.8f);
@@ -163,7 +163,7 @@ namespace DreamMovers
             doll.OwnerTeleport(doll.transform.position, doll.Yaw + 180f);
             doll.OwnerSetPitch(5f);
             yield return null;
-            Report("the slingshot", DMFightCheck.Take(doll, DMValuable.All.OfType<DMRangedWeapon>().First()));
+            Report("the slingshot", DMFightCheck.Take(doll, DMHandTool.All<DMRangedWeapon>().First()));
             yield return new WaitForSecondsRealtime(0.3f);
             doll.Grab.UseTool();
             yield return record("13_draw", 0.9f);

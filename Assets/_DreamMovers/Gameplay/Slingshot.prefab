@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8149853350192813914}
   - component: {fileID: 4300983690214444167}
   - component: {fileID: 5657462972468029908}
+  - component: {fileID: 4410031122907750002}
   - component: {fileID: 1847906855777070257}
   m_Layer: 0
   m_Name: Slingshot
@@ -163,9 +164,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3772117416759846861}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f2365009fd4dab99976845862cf815, type: 3}
+  m_Script: {fileID: 11500000, guid: 2eb6214bcadec984ead3141928994b8f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRangedWeapon
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHandTool
   ShowTopMostFoldoutHeaderGroup: 1
   displayName: "\uACE8\uB3D9\uD488"
   baseValue: 1000
@@ -177,6 +178,19 @@ MonoBehaviour:
   roughness: 0.6
   metallic: 0
   data: {fileID: 11400000, guid: f04e316c515527f4ab7f0656bbf4b861, type: 2}
+--- !u!114 &4410031122907750002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3772117416759846861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18f2365009fd4dab99976845862cf815, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRangedWeapon
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &1847906855777070257
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8958332367686511632}
   - component: {fileID: 8547550914605421832}
   - component: {fileID: 8303689605232993768}
+  - component: {fileID: 4410031122907750003}
   - component: {fileID: 3607913431661977998}
   m_Layer: 0
   m_Name: LullabyBox
@@ -163,9 +164,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 5593490325187403050}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28eeeff85db693845a41a112aad87dd5, type: 3}
+  m_Script: {fileID: 11500000, guid: 2eb6214bcadec984ead3141928994b8f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPurifier
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMHandTool
   ShowTopMostFoldoutHeaderGroup: 1
   displayName: "\uACE8\uB3D9\uD488"
   baseValue: 1000
@@ -177,6 +178,19 @@ MonoBehaviour:
   roughness: 0.6
   metallic: 0
   data: {fileID: 11400000, guid: a37647e63f5a7464fad83f0afef31f9e, type: 2}
+--- !u!114 &4410031122907750003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5593490325187403050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28eeeff85db693845a41a112aad87dd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMPurifier
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &3607913431661977998
 MonoBehaviour:
   m_ObjectHideFlags: 0

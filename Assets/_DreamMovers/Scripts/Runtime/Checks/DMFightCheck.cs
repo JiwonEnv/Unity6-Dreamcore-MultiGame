@@ -67,16 +67,16 @@ namespace DreamMovers
         public static bool Take(DMDoll doll, DMWeapon weapon)
         {
             weapon.transform.SetPositionAndRotation(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.6f, doll.ViewRotation);
-            weapon.Body.position = weapon.transform.position;
+            weapon.Tool.Body.position = weapon.transform.position;
             Physics.SyncTransforms();
-            return doll.Grab.ServerGrab(weapon, weapon.transform.position);
+            return doll.Grab.ServerGrab(weapon.Tool, weapon.transform.position);
         }
 
         /// <summary>From the eye to its chest; with a slingshot a little higher, for what the shot drops on the way.</summary>
         public static Vector3 AimAt(DMDoll doll, DMMonster monster)
         {
             Vector3 to = monster.transform.position + Vector3.up * (monster.Height * 0.6f) - doll.EyePosition;
-            if (doll.Grab.HeldTool is DMRangedWeapon weapon)
+            if (doll.Grab.HeldWork is DMRangedWeapon weapon)
             {
                 var data = (DMRangedWeaponData)weapon.Data;
                 float time = to.magnitude / data.SpeedAt(1f);
@@ -99,7 +99,7 @@ namespace DreamMovers
                     // Every blow shoves it back a little: go after it.
                     yield return StandBefore(doll, monster, distance);
                 }
-                if (!(doll.Grab.HeldTool is DMWeapon weapon) || (weapon is DMRangedWeapon && DMGameState.Instance.ShotsLeft == 0))
+                if (!(doll.Grab.HeldWork is DMWeapon weapon) || (weapon is DMRangedWeapon && DMGameState.Instance.ShotsLeft == 0))
                 {
                     yield break;
                 }

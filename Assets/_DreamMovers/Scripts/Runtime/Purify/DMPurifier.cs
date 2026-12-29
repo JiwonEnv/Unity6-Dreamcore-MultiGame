@@ -1,13 +1,14 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace DreamMovers
 {
     /// <summary>
-    /// A tool that plays for as long as its button is down. A frightened antique it points at grows calmer
+    /// A tool's work: it plays for as long as its button is down. A frightened antique it points at grows calmer
     /// (<see cref="DMFear"/>), and everything with ears hears it. The server decides what it reaches.
     /// </summary>
-    public class DMPurifier : DMHandTool
+    public class DMPurifier : DMToolWork
     {
         readonly NetworkVariable<bool> playing = new NetworkVariable<bool>();
         /// <summary>Its holder's machine: the button is down.</summary>
@@ -20,7 +21,8 @@ namespace DreamMovers
         float raised;
         DMCalmingNotes notes;
 
-        DMPurifierData Own => (DMPurifierData)ToolData;
+        public override Type DataType => typeof(DMPurifierData);
+        DMPurifierData Own => (DMPurifierData)Tool.ToolData;
 
         bool Plays => pressed || playing.Value;
 
@@ -40,9 +42,8 @@ namespace DreamMovers
             }
         }
 
-        protected override void Awake()
+        protected override void OnSetUp()
         {
-            base.Awake();
             crank = Look.Find(Own.turningPiece);
             notes = new DMCalmingNotes(Own);
         }
@@ -80,7 +81,7 @@ namespace DreamMovers
 
         public override void ServerHold(bool on) => playing.Value = on && DMMonster.RoundIsOn && HasUsesLeft;
 
-        protected override void OnLetGo() => playing.Value = false;
+        public override void OnLetGo() => playing.Value = false;
 
         void Update()
         {
@@ -139,11 +140,11 @@ namespace DreamMovers
 
         // ---- Look ----
 
-        protected override void PoseInHand(Vector3 eye, Quaternion view)
+        public override void PoseInHand(Vector3 eye, Quaternion view)
         {
             raised = Mathf.MoveTowards(raised, Plays ? 1f : 0f, Time.deltaTime * 6f);
             float up = Mathf.SmoothStep(0f, 1f, raised);
-            Look.SetPositionAndRotation(eye + view * Vector3.Lerp(ToolData.holdPosition, Own.playPosition, up), view * Quaternion.Slerp(Quaternion.Euler(ToolData.holdEuler), Quaternion.identity, up));
+            Look.SetPositionAndRotation(eye + view * Vector3.Lerp(Own.holdPosition, Own.playPosition, up), view * Quaternion.Slerp(Quaternion.Euler(Own.holdEuler), Quaternion.identity, up));
             if (Plays && crank != null)
             {
                 turned = Mathf.Repeat(turned + Own.turnSpeed * Time.deltaTime, 360f);
@@ -154,7 +155,7 @@ namespace DreamMovers
             notes.Fly(Plays, Look.position + view * Vector3.up * 0.1f, target != null ? target.transform.position : (Vector3?)null);
         }
 
-        protected override void PoseLoose()
+        public override void PoseLoose()
         {
             pressed = false;
             raised = 0f;

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -6,12 +8,12 @@ namespace DreamMovers
     /// <summary>
     /// A tool lying in the dream. One press takes it into the hand (and a slot of the pocket), where it stays until it is put
     /// away or down; while it is there the thread carries nothing else. On the floor it is a body like any other: it falls,
-    /// rolls and is pushed. Its look and size are in its <see cref="DMHandToolData"/>; what it does is in the subclass
-    /// (<see cref="DMWeapon"/>, <see cref="DMPurifier"/>). Each machine draws it right in its holder's hand, without waiting
+    /// rolls and is pushed. Its look and size are in its <see cref="DMHandToolData"/>; what it does is a part
+    /// of its own (<see cref="DMToolWork"/>); without one it is only carried. Each machine draws it right in its holder's hand, without waiting
     /// for the synced position.
     /// </summary>
-    [DefaultExecutionOrder(50)] // After the camera, so it does not trail behind the view.
-    public abstract class DMHandTool : DMValuable, IDMHandTool, IDMToolHudSource
+    [DisallowMultipleComponent, DefaultExecutionOrder(50)] // After the camera, so it does not trail behind the view.
+    public class DMHandTool : DMValuable, IDMHandTool, IDMToolHudSource
     {
         [SerializeField] DMHandToolData data;
 
@@ -28,12 +30,13 @@ namespace DreamMovers
         protected override int InitialValue => 0;
 
         /// <summary>The part that is only drawn.</summary>
-        protected Transform Look { get; private set; }
+        public Transform Look { get; private set; }
         /// <summary>Whose hand it is in, on every machine; null on the floor.</summary>
-        protected DMDoll Holder { get; private set; }
+        public DMDoll Holder { get; private set; }
         /// <summary>How often it can be used, if that is limited; else null.</summary>
-        protected DMUses Uses { get; private set; }
-        protected bool HasUsesLeft => Uses == null || Uses.HasLeft;
+        public DMUses Uses { get; private set; }
+        /// <summary>What it does; null: nothing.</summary>
+        public DMToolWork Work { get; private set; }
 
         protected override void Awake()
         {
@@ -48,7 +51,15 @@ namespace DreamMovers
             }
             solid = AddSolid();
             base.Awake();
+            Work = TryGetComponent(out DMToolWork work) ? work : null;
+            if (Work != null)
+            {
+                Work.SetUp(this);
+            }
         }
+
+        /// <summary>Everything in this dream that does this kind of work.</summary>
+        public static IEnumerable<T> All<T>() where T : DMToolWork => DMValuable.All.OfType<DMHandTool>().Select(t => t.Work).OfType<T>();
 
         public override void OnNetworkSpawn()
         {
@@ -107,16 +118,16 @@ namespace DreamMovers
                 thrown = handVelocity + ahead * data.dropSpeed;
             }
             Holder = null;
-            OnLetGo();
+            if (Work != null)
+            {
+                Work.OnLetGo();
+            }
             solid.enabled = true;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
             Body.isKinematic = false;
             Body.angularDamping = data.rollDamping;
             Body.linearVelocity = thrown;
         }
-
-        /// <summary>Server: out of the hand (put down, caught, gone).</summary>
-        protected virtual void OnLetGo() { }
 
         DMDoll FindHolder()
         {
@@ -143,7 +154,10 @@ namespace DreamMovers
             {
                 Look.localPosition = Vector3.zero;
                 Look.localRotation = Quaternion.identity;
-                PoseLoose();
+                if (Work != null)
+                {
+                    Work.PoseLoose();
+                }
                 return;
             }
             bool mine = by.IsOwner && DMViewCamera.Instance != null && DMViewCamera.Instance.InOwnEyes;
@@ -153,7 +167,14 @@ namespace DreamMovers
             {
                 transform.SetPositionAndRotation(by.EyePosition + by.ViewRotation * data.holdPosition, by.ViewRotation * Quaternion.Euler(data.holdEuler));
             }
-            PoseInHand(eye, view);
+            if (Work != null)
+            {
+                Work.PoseInHand(eye, view);
+            }
+            else
+            {
+                Look.SetPositionAndRotation(eye + view * data.holdPosition, view * Quaternion.Euler(data.holdEuler));
+            }
         }
 
         void TrackHand(DMDoll by)
@@ -167,31 +188,45 @@ namespace DreamMovers
             lastEye = eye;
         }
 
-        /// <summary>Every machine, every frame: where the look is in the hand.</summary>
-        protected abstract void PoseInHand(Vector3 eye, Quaternion view);
-
-        /// <summary>Every machine, every frame it lies around.</summary>
-        protected virtual void PoseLoose() { }
-
         // ---- Using it ----
 
         public string UseLabel => data.useLabel;
-        public virtual float ServerPower => 1f;
-        public abstract bool OwnerPress(DMDoll by);
+        public float ServerPower => Work != null ? Work.ServerPower : 0f;
+        public bool OwnerPress(DMDoll by) => Work != null && Work.OwnerPress(by);
 
-        public virtual bool OwnerRelease(DMDoll by, Vector3 aim, out float power)
+        public bool OwnerRelease(DMDoll by, Vector3 aim, out float power)
         {
             power = 0f;
-            return false;
+            return Work != null && Work.OwnerRelease(by, aim, out power);
         }
 
-        public virtual void OwnerCancel() { }
-        public virtual void ServerHold(bool on) { }
-        public virtual void ServerUse(DMDoll by, Vector3 aim, float power) { }
+        public void OwnerCancel()
+        {
+            if (Work != null)
+            {
+                Work.OwnerCancel();
+            }
+        }
+
+        public void ServerHold(bool on)
+        {
+            if (Work != null)
+            {
+                Work.ServerHold(on);
+            }
+        }
+
+        public void ServerUse(DMDoll by, Vector3 aim, float power)
+        {
+            if (Work != null)
+            {
+                Work.ServerUse(by, aim, power);
+            }
+        }
 
         // ---- On the screen ----
 
         public DMToolHudData HudData => data.hud;
-        public abstract DMToolHudState HudState { get; }
+        public DMToolHudState HudState => Work != null ? Work.HudState : new DMToolHudState { Charge = -1f, Readiness = 1f, RefusedAt = -100f };
     }
 }
