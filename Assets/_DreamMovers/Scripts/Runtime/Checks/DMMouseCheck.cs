@@ -19,13 +19,18 @@ namespace DreamMovers
                 Debug.Log("[DMMouse] skipped: not the window in front");
                 yield break;
             }
+            VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            ui.Show(DMOutGameScreen.Title);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Click(mouse, new Vector2(Screen.width * 0.1f, Screen.height * 0.1f));
+            Expect(ui.Current == DMOutGameScreen.Title, "a click beside the title's button does nothing");
+            yield return Click(mouse, On(root.Q<Button>("start")));
+            Expect(ui.Current == DMOutGameScreen.Menu, $"a click on it starts (now {ui.Current})");
             ui.Show(DMOutGameScreen.Menu);
             yield return new WaitForSecondsRealtime(0.6f);
-            var line = ui.GetComponent<UIDocument>().rootVisualElement.Q<Button>("join-room");
-            Rect all = line.panel.visualTree.worldBound;
-            var at = new Vector2(line.worldBound.xMin + line.worldBound.height, line.worldBound.center.y);
-            var place = new Vector2(at.x / all.width * Screen.width, (1f - at.y / all.height) * Screen.height);
-            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            var line = root.Q<Button>("join-room");
+            Vector2 place = On(line);
             InputSystem.QueueStateEvent(mouse, new MouseState { position = place });
             yield return new WaitForSecondsRealtime(0.2f);
             Expect(ui.MenuTag.Chosen == line, $"the mouse on a line chooses it (now {ui.MenuTag.Chosen?.name})");
@@ -34,6 +39,13 @@ namespace DreamMovers
             InputSystem.RemoveDevice(mouse);
             ui.Show(DMOutGameScreen.Menu);
             Debug.Log($"[DMMouse] {(Problems == 0 ? "ALL FINE" : Problems + " PROBLEM(S)")}");
+        }
+
+        static Vector2 On(VisualElement line)
+        {
+            Rect all = line.panel.visualTree.worldBound;
+            var at = new Vector2(line.worldBound.xMin + line.worldBound.height, line.worldBound.center.y);
+            return new Vector2(at.x / all.width * Screen.width, (1f - at.y / all.height) * Screen.height);
         }
 
         static IEnumerator Click(Mouse mouse, Vector2 place)

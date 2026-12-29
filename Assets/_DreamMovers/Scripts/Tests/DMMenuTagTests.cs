@@ -125,8 +125,16 @@ namespace DreamMovers.Tests
                 yield return null;
                 DMOutGameUI ui = DMOutGameUI.Instance;
                 VisualElement root = ui.GetComponent<UIDocument>().rootVisualElement;
-                ui.Show(DMOutGameScreen.Menu);
+                ui.Show(DMOutGameScreen.Title);
                 yield return new WaitForSecondsRealtime(0.5f);
+                foreach (Key key in new[] { Key.Space, Key.A, Key.Escape, Key.Enter })
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+                    yield return new WaitForSecondsRealtime(0.2f);
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    yield return new WaitForSecondsRealtime(0.2f);
+                    Assert.AreEqual(key == Key.Enter ? DMOutGameScreen.Menu : DMOutGameScreen.Title, ui.Current, $"{key} on the title");
+                }
                 var join = root.Q<Button>("join-room");
                 // Marked, as by the mouse, but without the focus.
                 join.Focus();

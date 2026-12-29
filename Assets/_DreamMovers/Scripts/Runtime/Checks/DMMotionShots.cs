@@ -34,7 +34,15 @@ namespace DreamMovers
             yield return new WaitUntil(() => DMOutGameUI.Instance != null);
             DMOutGameUI ui = DMOutGameUI.Instance;
             ui.Show(DMOutGameScreen.Title);
-            yield return new WaitForSecondsRealtime(1f);
+            DMMenuCamera view = Camera.main.GetComponent<DMMenuCamera>();
+            view.Pointed = new Vector2(-1f, -1f);
+            yield return new WaitForSecondsRealtime(3f);
+            view.Pointed = new Vector2(1f, 1f);
+            yield return Record("0_title_mouse_to_the_right", 2f);
+            view.Pointed = new Vector2(-1f, -1f);
+            yield return Record("0_title_mouse_to_the_left", 2f);
+            view.Pointed = null;
+            yield return new WaitForSecondsRealtime(2f);
             ui.Show(DMOutGameScreen.Menu);
             yield return Record("1_menu", 0.5f);
             ui.Show(DMOutGameScreen.CreateRoom);

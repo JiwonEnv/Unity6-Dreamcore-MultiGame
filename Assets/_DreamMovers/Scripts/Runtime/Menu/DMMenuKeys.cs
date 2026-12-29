@@ -6,11 +6,8 @@ namespace DreamMovers
     /// <summary>What the keyboard and the gamepad mean in the menus, in one place. The doll's own keys are in <see cref="DMControls"/>.</summary>
     public static class DMMenuKeys
     {
-        /// <summary>Whatever gets past the title.</summary>
-        public static bool Any =>
-            (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
-            || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            || (Gamepad.current is Gamepad pad && (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame));
+        /// <summary>Enter or the pad's A: what presses a button.</summary>
+        public static bool Confirm => Enter || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
 
         /// <summary>Esc or the pad's menu button: opens the pause screen, and goes back like <see cref="Back"/>.</summary>
         public static bool Pause =>

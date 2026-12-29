@@ -60,9 +60,12 @@
 /* 이름표 한 장. 왼쪽 여백은 단추 자리, 오른쪽 여백은 구멍 자리다. */
 .menu-tag { position: absolute; left: 4px; top: 0; padding: 0 56px 0 84px; border-radius: 12px; background-color: var(--dm-tag); --dm-tag-hole-color: var(--dm-on-tag); --dm-tag-thread-color: var(--dm-tag-thread); --dm-tag-seam-color: var(--dm-tag-stitch); --dm-tag-step: var(--dm-step); }
 .menu-tag-stitch { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; --dm-stitch-color: var(--dm-tag-stitch); }
-/* 첫 화면: 로고와 글자를 화면의 한가운데에 */
+/* 첫 화면: 로고와 시작 단추를 화면의 한가운데에. 단추의 너비는 이름표와 같다. */
 .title-middle { align-items: center; }
 .title-middle > .game-logo { margin-left: 0; background-position-x: center; }
+.title-start > .menu-tag { left: 0; }
+.title-start > .menu-item { padding-right: 56px; }
+.dm-compact .title-start > .menu-item { padding-right: 44px; }
 .menu-gap { height: 24px; flex-shrink: 0; }
 .menu-note { font-size: var(--dm-size-body); color: var(--dm-text); white-space: normal; margin-bottom: 14px; }
 

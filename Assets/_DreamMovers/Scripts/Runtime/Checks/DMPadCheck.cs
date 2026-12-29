@@ -25,7 +25,15 @@ namespace DreamMovers
             DMLastInput.Use(false);
             pad = InputSystem.AddDevice<Gamepad>();
             FocusController focus = ui.GetComponent<UIDocument>().rootVisualElement.focusController;
+            ui.Show(DMOutGameScreen.Title);
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Press(GamepadButton.West);
+            Expect(ui.Current == DMOutGameScreen.Title, "X does nothing on the title");
+            yield return Press(GamepadButton.South);
+            Expect(ui.Current == DMOutGameScreen.Menu, $"A starts (now {ui.Current})", true);
+            DMLastInput.Use(false);
             ui.Show(DMOutGameScreen.Menu);
+            DMScreenKit.DropFocus(ui.GetComponent<UIDocument>().rootVisualElement);
             Button marked = ui.MenuTag.Chosen;
             yield return Press(GamepadButton.DpadDown);
             Focusable first = focus.focusedElement;

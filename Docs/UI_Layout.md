@@ -47,8 +47,13 @@
 
 🙋 12/29: 줄마다의 설명과 조작 안내("↑↓ 고르기, Enter 들어가기")는 넣지 않는다. 마우스 클릭이나 Enter로 들어간다 (더블 클릭은 해 보고 뺐다). 크레딧은 메뉴가 아니라 설정 안에 있다.
 
+첫 화면은 로고와 "게임 시작하기" 단추 하나다. 누르기, Enter, 게임패드 A로만 넘어간다. 뒤의 카메라는 마우스 쪽을 살짝 본다("화면 움직임 줄이기"를 켜면 멈춘다).
+
 | 바꾸고 싶은 것 | 고칠 곳 |
 |---|---|
+| 첫 화면의 글자 | `OutGame/UI_Title.uxml` |
+| 카메라가 마우스를 따라가는 각도, 거리, 빠르기 | 메뉴 장면의 `Main Camera`에 있는 `DMMenuCamera` (`turn`, `shift`, `followSeconds`) |
+| 첫 화면에서 인형이 비켜서는 거리 | 메뉴 장면의 `MenuStage`에 있는 `titleAside` |
 | 글자, 순서 | `OutGame/UI_MainMenu.uxml` (UI Builder) |
 | 크레딧의 글 | `OutGame/UI_Credits.uxml`. 설정의 마지막 탭에 나온다 |
 | 게임 이름 그림 | `OutGame/UI_Logo.png`를 같은 이름으로 덮어쓰기 (영어 로고. 원본은 `ArtSource/UIConcepts/Logo/FluffBusters/English/02_one_line_transparent.png`, 가로세로 비가 바뀌면 `UI_OutGame.uss`의 `.game-logo` 크기도 맞추기) |

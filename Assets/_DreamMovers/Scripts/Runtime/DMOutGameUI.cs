@@ -70,6 +70,8 @@ namespace DreamMovers
         public DMWorkshopPicker Picker => picker;
         /// <summary>The label on the main menu's chosen line.</summary>
         public DMMenuTag MenuTag { get; private set; }
+        /// <summary>The label on the title's only button.</summary>
+        public DMMenuTag TitleTag { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -168,6 +170,10 @@ namespace DreamMovers
             DMScreenKit.SetText(title, "version", version);
             DMScreenKit.SetText(menu, "version", version);
 
+            // Title
+            TitleTag = title?.Q<DMMenuTag>();
+            DMScreenKit.OnClick(title, "start", () => Show(DMOutGameScreen.Menu));
+
             // Main menu
             MenuTag = menu?.Q<DMMenuTag>();
             forms = new DMRoomForms(menu, create);
@@ -253,6 +259,10 @@ namespace DreamMovers
             {
                 case DMOutGameScreen.Title:
                     titleShown = true;
+                    if (opened)
+                    {
+                        TitleTag?.Open();
+                    }
                     break;
                 case DMOutGameScreen.Menu:
                     forms?.ShowNickname();
