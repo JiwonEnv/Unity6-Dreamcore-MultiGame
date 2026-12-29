@@ -8,7 +8,7 @@ namespace DreamMovers
     /// What the monsters of this dream have learned from the players, on the room's state object (as Alien: Isolation unlocks
     /// parts of the alien for tricks used too often), and forget again when a trick is left alone (as the enemies of ECHO do).
     /// The host counts tricks that worked, all monsters share it, and everyone is told the moment something is learned, so it
-    /// never comes out of nowhere; <see cref="DMLearnedList"/> keeps it to read again. Whoever a trick is used on asks for
+    /// never comes out of nowhere. Whoever a trick is used on asks for
     /// <see cref="Amount"/>. Without this part nobody learns anything.
     /// </summary>
     [RequireComponent(typeof(DMGameState))]

@@ -43,7 +43,8 @@ namespace DreamMovers
         /// <summary>crouched: how the doll is now, kept while no input comes in.</summary>
         public DMDollInput Read(bool crouched)
         {
-            if (!open || !DMControls.Map.enabled || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
+            // The mouse alone does not say it: taking pictures has it, too, for the camera.
+            if (!open || !DMControls.Map.enabled || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked || DMOutGameUI.BlocksGameInput)
             {
                 // The release of a held grab never arrives once input stops (pause menu, alt-tab): let go here.
                 bool cutOff = wasLive;

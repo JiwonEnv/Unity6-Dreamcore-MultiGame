@@ -20,7 +20,7 @@ namespace DreamMovers
         }
 
         public DMTrick trick;
-        [Tooltip("누가 배우나. 일시정지 화면의 목록에 이 이름으로 나온다.")]
+        [Tooltip("누가 배우나. 이 파일에서 알아보기 위한 이름이고 화면에는 나오지 않는다.")]
         public string who;
         [Tooltip("끄면 이 수법은 배우지 않는다.")]
         public bool enabled = true;
