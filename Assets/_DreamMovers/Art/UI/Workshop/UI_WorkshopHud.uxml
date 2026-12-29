@@ -6,6 +6,7 @@
             <ui:Label name="workshop-money" picking-mode="Ignore" text="0" class="workshop-money" />
             <ui:Label name="workshop-reputation" picking-mode="Ignore" text="평판 0" class="workshop-line" />
             <ui:Label name="workshop-merchant" picking-mode="Ignore" text="골동품상" class="workshop-line" />
+            <ui:Label name="workshop-quest" picking-mode="Ignore" text="다음 꿈" class="workshop-line" />
             <ui:Label name="workshop-payment" picking-mode="Ignore" text="납부일" class="workshop-line" />
         </dm:DMStitchBorder>
     </ui:VisualElement>

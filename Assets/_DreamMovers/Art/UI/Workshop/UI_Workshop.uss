@@ -40,6 +40,9 @@
 /* 아직 살 수 없는 것: 카드 전체가 한 걸음 물러난다. 까닭(붉은 글)은 그대로 또렷하다. */
 .station-card-holder--locked .station-card-title, .station-card-holder--locked .station-card-detail { color: var(--dm-text-soft); }
 .station-card-holder--locked .station-card-icon { -unity-background-image-tint-color: var(--dm-line); }
+/* 고른 것: 테두리와 구석의 글이 말해 준다. */
+.station-card-holder--chosen .station-card { border-color: var(--dm-accent); }
+.station-card-holder--chosen .station-card-corner { color: var(--dm-accent); }
 .station-button--short { color: var(--dm-warn); }
 .station-card-icon { width: 56px; height: 56px; margin-right: 14px; flex-shrink: 0; -unity-background-image-tint-color: var(--dm-accent); }
 .station-card-photo { width: 128px; height: 128px; align-self: center; flex-shrink: 0; margin-top: 6px; background-size: contain; }
@@ -73,6 +76,7 @@
 .workshop-corner .dm-stitch { --dm-stitch-color: rgba(0, 0, 0, 0); }
 .workshop-money { font-size: var(--dm-size-heading); color: var(--dm-accent); }
 .workshop-line { font-size: var(--dm-size-small); color: var(--dm-text-soft); }
+.workshop-line--next { color: var(--dm-text); }
 .workshop-line--due { color: var(--dm-warn); }
 
 /* 정산: 결과는 위에 아주 크게, 아래는 왼쪽 이름 · 오른쪽 숫자. */

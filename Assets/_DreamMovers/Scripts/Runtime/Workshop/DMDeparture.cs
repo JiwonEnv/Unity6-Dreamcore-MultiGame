@@ -5,8 +5,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// The seconds between the host's choice on the quest board and leaving for the dream, on the room's state object beside
-    /// <see cref="DMWorkshop"/>: everyone sees them (<see cref="DMDepartureView"/>) and can finish what they are choosing. Alone,
+    /// The seconds between the host's word at the gate (<see cref="DMDreamGate"/>) and leaving for the dream, on the room's state
+    /// object beside <see cref="DMWorkshop"/>: everyone sees them (<see cref="DMDepartureView"/>) and can finish what they are choosing. Alone,
     /// with 0 seconds in the rules, or without this part it goes at once.
     /// </summary>
     [RequireComponent(typeof(DMWorkshop), typeof(DMGameState))]
@@ -19,6 +19,7 @@ namespace DreamMovers
         readonly NetworkVariable<double> leavesAt = new NetworkVariable<double>();
         DMWorkshop workshop;
         DMGameState state;
+        DMQuestChoice choice;
 
         public event Action Changed;
 
@@ -30,6 +31,7 @@ namespace DreamMovers
         {
             workshop = GetComponent<DMWorkshop>();
             state = GetComponent<DMGameState>();
+            choice = GetComponent<DMQuestChoice>();
         }
 
         public override void OnNetworkSpawn()
@@ -51,7 +53,7 @@ namespace DreamMovers
 
         public bool IsLeavingFor(DMQuestOffer which) => IsCounting && offer.Value.Equals(which);
 
-        /// <summary>Host: off to this quest in a moment; another one than before begins anew. False when it cannot be taken now.</summary>
+        /// <summary>Host: off to this quest in a moment, which is the chosen one from here on. False when it cannot be taken now.</summary>
         public bool Begin(int place)
         {
             if (!workshop.CanDepart(place))
@@ -62,6 +64,7 @@ namespace DreamMovers
             {
                 return workshop.Depart(place);
             }
+            choice?.Choose(place);
             offer.Value = workshop.Offers[place];
             leavesAt.Value = NetworkManager.ServerTime.Time + workshop.Rules.departSeconds;
             return true;
@@ -82,9 +85,9 @@ namespace DreamMovers
             {
                 return;
             }
-            // The quest may be gone, or need more friends than are left.
+            // The quest may be gone, need more friends than are left, or not be the chosen one any more.
             int place = workshop.Offers.IndexOf(offer.Value);
-            if (!workshop.CanDepart(place))
+            if (!workshop.CanDepart(place) || (choice != null && !choice.Is(offer.Value)))
             {
                 Cancel();
             }

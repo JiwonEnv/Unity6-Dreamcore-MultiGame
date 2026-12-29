@@ -433,7 +433,11 @@ namespace DreamMovers.Tests
             Assert.AreSame(spot, DMInteractable.InReach(DMDoll.Local), $"{spot.name} is in reach from its spot");
             DMDoll.Local.ScriptedInput = new DMDollInput { Interact = true };
             yield return null;
-            DMDoll.Local.ScriptedInput = null;
+            if (DMDoll.Local != null)
+            {
+                // Not already on the way.
+                DMDoll.Local.ScriptedInput = null;
+            }
             yield return null;
         }
 
@@ -577,6 +581,10 @@ namespace DreamMovers.Tests
             yield return Use(DMStationKind.QuestBoard);
             Assert.IsTrue(screens.Panel.Cards[0].Lines.Any(line => line.Value.EndsWith("개")) && screens.Panel.Cards[0].Lines.Any(line => line.Text == "얼룩 지우기" && line.Value.EndsWith("%")), "the board lists the tasks");
             screens.Panel.Page.Press(0);
+            yield return null;
+            Assert.IsTrue(screens.Panel.Cards[0].IsChosen && !DMRoomFlow.IsChangingScene, "the board only chooses");
+            screens.Close();
+            yield return Use(Object.FindAnyObjectByType<DMDreamGate>().Interactable);
             yield return Until(() => DMGameState.Instance.RoundState == DMRoundState.Playing && DMDoll.Local != null, 60f, "the quest's dream starts");
             DMQuestData stained = workshop.Rules.questBoard.Find("DMQuest_StainedManor");
             Assert.AreSame(stained, workshop.ActiveQuest);
@@ -595,7 +603,7 @@ namespace DreamMovers.Tests
             }
             Assert.Greater(DMStainField.Instance.Count, 0);
             Assert.IsTrue(DMValuable.All.Any(v => v is DMMop), "a mop to clean with");
-            Assert.IsNotNull(Object.FindFirstObjectByType<DMBucket>(), "and a bucket");
+            Assert.IsNotNull(Object.FindFirstObjectByType<DMCleanStation>(), "and a bucket");
             foreach (DMMonster monster in DMMonster.All)
             {
                 monster.ThinkPaused = true;

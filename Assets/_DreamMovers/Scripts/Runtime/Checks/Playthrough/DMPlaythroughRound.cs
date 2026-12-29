@@ -23,7 +23,12 @@ namespace DreamMovers
             }
             workshop.DebugCommit();
             yield return null;
-            Check(workshop.Depart(0), "depart_" + quest);
+            Check(DMQuestChoice.Instance.Choose(0) && !DMRoomFlow.IsChangingScene, "choose_" + quest);
+            DMDreamGate gate = Object.FindAnyObjectByType<DMDreamGate>();
+            yield return StandAt(gate.Interactable);
+            yield return Capture("gate_" + quest);
+            gate.Interactable.Use();
+            Check(DMRoomFlow.IsChangingScene, "depart_" + quest);
             yield return WaitFor(() => InState(DMRoundState.Playing) && DMDoll.Local != null, 60f);
             Check(InState(DMRoundState.Playing) && DMDoll.Local != null, "dream_starts");
             yield return new WaitForSecondsRealtime(1f);

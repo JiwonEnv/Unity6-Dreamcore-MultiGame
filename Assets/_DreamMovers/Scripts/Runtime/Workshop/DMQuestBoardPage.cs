@@ -3,7 +3,7 @@ using Unity.Netcode;
 
 namespace DreamMovers
 {
-    /// <summary>The quest board: what hangs there, what each asks for, and (host) how hard the dream is and leaving for one.</summary>
+    /// <summary>The quest board: what hangs there, what each asks for, and (host) how hard the dream is and which one is next. Leaving is done at the gate (<see cref="DMDreamGate"/>).</summary>
     public class DMQuestBoardPage : IDMStationPage
     {
         readonly DMWorkshop workshop;
@@ -22,7 +22,7 @@ namespace DreamMovers
                 {
                     return DMText.With($"먼저 장부에서 {workshop.Rules.Money(workshop.Status.Bill)}을(를) 내야 출발할 수 있다.");
                 }
-                string leaving = workshop.IsServer ? DMText.Of("하나를 고르면 모두 함께 꿈으로 출발한다.") : DMText.Of("방장이 고르면 모두 함께 꿈으로 출발한다.");
+                string leaving = workshop.IsServer ? DMText.Of("갈 곳을 고른다. 출발은 출동 장치에서 한다.") : DMText.Of("방장이 갈 곳을 고른다. 출발은 출동 장치에서 한다.");
                 if (Strength != null)
                 {
                     leaving = $"{leaving} {DMText.Of(Strength.effect)}";
@@ -83,9 +83,11 @@ namespace DreamMovers
                     Notes = notes.ToArray(),
                     Pay = workshop.Rules.Money(reward),
                     PaySide = DMText.With($"평판 +{quest.reputationOnSuccess}"),
-                    Button = !workshop.IsServer ? null : IsLeavingFor(i) ? DMText.Of("출발 취소") : DMText.Of("출발"),
+                    Corner = IsChosen(i) ? DMText.Of("고른 의뢰") : null,
+                    IsChosen = IsChosen(i),
+                    Button = !workshop.IsServer ? null : IsChosen(i) ? DMText.Of("고르기 취소") : DMText.Of("이 의뢰 고르기"),
                     Enabled = workshop.Status.Bill == 0 && open,
-                    Second = Wishes == null ? null : wished ? DMText.Of("고른 것 취소") : DMText.Of("가고 싶어요"),
+                    Second = Wishes == null ? null : wished ? DMText.Of("가고 싶어요 취소") : DMText.Of("가고 싶어요"),
                     SecondEnabled = open || wished
                 });
             }
@@ -94,7 +96,9 @@ namespace DreamMovers
         /// <summary>Null when there is nobody to tell.</summary>
         static DMQuestWishes Wishes => DMQuestWishes.Instance != null && DMQuestWishes.Instance.IsUseful ? DMQuestWishes.Instance : null;
 
-        bool IsLeavingFor(int offer) => DMDeparture.Instance != null && offer < workshop.Offers.Count && DMDeparture.Instance.IsLeavingFor(workshop.Offers[offer]);
+        static DMQuestChoice Choice => DMQuestChoice.Instance;
+
+        bool IsChosen(int offer) => Choice != null && offer < workshop.Offers.Count && Choice.Is(workshop.Offers[offer]);
 
         static ulong Me => NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
@@ -124,21 +128,17 @@ namespace DreamMovers
 
         public void Press(int card)
         {
-            if (card >= shown.Count)
+            if (card >= shown.Count || Choice == null)
             {
                 return;
             }
-            if (DMDeparture.Instance == null)
+            if (IsChosen(shown[card]))
             {
-                workshop.Depart(shown[card]);
-            }
-            else if (IsLeavingFor(shown[card]))
-            {
-                DMDeparture.Instance.Cancel();
+                Choice.Clear();
             }
             else
             {
-                DMDeparture.Instance.Begin(shown[card]);
+                Choice.Choose(shown[card]);
             }
         }
 
@@ -156,9 +156,9 @@ namespace DreamMovers
             {
                 DMQuestWishes.Instance.Changed += changed;
             }
-            if (DMDeparture.Instance != null)
+            if (Choice != null)
             {
-                DMDeparture.Instance.Changed += changed;
+                Choice.Changed += changed;
             }
         }
 
@@ -168,9 +168,9 @@ namespace DreamMovers
             {
                 DMQuestWishes.Instance.Changed -= changed;
             }
-            if (DMDeparture.Instance != null)
+            if (Choice != null)
             {
-                DMDeparture.Instance.Changed -= changed;
+                Choice.Changed -= changed;
             }
         }
     }

@@ -28,7 +28,7 @@ namespace DreamMovers
             DMDeparture departure = DMDeparture.Instance;
             DMWorkshop workshop = DMWorkshop.Instance;
             int seconds = departure != null && workshop != null && departure.IsCounting && !DMOutGameUI.CoversScreen ? Mathf.CeilToInt(departure.SecondsLeft) : 0;
-            // On the board itself its button says so.
+            // Not over a station that has nothing to do with it.
             DisplayStyle hint = seconds > 0 && workshop.IsServer && !DMStationScreens.IsAnyOpen ? DisplayStyle.Flex : DisplayStyle.None;
             if (cancel.style.display != hint)
             {

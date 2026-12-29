@@ -98,6 +98,7 @@ namespace DreamMovers
             corner.text = card.Corner ?? string.Empty;
             corner.style.display = card.Corner != null ? DisplayStyle.Flex : DisplayStyle.None;
             element.EnableInClassList("station-card-holder--locked", card.IsLocked);
+            element.EnableInClassList("station-card-holder--chosen", card.IsChosen);
             element.Q("card-button").EnableInClassList("station-button--short", card.IsShort);
             VisualElement icon = element.Q("card-icon");
             icon.style.backgroundImage = new StyleBackground(card.Icon);
@@ -120,10 +121,10 @@ namespace DreamMovers
                 notes.Add(line);
             }
             Fill(element.Q<Button>("card-button"), card.Button, card.Enabled, () => Page?.Press(index));
-            element.Q("card-button").EnableInClassList("dm-primary", !card.IsRisky);
+            element.Q("card-button").EnableInClassList("dm-primary", !card.IsRisky && !card.IsChosen);
             element.Q("card-button").EnableInClassList("dm-risky", card.IsRisky);
             // Only one of the two stands out.
-            element.Q("card-second").EnableInClassList("dm-primary", card.Button == null || !card.Enabled);
+            element.Q("card-second").EnableInClassList("dm-primary", (card.Button == null || !card.Enabled) && !card.IsChosen);
             Fill(element.Q<Button>("card-second"), card.Second, card.SecondEnabled, () => Page?.PressSecond(index));
             return element;
         }

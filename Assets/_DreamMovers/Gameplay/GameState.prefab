@@ -455,6 +455,7 @@ GameObject:
   - component: {fileID: 8515227745697167118}
   - component: {fileID: 126670723173370093}
   - component: {fileID: 2504804760551119245}
+  - component: {fileID: 529503794801588021}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -500,10 +501,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
   GlobalObjectIdHash: 1543471123
   InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 1
   SpawnWithObservers: 1
@@ -804,6 +807,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e5ce143e4c10ba488f8cf6cf5353e6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMRunRecorder
+--- !u!114 &529503794801588021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4687913526299692993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f7575f53a399d429b22ba8bcb07d31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMQuestChoice
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5143414293024278147
 GameObject:
   m_ObjectHideFlags: 0

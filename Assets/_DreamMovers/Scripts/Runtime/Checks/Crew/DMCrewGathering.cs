@@ -73,7 +73,15 @@ namespace DreamMovers
                     save.offers[0].seed = DMTaskSeed.With(chosen, DMObjectiveKind.Defeat, DMObjectiveKind.Purify);
                 }
                 DMWorkshop.Instance.DebugCommit();
-                Check(DMDeparture.Instance.Begin(0) && DMRoomFlow.InWorkshop, "host_departs_in_a_moment", quest);
+                yield return null;
+                Check(DMQuestChoice.Instance.Choose(0) && !DMDeparture.Instance.IsCounting, "host_chooses", quest);
+                yield return new WaitForSeconds(1.5f);
+                Object.FindAnyObjectByType<DMDreamGate>().Interactable.Use();
+                Check(DMDeparture.Instance.IsCounting && DMRoomFlow.InWorkshop, "host_departs_in_a_moment", quest);
+            }
+            else
+            {
+                yield return Expect(() => DMQuestChoice.Instance != null && DMQuestChoice.Instance.Quest != null, 40f, "sees_what_the_host_chose");
             }
             yield return Expect(() => DMDeparture.Instance != null && DMDeparture.Instance.SecondsLeft > 1f, 40f, "told_they_are_leaving");
             yield return Snap("02c_leaving");

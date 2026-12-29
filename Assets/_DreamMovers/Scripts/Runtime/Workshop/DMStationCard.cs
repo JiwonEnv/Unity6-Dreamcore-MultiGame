@@ -8,6 +8,8 @@ namespace DreamMovers
         public UnityEngine.Texture2D Icon;
         /// <summary>Small at the top right: how many there are of how many; null: nothing.</summary>
         public string Corner;
+        /// <summary>The one that was picked out of all: its frame says so.</summary>
+        public bool IsChosen;
         /// <summary>Not to be had yet: the whole card is dimmer.</summary>
         public bool IsLocked;
         /// <summary>A bigger picture under the title; null: none.</summary>

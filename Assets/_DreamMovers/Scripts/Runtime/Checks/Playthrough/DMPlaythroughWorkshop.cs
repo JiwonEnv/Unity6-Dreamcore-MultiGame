@@ -75,6 +75,8 @@ namespace DreamMovers
                 yield return Capture("screen_" + name);
                 DMStationScreens.Instance.Close();
             }
+            yield return StandAt(Object.FindAnyObjectByType<DMDreamGate>().Interactable);
+            yield return Capture("at_gate");
             var mirror = Object.FindAnyObjectByType<DMCollectionMirror>();
             yield return StandAt(mirror.Interactable);
             yield return Capture("at_mirror");

@@ -42,7 +42,9 @@ namespace DreamMovers.Editor
             Station(stations, "QuestBoard (의뢰 게시판)", DMStationKind.QuestBoard, new Vector3(2.8f, Floor, 0.8f), new Vector3(2.8f, Floor, -0.2f));
             Station(stations, "Ledger (장부와 납부함)", DMStationKind.Ledger, new Vector3(4.1f, Floor, -4.5f), new Vector3(4.1f, Floor, -3.4f));
             Station(stations, "Workbench (작업장)", DMStationKind.Facility, new Vector3(-5.2f, Floor, 10f), new Vector3(-5.2f, Floor, 8.9f), GameDataBuilder.Workbench());
-            Station(stations, "Dispatch (출동 장치)", DMStationKind.Facility, new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f), GameDataBuilder.Dispatch());
+            // Beside the gate, on the tower's south wall: leaving and mending do not share a key.
+            Station(stations, "Dispatch (출동 장치 고치기)", DMStationKind.Facility, new Vector3(7.5f, Floor, -5.5f), new Vector3(7.5f, Floor, -4.5f), GameDataBuilder.Dispatch());
+            Gate();
 
             // On the annex's west wall, beside the workbench that opens the better things on it.
             GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -99,6 +101,23 @@ namespace DreamMovers.Editor
         }
 
         static GameObject Find(string name) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(t => t.name == name).gameObject;
+
+        /// <summary>The way into the dream, the machine's portal: where it leads stands on it. And the desk its next level is built at.</summary>
+        static void Gate()
+        {
+            GameObject gate = Spot("DreamGate (꿈으로 가는 문)", new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f));
+            GameObject sign = GrayboxKit.Sign(gate, "의뢰 게시판에서\n갈 곳을 고르세요", new Vector3(9.34f, Floor + 1.45f, -2.5f), Vector3.right, 0.07f);
+            var settings = new SerializedObject(gate.AddComponent<DMDreamGate>());
+            settings.FindProperty("sign").objectReferenceValue = sign.GetComponentInChildren<TextMesh>();
+            settings.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject desk = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            desk.name = "DispatchDesk (출동 장치 고치는 곳)";
+            desk.transform.position = new Vector3(7.5f, Floor + 0.4f, -5.55f);
+            desk.transform.localScale = new Vector3(1.1f, 0.8f, 0.5f);
+            desk.GetComponent<Renderer>().sharedMaterial = GrayboxKit.MaterialFor("Brass", new Color(0.75f, 0.6f, 0.3f));
+            GrayboxKit.Sign(desk, "출동 장치 고치기", new Vector3(7.5f, Floor + 1.35f, -5.7f), Vector3.back, 0.08f);
+        }
 
         /// <summary>The people in the room, left of the quest board. This one object is all of it: delete it to do without.</summary>
         static void PeopleBoard(Material wood)
