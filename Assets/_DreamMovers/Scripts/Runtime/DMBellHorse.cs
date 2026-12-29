@@ -56,6 +56,7 @@ namespace DreamMovers
         public override float Radius => 0.5f;
         public override float Height => 1.6f;
         public override float HalfLength => 0.9f;
+        public override bool Jingles => true;
         public Vector3 Post => post;
 
         protected override void Awake()

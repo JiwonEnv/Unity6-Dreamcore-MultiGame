@@ -164,6 +164,9 @@ namespace DreamMovers
 
         float RandomDiameter(DMStainType type) => Mathf.Max(0.01f, type.diameter + ((float)random.NextDouble() * 2f - 1f) * type.diameterVariation);
 
+        /// <summary>Of a stain. More than <see cref="DMUses"/> rounds away, so the last use does not end just before it is clean.</summary>
+        const float LastBit = 0.005f;
+
         public float ServerScrub(int index, float amount, DMCleaningToolKind tool)
         {
             if (!IsServer || !IsSpawned || index < 0 || index >= Count || amount <= 0f)
@@ -178,7 +181,8 @@ namespace DreamMovers
                 return 0f;
             }
 
-            float removed = Mathf.Min(amount, amounts[index]);
+            // The last bit goes with the rest: rounding must not leave a stain nobody can see.
+            float removed = amounts[index] - amount < initialAmounts[index] * LastBit ? amounts[index] : amount;
             amounts[index] -= removed;
             byte percent = (byte)(amounts[index] <= 0f ? 0 : Mathf.Clamp(Mathf.CeilToInt(amounts[index] / initialAmounts[index] * 100f), 1, 100));
             if (percent != state.Remaining)

@@ -63,6 +63,14 @@ namespace DreamMovers
 
         /// <summary>Reaching for this player's doll.</summary>
         public bool IsReachingFor(ulong clientId) => Catch != null && Catch.IsReachingFor(clientId);
+        /// <summary>It notices bit by bit, and what it thinks may show over its head. Else it hears or it does not.</summary>
+        public virtual bool ShowsItsMind => false;
+        /// <summary>How much of somebody it has noticed (0..1), whoever it is.</summary>
+        public virtual float Suspicion => 0f;
+        /// <summary>It can be heard moving about from far off (its bells), so the screen says so, too.</summary>
+        public virtual bool Jingles => false;
+        /// <summary>Server: it leaves the dolls alone for a while.</summary>
+        public virtual bool IsResting => false;
         /// <summary>0..1, how close it is to having noticed this player; everyone's own (synced). Blind ones: nothing.</summary>
         public virtual float NoticeOf(ulong clientId) => 0f;
         public abstract string DisplayName { get; }

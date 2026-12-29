@@ -70,10 +70,9 @@ namespace DreamMovers
 
         public override bool OwnerPress(DMDoll by)
         {
-            if (ShotsLeft <= 0)
+            if (ShotsLeft <= 0 || !HasUsesLeft)
             {
-                RefusedAt = Time.time;
-                DMSounds.Play(DMSoundCue.Click);
+                Refuse();
                 return false;
             }
             drawing = true;
@@ -86,7 +85,7 @@ namespace DreamMovers
         {
             power = drawing ? Draw : 0f;
             drawing = false;
-            if (power < Own.leastDraw || ShotsLeft <= 0)
+            if (power < Own.leastDraw || ShotsLeft <= 0 || !HasUsesLeft)
             {
                 return false;
             }

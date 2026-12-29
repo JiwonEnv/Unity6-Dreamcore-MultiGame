@@ -146,7 +146,7 @@ namespace DreamMovers
                 }
                 else if (item.TryGetComponent(out IDMToolHudSource tool) && tool.HudData != null)
                 {
-                    pocket[i].ShowTool(tool.HudData, DMText.Of(item.DisplayName), tool.HudState);
+                    pocket[i].ShowTool(tool.HudData, DMText.Of(item.DisplayName), tool.HudState, item.TryGetComponent(out DMUses uses) && uses.IsLimited ? uses.Left : int.MaxValue);
                 }
                 else
                 {

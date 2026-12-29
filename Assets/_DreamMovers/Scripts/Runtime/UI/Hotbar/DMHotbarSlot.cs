@@ -49,11 +49,14 @@ namespace DreamMovers
 
         public void ShowNothing() => Fill(null, null, "");
 
-        public void ShowTool(DMToolHudData data, string name, in DMToolHudState state)
+        public void ShowTool(DMToolHudData data, string name, in DMToolHudState state, int uses)
         {
             Fill(data.icon, null, data.icon != null ? "" : name);
-            SetCount(data.showCount ? state.Left : -1, data.showCount && state.Left <= data.lowAt);
-            EnableInClassList("slot--spent", data.showCount && state.Left == 0);
+            // What it has of its own and what everyone shares: whichever ends first.
+            int left = Mathf.Min(uses, data.showCount ? state.Left : int.MaxValue);
+            bool counted = left != int.MaxValue;
+            SetCount(counted ? left : -1, counted && left <= (left == uses ? 1 : data.lowAt));
+            EnableInClassList("slot--spent", left == 0);
             float since = Time.time - state.RefusedAt;
             style.translate = new Translate(since >= 0f && since < ShakeSeconds ? Mathf.Sin(since * 60f) * 7f * (1f - since / ShakeSeconds) : 0f, 0f);
         }

@@ -22,6 +22,7 @@ namespace DreamMovers
         readonly List<int> nearby = new List<int>();
         MeshRenderer headRenderer;
         DMSoils soils;
+        DMUses uses;
         Vector3 previousHead;
         bool hasPreviousHead;
         float nextSmear;
@@ -51,6 +52,7 @@ namespace DreamMovers
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();
+            uses = TryGetComponent(out DMUses part) ? part : null;
             if (soils != null)
             {
                 soils.Changed += ApplyHeadColor;
@@ -117,6 +119,10 @@ namespace DreamMovers
                 }
                 return;
             }
+            if (uses != null && !uses.HasLeft)
+            {
+                return;
+            }
             field.FindStainsNear(head, settings.mopRadius, nearby);
             foreach (int index in nearby)
             {
@@ -124,6 +130,10 @@ namespace DreamMovers
                 if (removed > 0f && field[index].Remaining == 0 && LastHolder.HasValue)
                 {
                     DMDeeds.Add(LastHolder.Value, DMDeed.Cleaned);
+                }
+                if (uses != null && removed > 0f)
+                {
+                    uses.ServerTake(removed / field.WholeStain(field[index].TypeIndex));
                 }
                 if (settings.dirtEnabled && soils != null && removed > 0f)
                 {
