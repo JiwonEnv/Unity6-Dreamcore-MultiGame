@@ -13,7 +13,7 @@ namespace DreamMovers
         [Tooltip("고른 의뢰의 이름이 나오는 글. 비워도 된다.")]
         [SerializeField] TextMesh sign;
         [Tooltip("아직 고르지 않았을 때 그 글.")]
-        [SerializeField, TextArea] string nothingChosen = "의뢰 게시판에서\n갈 곳을 고르세요";
+        [SerializeField, TextArea] string nothingChosen = "의뢰 게시판에서 고르기";
 
         DMInteractable interactable;
         DMQuestData shown;

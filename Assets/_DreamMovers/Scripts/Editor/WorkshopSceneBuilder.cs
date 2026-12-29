@@ -106,7 +106,7 @@ namespace DreamMovers.Editor
         static void Gate()
         {
             GameObject gate = Spot("DreamGate (꿈으로 가는 문)", new Vector3(9.6f, Floor, -2.5f), new Vector3(8.2f, Floor, -2.5f));
-            GameObject sign = GrayboxKit.Sign(gate, "의뢰 게시판에서\n갈 곳을 고르세요", new Vector3(9.34f, Floor + 1.45f, -2.5f), Vector3.right, 0.07f);
+            GameObject sign = GrayboxKit.Sign(gate, "의뢰 게시판에서 고르기", new Vector3(9.34f, Floor + 1.45f, -2.5f), Vector3.right, 0.07f);
             var settings = new SerializedObject(gate.AddComponent<DMDreamGate>());
             settings.FindProperty("sign").objectReferenceValue = sign.GetComponentInChildren<TextMesh>();
             settings.ApplyModifiedPropertiesWithoutUndo();

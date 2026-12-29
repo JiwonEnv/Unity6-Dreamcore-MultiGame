@@ -152,8 +152,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 먼저 의뢰 게시판에서 갈 곳을 골라야 한다,,DMDreamGate.cs
 방장이 여기서 출발시킨다,,DMDreamGate.cs
 아직 출발할 수 없다,,DMDreamGate.cs
-"의뢰 게시판에서
-갈 곳을 고르세요",,DMDreamGate.cs Workshop.unity
+의뢰 게시판에서 고르기,,DMDreamGate.cs Workshop.unity
 출발 취소,,DMDreamGate.cs
 출발하기 (먼저 의뢰 게시판에서 고르기),,DMDreamGate.cs
 출발하기 · {0},,DMDreamGate.cs
@@ -792,7 +791,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 납부일 {0}판 뒤 · {1},,DMWorkshopHud.cs
 납부일: {0},,DMWorkshopHud.cs
 다음 꿈: {0},,DMWorkshopHud.cs
-다음 꿈: 의뢰 게시판에서 고르기,,DMWorkshopHud.cs
+다음 꿈: 안 고름,,DMWorkshopHud.cs
 장비 선반에 낡은 도구가 있다. 챙겨 가자,,DMWorkshopHud.cs
 평판 {0} · {1}판,,DMWorkshopHud.cs
 {0}년 {1}월 {2}일,,DMWorkshopPicker.cs

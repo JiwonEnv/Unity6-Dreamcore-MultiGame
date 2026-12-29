@@ -55,7 +55,7 @@ namespace DreamMovers
             }
             filled = true;
             shownQuest = next;
-            quest.text = next != null ? DMText.With($"다음 꿈: {DMText.Of(next.displayName)}") : DMText.Of("다음 꿈: 의뢰 게시판에서 고르기");
+            quest.text = next != null ? DMText.With($"다음 꿈: {DMText.Of(next.displayName)}") : DMText.Of("다음 꿈: 안 고름");
             quest.EnableInClassList("workshop-line--next", next != null);
             shown = workshop.Status;
             merchantTime = workshop.MerchantTime;
