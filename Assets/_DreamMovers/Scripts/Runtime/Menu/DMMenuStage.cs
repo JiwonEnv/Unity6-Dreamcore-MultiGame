@@ -11,7 +11,7 @@ namespace DreamMovers
         [SerializeField, Range(0f, 90f)] float turnSpeed = 20f;
 
         [Tooltip("첫 화면에서 인형이 오른쪽으로 비켜서는 거리 (m). 로고가 화면 가운데에 있다.")]
-        [SerializeField, Range(0f, 1f)] float titleAside = 0.5f;
+        [SerializeField, Range(0f, 1f)] float titleAside = 0.36f;
         [Tooltip("메뉴가 열릴 때 제자리로 오는 데 걸리는 시간 (초).")]
         [SerializeField, Range(0.01f, 1f)] float returnSeconds = 0.35f;
 

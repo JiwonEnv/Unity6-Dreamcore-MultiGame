@@ -986,7 +986,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 "1,350 재화",,UI_StationCard.uxml
 고르기,,UI_StationCard.uxml
 평판 +12,,UI_StationCard.uxml
-아무 키나 누르세요,,UI_Title.uxml
+게임 시작하기,,UI_Title.uxml
 골동품상,,UI_WorkshopHud.uxml
 납부일,,UI_WorkshopHud.uxml
 평판 0,,UI_WorkshopHud.uxml

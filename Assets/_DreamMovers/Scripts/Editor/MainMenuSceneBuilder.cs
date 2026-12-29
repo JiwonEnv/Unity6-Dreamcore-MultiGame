@@ -67,6 +67,7 @@ namespace DreamMovers.Editor
             Camera.main.transform.localPosition = new Vector3(0f, 1.05f, 0f);
             Camera.main.transform.localRotation = Quaternion.Euler(5f, 0f, 0f);
             Camera.main.fieldOfView = 34f;
+            Camera.main.gameObject.AddComponent<DMMenuCamera>();
 
             var serialized = new SerializedObject(root.AddComponent<DMMenuStage>());
             serialized.FindProperty("spot").objectReferenceValue = spot;

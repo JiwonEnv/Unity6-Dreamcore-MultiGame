@@ -379,6 +379,18 @@ namespace DreamMovers.Tests
                 Assert.IsTrue(ui.Current == DMOutGameScreen.Title || ui.Current == DMOutGameScreen.Menu, $"starts on title or menu, was {ui.Current}");
                 Assert.IsTrue(DMOutGameUI.BlocksGameInput);
 
+                DMMenuCamera view = Camera.main.GetComponent<DMMenuCamera>();
+                Quaternion straight = view.transform.rotation;
+                view.Pointed = new Vector2(1f, 0f);
+                yield return new WaitForSecondsRealtime(1.5f);
+                Assert.Greater((Quaternion.Inverse(straight) * view.transform.rotation).eulerAngles.y, 1f, "the camera looks toward the mouse");
+                Assert.Less(Quaternion.Angle(straight, view.transform.rotation), 5f, "but only a little");
+                DMSettings.Current.reduceMotion = true;
+                yield return new WaitForSecondsRealtime(2.5f);
+                Assert.Less(Quaternion.Angle(straight, view.transform.rotation), 0.1f, "not with less movement in the settings");
+                DMSettings.Current.reduceMotion = false;
+                view.Pointed = null;
+
                 ui.Show(DMOutGameScreen.Menu);
                 Assert.IsFalse(string.IsNullOrEmpty(DMSettings.Current.nickname), "a nickname is picked on first visit");
                 ui.Show(DMOutGameScreen.Settings);

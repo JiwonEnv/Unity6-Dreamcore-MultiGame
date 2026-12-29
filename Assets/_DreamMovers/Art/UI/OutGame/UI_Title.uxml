@@ -1,9 +1,12 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:dm="DreamMovers">
     <Style src="UI_OutGame.uss" />
     <ui:VisualElement name="title-screen" class="dm-safe-inside screen title-screen">
         <ui:VisualElement class="title-middle">
             <ui:VisualElement class="game-logo" picking-mode="Ignore" />
-            <ui:Label name="press-any-key" text="아무 키나 누르세요" class="blink" />
+            <ui:VisualElement class="title-start">
+                <dm:DMMenuTag name="title-tag" />
+                <ui:Button name="start" text="게임 시작하기" class="menu-item" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="dm-safe" picking-mode="Ignore">
             <ui:Label name="version" text="v0" class="version" picking-mode="Ignore" />

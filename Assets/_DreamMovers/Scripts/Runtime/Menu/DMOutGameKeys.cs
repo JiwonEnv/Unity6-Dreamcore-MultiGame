@@ -31,9 +31,10 @@ namespace DreamMovers
             }
             if (ui.Current == DMOutGameScreen.Title && !ui.PopupOpen)
             {
-                if (DMMenuKeys.Any)
+                // Only what presses a button; once it has the focus it takes these itself.
+                if (DMMenuKeys.Confirm && focus.IsNothingFocused)
                 {
-                    ui.Show(DMOutGameScreen.Menu);
+                    ui.TitleTag?.Press();
                 }
                 return;
             }
