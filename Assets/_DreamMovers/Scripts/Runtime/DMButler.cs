@@ -33,20 +33,10 @@ namespace DreamMovers
 
         internal DMButlerProfile Own => (DMButlerProfile)Profile;
 
-        int patrolIndex;
-        float pauseUntil;
-        DMDoll target;
-        float targetSince;
         /// <summary>Where the search it is on began.</summary>
         Vector3 lostAt;
-        /// <summary>When it next looks in where it keeps losing them.</summary>
-        float nextVisit;
         /// <summary>When it last chose its way again while following someone.</summary>
         internal float LastRepathTime { get; set; }
-        /// <summary>When the butler started standing still in a chase without being able to catch (0 = moving or catching).</summary>
-        float chaseStallSince;
-        /// <summary>What gave away the doll it is after.</summary>
-        DMCaughtWhy spottedFor;
         /// <summary>Null for one without a bell.</summary>
         DMBellAbility bell;
         /// <summary>Null for one that does not speak with their voices.</summary>
@@ -55,6 +45,8 @@ namespace DreamMovers
         DMButlerSpots spots;
         DMButlerSuspicion doubt;
         DMButlerWardrobe wardrobe;
+        DMButlerPatrol patrol;
+        DMButlerChase chase;
         /// <summary>Null for one that does not care where things lie.</summary>
         DMTraceMemory traces;
         /// <summary>Keeps the pressure on the players even.</summary>
@@ -89,7 +81,7 @@ namespace DreamMovers
         /// <summary>Going to (or standing at) a wardrobe it saw someone climb into.</summary>
         public bool IsInspecting => wardrobe.Spot != null;
         /// <summary>The doll it is after, or thinks it saw; null when calm (tests).</summary>
-        public DMDoll Attention => State == DMMonsterState.Chase ? target : doubt.Suspect;
+        public DMDoll Attention => State == DMMonsterState.Chase ? chase.Target : doubt.Suspect;
         /// <summary>Head yaw against the body, degrees (left is negative).</summary>
         public float LookYaw => IsServer ? Gaze.HeadYaw : lookYaw.Value;
         /// <summary>Flat direction its head faces.</summary>
@@ -102,6 +94,8 @@ namespace DreamMovers
             spots = new DMButlerSpots(this);
             doubt = new DMButlerSuspicion(this, spots);
             wardrobe = new DMButlerWardrobe(this);
+            patrol = new DMButlerPatrol(this, director, patrolPoints);
+            chase = new DMButlerChase(this);
             traces = Own.traces != null ? new DMTraceMemory(Own.traces) : null;
             base.Awake();
             bell = GetComponent<DMBellAbility>();
@@ -113,7 +107,11 @@ namespace DreamMovers
         }
 
         /// <summary>Before Spawn (server): the patrol loop in world space.</summary>
-        public void SetPatrolPoints(List<Vector3> worldPoints) => patrolPoints = new List<Vector3>(worldPoints);
+        public void SetPatrolPoints(List<Vector3> worldPoints)
+        {
+            patrolPoints.Clear();
+            patrolPoints.AddRange(worldPoints);
+        }
 
         protected override void BuildBody()
         {
@@ -213,7 +211,7 @@ namespace DreamMovers
         /// <summary>It stopped and stares at what it half saw: the moment to get out of its sight.</summary>
         bool IsStaring => State == DMMonsterState.Suspicious && StateAge < Own.stareSeconds;
 
-        void CallOthers(bool rested)
+        internal void CallOthers(bool rested)
         {
             if (bell != null)
             {
@@ -229,10 +227,10 @@ namespace DreamMovers
             }
         }
 
-        bool Reaches(DMDoll doll) => Catch != null && Catch.CanCatch(doll);
+        internal bool Reaches(DMDoll doll) => Catch != null && Catch.CanCatch(doll);
 
         protected internal override DMCaughtWhy WhyCaught(DMDoll doll) =>
-            State == DMMonsterState.Chase && doll == target ? spottedFor : DMCaughtWhy.TooClose;
+            State == DMMonsterState.Chase && doll == chase.Target ? chase.Why : DMCaughtWhy.TooClose;
 
         protected internal override void OnCaught() => ResumePatrol();
 
@@ -241,14 +239,13 @@ namespace DreamMovers
         /// out of reach rather than lost, a spot ahead of it the way it was going and one to the side.
         /// </summary>
         /// <param name="unseenFor">How long ago it saw the doll there (s).</param>
-        void BeginSearch(Vector3 lastKnown, Vector3 heading, bool unreachable, float unseenFor = 0f)
+        internal void BeginSearch(Vector3 lastKnown, Vector3 heading, bool unreachable, float unseenFor = 0f)
         {
             if (unreachable)
             {
                 Perception.GiveUpOn(lastKnown);
             }
             Debug.Log($"[DreamMovers] {name}: {(unreachable ? "cannot reach the doll" : "lost sight of the doll")}, searching around {lastKnown}, it was heading {heading}");
-            chaseStallSince = 0f;
             wardrobe.Stop();
             SetState(DMMonsterState.Search);
             Perception.Calm();
@@ -271,51 +268,20 @@ namespace DreamMovers
             ResumePatrol();
         }
 
-        /// <summary>Between two points of its loop it now and then looks in where it keeps losing them.</summary>
-        bool VisitsWhereItLost(float now)
-        {
-            if (now < nextVisit || !DMLearning.TryGetFavorite(DMTrick.Losing, out Vector3 place))
-            {
-                return false;
-            }
-            nextVisit = now + DMLearning.Amount(DMTrick.Losing, 0f);
-            Go(ReachablePoint(place), Own.patrolSpeed);
-            return true;
-        }
-
         /// <summary>Standing still tells no direction: then on past the spot, the way it is looking.</summary>
         internal Vector3 DirectionOf(Vector3 heading) => heading.magnitude < 0.3f ? LookDirection : heading;
 
         /// <param name="why">What gave it away, when that is not how it looked just now.</param>
         internal void BeginChase(DMDoll doll, DMCaughtWhy why = DMCaughtWhy.Unknown)
         {
-            target = doll;
-            targetSince = Time.time;
-            spottedFor = why != DMCaughtWhy.Unknown ? why : doll.TryGetComponent(out DMDollExposure exposure) ? exposure.WhySeen : DMCaughtWhy.Seen;
+            chase.Begin(doll, why);
             Perception.Found(doll);
             wardrobe.Stop();
             doubt.Forget();
             SetState(DMMonsterState.Chase);
-            chaseStallSince = 0f;
             // Someone new: it calls at once, however lately it rang.
             CallOthers(true);
             Go(ReachablePoint(doll.transform.position), Own.chaseSpeed, true);
-        }
-
-        /// <summary>
-        /// Nobody can lead it around while the others work under its nose: after a moment with one doll it turns to another in
-        /// plain view that is much nearer. Null: it stays with the one it is after.
-        /// </summary>
-        DMDoll SomeoneMuchNearer(float now)
-        {
-            DMAwarenessSettings awareness = Profile.awareness;
-            if (awareness.switchNearerShare <= 0f || target == null || now - targetSince < awareness.switchAfterSeconds || IsReaching)
-            {
-                return null;
-            }
-            Vector3 here = transform.position;
-            float away = Vector3.Distance(Perception.LastKnown(target), here);
-            return Perception.SpottedNearerThan(target, here, away * awareness.switchNearerShare);
         }
 
         /// <summary>Tests: search as if it had lost a doll at lastKnown heading that way (server).</summary>
@@ -336,9 +302,8 @@ namespace DreamMovers
             }
         }
 
-        void Inspect(DMHidingSpot spot, DMDoll doll)
+        internal void Inspect(DMHidingSpot spot, DMDoll doll)
         {
-            chaseStallSince = 0f;
             spots.Clear();
             wardrobe.Begin(spot, doll);
         }
@@ -355,31 +320,14 @@ namespace DreamMovers
             Gaze.RestartGlance(0.5f);
             bool afterHunt = State == DMMonsterState.Chase || State == DMMonsterState.Search;
             Perception.Calm();
-            target = null;
+            chase.Stop();
             wardrobe.Stop();
             SetState(DMMonsterState.Patrol);
             if (afterHunt)
             {
                 director.HuntEnded(name);
             }
-            if (patrolPoints.Count == 0)
-            {
-                return;
-            }
-            // Continue from the nearest point rather than walking back across the house (unless the director picks).
-            float best = float.MaxValue;
-            for (int i = 0; i < patrolPoints.Count; ++i)
-            {
-                float d = (patrolPoints[i] - transform.position).sqrMagnitude;
-                if (d < best)
-                {
-                    best = d;
-                    patrolIndex = i;
-                }
-            }
-            patrolIndex = director.NextPoint(patrolPoints, patrolIndex, name);
-            pauseUntil = 0f;
-            Go(patrolPoints[patrolIndex], Own.patrolSpeed);
+            patrol.Resume();
         }
 
         protected override void ServerThink(float deltaTime)
@@ -390,12 +338,12 @@ namespace DreamMovers
 
             DMDoll seen = Perception.Look(sight, LookDirection, Alertness, deltaTime, IsStaring);
             // In a chase it stays with one doll while it can see it; lost that one for a second, it takes whoever is in plain view.
-            bool lostTarget = target != null && seen != target && Perception.SecondsUnseen(target) > 1f;
+            bool lostTarget = chase.Target != null && seen != chase.Target && Perception.SecondsUnseen(chase.Target) > 1f;
             if (seen != null && (State != DMMonsterState.Chase || lostTarget))
             {
                 BeginChase(seen);
             }
-            else if (State == DMMonsterState.Chase && SomeoneMuchNearer(now) is DMDoll nearer)
+            else if (State == DMMonsterState.Chase && chase.SomeoneMuchNearer(now) is DMDoll nearer)
             {
                 Debug.Log($"[DreamMovers] {name}: someone else is much nearer, after them now");
                 BeginChase(nearer);
@@ -417,22 +365,9 @@ namespace DreamMovers
                     {
                         doubt.BeginTrace(place, way);
                     }
-                    else if (patrolPoints.Count > 1 && IsMoveDone())
+                    else
                     {
-                        if (pauseUntil == 0f)
-                        {
-                            pauseUntil = now + Own.pausePerPoint;
-                        }
-                        else if (now >= pauseUntil)
-                        {
-                            pauseUntil = 0f;
-                            if (!OnBreather && VisitsWhereItLost(now))
-                            {
-                                break;
-                            }
-                            patrolIndex = director.NextPoint(patrolPoints, (patrolIndex + 1) % patrolPoints.Count, name);
-                            Go(patrolPoints[patrolIndex], Own.patrolSpeed);
-                        }
+                        patrol.Think(now);
                     }
                     break;
 
@@ -456,52 +391,8 @@ namespace DreamMovers
                     break;
 
                 case DMMonsterState.Chase:
-                {
-                    DMDoll chased = target;
-                    if (chased == null || !chased.IsSpawned || chased.IsDowned)
-                    {
-                        ResumePatrol();
-                        break;
-                    }
-                    if (chased.IsHiding && Perception.SecondsUnseen(chased) < 1f && chased.HidingSpot != null)
-                    {
-                        // It watched them climb in: a wardrobe is no hiding place from someone who saw you get in.
-                        Inspect(chased.HidingSpot, chased);
-                        break;
-                    }
-                    // Where they are and which way they are going is kept up by the looking around above.
-                    bool sees = Perception.Sees(chased);
-                    if (Perception.SecondsUnseen(chased) > Profile.awareness.loseSightSeconds)
-                    {
-                        // Lost them: check where they were last seen, then give up.
-                        DMLearning.Saw(DMTrick.Losing, Perception.LastKnown(chased));
-                        BeginSearch(Perception.LastKnown(chased), Perception.Heading(chased), false, Perception.SecondsUnseen(chased));
-                        break;
-                    }
-                    // Standing still without being able to catch them: there is no way to them (under a desk, behind
-                    // something it cannot walk through). Waiting would last forever, so search instead.
-                    Vector3 flatVelocity = Velocity;
-                    flatVelocity.y = 0f;
-                    bool still = flatVelocity.magnitude < 0.2f;
-                    bool stalled = still && !Reaches(chased);
-                    // Out of sight it runs on the way they were going for a moment, not to the exact spot they vanished.
-                    Vector3 believed = Perception.LastKnown(chased) + (sees ? Vector3.zero : Perception.Heading(chased) * Mathf.Min(Perception.SecondsUnseen(chased), 1f));
-                    Gaze.Staring = believed;
-                    chaseStallSince = stalled ? (chaseStallSince == 0f ? now : chaseStallSince) : 0f;
-                    if (stalled && now - chaseStallSince > Profile.awareness.loseSightSeconds)
-                    {
-                        BeginSearch(Perception.LastKnown(chased), Vector3.zero, true);
-                        break;
-                    }
-                    if (now - LastRepathTime > 0.4f)
-                    {
-                        LastRepathTime = now;
-                        // Toward where it can actually stand: next to them if they are in view, else the last place it saw them.
-                        Go(ReachablePoint(believed), Own.chaseSpeed, true);
-                    }
-                    CallOthers(false);
+                    chase.Think(now);
                     break;
-                }
 
                 default:
                     ResumePatrol();
@@ -511,7 +402,7 @@ namespace DreamMovers
             Turn(deltaTime);
             // In sixteenths: enough for a mark over its head, and not a message every tick.
             suspicion.Value = State == DMMonsterState.Chase || IsInspecting ? (byte)255 : (byte)(Mathf.RoundToInt(Perception.Suspicion * 15f) * 17);
-            DMDoll about = State == DMMonsterState.Chase ? target : Perception.MostNoticed;
+            DMDoll about = State == DMMonsterState.Chase ? chase.Target : Perception.MostNoticed;
             noticing.Value = about != null ? about.OwnerClientId : ulong.MaxValue;
             Trace(now);
         }
@@ -524,6 +415,7 @@ namespace DreamMovers
                 return;
             }
             lastTraceTime = now;
+            DMDoll target = chase.Target;
             // The chased doll, or else any one, so the sight result is about the doll that matters.
             DMDoll doll = target != null ? target : DMDoll.All.Count > 0 ? DMDoll.All[0] : null;
             bool sees = CanSee(doll, out _, out string why);

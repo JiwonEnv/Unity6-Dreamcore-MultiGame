@@ -39,14 +39,7 @@ namespace DreamMovers
         readonly DMSpotSearch search = new DMSpotSearch();
         /// <summary>Where it began to run, so it looks on the way the sound was going away from it.</summary>
         Vector3 ranFrom;
-        /// <summary>Null for one that stays at its post.</summary>
-        DMRoaming roaming;
-        /// <summary>When it set off for where it is walking now.</summary>
-        float walksSince;
-        /// <summary>Standing still to listen until it has been idle this long (s).</summary>
-        float listensFor;
-        /// <summary>The faint sound it turned its head to; it goes to see once it has listened.</summary>
-        Vector3? curiousAt;
+        DMBellHorseWander wander;
         /// <summary>It ran into the doll it is after now.</summary>
         bool bumped;
         /// <summary>Null for one that cannot charge: it only turns its head.</summary>
@@ -76,8 +69,8 @@ namespace DreamMovers
             if (IsServer)
             {
                 post = transform.position;
-                roaming = Own.roam != null ? new DMRoaming(Own.roam) : null;
-                StandAndListen();
+                wander = new DMBellHorseWander(this, Own.roam);
+                wander.StandAndListen();
             }
         }
 
@@ -103,7 +96,7 @@ namespace DreamMovers
                     noiseAt.Value = noise.Position;
                     noiseKind = noise.Kind;
                     faintAt = Time.time;
-                    curiousAt = noise.Position;
+                    wander.CuriousAt = noise.Position;
                     StopMoving();
                     SetState(DMMonsterState.Alert);
                 }
@@ -146,7 +139,7 @@ namespace DreamMovers
             noiseAt.Value = goal;
             calledTo = null;
             wondersAt = null;
-            curiousAt = null;
+            wander.CuriousAt = null;
             if (charge == null || charge.Redirect(goal))
             {
                 return;
@@ -186,55 +179,24 @@ namespace DreamMovers
             StopMoving();
             calledTo = null;
             wondersAt = null;
-            curiousAt = null;
+            wander.CuriousAt = null;
             bumped = false;
             hearing.Forget();
-            StandAndListen();
-            // Until something disturbs it: wandering off would spoil what is being checked.
-            listensFor = float.PositiveInfinity;
-        }
-
-        void StandAndListen()
-        {
-            listensFor = Own.roam != null ? Random.Range(Own.roam.stopSeconds.x, Own.roam.stopSeconds.y) : 0f;
-            StopMoving();
-            SetState(DMMonsterState.Idle);
+            // Wandering off would spoil what is being checked.
+            wander.StandForGood();
         }
 
         /// <summary>What it was minding is over: on with its wandering from here, or home for one that has a post.</summary>
         void CalmDown()
         {
             bumped = false;
-            if (roaming != null)
+            if (wander.Roams)
             {
-                WanderOn();
+                wander.WalkOn();
                 return;
             }
             SetState(DMMonsterState.Return);
             MoveTo(post, Own.returnSpeed);
-        }
-
-        /// <summary>To a faint sound it has not looked into yet, otherwise to the next place.</summary>
-        void WanderOn()
-        {
-            if (!roaming.IsReady)
-            {
-                roaming.Begin(transform.position, AreaMask);
-            }
-            Vector3 goal;
-            if (curiousAt.HasValue && Own.roam.checksFaintSounds)
-            {
-                goal = ReachablePoint(curiousAt.Value);
-            }
-            else if (!roaming.TryNext(transform.position, transform.forward, AreaMask, Time.time, out goal))
-            {
-                StandAndListen();
-                return;
-            }
-            curiousAt = null;
-            walksSince = Time.time;
-            SetState(DMMonsterState.Patrol);
-            MoveTo(goal, Own.roam.speed);
         }
 
         void Wander()
@@ -246,18 +208,7 @@ namespace DreamMovers
                 bumped = true;
                 return;
             }
-            if (!IsMoveDone() && Time.time - walksSince < Own.roam.longestWalk)
-            {
-                return;
-            }
-            if (Random.value < Own.roam.stopChance)
-            {
-                StandAndListen();
-            }
-            else
-            {
-                WanderOn();
-            }
+            wander.ThinkWalking();
         }
 
         /// <summary>A doll its body walks into, null for none.</summary>
@@ -308,7 +259,7 @@ namespace DreamMovers
             {
                 Disturb(calledTo.Value);
             }
-            roaming?.Note(transform.position, AreaMask, Time.time);
+            wander.Note();
             switch (State)
             {
                 case DMMonsterState.Alert:
@@ -322,10 +273,7 @@ namespace DreamMovers
                     break;
 
                 case DMMonsterState.Idle:
-                    if (roaming != null && StateAge > listensFor)
-                    {
-                        WanderOn();
-                    }
+                    wander.ThinkStanding();
                     break;
 
                 case DMMonsterState.Patrol:

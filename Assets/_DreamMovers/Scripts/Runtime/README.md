@@ -88,10 +88,11 @@
 | 잡은 물건 던지기 | `Throwing/DMThrow`, 숫자는 `DMThrowSettings` |
 | 주머니에 넣고 꺼내기 / 주머니 칸의 그림 | `Pocket/DMPocket` / `UI/Hotbar/DMHotbarSlot`, `DMItemGlyph` |
 | 모든 몬스터가 함께 쓰는 것 (걷기, 잡기, 상태) | `DMMonster` |
-| 집사의 순찰과 추격 / 고개와 몸 돌리기 / 언제 쉬고 어디로 가는지 | `DMButler` / `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
+| 집사가 지금 무엇을 할지 고르기 / 순찰 / 추격 | `DMButler` / `Monsters/DMButlerPatrol` / `Monsters/DMButlerChase` |
+| 집사의 고개와 몸 돌리기 / 언제 쉬고 어디로 가는지 | `Monsters/DMButlerGaze` / `Monsters/DMButlerDirector` |
 | 말이 집을 돌아다니며 다음 갈 곳 고르기 | `Monsters/DMRoaming` (숫자 `DMRoamSettings`) |
 | 집사의 의심과 확인 / 찾는 자리 돌기 / 옷장 열기 / 모양과 촛불 | `Monsters/DMButlerSuspicion` / `DMButlerSpots` / `DMButlerWardrobe` / `DMButlerBody` |
-| 종 달린 말의 행동 | `DMBellHorse` |
+| 종 달린 말이 지금 무엇을 할지 고르기 / 편안할 때 돌아다니고 멈춰 듣기 | `DMBellHorse` / `Monsters/DMBellHorseWander` |
 | 판의 시작과 끝, 인형 소환 | `DMGameMode` |
 | 할 일을 뽑는 방법 / 하나하나의 조건 / 얼마나 했는지 재기 | `Tasks/DMObjectiveSet` / `DMCarryObjective`, `DMCleanObjective`, `DMDefeatObjective` / `DMDreamTasks` |
 | 생성된 맵에 무엇을 어떤 순서로 놓는지 | `DMLevelFiller` |
