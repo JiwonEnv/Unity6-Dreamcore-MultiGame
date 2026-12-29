@@ -37,6 +37,7 @@ namespace DreamMovers.Editor
             HandTools(report);
             Weapons(report);
             Equipment(report);
+            ToolPrefabs(report);
             Cosmetics(report);
             Titles(report);
             MonsterPages(report);
@@ -328,6 +329,29 @@ namespace DreamMovers.Editor
             }
         }
 
+        /// <summary>One bit for each in what the result screen gets (<see cref="DMRoundSettlement.ToolsHome"/>).</summary>
+        const int MostEquipment = 32;
+
+        /// <summary>What can be taken home is something at home, and what gets dirty can get clean somewhere.</summary>
+        static void ToolPrefabs(ProjectCheckReport report)
+        {
+            List<GameObject> prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { ProjectFolders.Root + "/Gameplay" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+            List<DMCleanMethod> given = prefabs.Select(p => p.GetComponent<DMCleanStation>()).Where(place => place != null).Select(place => place.Gives).ToList();
+            List<DMEquipmentData> known = All<DMEquipmentCatalog>().SelectMany(catalog => catalog.items).ToList();
+            foreach (GameObject prefab in prefabs)
+            {
+                if (prefab.TryGetComponent(out DMTakeHome home) && (home.Item == null || !known.Contains(home.Item) || home.Item.afterUse != DMEquipmentUse.TakenHome))
+                {
+                    report.Fail($"{prefab.name}: 공방에 가져오면 무엇이 되는지(item)가 비어 있거나, 장비 목록에 없거나, 그 장비의 '쓴 뒤에'가 TakenHome이 아니에요", prefab);
+                }
+                if (prefab.TryGetComponent(out DMSoils soils) && soils.Settings != null && soils.Settings.stainsPerRinse > 0 && !soils.Settings.cleanedBy.Exists(given.Contains))
+                {
+                    report.Fail($"{prefab.name}: 더러워지는데 깨끗하게 해 주는 곳(DMCleanStation)이 하나도 없어요", prefab);
+                }
+            }
+        }
+
         static void Equipment(ProjectCheckReport report)
         {
             foreach (DMEquipmentData item in All<DMEquipmentData>())
@@ -349,8 +373,19 @@ namespace DreamMovers.Editor
                     }
                 }
             }
+            foreach (DMRoundSettings round in All<DMRoundSettings>())
+            {
+                if (round.foundTools.Exists(tool => tool.prefab == null || !tool.prefab.TryGetComponent(out DMValuable _)))
+                {
+                    report.Fail($"{round.name}: 꿈마다 놓이는 도구에 빈 칸이 있거나, 잡을 수 없는 것이 있어요", round);
+                }
+            }
             foreach (DMEquipmentCatalog catalog in All<DMEquipmentCatalog>())
             {
+                if (catalog.items.Count > MostEquipment)
+                {
+                    report.Fail($"{catalog.name}: 장비는 {MostEquipment}가지까지예요", catalog);
+                }
                 NoGaps(report, catalog, "장비", catalog.items);
             }
         }

@@ -116,8 +116,9 @@ namespace DreamMovers
             // Percent of the usual speed under it.
             int speed = held ? Mathf.RoundToInt(doll.Grab.WalkScale * 100f) : 100;
             bool letGo = held && IsOverMusicBox(item);
+            item.TryGetComponent(out IDMCardNote part);
             // Everything the card shows, in one number: rewritten only when one of them changes.
-            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, letGo, DMLastInput.IsPad ? -speed : speed, item.Quirk));
+            int now = System.HashCode.Combine(item.GetInstanceID(), item.CurrentValue, item.Cracks, item.NumHolders, held, item.ShowsPrice, System.HashCode.Combine(item.Padding, item.IsStrapped, wanted, armed, item.IsScared ? 1f + item.Fear.Calm : 0f, letGo, DMLastInput.IsPad ? -speed : speed, System.HashCode.Combine(item.Quirk, part != null ? part.CardNoteState : 0)));
             // The keys can be changed in the settings: looked up once a second, not every frame.
             if (now == shown && Time.unscaledTime - keysAt < KeysSeconds)
             {
@@ -131,8 +132,10 @@ namespace DreamMovers
             TellWorth(item, !ball && item.ShowsPrice);
             TellWeight(item, item.PeopleNeeded(doll.Grab.MaxLiftKg), speed);
             Say(quirk, item.Quirk != null ? DMText.Of(item.Quirk.effect) : null);
-            Say(note, NoteOn(item, ball, held, armed, letGo));
+            string own = part?.CardNote;
+            Say(note, own ?? NoteOn(item, ball, held, armed, letGo));
             note.EnableInClassList("card-note--now", letGo);
+            note.EnableInClassList("card-note--bad", own != null && part.IsCardNoteUrgent);
             hints.Clear();
             if (DMSettings.Current.showKeyHints && !letGo)
             {

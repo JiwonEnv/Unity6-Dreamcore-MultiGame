@@ -200,6 +200,7 @@
 .card-quirk, .card-note { margin-top: 4px; }
 .card-quirk { color: var(--dm-accent); }
 .card-note--now { font-size: var(--dm-size-body); color: var(--dm-good); }
+.card-note--bad { font-size: var(--dm-size-body); color: var(--dm-warn); }
 .card-keys { margin-top: 8px; }
 
 /* ---- 방금 일어난 일 (납품, 깨짐, 잡힌 친구) ---- */

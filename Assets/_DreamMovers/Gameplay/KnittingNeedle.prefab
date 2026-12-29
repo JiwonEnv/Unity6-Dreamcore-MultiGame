@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8652596757542104467}
   - component: {fileID: 3640336594092558793}
   - component: {fileID: 640903559089521694}
+  - component: {fileID: 7123153790395797149}
   m_Layer: 0
   m_Name: KnittingNeedle
   m_TagString: Untagged
@@ -77,10 +78,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
   GlobalObjectIdHash: 1175273420
   InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 1
   SpawnWithObservers: 1
@@ -174,3 +177,16 @@ MonoBehaviour:
   roughness: 0.6
   metallic: 0
   data: {fileID: 11400000, guid: 7601056d9a5481442b03f01ad831b98e, type: 2}
+--- !u!114 &7123153790395797149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7318627740389201139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a9e23297d0bb37458a307ffe741a0e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTakeHome
+  item: {fileID: 11400000, guid: 61a37d2cf9a60984f8f1ce28e3aa3032, type: 2}

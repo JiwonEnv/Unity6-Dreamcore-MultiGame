@@ -247,6 +247,17 @@ namespace DreamMovers.Editor
         public static DMAppraisalRule Appraisal() => Get<DMRemainingValueAppraisal>(Rules + "/DMAppraisal_RemainingValue.asset");
 
         public static DMDollSettings Doll() => Get<DMDollSettings>(Folder + "/Doll/DMDoll_Default.asset");
+        /// <summary>Water, what the bucket gives.</summary>
+        public static DMCleanMethod Water() => Get<DMCleanMethod>(Folder + "/Cleaning/DMCleanMethod_Water.asset");
+
+        /// <summary>The mop that lies in a dream with stains.</summary>
+        public static DMSoilSettings MopSoil() => Soil("Mop");
+
+        /// <summary>The one a fresh run begins with.</summary>
+        public static DMSoilSettings OldMopSoil() => Soil("OldMop");
+
+        static DMSoilSettings Soil(string tool) => Get<DMSoilSettings>($"{Folder}/Cleaning/DMSoil_{tool}.asset", soil => soil.cleanedBy.Add(Water()));
+
         public static DMToolGripSettings MopGrip() => Get<DMToolGripSettings>(Folder + "/Doll/DMToolGrip_Mop.asset");
         public static DMGrabSettings Grab()
         {
@@ -861,10 +872,12 @@ namespace DreamMovers.Editor
             Effect("Decoy", Get<DMDecoyEffect>(WorkshopData + "/DMEffect_Decoy.asset", d => Set(d, ("decoyPrefab", Prefab(GameplayPrefabBuilder.DecoyPath)))),
                 DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
             WeaponItem("KnittingNeedle", "큰 뜨개바늘", "꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.", 400, GameplayPrefabBuilder.KnittingNeedlePath);
+            WeaponItem("LullabyBox", "자장가 태엽통", "꺼내 들고 겁먹은 물건을 달랜다.", 0, GameplayPrefabBuilder.LullabyBoxPath);
+            MopItem();
             WeaponItem("Slingshot", "단추 새총", "꺼내 들고 쏜다. 멀리서 맞히지만, 단추는 꿈마다 정해진 개수를 모두 함께 쓴다.", 700, GameplayPrefabBuilder.SlingshotPath);
         }
 
-        /// <summary>What a fresh run begins with: old things that last a dream or a few. Not for sale; the list is in the rules.</summary>
+        /// <summary>The free tools of the first dreams. Not for sale; the list is in the rules.</summary>
         static void WornSet(DMWorkshopRules rules)
         {
             if (rules.startEquipment.Count > 0 || AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_OldNeedle.asset") != null)
@@ -872,25 +885,43 @@ namespace DreamMovers.Editor
                 return;
             }
             DMEquipmentCatalog catalog = Equipment();
-            void Old(string file, string name, string description, int dreams, int count, DMEquipmentEffect effect)
+            void Old(string file, string name, string description, DMEquipmentEffect effect)
             {
                 DMEquipmentData item = Item(file, name, description, 0, 4);
-                Effect(file, effect, DMEquipmentUse.OncePerDream, description);
+                Effect(file, effect, DMEquipmentUse.TakenHome, description);
                 item.forSale = false;
-                item.dreams = dreams;
                 EditorUtility.SetDirty(item);
                 catalog.items.Add(item);
-                rules.startEquipment.Add(new DMStartEquipment { item = item, count = count });
+                rules.startEquipment.Add(new DMStartEquipment { item = item, count = 1 });
             }
-            Old("OldNeedle", "낡은 뜨개바늘", "끝이 무뎌진 바늘. 꺼내 들고 휘두른다.", 2, 2, AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_KnittingNeedle.asset"));
-            Old("OldSlingshot", "낡은 새총", "고무줄이 늘어난 새총. 꺼내 들고 쏜다.", 1, 1, AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_Slingshot.asset"));
-            Old("OldMop", "낡은 대걸레", "꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.", 3, 1,
-                Get<DMMopEffect>($"{WorkshopData}/DMEffect_Mop.asset", m => Set(m, ("mopPrefab", Prefab(GameplayPrefabBuilder.MopPath)))));
+            Old("OldNeedle", "낡은 뜨개바늘", "끝이 무뎌진 바늘. 꺼내 들고 휘두른다.", AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_KnittingNeedle.asset"));
+            Old("OldSlingshot", "낡은 새총", "고무줄이 늘어난 새총. 꺼내 들고 쏜다.", AssetDatabase.LoadAssetAtPath<DMEquipmentEffect>($"{WorkshopData}/DMEffect_Slingshot.asset"));
+            Old("OldMop", "낡은 대걸레", "꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",
+                Get<DMMopEffect>($"{WorkshopData}/DMEffect_Mop.asset", m => Set(m, ("mopPrefab", Prefab(GameplayPrefabBuilder.OldMopPath)))));
             EditorUtility.SetDirty(catalog);
             EditorUtility.SetDirty(rules);
         }
 
-        /// <summary>A weapon on the shelf. It joins the catalog when it is first made; taken off by hand later, it stays off.</summary>
+        public static DMEquipmentData EquipmentOf(string file) => AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset");
+
+        /// <summary>The mop of a dream with stains, once somebody took it home. Not for sale.</summary>
+        static void MopItem()
+        {
+            if (EquipmentOf("Mop") != null)
+            {
+                return;
+            }
+            const string description = "꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.";
+            DMEquipmentData item = Item("Mop", "대걸레", description, 0, 4);
+            item.forSale = false;
+            Effect("Mop", Get<DMMopEffect>($"{WorkshopData}/DMEffect_FoundMop.asset", m => Set(m, ("mopPrefab", Prefab(GameplayPrefabBuilder.MopPath)))), DMEquipmentUse.TakenHome, description);
+            DMEquipmentCatalog catalog = Equipment();
+            catalog.items.Add(item);
+            EditorUtility.SetDirty(item);
+            EditorUtility.SetDirty(catalog);
+        }
+
+        /// <summary>A tool for the hand on the shelf, for sale when it has a price. It joins the catalog when it is first made; taken off by hand later, it stays off.</summary>
         static void WeaponItem(string file, string name, string description, int price, string prefab)
         {
             if (AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset") != null)
@@ -898,7 +929,9 @@ namespace DreamMovers.Editor
                 return;
             }
             DMEquipmentData item = Item(file, name, description, price, 4);
-            Effect(file, Get<DMWeaponEffect>($"{WorkshopData}/DMEffect_{file}.asset", e => Set(e, ("weaponPrefab", Prefab(prefab)))), DMEquipmentUse.OncePerDream, description);
+            Effect(file, Get<DMWeaponEffect>($"{WorkshopData}/DMEffect_{file}.asset", e => Set(e, ("weaponPrefab", Prefab(prefab)))), DMEquipmentUse.TakenHome, description);
+            item.forSale = price > 0;
+            EditorUtility.SetDirty(item);
             DMEquipmentCatalog catalog = Equipment();
             catalog.items.Add(item);
             EditorUtility.SetDirty(catalog);

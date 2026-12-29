@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DreamMovers
@@ -25,6 +26,9 @@ namespace DreamMovers
         public DMDreamWeatherSet weathers;
         [Tooltip("의뢰에 붙는 특별 부탁의 목록과 나올 확률. 비우면 부탁이 없다.")]
         public DMFavorSet favors;
+
+        [Tooltip("모든 꿈의 아무 방에나 놓이는 도구. 비우면 없다.")]
+        public List<DMFoundTool> foundTools = new List<DMFoundTool>();
 
         [Header("맵")]
         [Tooltip("꿈속 방들의 이름과 방마다 다른 점. 비우면 이름이 보이지 않는다.")]

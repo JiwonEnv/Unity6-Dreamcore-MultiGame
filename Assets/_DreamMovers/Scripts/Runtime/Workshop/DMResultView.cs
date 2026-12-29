@@ -124,6 +124,8 @@ namespace DreamMovers
                     Row(DMText.Of("인형 수선비"), $"-{rules.Money(shown.RepairFee)}", Bad);
                 }
             }
+            ToolsRow(rules, shown.ToolsHome, DMText.Of("가져온 도구"), Good);
+            ToolsRow(rules, shown.ToolsLost, shown.Success ? DMText.Of("두고 온 도구") : DMText.Of("잃은 도구"), Bad);
             if (broken > 0)
             {
                 Row(DMText.Of("깨뜨린 금액"), $"{broken:N0}", Bad);
@@ -141,6 +143,23 @@ namespace DreamMovers
             footer.text = shown.GameOver == DMGameOverReason.Payment ? DMText.Of("납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다")
                 : over ? DMText.Of("수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다")
                 : shown.MerchantDay ? DMText.Of("골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다") : DMText.Of("잠시 후 공방으로 돌아갑니다");
+        }
+
+        /// <summary>Their names, when there are any.</summary>
+        void ToolsRow(DMWorkshopRules rules, uint kinds, string what, string mood)
+        {
+            var names = new List<string>();
+            for (int i = 0; kinds != 0 && rules.equipment != null && i < rules.equipment.items.Count; i++)
+            {
+                if ((kinds & (1u << i)) != 0)
+                {
+                    names.Add(DMText.Of(rules.equipment.items[i].displayName));
+                }
+            }
+            if (names.Count > 0)
+            {
+                Row(what, string.Join(", ", names), mood);
+            }
         }
 
         void TasksRow(DMGameState state)

@@ -12,6 +12,8 @@ namespace DreamMovers
         Label reputation;
         Label merchant;
         Label payment;
+        Label quest;
+        DMQuestData shownQuest;
         DMWorkshopStatus shown;
         string merchantTime;
         bool filled;
@@ -24,6 +26,7 @@ namespace DreamMovers
             reputation = root.Q<Label>("workshop-reputation");
             merchant = root.Q<Label>("workshop-merchant");
             payment = root.Q<Label>("workshop-payment");
+            quest = root.Q<Label>("workshop-quest");
             root.style.display = DisplayStyle.None;
         }
 
@@ -37,7 +40,8 @@ namespace DreamMovers
             {
                 root.style.display = display;
             }
-            if (!visible || (filled && shown.Equals(workshop.Status) && merchantTime == workshop.MerchantTime))
+            DMQuestData next = DMQuestChoice.Instance != null ? DMQuestChoice.Instance.Quest : null;
+            if (!visible || (filled && next == shownQuest && shown.Equals(workshop.Status) && merchantTime == workshop.MerchantTime))
             {
                 return;
             }
@@ -50,6 +54,9 @@ namespace DreamMovers
                 DMHud.ShowMessage(DMText.Of("장비 선반에 낡은 도구가 있다. 챙겨 가자"));
             }
             filled = true;
+            shownQuest = next;
+            quest.text = next != null ? DMText.With($"다음 꿈: {DMText.Of(next.displayName)}") : DMText.Of("다음 꿈: 안 고름");
+            quest.EnableInClassList("workshop-line--next", next != null);
             shown = workshop.Status;
             merchantTime = workshop.MerchantTime;
             money.Set(shown.Money);

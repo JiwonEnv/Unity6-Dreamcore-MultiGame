@@ -23,11 +23,9 @@ MonoBehaviour:
   minimumScrubSpeed: 0.2
   scrubPerSecond: 25
   dirtEnabled: 1
-  dirtCapacity: 100
   smearInterval: 1
   smearDiameter: 0.25
   smearAmount: 20
-  rinseSeconds: 2
   noiseEnabled: 1
   noiseRadius: 4
   noiseInterval: 1

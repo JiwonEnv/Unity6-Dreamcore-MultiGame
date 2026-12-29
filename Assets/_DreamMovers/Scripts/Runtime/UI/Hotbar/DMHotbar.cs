@@ -198,7 +198,7 @@ namespace DreamMovers
                     continue;
                 }
                 bool worn = item.effect == null || item.effect.IsWorn;
-                equipment[i].ShowEquipment(item.icon, DMText.Of(item.displayName), loadout.DreamsLeft(i), loadout.IsUsed(i), !worn && item.effect.IsOn(gear));
+                equipment[i].ShowEquipment(item.icon, DMText.Of(item.displayName), loadout.IsUsed(i), !worn && item.effect.IsOn(gear));
                 if (keysToo)
                 {
                     equipment[i].SetKey(worn ? "" : DMControls.KeyName(i == 0 ? DMControls.UseFirst : DMControls.UseSecond));

@@ -96,10 +96,11 @@ namespace DreamMovers
                 yield return workshop.SellAndRepair();
                 DMWorkshop.Instance.DebugBook.Save.money = 0;
                 DMPlaythroughGear.TakeOldThings();
+                int mops = DMPlaythroughPart.Stock(DMPlaythroughGear.Old("OldMop"));
                 yield return round.EnterDream("DMQuest_QuietManor");
                 yield return gear.UseOldMop();
                 yield return round.LoseRound("result_without_a_coin");
-                Check(DMPlaythroughPart.Stock(DMPlaythroughGear.Old("OldSlingshot")) == 0 && DMWorkshop.Instance.PiecesOf(DMPlaythroughPart.Goods[DMPlaythroughGear.Old("OldMop")]).Single() == 2, "old_things_wear_out");
+                Check(DMPlaythroughPart.Stock(DMPlaythroughGear.Old("OldSlingshot")) == 0 && DMPlaythroughPart.Stock(DMPlaythroughGear.Old("OldMop")) == mops - 1, "failure_costs_the_tools");
                 yield return workshop.BackToWorkshop("without_a_coin");
                 Check(DMWorkshop.Instance.Status.Started && DMWorkshop.Instance.Money == 0, "the_run_goes_on");
             }

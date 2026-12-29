@@ -1,12 +1,16 @@
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>A held cleaning tool whose dirt and cleaning are owned by the server.</summary>
-    public class DMMop : DMValuable
+    /// <summary>
+    /// A held tool that wipes stains; the server does the wiping. How dirty it gets is a part of its own (<see cref="DMSoils"/>):
+    /// too dirty, it smears instead.
+    /// </summary>
+    public class DMMop : DMValuable, IDMWorkingEnd
     {
+        [Tooltip("손에 들었을 때 나오는 이름")]
+        [SerializeField] string toolName = "대걸레";
         [Tooltip("대걸레 머리 위치 (로컬)")]
         [SerializeField] Vector3 headOffset = new Vector3(0f, -0.65f, 0f);
 
@@ -15,23 +19,21 @@ namespace DreamMovers
         /// <summary>It darkens as it fills up, and jumps the rest of the way when it cleans no more.</summary>
         const float MostBeforeFull = 0.6f;
 
-        readonly NetworkVariable<float> dirt01 = new NetworkVariable<float>();
-        readonly NetworkVariable<bool> dirty = new NetworkVariable<bool>();
         readonly List<int> nearby = new List<int>();
         MeshRenderer headRenderer;
+        DMSoils soils;
         Vector3 previousHead;
         bool hasPreviousHead;
         float nextSmear;
         float nextNoise;
         int dirtType;
 
-        public override string DisplayName => DMText.Key("대걸레");
+        public override string DisplayName => toolName;
         public override bool CanExtract => false;
         public override bool ShowsPrice => false;
         protected override int InitialValue => 0;
-        public float Dirt01 => dirt01.Value;
-        public bool IsDirty => dirty.Value;
         public Vector3 HeadPosition => transform.TransformPoint(headOffset);
+        public Vector3 WorkingEnd => HeadPosition;
         public bool IsScrubbing { get; private set; }
 
         protected override void Awake()
@@ -41,6 +43,7 @@ namespace DreamMovers
             massKg = 2f;
             tint = new Color(0.55f, 0.36f, 0.2f);
             base.Awake();
+            soils = GetComponent<DMSoils>();
             headRenderer = DMShapes.AddPart(transform, "MopHead", DMShape.Cube, headOffset,
                 new Vector3(0.5f, 0.12f, 0.25f), Clean);
         }
@@ -48,28 +51,28 @@ namespace DreamMovers
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();
-            dirty.OnValueChanged += OnDirtyChanged;
-            dirt01.OnValueChanged += OnDirtChanged;
-            ApplyHeadColor();
+            if (soils != null)
+            {
+                soils.Changed += ApplyHeadColor;
+                ApplyHeadColor();
+            }
             hasPreviousHead = false;
         }
 
         public override void OnNetworkDespawn()
         {
-            dirty.OnValueChanged -= OnDirtyChanged;
-            dirt01.OnValueChanged -= OnDirtChanged;
+            if (soils != null)
+            {
+                soils.Changed -= ApplyHeadColor;
+            }
             base.OnNetworkDespawn();
         }
-
-        void OnDirtyChanged(bool previous, bool current) => ApplyHeadColor();
-
-        void OnDirtChanged(float previous, float current) => ApplyHeadColor();
 
         void ApplyHeadColor()
         {
             if (headRenderer != null)
             {
-                DMShapes.Tint(headRenderer, dirty.Value ? Full : Color.Lerp(Clean, Full, dirt01.Value * MostBeforeFull));
+                DMShapes.Tint(headRenderer, soils.IsDirty ? Full : Color.Lerp(Clean, Full, soils.Dirt01 * MostBeforeFull));
             }
         }
 
@@ -105,7 +108,7 @@ namespace DreamMovers
                 DMSounds.PlayForEveryone(DMSoundCue.Mop, head);
                 nextNoise = Time.time + Mathf.Max(0.01f, settings.noiseInterval);
             }
-            if (settings.dirtEnabled && dirty.Value)
+            if (settings.dirtEnabled && soils != null && soils.IsDirty)
             {
                 if (Time.time >= nextSmear && DMPhysics.Linecast(head + Vector3.up * 0.1f, head + Vector3.down * (settings.mopRadius + 0.3f), transform, out RaycastHit hit))
                 {
@@ -122,33 +125,16 @@ namespace DreamMovers
                 {
                     DMDeeds.Add(LastHolder.Value, DMDeed.Cleaned);
                 }
-                if (settings.dirtEnabled && removed > 0f)
+                if (settings.dirtEnabled && soils != null && removed > 0f)
                 {
                     dirtType = field[index].TypeIndex;
-                    dirt01.Value = Mathf.Clamp01(dirt01.Value + removed / Mathf.Max(0.01f, settings.dirtCapacity));
-                    if (dirt01.Value >= 1f)
+                    soils.ServerSoil(removed / field.WholeStain(dirtType));
+                    if (soils.IsDirty)
                     {
-                        dirty.Value = true;
                         break;
                     }
                 }
             }
-        }
-
-        /// <summary>Server: remove all accumulated dirt.</summary>
-        public void ServerRinse()
-        {
-            if (!IsServer || !IsSpawned)
-            {
-                return;
-            }
-            if (dirt01.Value > 0f)
-            {
-                DMSounds.PlayForEveryone(DMSoundCue.Rinsed, HeadPosition);
-                DMRoundEffects.Moment(DMMoment.Rinsed, HeadPosition, Vector3.one * 0.3f);
-            }
-            dirt01.Value = 0f;
-            dirty.Value = false;
         }
     }
 }

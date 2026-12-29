@@ -20,7 +20,8 @@ namespace DreamMovers.Tests
         DMStainDrawMode originalMode;
         DMMop noiseMop;
         int mopNoises;
-        float originalCapacity;
+        DMSoilSettings soilNumbers;
+        int? originalRinse;
         bool originalDirt, originalNoise, originalFootprints;
 
         void OnNoise(Vector3 position, float radius, GameObject source, DMNoiseKind kind)
@@ -63,7 +64,7 @@ namespace DreamMovers.Tests
             var field = Object.FindFirstObjectByType<DMStainField>();
             settings = field.Settings;
             originalMode = settings.drawMode;
-            originalCapacity = settings.dirtCapacity;
+            originalRinse = null;
             originalDirt = settings.dirtEnabled;
             originalNoise = settings.noiseEnabled;
             originalFootprints = settings.footprintsEnabled;
@@ -106,7 +107,7 @@ namespace DreamMovers.Tests
                 Check(found && state.Objectives.Count == 1 && objective.Target == Mathf.CeilToInt(field.Count * 0.8f), "clean_objective_listed", $"target {objective.Target}, stains {field.Count}");
                 DMDoll doll = DMDoll.Local;
                 DMMop mop = Object.FindFirstObjectByType<DMMop>();
-                DMBucket bucket = Object.FindFirstObjectByType<DMBucket>();
+                DMCleanStation bucket = Object.FindFirstObjectByType<DMCleanStation>();
                 Check(doll != null && mop != null && bucket != null, "cleaning_fixture", "host doll, mop and bucket available");
                 if (doll != null && mop != null && bucket != null)
                 {
@@ -114,7 +115,10 @@ namespace DreamMovers.Tests
                     settings.dirtEnabled = false;
                     settings.noiseEnabled = true;
                     settings.footprintsEnabled = true;
-                    settings.dirtCapacity = 5f;
+                    DMSoils soils = mop.GetComponent<DMSoils>();
+                    soilNumbers = soils.Settings;
+                    originalRinse = soilNumbers.stainsPerRinse;
+                    soilNumbers.stainsPerRinse = 1;
                     Vector3 floor = new Vector3(0f, 0.02f, 1f);
                     int stain = field.ServerAdd(floor, Vector3.up, 1f, 0, DMStainOrigin.Placed);
                     doll.OwnerTeleport(new Vector3(0f, 0.05f, -0.5f), 0f);
@@ -142,17 +146,19 @@ namespace DreamMovers.Tests
                     noiseMop = mop;
                     mopNoises = 0;
                     yield return Scrub(mop, floor + Vector3.up * 0.08f, 1f);
+                    // Nearly full: the next bit is too much.
+                    soils.ServerSoil(1f);
                     Check(held && stain >= 0 && field[stain].Remaining < remaining, "scrub_reduces_stain", $"held {held}, remaining {remaining} to {(stain >= 0 ? field[stain].Remaining : 0)}");
                     Check(held && mopNoises > 0, "scrub_makes_noise", $"mop noise events {mopNoises}");
                     int countBefore = field.Count;
                     int smears = CountOrigin(field, DMStainOrigin.Smear);
                     yield return Scrub(mop, floor + Vector3.up * 0.08f, Mathf.Max(1.2f, settings.smearInterval + 0.2f));
-                    Check(held && mop.IsDirty && field.Count > countBefore && CountOrigin(field, DMStainOrigin.Smear) > smears, "dirty_mop_smears", $"dirty {mop.IsDirty}, stains {countBefore} to {field.Count}, smears {CountOrigin(field, DMStainOrigin.Smear) - smears}");
+                    Check(held && soils.IsDirty && field.Count > countBefore && CountOrigin(field, DMStainOrigin.Smear) > smears, "dirty_mop_smears", $"dirty {soils.IsDirty}, stains {countBefore} to {field.Count}, smears {CountOrigin(field, DMStainOrigin.Smear) - smears}");
                     doll.Grab.ServerDropHeld();
                     Collider area = bucket.GetComponent<Collider>();
                     PlaceMop(mop, area.bounds.center);
-                    yield return new WaitForSeconds(settings.rinseSeconds + 0.3f);
-                    Check(area.bounds.Contains(mop.HeadPosition) && !mop.IsDirty && mop.Dirt01 == 0f, "rinse_cleans_mop", $"head inside {area.bounds.Contains(mop.HeadPosition)}, dirt {mop.Dirt01:0.00}");
+                    yield return new WaitForSeconds(bucket.Gives.seconds + 0.3f);
+                    Check(area.bounds.Contains(mop.HeadPosition) && !soils.IsDirty && soils.Dirt01 == 0f, "rinse_cleans_mop", $"head inside {area.bounds.Contains(mop.HeadPosition)}, dirt {soils.Dirt01:0.00}");
                     int footprints = CountOrigin(field, DMStainOrigin.Footprint);
                     Vector3 footprintFloor = new Vector3(2f, 0.02f, 1f);
                     int footprintStain = field.ServerAdd(footprintFloor, Vector3.up, 1f, 0, DMStainOrigin.Placed);
@@ -198,7 +204,7 @@ namespace DreamMovers.Tests
             if (settings != null)
             {
                 settings.drawMode = originalMode;
-                settings.dirtCapacity = originalCapacity;
+                if (originalRinse.HasValue) soilNumbers.stainsPerRinse = originalRinse.Value;
                 settings.dirtEnabled = originalDirt;
                 settings.noiseEnabled = originalNoise;
                 settings.footprintsEnabled = originalFootprints;

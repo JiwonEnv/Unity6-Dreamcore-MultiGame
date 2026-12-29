@@ -125,6 +125,8 @@ namespace DreamMovers
             {
                 // Empty until fear bursts somewhere.
                 Object.Instantiate(prefabs.StainField, generator.transform.position, generator.transform.rotation).Spawn(true);
+                // What bursts leaves stains: a mop someone has along needs a place to get clean.
+                PlaceCleaningTools(tool => tool.GetComponent<DMCleanStation>() != null);
             }
             if (scared > 0)
             {
@@ -134,6 +136,7 @@ namespace DreamMovers
             {
                 PlaceBesideStarts(prefabs.Weapons, -3.6f);
             }
+            PlaceFound(DMGameState.Instance.Settings.foundTools);
         }
 
         void Place(DMValuableData antique, Vector3 position, Quaternion rotation, bool sturdy, bool scared)
@@ -254,15 +257,105 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>The tools beside the starts, and stains on the spots the antiques left free and beside the others.</summary>
-        void PlaceCleaning(List<PLGSpawnSlot> spots, int usedSpots)
+        void PlaceCleaningTools(System.Predicate<NetworkObject> which)
         {
             for (int i = 0; i < prefabs.CleaningTools.Length; i++)
             {
+                if (!which(prefabs.CleaningTools[i]))
+                {
+                    continue;
+                }
                 // Along the wall behind the starts' line, clear of the delivery spot in the middle.
                 Vector3 at = generator.transform.TransformPoint(new Vector3(3.6f, 1f, -1.5f + i * 1.2f));
                 Object.Instantiate(prefabs.CleaningTools[i], at, generator.transform.rotation).Spawn(true);
             }
+        }
+
+        /// <summary>Tools lying around in any room (every item spot is in one, none where the dolls start).</summary>
+        void PlaceFound(List<DMFoundTool> found)
+        {
+            foreach (DMFoundTool tool in found)
+            {
+                for (int i = 0; i < tool.count && tool.prefab != null; i++)
+                {
+                    // A tool only knows its shape once it exists: made far below the map, then laid down.
+                    NetworkObject lies = Object.Instantiate(tool.prefab, Vector3.down * 200f, Quaternion.identity);
+                    if (!TryFindRoomFor(BoundsOf(lies.transform), out Vector3 at, out Quaternion lying))
+                    {
+                        Debug.LogWarning($"[DreamMovers] no floor left for {tool.prefab.name}");
+                        Object.Destroy(lies.gameObject);
+                        break;
+                    }
+                    lies.transform.SetPositionAndRotation(at, lying);
+                    lies.Spawn(true);
+                    placed.Add((lies.GetComponent<DMValuable>(), at));
+                    Physics.SyncTransforms();
+                    Debug.Log($"[DreamMovers] {tool.prefab.name} lies at {at}");
+                }
+            }
+        }
+
+        /// <summary>Somewhere on the floor, lying on its side, clear of everything.</summary>
+        bool TryFindRoomFor(Bounds body, out Vector3 at, out Quaternion lying)
+        {
+            const int turns = 8;
+            Vector3 half = body.extents + Vector3.one * 0.03f;
+            foreach (PLGSpawnSlot slot in Mixed(itemSlots))
+            {
+                Vector3 floor = slot.Pose.position;
+                for (int beside = 0; beside < 2; beside++)
+                {
+                    float first = Random.value * 360f;
+                    for (int i = 0; i < turns; i++)
+                    {
+                        // Its long side is its own height: laid down it is as high as it is deep.
+                        lying = Quaternion.Euler(0f, first + 360f * i / turns, 0f) * Quaternion.Euler(90f, 0f, 0f);
+                        Vector3 middle = floor + Vector3.up * (half.z + 0.02f);
+                        if (!Physics.CheckBox(middle, half, lying, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        {
+                            at = middle - lying * body.center;
+                            return true;
+                        }
+                    }
+                    if (beside == 0 && !FindFloorBeside(ref floor))
+                    {
+                        break;
+                    }
+                }
+            }
+            at = default;
+            lying = Quaternion.identity;
+            return false;
+        }
+
+        /// <summary>Everything one sees of it, around its own origin. It must stand upright.</summary>
+        static Bounds BoundsOf(Transform thing)
+        {
+            Renderer[] parts = thing.GetComponentsInChildren<Renderer>();
+            Bounds bounds = parts[0].bounds;
+            foreach (Renderer part in parts)
+            {
+                bounds.Encapsulate(part.bounds);
+            }
+            bounds.center -= thing.position;
+            return bounds;
+        }
+
+        static List<PLGSpawnSlot> Mixed(List<PLGSpawnSlot> slots)
+        {
+            var mixed = new List<PLGSpawnSlot>(slots);
+            for (int i = mixed.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (mixed[i], mixed[j]) = (mixed[j], mixed[i]);
+            }
+            return mixed;
+        }
+
+        /// <summary>The tools beside the starts, and stains on the spots the antiques left free and beside the others.</summary>
+        void PlaceCleaning(List<PLGSpawnSlot> spots, int usedSpots)
+        {
+            PlaceCleaningTools(tool => true);
             NetworkObject field = Object.Instantiate(prefabs.StainField, generator.transform.position, generator.transform.rotation);
             for (int i = 0; i < spots.Count; i++)
             {

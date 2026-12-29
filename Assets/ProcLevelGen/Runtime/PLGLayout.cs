@@ -287,6 +287,13 @@ namespace ProcLevelGen
                         problems.Add($"{def.Name}: a prop at ({prop.Center.x:0}, {prop.Center.y:0}) sticks out of the footprint");
                     }
                 }
+                foreach (PLGDesk desk in def.Desks)
+                {
+                    if (Mathf.Abs(desk.Center.x) + desk.Size.x * 0.5f > half.x || Mathf.Abs(desk.Center.y) + desk.Size.y * 0.5f > half.y)
+                    {
+                        problems.Add($"{def.Name}: a desk at ({desk.Center.x:0}, {desk.Center.y:0}) sticks out of the footprint");
+                    }
+                }
             }
             for (int role = 0; role < NumRoles; ++role)
             {
@@ -642,7 +649,7 @@ namespace ProcLevelGen
         /// The 3 + 2 + 3 graybox kit: start, hub, end; two general room frames; straight, corner and T corridors.
         /// Spawn point tags: Item (floor spot for a carried object), HideSmall / HideLarge (against a wall, facing into
         /// the room, for a one or two person hiding spot), Guard (a post for a waiting monster).
-        /// General rooms carry a desk prop to crawl under.
+        /// General rooms carry a desk to crawl under.
         /// </summary>
         public static List<PLGModuleDef> MakeSampleModules()
         {
@@ -652,38 +659,8 @@ namespace ProcLevelGen
             PLGSpawnPoint Spot(string tag, float x, float y, float yaw = 0f) =>
                 new PLGSpawnPoint { Tag = tag, Location = new Vector3(x, y, 0f), Yaw = yaw };
 
-            // Desk on four legs with 80 cm under the top: a crouched 60 cm doll fits, a standing one does not.
-            // A tablecloth hangs on all four sides down to 65 cm, so a doll fully under the top is covered from the low
-            // angles the candlelight reaches it at from a few meters away; one that sticks out past the edge is not.
-            List<PLGPropBox> Desk(float x, float y, float sizeX, float sizeY)
-            {
-                const float clearance = 80f;
-                const float top = 5f;
-                const float leg = 8f;
-                const float clothBottom = 65f;
-                const float cloth = 3f;
-                var boxes = new List<PLGPropBox>
-                {
-                    new PLGPropBox { Center = new Vector3(x, y, clearance + top * 0.5f), Size = new Vector3(sizeX, sizeY, top) }
-                };
-                float clothZ = (clothBottom + clearance) * 0.5f;
-                float clothHeight = clearance - clothBottom;
-                foreach (float side in new[] { -1f, 1f })
-                {
-                    boxes.Add(new PLGPropBox { Center = new Vector3(x, y + side * (sizeY - cloth) * 0.5f, clothZ), Size = new Vector3(sizeX, cloth, clothHeight) });
-                    boxes.Add(new PLGPropBox { Center = new Vector3(x + side * (sizeX - cloth) * 0.5f, y, clothZ), Size = new Vector3(cloth, sizeY - 2f * cloth, clothHeight) });
-                }
-                var corners = new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) };
-                foreach (Vector2 corner in corners)
-                {
-                    boxes.Add(new PLGPropBox
-                    {
-                        Center = new Vector3(x + corner.x * (sizeX - leg) * 0.5f, y + corner.y * (sizeY - leg) * 0.5f, clearance * 0.5f),
-                        Size = new Vector3(leg, leg, clearance)
-                    });
-                }
-                return boxes;
-            }
+            List<PLGDesk> Desk(float x, float y, float sizeX, float sizeY) =>
+                new List<PLGDesk> { new PLGDesk { Center = new Vector2(x, y), Size = new Vector2(sizeX, sizeY) } };
 
             PLGModuleDef Module(string name, PLGRole role, float x, float y, List<PLGSocket> sockets, float weight = 1f) =>
                 new PLGModuleDef { Name = name, Role = role, Size = new Vector2(x, y), Sockets = sockets, Weight = weight };
@@ -707,7 +684,7 @@ namespace ProcLevelGen
                 { Door(PLGEdge.NegX, small), Door(PLGEdge.PosX, small), Door(PLGEdge.PosY, small) });
             roomSmall.SpawnPoints = new List<PLGSpawnPoint>
                 { Spot("Item", -250f, 200f), Spot("Item", 250f, 200f), Spot("Item", 0f, -100f), Spot("Item", 220f, -150f), Spot("HideSmall", 200f, -355f, 90f) };
-            roomSmall.Props = Desk(-200f, -320f, 150f, 80f);
+            roomSmall.Desks = Desk(-200f, -320f, 150f, 80f);
             output.Add(roomSmall);
 
             PLGModuleDef roomLarge = Module("RoomLarge", PLGRole.Room, 1200f, 1000f, new List<PLGSocket>
@@ -717,7 +694,7 @@ namespace ProcLevelGen
                 Spot("Item", -350f, -150f), Spot("Item", 0f, 250f), Spot("Item", 350f, 150f), Spot("Item", 50f, -200f), Spot("Item", -100f, 50f),
                 Spot("HideLarge", -300f, 455f, -90f)
             };
-            roomLarge.Props = Desk(300f, -410f, 150f, 80f);
+            roomLarge.Desks = Desk(300f, -410f, 150f, 80f);
             output.Add(roomLarge);
 
             // Corridors, 300 cm wide

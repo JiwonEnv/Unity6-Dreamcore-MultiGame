@@ -16,6 +16,9 @@ namespace DreamMovers
         public int Reward;
         /// <summary>For keeping the special request, on top of the reward.</summary>
         public int FavorReward;
+        /// <summary>Which tools came home and which were lost, a bit for each place in the equipment catalog.</summary>
+        public uint ToolsHome;
+        public uint ToolsLost;
         public int RepairFee;
         public int ReputationChange;
         public int Money;
@@ -36,6 +39,8 @@ namespace DreamMovers
             serializer.SerializeValue(ref LootValue);
             serializer.SerializeValue(ref Reward);
             serializer.SerializeValue(ref FavorReward);
+            serializer.SerializeValue(ref ToolsHome);
+            serializer.SerializeValue(ref ToolsLost);
             serializer.SerializeValue(ref RepairFee);
             serializer.SerializeValue(ref ReputationChange);
             serializer.SerializeValue(ref Money);
@@ -46,6 +51,7 @@ namespace DreamMovers
 
         public bool Equals(DMRoundSettlement other) => Round == other.Round && Success == other.Success && GameOver == other.GameOver
             && LootCount == other.LootCount && LootValue == other.LootValue && Reward == other.Reward && FavorReward == other.FavorReward && RepairFee == other.RepairFee
+            && ToolsHome == other.ToolsHome && ToolsLost == other.ToolsLost
             && ReputationChange == other.ReputationChange && Money == other.Money && Bill == other.Bill
             && PaymentDay == other.PaymentDay && MerchantDay == other.MerchantDay;
     }

@@ -31,18 +31,14 @@ namespace DreamMovers
         public float scrubPerSecond = 25f;
         [Tooltip("거의 다 지운 얼룩이 보이는 정도. 이보다 흐려지지는 않다가 마지막에 사라진다. 그래야 덜 지운 얼룩을 놓치지 않는다."), Range(0f, 1f)]
         public float faintest = 0.3f;
-        [Tooltip("대걸레 더러워짐 사용")]
+        [Tooltip("도구 더러워짐 사용. 얼룩 몇 개까지인지는 도구마다 따로 있다 (Data/Cleaning/DMSoil_...).")]
         public bool dirtEnabled = true;
-        [Tooltip("대걸레 더러움 용량"), Min(0.01f)]
-        public float dirtCapacity = 100f;
         [Tooltip("자국 생성 간격 (초)"), Min(0.01f)]
         public float smearInterval = 1f;
         [Tooltip("자국 지름 (m)"), Min(0.01f)]
         public float smearDiameter = 0.25f;
         [Tooltip("자국 양"), Min(0.01f)]
         public float smearAmount = 20f;
-        [Tooltip("헹굼 시간 (초)"), Min(0f)]
-        public float rinseSeconds = 2f;
         [Tooltip("소음 사용")]
         public bool noiseEnabled = true;
         [Tooltip("소음 반경 (m)"), Min(0f)]

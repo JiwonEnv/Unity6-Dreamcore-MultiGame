@@ -23,7 +23,12 @@ namespace DreamMovers
             }
             workshop.DebugCommit();
             yield return null;
-            Check(workshop.Depart(0), "depart_" + quest);
+            Check(DMQuestChoice.Instance.Choose(0) && !DMRoomFlow.IsChangingScene, "choose_" + quest);
+            DMDreamGate gate = Object.FindAnyObjectByType<DMDreamGate>();
+            yield return StandAt(gate.Interactable);
+            yield return Capture("gate_" + quest);
+            gate.Interactable.Use();
+            Check(DMRoomFlow.IsChangingScene, "depart_" + quest);
             yield return WaitFor(() => InState(DMRoundState.Playing) && DMDoll.Local != null, 60f);
             Check(InState(DMRoundState.Playing) && DMDoll.Local != null, "dream_starts");
             yield return new WaitForSecondsRealtime(1f);
@@ -114,9 +119,20 @@ namespace DreamMovers
             Check(DMRescueMarks.Instance.ShownCount == 1, "the_way_out_is_marked");
             yield return Capture("way_out_mark");
             Check(InState(DMRoundState.Playing), "round_waits_for_the_doll");
+            // The old mop that lies in every dream: at the way out it comes along.
+            DMTakeHome found = DMTakeHome.All.FirstOrDefault(tool => tool.Item == Goods[DMPlaythroughGear.Old("OldMop")]);
+            Check(found != null, "an_old_mop_lies_in_the_dream");
+            if (found != null)
+            {
+                found.Tool.Body.position = DMEscapePoint.Instance.transform.position;
+                found.transform.position = found.Tool.Body.position;
+                yield return new WaitForSeconds(0.5f);
+            }
+            int mops = Stock(DMPlaythroughGear.Old("OldMop"));
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, -2f)), start.eulerAngles.y + 180f);
             yield return WaitFor(() => !InState(DMRoundState.Playing), 5f);
             Check(InState(DMRoundState.Success), "escape_wins", $"state {State.RoundState}");
+            Check(Stock(DMPlaythroughGear.Old("OldMop")) == mops + 1, "the_mop_comes_home");
             // Until every line has come in.
             yield return new WaitForSecondsRealtime(3f);
             Check(DMAntiqueBook.FreshCount > 0, "antiques_in_the_book", $"{DMAntiqueBook.FreshCount} new kinds");

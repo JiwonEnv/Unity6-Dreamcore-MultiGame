@@ -21,7 +21,6 @@ MonoBehaviour:
   most: 4
   conditions: []
   effect: {fileID: 11400000, guid: 137eb82d4740ea0438c5b6f08a743b2d, type: 2}
-  afterUse: 1
-  dreams: 2
+  afterUse: 3
   keptOnFailure: 0
   useSound: 26

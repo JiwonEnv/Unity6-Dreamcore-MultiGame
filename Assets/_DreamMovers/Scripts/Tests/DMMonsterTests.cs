@@ -15,7 +15,7 @@ namespace DreamMovers.Tests
     /// The monsters' senses on the generated map (UE5 test seed): the butler's candle cone, range and the desk with its
     /// tablecloth (a crouched doll fully under it stays hidden from every distance, one sticking out is seen), then a
     /// live spot: the butler chases and rings, the horse hears the bell. A test desk is built in the start room from
-    /// the same numbers as the kit's desk (top at 80 cm, cloth down to 65 cm, 150 x 80 cm).
+    /// the same numbers as the kit's desk (its shape in the generator, 150 x 80 cm).
     /// </summary>
     public class DMMonsterTests
     {
@@ -83,21 +83,12 @@ namespace DreamMovers.Tests
             built.Add(go);
         }
 
-        /// <summary>The kit's desk (PLGLayout.MakeSampleModules) at plan (x, y): 80 cm along X, 150 cm along Y.</summary>
+        /// <summary>The kit's desk (PLGDeskShape) at plan (x, y): 80 cm along X, 150 cm along Y.</summary>
         void Desk(float x, float y, float sizeX, float sizeY)
         {
-            const float clearance = 80f, top = 5f, leg = 8f, clothBottom = 65f, cloth = 3f;
-            Box("TestDeskTop", new Vector3(x, y, clearance + top * 0.5f), new Vector3(sizeX, sizeY, top));
-            float clothZ = (clothBottom + clearance) * 0.5f;
-            float clothHeight = clearance - clothBottom;
-            foreach (float side in new[] { -1f, 1f })
+            foreach (PLGPropBox part in Generator.Desk.Boxes(new PLGDesk { Center = new Vector2(x, y), Size = new Vector2(sizeX, sizeY) }))
             {
-                Box("TestDeskClothY", new Vector3(x, y + side * (sizeY - cloth) * 0.5f, clothZ), new Vector3(sizeX, cloth, clothHeight));
-                Box("TestDeskClothX", new Vector3(x + side * (sizeX - cloth) * 0.5f, y, clothZ), new Vector3(cloth, sizeY - 2f * cloth, clothHeight));
-            }
-            foreach (Vector2 corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
-            {
-                Box("TestDeskLeg", new Vector3(x + corner.x * (sizeX - leg) * 0.5f, y + corner.y * (sizeY - leg) * 0.5f, clearance * 0.5f), new Vector3(leg, leg, clearance));
+                Box("TestDesk", part.Center, part.Size);
             }
             Physics.SyncTransforms();
         }

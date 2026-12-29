@@ -42,9 +42,14 @@ namespace DreamMovers
                 var notes = new List<string>();
                 DMLoadouts loadouts = DMLoadouts.Instance;
                 bool mine = loadouts != null && loadouts.Carries(Me, i);
-                if (item.Wears)
+                int free = workshop.FreeDreamsLeft(item);
+                if (free > 0)
                 {
-                    notes.Add(mine ? DMText.With($"내가 챙긴 것: 꿈 {loadouts.Of(Me).DreamsLeft(loadouts.Of(Me).SlotOf(i))}번 더 쓸 수 있다") : DMText.With($"꿈 {item.dreams}번이면 다 닳는다"));
+                    notes.Add(DMText.With($"꿈 {free}번 더 공짜로 놓인다"));
+                }
+                if (item.afterUse == DMEquipmentUse.TakenHome)
+                {
+                    notes.Add(DMText.Of("들고 나와야 돌아온다. 실패하면 잃는다"));
                 }
                 foreach (DMQuestCondition condition in item.conditions)
                 {
@@ -67,7 +72,7 @@ namespace DreamMovers
                 {
                     Title = DMText.Of(item.displayName),
                     Icon = item.icon,
-                    Corner = item.forSale ? DMText.With($"가진 것 {count}/{item.most}") : DMText.With($"가진 것 {count}"),
+                    Corner = item.forSale && count <= item.most ? DMText.With($"가진 것 {count}/{item.most}") : DMText.With($"가진 것 {count}"),
                     IsLocked = !open && count == 0,
                     Detail = DMText.Of(item.description),
                     Notes = notes.ToArray(),

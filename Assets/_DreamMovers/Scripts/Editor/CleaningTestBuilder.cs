@@ -222,7 +222,7 @@ namespace DreamMovers.Editor
             var sync = mop.GetComponent<NetworkTransform>();
             sync.SyncScaleX = sync.SyncScaleY = sync.SyncScaleZ = false;
             GameObject mopPrefab = SavePrefab(MopPath, mop);
-            var bucket = new GameObject("Bucket", typeof(BoxCollider), typeof(DMBucket));
+            var bucket = new GameObject("Bucket", typeof(BoxCollider), typeof(DMCleanStation));
             var area = bucket.GetComponent<BoxCollider>();
             area.isTrigger = true;
             area.center = new Vector3(0f, 0.3f, 0f);

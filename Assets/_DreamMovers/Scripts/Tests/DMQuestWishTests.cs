@@ -48,20 +48,30 @@ namespace DreamMovers.Tests
             DMDeparture departure = DMDeparture.Instance;
             DMGameState.Instance.Players.Add(new DMPlayerEntry { ClientId = Friend, Name = "친구이름" });
             var board = new DMQuestBoardPage(Workshop);
-            string go = Cards(board)[0].Button;
+            string pick = Cards(board)[0].Button;
             board.Press(0);
+            Assert.IsTrue(DMQuestChoice.Instance.Is(Workshop.Offers[0]) && !departure.IsCounting, "chosen, and nobody leaves yet");
+            Assert.IsTrue(Cards(board)[0].IsChosen && !Cards(board)[1].IsChosen);
+            Assert.AreNotEqual(pick, Cards(board)[0].Button, "the button takes it back");
+            Assert.AreEqual(pick, Cards(board)[1].Button);
+            DMInteractable gate = Object.FindAnyObjectByType<DMDreamGate>().Interactable;
+            gate.Use();
             Assert.IsTrue(departure.IsLeavingFor(Workshop.Offers[0]) && DMRoomFlow.InWorkshop, "not at once");
             Assert.AreEqual(Workshop.Rules.departSeconds, departure.SecondsLeft, 0.5f);
-            Assert.AreNotEqual(go, Cards(board)[0].Button, "the button takes it back");
-            Assert.AreEqual(go, Cards(board)[1].Button);
+            gate.Use();
+            Assert.IsFalse(departure.IsCounting, "taken back at the gate");
+            Assert.IsTrue(DMQuestChoice.Instance.Is(Workshop.Offers[0]), "still the chosen one");
+            gate.Use();
             board.Press(0);
-            Assert.IsFalse(departure.IsCounting, "taken back");
+            yield return Until(() => !departure.IsCounting, 2f, "nothing is chosen any more: they stay");
+            Assert.IsNull(DMQuestChoice.Instance.Quest);
 
             // The quest is gone meanwhile.
             Assert.IsTrue(departure.Begin(0));
             Workshop.DebugBook.Save.offers[0].seed++;
             Workshop.DebugCommit();
             yield return Until(() => !departure.IsCounting, 2f, "stays");
+            Assert.IsNull(DMQuestChoice.Instance.Quest, "gone with the quest");
             Assert.IsTrue(DMRoomFlow.InWorkshop && !DMRoomFlow.IsChangingScene);
 
             float began = Time.realtimeSinceStartup;
@@ -80,10 +90,22 @@ namespace DreamMovers.Tests
         public IEnumerator AloneLeavesAtOnce()
         {
             yield return OpenWorkshop();
-            new DMQuestBoardPage(Workshop).Press(0);
+            var gate = Object.FindAnyObjectByType<DMDreamGate>();
+            string nowhere = gate.Prompt;
+            gate.Interactable.Use();
+            Assert.IsFalse(DMRoomFlow.IsChangingScene, "nothing chosen yet");
+            var board = new DMQuestBoardPage(Workshop);
             // The cards were never drawn: nothing to press yet.
-            Assert.IsFalse(DMRoomFlow.IsChangingScene);
-            Assert.IsTrue(DMDeparture.Instance.Begin(0));
+            board.Press(0);
+            Assert.IsNull(DMQuestChoice.Instance.Quest);
+            Cards(board);
+            board.Press(0);
+            Assert.IsFalse(DMRoomFlow.IsChangingScene, "the board only chooses");
+            Assert.AreNotEqual(nowhere, gate.Prompt);
+            StringAssert.Contains(DMQuestChoice.Instance.Quest.displayName, gate.Prompt);
+            yield return null;
+            Assert.AreEqual(DMQuestChoice.Instance.Quest.displayName, gate.GetComponentInChildren<TextMesh>().text, "the gate says where it leads");
+            gate.Interactable.Use();
             Assert.IsTrue(DMRoomFlow.IsChangingScene);
             yield return Arrive();
         }

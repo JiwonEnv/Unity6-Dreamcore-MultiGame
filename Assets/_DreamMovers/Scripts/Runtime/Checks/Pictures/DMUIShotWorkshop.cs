@@ -223,10 +223,13 @@ namespace DreamMovers
                 DMQuestWishes.Instance.ServerToggle(friend, workshop.Offers[0]);
             }
             yield return Page(new DMQuestBoardPage(workshop), "10c_wishes");
+            DMQuestChoice.Instance.Choose(0);
+            yield return Page(new DMQuestBoardPage(workshop), "10c_chosen");
+            yield return Capture("10c_chosen_hud");
             DMDeparture.Instance.Begin(0);
-            yield return Page(new DMQuestBoardPage(workshop), "10c_leaving_board");
             yield return Capture("10c_leaving");
             DMDeparture.Instance.Cancel();
+            DMQuestChoice.Instance.Clear();
             while (players.Count > 1)
             {
                 players.RemoveAt(players.Count - 1);

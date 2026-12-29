@@ -40,6 +40,8 @@
 "천천히 옮기고, 부딪혔으면 그 자리를 떠나자",,DMCaughtWords.cs
 큰 물건을 들고 가다 눈에 띄었다,,DMCaughtWords.cs
 큰 물건을 들면 빨리 들킨다. 친구가 망을 봐 주면 좋다,,DMCaughtWords.cs
+물,,DMCleanMethod_Water.asset
+양동이에 담가 헹구기,,DMCleanMethod_Water.asset
 장식품 도감,,DMCollection.cs UI_Collection.uxml Workshop.unity
 거울 보기 · 새 장식품 {0}개,,DMCollectionMirror.cs
 거울 보기 · 장식품 도감,,DMCollectionMirror.cs
@@ -146,6 +148,14 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0}초 뒤 출발,,DMDepartureView.cs
 서랍장 문이 무언가에 막혀 있다,,DMDoll.cs
 {0}: 이번 꿈에서는 다 썼다,,DMDollEquipment.cs
+{0} (방장이 여기서 출발한다),,DMDreamGate.cs
+먼저 의뢰 게시판에서 갈 곳을 골라야 한다,,DMDreamGate.cs
+방장이 여기서 출발시킨다,,DMDreamGate.cs
+아직 출발할 수 없다,,DMDreamGate.cs
+의뢰 게시판에서 고르기,,DMDreamGate.cs Workshop.unity
+출발 취소,,DMDreamGate.cs
+출발하기 (먼저 의뢰 게시판에서 고르기),,DMDreamGate.cs
+출발하기 · {0},,DMDreamGate.cs
 {0}초 뒤 스스로 다시 일어난다 (남은 횟수 {1}),,DMDreamPrompts.cs
 꿈을 만들지 못했습니다,,DMDreamPrompts.cs
 꿈을 준비하는 중...,,DMDreamPrompts.cs
@@ -178,9 +188,9 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 가득 참,,DMEquipmentPage.cs
 가진 것 {0},,DMEquipmentPage.cs
 가진 것 {0}/{1},,DMEquipmentPage.cs
-꿈 {0}번이면 다 닳는다,,DMEquipmentPage.cs
-내가 챙긴 것: 꿈 {0}번 더 쓸 수 있다,,DMEquipmentPage.cs
+꿈 {0}번 더 공짜로 놓인다,,DMEquipmentPage.cs
 내려놓기,,DMEquipmentPage.cs
+들고 나와야 돌아온다. 실패하면 잃는다,,DMEquipmentPage.cs
 먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
 모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
 사기  {0},,DMEquipmentPage.cs
@@ -194,10 +204,13 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 어두운 방을 비춘다. 켜면 집사 눈에 더 잘 띈다.,,DMEquipment_Flashlight.asset
 꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.,,DMEquipment_KnittingNeedle.asset
 큰 뜨개바늘,,DMEquipment_KnittingNeedle.asset DMWeapon_KnittingNeedle.asset
+꺼내 들고 겁먹은 물건을 달랜다.,,DMEquipment_LullabyBox.asset
+자장가 태엽통,,DMEquipment_LullabyBox.asset DMPurifier_LullabyBox.asset
+"꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",,DMEquipment_Mop.asset DMEquipment_OldMop.asset
+대걸레,,DMEquipment_Mop.asset Mop.prefab
 가까운 솜뭉치를 그 자리에서 살린다. 한 번 쓰면 없어진다.,,DMEquipment_Needle.asset
 응급 바늘,,DMEquipment_Needle.asset
-"꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",,DMEquipment_OldMop.asset
-낡은 대걸레,,DMEquipment_OldMop.asset
+낡은 대걸레,,DMEquipment_OldMop.asset OldMop.prefab
 끝이 무뎌진 바늘. 꺼내 들고 휘두른다.,,DMEquipment_OldNeedle.asset
 낡은 뜨개바늘,,DMEquipment_OldNeedle.asset
 고무줄이 늘어난 새총. 꺼내 들고 쏜다.,,DMEquipment_OldSlingshot.asset
@@ -420,7 +433,6 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 어떻게 하면 될까,,DMMonsterStand.cs
 잡힌 적 없음,,DMMonsterStand.cs
 잡힌 횟수 {0}번,,DMMonsterStand.cs
-대걸레,,DMMop.cs
 대걸레를 놓을 자리가 없다,,DMMopEffect.cs
 나가는 곳,,DMMusicBoxGuide.cs
 납품하는 곳,,DMMusicBoxGuide.cs
@@ -471,20 +483,20 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 오르골,,DMPointed.cs DMRescueMarks.cs
 겁먹은 물건에 대야 한다,,DMPurifier.cs
 누르고 있는 동안 달래기,,DMPurifier_LullabyBox.asset
-자장가 태엽통,,DMPurifier_LullabyBox.asset
 가고 싶어요,,DMQuestBoardPage.cs
+가고 싶어요 취소,,DMQuestBoardPage.cs
 가고 싶은 사람: {0},,DMQuestBoardPage.cs
-고른 것 취소,,DMQuestBoardPage.cs
+갈 곳을 고른다. 출발은 출동 장치에서 한다.,,DMQuestBoardPage.cs
+고르기 취소,,DMQuestBoardPage.cs
+고른 의뢰,,DMQuestBoardPage.cs
 꿈의 세기: {0} ({1}),,DMQuestBoardPage.cs
 먼저 장부에서 {0}을(를) 내야 출발할 수 있다.,,DMQuestBoardPage.cs
-방장이 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
+방장이 갈 곳을 고른다. 출발은 출동 장치에서 한다.,,DMQuestBoardPage.cs
 보수 {0:+0;-0}%,,DMQuestBoardPage.cs
 보수 그대로,,DMQuestBoardPage.cs
 의뢰 게시판,,DMQuestBoardPage.cs UI_Station.uxml Workshop.unity
-출발,,DMQuestBoardPage.cs
-출발 취소,,DMQuestBoardPage.cs
+이 의뢰 고르기,,DMQuestBoardPage.cs
 평판 +{0},,DMQuestBoardPage.cs
-하나를 고르면 모두 함께 꿈으로 출발한다.,,DMQuestBoardPage.cs
 깊은 저택,,DMQuest_DeepManor.asset
 더 깊은 곳의 저택. 가져와야 할 것이 많다.,,DMQuest_DeepManor.asset
 가장 깊은 잠. 할 일이 많고 위험하다.,,DMQuest_DeepestManor.asset
@@ -518,6 +530,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 나르는 중,,DMRescueMarks.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
+가져온 도구,,DMResultView.cs
 가져온 회수품 {0}개 · 새 기록!,,DMResultView.cs
 가진 돈,,DMResultView.cs
 골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다,,DMResultView.cs
@@ -528,11 +541,13 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 납품한 회수품,,DMResultView.cs
 놓침,,DMResultView.cs
+두고 온 도구,,DMResultView.cs
 마친 할 일,,DMResultView.cs
 받지 못함,,DMResultView.cs
 수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 의뢰 보수,,DMResultView.cs
 인형 수선비,,DMResultView.cs
+잃은 도구,,DMResultView.cs
 잃은 회수품 {0}개,,DMResultView.cs
 평판,,DMResultView.cs
 다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs
@@ -603,6 +618,10 @@ Steam 필요,,DMRoomQuestions.cs
 창 모드,,DMSettingsScreen.cs
 테두리 없는 전체 화면,,DMSettingsScreen.cs
 항상 켜기,,DMSettingsScreen.cs
+더러워서 번진다! {0},,DMSoils.cs
+더러워졌다. {0},,DMSoils.cs
+여기서는 깨끗해지지 않는다. 필요한 것: {0},,DMSoils.cs
+헹구기 전까지 얼룩 {0}개,,DMSoils.cs
 다시 일어났다! 잠깐은 몬스터가 알아채지 못한다,,DMSoloGetUp.cs
 깨지는 소리,,DMSound_Break.asset
 무겁게 부딪히는 소리,,DMSound_BumpHeavy.asset
@@ -776,6 +795,8 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 골동품상이 창밖에 왔다,,DMWorkshopHud.cs
 납부일 {0}판 뒤 · {1},,DMWorkshopHud.cs
 납부일: {0},,DMWorkshopHud.cs
+다음 꿈: {0},,DMWorkshopHud.cs
+다음 꿈: 안 고름,,DMWorkshopHud.cs
 장비 선반에 낡은 도구가 있다. 챙겨 가자,,DMWorkshopHud.cs
 평판 {0} · {1}판,,DMWorkshopHud.cs
 {0}년 {1}월 {2}일,,DMWorkshopPicker.cs
@@ -823,7 +844,7 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 엔진: Unity 6 · Universal Render Pipeline · Netcode for GameObjects,,UI_Credits.uxml
 5초 뒤 출발,,UI_Departure.uxml
 의뢰,,UI_Departure.uxml
-의뢰 게시판에서 취소할 수 있다,,UI_Departure.uxml
+출동 장치에서 취소할 수 있다,,UI_Departure.uxml
 인원 2/4,,UI_Friends.uxml
 2명이 함께 들기,,UI_Hud.uxml
 걸음 70%,,UI_Hud.uxml
@@ -982,6 +1003,7 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 게임 시작하기,,UI_Title.uxml
 골동품상,,UI_WorkshopHud.uxml
 납부일,,UI_WorkshopHud.uxml
+다음 꿈,,UI_WorkshopHud.uxml
 평판 0,,UI_WorkshopHud.uxml
 "공방마다 돈과 물건, 시설이 따로 저장됩니다. 옷과 도감은 모든 공방에서 같이 씁니다.",,UI_Workshops.uxml
 어느 공방에서 할까요?,,UI_Workshops.uxml
@@ -994,5 +1016,6 @@ W · S: 줄 고르기   A · D: 바꾸기   Tab: 다음 쪽   Enter · Esc: 닫�
 작업장 · 장비 선반,,Workshop.unity
 좋은 물건이야. 또 보자고.,,Workshop.unity
 창고 · 장비 선반,,Workshop.unity
+출동 장치 고치기,,Workshop.unity
 팔 물건이 없군. 다음에 다시 오지.,,Workshop.unity
 회수품 창고 · 장비 선반,,Workshop.unity

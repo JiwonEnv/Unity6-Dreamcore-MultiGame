@@ -11,6 +11,13 @@ namespace DreamMovers
         /// <summary>A load is felt over a moment, not from one frame to the next (share of the speed per second).</summary>
         const float LoadPerSecond = 1.5f;
 
+        /// <summary>The highest step it walks up (m).</summary>
+        const float Step = 0.3f;
+        /// <summary>Under something low, where being lifted over a step would press its head against the edge.</summary>
+        const float LowStep = 0.05f;
+
+        static readonly Collider[] Around = new Collider[16];
+
         readonly CharacterController controller;
         readonly DMDollSettings settings;
         Vector3 velocity;
@@ -26,7 +33,7 @@ namespace DreamMovers
             this.controller = controller;
             this.settings = settings;
             controller.radius = DMDoll.Radius;
-            controller.stepOffset = 0.3f;
+            controller.stepOffset = Step;
             controller.skinWidth = 0.02f;
             // A slow crouch at a high frame rate moves less than the default 1 mm per frame, which the controller drops.
             controller.minMoveDistance = 0f;
@@ -84,6 +91,7 @@ namespace DreamMovers
                 jumped = true;
                 jumpAskedAt = float.NegativeInfinity;
             }
+            controller.stepOffset = crouched && IsLowAhead(wish) ? LowStep : Step;
             controller.Move(velocity * Time.deltaTime);
             DMCarousel.ShoveAside(controller);
             if (controller.isGrounded)
@@ -92,6 +100,31 @@ namespace DreamMovers
             }
             // isGrounded flickers on step-downs and slopes; a landing noise needs a real moment in the air.
             return controller.isGrounded || Time.time - lastOnGroundTime < AirborneAfterSeconds;
+        }
+
+        /// <summary>
+        /// It fits in there as it is, but not lifted by a step: the controller tries the step first and then stays outside a
+        /// desk it would go under.
+        /// </summary>
+        bool IsLowAhead(Vector3 wish)
+        {
+            Vector3 feet = controller.transform.position + Vector3.ClampMagnitude(wish, 1f) * DMDoll.Radius;
+            return !FitsCrouched(feet + Vector3.up * Step) && FitsCrouched(feet + Vector3.up * LowStep);
+        }
+
+        bool FitsCrouched(Vector3 feet)
+        {
+            Transform doll = controller.transform;
+            int found = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * DMDoll.Radius, feet + Vector3.up * (DMDoll.CrouchedHeight - DMDoll.Radius),
+                DMDoll.Radius * 0.95f, Around, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < found; i++)
+            {
+                if (!Around[i].transform.IsChildOf(doll) && Around[i].attachedRigidbody == null)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>Room to stand up where it is.</summary>

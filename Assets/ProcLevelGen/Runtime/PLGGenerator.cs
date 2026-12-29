@@ -43,6 +43,8 @@ namespace ProcLevelGen
         [Header("Kit")]
         [SerializeField] List<PLGModuleDef> modules = PLG.MakeSampleModules();
         [SerializeField] List<PLGTheme> themes = PLG.MakeSampleThemes();
+        [Tooltip("모든 방의 책상 모양(cm). 여기 숫자만 바꾸면 다음 꿈부터 모든 책상이 바뀐다.")]
+        [SerializeField] PLGDeskShape desk = new PLGDeskShape();
 
         [Header("Kit spec (cm)")]
         [Tooltip("Grid the kit is checked against.")]
@@ -95,6 +97,7 @@ namespace ProcLevelGen
         public uint LayoutHash => PLG.HashLayout(layout);
         public IReadOnlyList<PLGModuleDef> Modules => modules;
         public IReadOnlyList<PLGTheme> Themes => themes;
+        public PLGDeskShape Desk => desk;
         public int Seed => seed;
         public int RoomCount => roomCount;
         /// <summary>Graybox boxes currently built.</summary>
@@ -600,6 +603,13 @@ namespace ProcLevelGen
                 foreach (PLGPropBox prop in def.Props)
                 {
                     AddBox(props, prop.Center, prop.Size, "Prop");
+                }
+            }
+            foreach (PLGDesk place in def.Desks)
+            {
+                foreach (PLGPropBox part in desk.Boxes(place))
+                {
+                    AddBox(GetMaterial(propColor), part.Center, part.Size, "Desk");
                 }
             }
             if (theme != null)

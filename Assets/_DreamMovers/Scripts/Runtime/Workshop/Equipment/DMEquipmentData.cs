@@ -25,14 +25,10 @@ namespace DreamMovers
         [Header("꿈에서")]
         [Tooltip("무엇을 하는지. 비워 두면 아무 일도 하지 않는다.")]
         public DMEquipmentEffect effect;
-        [Tooltip("Stays: 계속 쓴다. OncePerDream: 꿈마다 한 번, 끝나면 돌아온다. UsedUp: 쓰면 없어진다.")]
+        [Tooltip("Stays: 계속 쓴다. OncePerDream: 꿈마다 한 번, 끝나면 돌아온다. UsedUp: 쓰면 없어진다. TakenHome: 꿈에서 꺼내는 도구. 나갈 때 들고 나와야 공방으로 돌아온다.")]
         public DMEquipmentUse afterUse;
-        [Tooltip("몇 번의 꿈에 가져갈 수 있는지. 그만큼 다녀오면 (실패해도) 없어진다. 0이면 닳지 않는다.")]
-        [Range(0, 50)] public int dreams;
-        [Tooltip("실패하면 장비를 잃는 규칙일 때(공방 규칙), 이것은 잃지 않는다.")]
+        [Tooltip("실패하면 장비를 잃는 규칙일 때(공방 규칙), 이것은 잃지 않는다. TakenHome인 도구에는 쓰지 않는다.")]
         public bool keptOnFailure;
         public DMSoundCue useSound = DMSoundCue.EquipmentUse;
-
-        public bool Wears => dreams > 0;
     }
 }

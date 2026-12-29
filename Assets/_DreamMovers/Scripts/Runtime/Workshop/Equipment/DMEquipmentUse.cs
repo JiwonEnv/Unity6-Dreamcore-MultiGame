@@ -9,5 +9,7 @@ namespace DreamMovers
         OncePerDream = 1,
         /// <summary>Gone for good.</summary>
         UsedUp = 2,
+        /// <summary>A real thing in the dream: out of the shelf once it is taken out, and back only when it is taken home (<see cref="DMToolsHome"/>).</summary>
+        TakenHome = 3,
     }
 }
