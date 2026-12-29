@@ -196,7 +196,8 @@ namespace DreamMovers
 
         public void AdjustHoldDistance(float direction)
         {
-            if (HeldValuable == null || Mathf.Approximately(direction, 0f))
+            DMValuable item = HeldValuable;
+            if (item == null || item.Grip != null || Mathf.Approximately(direction, 0f))
             {
                 return;
             }
@@ -210,7 +211,7 @@ namespace DreamMovers
             get
             {
                 DMValuable item = HeldValuable;
-                return item != null && item.Rotatable != null && item.Rotatable.enabled;
+                return item != null && item.Grip == null && item.Rotatable != null && item.Rotatable.enabled;
             }
         }
 
@@ -312,9 +313,10 @@ namespace DreamMovers
             ServerDropHeld();
             serverHeld = target;
             held.Value = target.NetworkObject;
-            localGrabOffset.Value = target.transform.InverseTransformPoint(worldGrabPoint);
+            localGrabOffset.Value = target.Grip != null ? target.Grip.Settings.handle : target.transform.InverseTransformPoint(worldGrabPoint);
             holdDistance = Mathf.Clamp(Vector3.Distance(ViewLocation, worldGrabPoint), settings.minHoldDistance, settings.maxHoldDistance);
             turn.Stop();
+            target.Grip?.Take();
             target.SetLastHolder(OwnerClientId);
             target.AddHolder();
         }
@@ -372,6 +374,7 @@ namespace DreamMovers
             if (serverHeld != null && serverHeld.IsSpawned)
             {
                 serverHeld.RemoveHolder();
+                serverHeld.Grip?.LetGo();
             }
             serverHeld = null;
             turn.Stop();
@@ -410,8 +413,9 @@ namespace DreamMovers
         {
             Vector3 grabPoint = serverHeld.transform.TransformPoint(localGrabOffset.Value);
             Vector3 target = ViewLocation + AimDirection * Mathf.Max(settings.minHoldDistance, holdDistance - ServerDrawnIn);
-            Vector3 offset = target - grabPoint;
-            if (offset.magnitude > settings.breakDistance)
+            DMToolGrip grip = serverHeld.Grip;
+            Vector3 offset = grip != null ? grip.Pull(doll, serverHeld.Body) : target - grabPoint;
+            if (offset.magnitude > settings.breakDistance && !(grip != null && grip.IsArriving))
             {
                 DMSounds.PlayForEveryone(DMSoundCue.ThreadSnap, grabPoint);
                 ServerDropHeld();
@@ -422,8 +426,11 @@ namespace DreamMovers
                 ServerDropHeld();
                 return;
             }
-            strain.Value = (byte)Mathf.RoundToInt(offset.magnitude / settings.breakDistance * StrainSteps);
-
+            strain.Value = (byte)Mathf.RoundToInt(Mathf.Min(1f, offset.magnitude / settings.breakDistance) * StrainSteps);
+            if (grip != null)
+            {
+                return;
+            }
             pull.Apply(serverHeld, grabPoint, offset, turn, HolderFacing);
         }
 

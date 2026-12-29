@@ -54,6 +54,7 @@ namespace DreamMovers.Editor
             GameObject slingshot = GetOrMake(SlingshotPath, () => MakeTool<DMRangedWeapon>("Slingshot", GameDataBuilder.Slingshot()));
             GameObject lullaby = GetOrMake(LullabyBoxPath, () => MakeTool<DMPurifier>("LullabyBox", GameDataBuilder.LullabyBox()));
             GameObject cosmetic = GetOrMake(CosmeticPickupPath, MakeCosmeticPickup);
+            WithPart<DMToolGrip>(AssetDatabase.LoadAssetAtPath<GameObject>(MopPath), g => Reference(g, "settings", GameDataBuilder.MopGrip()));
             GameDataBuilder.Build();
             var prefabs = new List<GameObject>
             {

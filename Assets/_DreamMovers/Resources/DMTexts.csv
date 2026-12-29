@@ -255,6 +255,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 당기기 · 밀기,,DMHandKeys.cs
 던지기,,DMHandKeys.cs
 돌리기,,DMHandKeys.cs
+바닥 보며 문지르기,,DMHandKeys.cs
 바닥에 놓기,,DMHandKeys.cs
 잡기,,DMHandKeys.cs
 주머니에 넣기,,DMHandKeys.cs

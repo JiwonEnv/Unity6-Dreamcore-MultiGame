@@ -21,7 +21,7 @@ namespace DreamMovers
             {
                 return Reject(doll, "the doll is hiding or down");
             }
-            if (target is IDMHandTool && target.NumHolders > 0)
+            if ((target is IDMHandTool || target.Grip != null) && target.NumHolders > 0)
             {
                 // Somebody's hand is on it.
                 return false;

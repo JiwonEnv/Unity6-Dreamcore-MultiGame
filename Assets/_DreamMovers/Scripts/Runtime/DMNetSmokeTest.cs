@@ -317,6 +317,7 @@ namespace DreamMovers
 
             // Let go, give the client time to log, then everyone back to the waiting room.
             DMDoll.Local.Grab.ServerDropHeld();
+            yield return ClientMops();
             yield return new WaitForSeconds(3f);
             foreach (DMDoll doll in new List<DMDoll>(DMDoll.All))
             {
@@ -360,6 +361,27 @@ namespace DreamMovers
         /// <summary>The first thing on the shelf with a condition that is met now.</summary>
         static DMEquipmentData JustOpened(DMWorkshop workshop) =>
             workshop.Rules.equipment.items.First(g => g.conditions.Count > 0 && DMQuestCondition.AllMet(g.conditions, workshop));
+
+        /// <summary>Host: a mop, by the end of its handle, into the hand of the client, who looks at the floor behind it.</summary>
+        IEnumerator ClientMops()
+        {
+            RemoteDoll.Grab.ServerDropHeld();
+            GameObject prefab = NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.Select(p => p.Prefab).First(p => p != null && p.GetComponent<DMMop>() != null);
+            var mop = Instantiate(prefab, RemoteDoll.EyePosition + Vector3.up, Quaternion.Euler(90f, 40f, 0f)).GetComponent<DMMop>();
+            mop.NetworkObject.Spawn(true);
+            Check(RemoteDoll.Grab.ServerGrab(mop, mop.transform.TransformPoint(Vector3.down * 0.5f)), "client_takes_mop");
+            yield return new WaitForSeconds(2.5f);
+            bool there = MopIsWhereItLooks(RemoteDoll, mop, out string where);
+            Check(there && mop.Grip.IsTouching, "host_sees_client_mop_the_floor", where);
+        }
+
+        static bool MopIsWhereItLooks(DMDoll doll, DMMop mop, out string where)
+        {
+            Vector3 eye = doll.EyePosition;
+            bool floor = DMPhysics.StaticLinecast(eye, eye + doll.ViewRotation * Vector3.forward * 4f, out RaycastHit seen);
+            where = $"looks at {seen.point}, head at {mop.HeadPosition}";
+            return floor && Vector3.Distance(seen.point, mop.HeadPosition) < 0.3f;
+        }
 
         IEnumerator RunClient()
         {
@@ -461,6 +483,14 @@ namespace DreamMovers
             float startY = heavy.transform.position.y;
             yield return new WaitForSeconds(2f);
             Check(heavy.transform.position.y - startY > 0.2f || heavy.transform.position.y > 0.8f, "client_sees_item_lifted", $"item at y {heavy.transform.position.y:0.00}");
+            // Away from the heavy thing, at the floor.
+            doll.OwnerTeleport(doll.transform.position, doll.Yaw + 180f);
+            doll.OwnerSetPitch(40f);
+            yield return WaitFor(() => doll.Grab.HeldValuable is DMMop, 10f);
+            var mop = doll.Grab.HeldValuable as DMMop;
+            yield return new WaitForSeconds(1.5f);
+            string where = "no mop";
+            Check(mop != null && MopIsWhereItLooks(doll, mop, out where), "client_mops_where_it_looks", where);
             yield return WaitFor(() => workshop.LastRound.IsSet, 40f);
             Check(workshop.LastRound.IsSet && !workshop.LastRound.Success, "client_sees_settlement");
             yield return WaitFor(() => DMRoomFlow.InWorkshop && DMDoll.Local != null, 45f);

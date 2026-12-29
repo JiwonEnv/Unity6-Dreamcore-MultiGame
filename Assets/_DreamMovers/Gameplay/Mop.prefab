@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8107953109282995810}
   - component: {fileID: 3547817340826944015}
   - component: {fileID: 6794085209156083717}
+  - component: {fileID: 8367942708860882952}
   m_Layer: 0
   m_Name: Mop
   m_TagString: Untagged
@@ -77,10 +78,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
   GlobalObjectIdHash: 1423734858
   InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 1
   SpawnWithObservers: 1
@@ -167,15 +170,23 @@ MonoBehaviour:
   displayName: "\uACE8\uB3D9\uD488"
   baseValue: 1000
   massKg: 2
-  crackSpeed: 3.5
-  lossPerCrack: 0.15
-  maxCracks: 3
+  keepOwnModel: 0
   shape: 0
   size: {x: 0.3, y: 0.3, z: 0.3}
   tint: {r: 0.9, g: 0.75, b: 0.45, a: 1}
   roughness: 0.6
   metallic: 0
-  quietSpeed: 1.5
-  bumpNoiseRadius: {x: 3, y: 15}
-  breakNoiseRadius: 25
   headOffset: {x: 0, y: -0.65, z: 0}
+--- !u!114 &8367942708860882952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323977770017018867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2127631d25e4085bdeafaf304655045, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMToolGrip
+  settings: {fileID: 11400000, guid: 723860feeb6f9664986d8d9bf874b88d, type: 2}

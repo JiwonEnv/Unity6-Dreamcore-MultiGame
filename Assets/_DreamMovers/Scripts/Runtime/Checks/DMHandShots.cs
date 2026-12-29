@@ -14,7 +14,7 @@ namespace DreamMovers
             const string Quest = "DMQuest_ShallowSleep";
             workshop.DebugBook.Save.reputation = 100;
             workshop.DebugBook.Save.offers[0].quest = Quest;
-            workshop.DebugBook.Save.offers[0].seed = DMTaskSeed.With(workshop.Rules.questBoard.Quests.First(q => q.name == Quest), DMObjectiveKind.Defeat, DMObjectiveKind.Purify);
+            workshop.DebugBook.Save.offers[0].seed = DMTaskSeed.With(workshop.Rules.questBoard.Quests.First(q => q.name == Quest), DMObjectiveKind.Defeat, DMObjectiveKind.Purify, DMObjectiveKind.Clean);
             workshop.DebugCommit();
         }
 
@@ -106,6 +106,44 @@ namespace DreamMovers
             yield return record("11_nearly_clean", 0.1f);
             field.ServerScrub(stain, float.MaxValue, DMCleaningToolKind.Mop);
             yield return record("11_clean", 0.6f);
+            yield return Mop(doll, field, floor, record);
+        }
+
+        /// <summary>The mop, picked up by its middle from the floor, wiping a stain to and fro; then carried.</summary>
+        static IEnumerator Mop(DMDoll doll, DMStainField field, RaycastHit floor, Func<string, float, IEnumerator> record)
+        {
+            DMMop mop = DMValuable.All.OfType<DMMop>().FirstOrDefault();
+            if (mop == null)
+            {
+                yield break;
+            }
+            foreach (DMPurifier box in DMValuable.All.OfType<DMPurifier>())
+            {
+                // Out of the picture.
+                box.ServerPlace(box.transform.position + Vector3.up * 30f, Quaternion.identity);
+            }
+            field.ServerAdd(floor.point, floor.normal, 0.9f, 0, DMStainOrigin.Placed);
+            mop.ServerPlace(floor.point + Vector3.up * 0.1f, Quaternion.Euler(90f, doll.Yaw + 70f, 0f));
+            doll.Grab.ServerHold(mop);
+            yield return record("11_mop_picked_up", 0.8f);
+            Coroutine wiping = doll.StartCoroutine(LookToAndFro(doll, 4f));
+            yield return record("11_mop_wipes", 3f);
+            yield return wiping;
+            doll.OwnerSetPitch(0f);
+            yield return record("11_mop_carried", 0.6f);
+            doll.Grab.ServerDropHeld();
+            mop.ServerPlace(mop.transform.position + Vector3.up * 30f, Quaternion.identity);
+        }
+
+        static IEnumerator LookToAndFro(DMDoll doll, float seconds)
+        {
+            float yaw = doll.Yaw;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                doll.OwnerTeleport(doll.transform.position, yaw + 14f * Mathf.Sin(t * 5f));
+                yield return null;
+            }
+            doll.OwnerTeleport(doll.transform.position, yaw);
         }
 
         static IEnumerator Strike(DMDoll doll, Func<string, float, IEnumerator> record)
