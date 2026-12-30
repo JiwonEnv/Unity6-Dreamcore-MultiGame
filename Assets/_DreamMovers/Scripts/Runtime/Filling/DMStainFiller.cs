@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using ProcLevelGen;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -8,22 +7,22 @@ namespace DreamMovers
     /// <summary>The dream's stains.</summary>
     public sealed class DMStainFiller
     {
-        readonly PLGGenerator generator;
+        readonly DMDreamGround ground;
         readonly NetworkObject fieldPrefab;
 
-        public DMStainFiller(PLGGenerator generator, NetworkObject fieldPrefab)
+        public DMStainFiller(DMDreamGround ground, NetworkObject fieldPrefab)
         {
-            this.generator = generator;
+            this.ground = ground;
             this.fieldPrefab = fieldPrefab;
         }
 
         /// <summary>No stains until fear bursts somewhere.</summary>
-        public void Empty() => Object.Instantiate(fieldPrefab, generator.transform.position, generator.transform.rotation).Spawn(true);
+        public void Empty() => Object.Instantiate(fieldPrefab, ground.transform.position, ground.transform.rotation).Spawn(true);
 
         /// <summary>Stains on the spots the antiques left free and beside the others.</summary>
-        public void Fill(List<PLGSpawnSlot> spots, int usedSpots)
+        public void Fill(List<DMSpot> spots, int usedSpots)
         {
-            NetworkObject field = Object.Instantiate(fieldPrefab, generator.transform.position, generator.transform.rotation);
+            NetworkObject field = Object.Instantiate(fieldPrefab, ground.transform.position, ground.transform.rotation);
             for (int i = 0; i < spots.Count; i++)
             {
                 Vector3 floor = spots[i].Pose.position;

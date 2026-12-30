@@ -18,7 +18,7 @@ namespace DreamMovers
             {
                 monster.ThinkPaused = true;
             }
-            Transform start = DMGameMode.Instance.Generator.transform;
+            Transform start = DMGameMode.Instance.Ground.transform;
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), start.eulerAngles.y);
             doll.OwnerSetPitch(15f);
             yield return new WaitForSeconds(0.3f);
@@ -65,7 +65,7 @@ namespace DreamMovers
 
         public IEnumerator UseOldMop()
         {
-            Transform start = DMGameMode.Instance.Generator.transform;
+            Transform start = DMGameMode.Instance.Ground.transform;
             DMDoll.Local.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), start.eulerAngles.y);
             DMDoll.Local.OwnerSetPitch(20f);
             yield return new WaitForSeconds(0.3f);

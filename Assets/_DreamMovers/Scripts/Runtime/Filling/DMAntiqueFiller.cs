@@ -8,7 +8,7 @@ namespace DreamMovers
     /// <summary>The antiques of a dream: what the tasks ask for, the frightened ones and the rest, each on a spot of its own.</summary>
     public sealed class DMAntiqueFiller : System.IDisposable
     {
-        readonly PLGGenerator generator;
+        readonly DMDreamGround ground;
         readonly DMDreamTasks tasks;
         readonly NetworkObject prefab;
         readonly float liftKg;
@@ -17,19 +17,19 @@ namespace DreamMovers
         /// <summary>Which antiques have a quirk. Its own numbers: the seed also draws the map. Null: none do.</summary>
         readonly System.Random quirkDice;
 
-        public DMAntiqueFiller(PLGGenerator generator, DMDreamTasks tasks, NetworkObject prefab, float liftKg, bool quirks, DMPlacedThings placed)
+        public DMAntiqueFiller(DMDreamGround ground, DMDreamTasks tasks, NetworkObject prefab, float liftKg, bool quirks, DMPlacedThings placed)
         {
-            this.generator = generator;
+            this.ground = ground;
             this.tasks = tasks;
             this.prefab = prefab;
             this.liftKg = liftKg;
             this.placed = placed;
-            quirkDice = quirks ? new System.Random(generator.Seed ^ 0x9111) : null;
+            quirkDice = quirks ? new System.Random(ground.Seed ^ 0x9111) : null;
             returning = new DMFearReturn(PlaceAgain);
         }
 
         /// <summary>Every spot for a thing on the floor, in this dream's order: the first <see cref="Placed"/> have an antique.</summary>
-        public List<PLGSpawnSlot> ItemSlots { get; private set; } = new List<PLGSpawnSlot>();
+        public List<DMSpot> ItemSlots { get; private set; } = new List<DMSpot>();
         /// <summary>Antiques that should be in the map, how many got a spot, and how many of those were already blocked.</summary>
         public int Expected { get; private set; }
         public int Placed { get; private set; }
@@ -46,7 +46,7 @@ namespace DreamMovers
         public void Fill(DMValuableSet set, PLGRandomStream rng)
         {
             // Antiques: every piece the tasks ask for, the frightened ones, then the rest of the chapter's set, each once, on shuffled floor spots.
-            ItemSlots = generator.GetSpawnSlots("Item");
+            ItemSlots = ground.SpotsFor(DMSpotKind.Item);
             if (set == null)
             {
                 Debug.LogError("[DreamMovers] this dream has no valuable set: no antiques to place");
@@ -61,7 +61,7 @@ namespace DreamMovers
             // Every antique of the set should get a spot; fewer spots than antiques is a kit problem the tests report.
             Expected = antiques.Count;
             Blocked = 0;
-            DMHomeRooms.Sort(ItemSlots, antiques, generator, DMGameState.Instance.Settings.homeRoomChance, new System.Random(generator.Seed ^ 0x4077));
+            DMHomeRooms.Sort(ItemSlots, antiques, DMGameState.Instance.Settings.homeRoomChance, new System.Random(ground.Seed ^ 0x4077));
             Placed = Mathf.Min(ItemSlots.Count, antiques.Count);
             for (int i = 0; i < Placed; ++i)
             {
@@ -77,7 +77,7 @@ namespace DreamMovers
                 Place(antique, position, rotation, i < asked, i >= asked && i < asked + Scared);
             }
             tasks.ScaredTotal = Mathf.Clamp(Placed - asked, 0, Scared);
-            Debug.Log($"[DreamMovers] generated level (seed {generator.Seed}): {Placed} of {Expected} antiques ({asked} asked for, {Scared} frightened) on {ItemSlots.Count} spots " +
+            Debug.Log($"[DreamMovers] filled the dream (seed {ground.Seed}): {Placed} of {Expected} antiques ({asked} asked for, {Scared} frightened) on {ItemSlots.Count} spots " +
                 $"({Blocked} spots blocked)");
         }
 
@@ -131,7 +131,7 @@ namespace DreamMovers
             float bestScore = float.MinValue;
             for (int i = 0; i < ItemSlots.Count; i++)
             {
-                PLGSpawnSlot slot = ItemSlots[i];
+                DMSpot slot = ItemSlots[i];
                 Vector3 spot = slot.Pose.position + Vector3.up * (antique.size.y * 0.5f + 0.01f);
                 float far = Vector3.Distance(spot, burstAt);
                 bool free = !Physics.CheckBox(spot, antique.size * 0.5f, slot.Pose.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);

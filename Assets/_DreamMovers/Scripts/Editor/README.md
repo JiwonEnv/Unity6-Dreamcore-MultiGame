@@ -23,9 +23,13 @@ Unity 메뉴 **Dream Movers** 아래에 있는 도구예요. 게임 빌드에는
 |---|---|
 | Build All Scenes | 메인 메뉴, 대기실, 꿈을 한 번에 (공방은 따로) |
 | Build Main Menu / Waiting Room / Workshop / ProcGen Scene | 하나씩 |
+| New Dream Map Scene (새 꿈 맵) | 손으로 만들 꿈의 빈 씬. 있는 씬은 건드리지 않아요 |
+| Build Hand-Made Test Dream | 손으로 만든 맵의 본보기 `Scenes/HandMadeTest` |
 | Build Workshop Blockout · Storybook Blockout, Metrics Test, … | `_Sandbox`의 시험용 씬 |
 
 **씬을 통째로 다시 만들기 때문에 손으로 고친 것은 사라져요.** 씬에서 손본 뒤에는 실행하지 마세요.
+
+게임의 씬 목록은 `GameScenes` 하나예요. 꿈의 맵(`DMDreamMap`) 에셋을 만들면 그 씬이 빌드, 점검, 번역 표에 저절로 들어가요.
 
 ## 점검에 새 규칙 더하기
 

@@ -15,7 +15,8 @@ namespace DreamMovers
     {
         public const string WaitingRoomScene = "WaitingRoom";
         public const string WorkshopScene = "Workshop";
-        public const string DreamScene = DMSession.GameScene;
+        /// <summary>Where a quest leads that names no map of its own (<see cref="DMQuestData.map"/>).</summary>
+        public const string UsualDreamScene = DMSession.GameScene;
 
         static NetworkManager hooked;
         static bool changing;
@@ -24,8 +25,8 @@ namespace DreamMovers
         /// <summary>A scene change is under way (host: until every player has loaded; player: until this machine has).</summary>
         public static bool IsChangingScene => changing;
 
-        /// <summary>The scene change under way heads into the dream (otherwise back to the waiting room).</summary>
-        public static bool GoingToDream => changing && target == DreamScene;
+        /// <summary>The scene change under way heads into the dream (whichever place that is; otherwise back to the waiting room).</summary>
+        public static bool GoingToDream => changing && !IsBetweenDreams(target);
 
         public static bool GoingToWorkshop => changing && target == WorkshopScene;
 
@@ -83,7 +84,8 @@ namespace DreamMovers
 
         /// <summary>Host: from the workshop (or straight from the waiting room) into a new dream. False when not possible
         /// right now (someone still coming in).</summary>
-        public static bool StartDream() => CanMoveOn && Load(DreamScene);
+        /// <param name="scene">The place it is in.</param>
+        public static bool StartDream(string scene) => CanMoveOn && Load(scene);
 
         /// <summary>Host: from the waiting room to the workshop, with the same conditions.</summary>
         public static bool EnterWorkshop() => CanMoveOn && !InWorkshop && Load(WorkshopScene);

@@ -12,7 +12,7 @@ namespace DreamMovers
     /// synced. Completing every task opens the way out (<see cref="DMEscapePoint"/>), and
     /// everyone still on their feet gathering there wins; a dream without an escape point is won right away. Everyone
     /// caught is the only way to fail; after a short summary everyone goes back to the workshop (<see cref="DMRoomFlow"/>).
-    /// On a generated map it fills the layout (wardrobes, antiques), waits for the navmesh, then spawns the
+    /// It fills the ground of the dream (<see cref="DMDreamGround"/>: wardrobes, antiques), waits for the navmesh, then spawns the
     /// monsters. Ported from the UE5 ADMGameMode.
     /// </summary>
     public class DMGameMode : MonoBehaviour
@@ -31,14 +31,14 @@ namespace DreamMovers
         [SerializeField] NetworkObject stainFieldPrefab;
 
         [Header("Scene")]
-        [Tooltip("Empty when the scene has no generated map (a hand-built level).")]
-        [SerializeField] PLGGenerator generator;
+        [Tooltip("이 꿈의 바닥: 맵 생성기로 만드는 집(DMGroundFromGenerator)이나 손으로 만든 곳(DMGroundByHand). 비우면 씬에 놓인 물건만으로 한 판을 한다.")]
+        [SerializeField] DMDreamGround ground;
         [SerializeField] Transform[] playerStarts;
 
         [Header("Round")]
         [Tooltip("한 판의 제한 시간(쓴다면)과 결과 화면 시간.")]
         [SerializeField] DMRoundSettings settings;
-        [Tooltip("이 꿈에 놓이는 골동품 목록 (생성 맵).")]
+        [Tooltip("이 꿈에 놓이는 골동품 목록. 의뢰로 오면 의뢰의 것을 쓴다.")]
         [SerializeField] DMValuableSet valuableSet;
         [Tooltip("의뢰 없이 이 씬을 바로 열었을 때 나올 수 있는 할 일. 의뢰로 오면 의뢰의 것을 쓴다.")]
         [SerializeField] DMObjectiveSet objectiveSet = new DMObjectiveSet();
@@ -46,7 +46,7 @@ namespace DreamMovers
         /// <summary>The settings' own, or -dmnavtimeout= (tests).</summary>
         float navReadyTimeoutSeconds;
         int mapValue;
-        /// <summary>Generated maps only, from when the map is built.</summary>
+        /// <summary>From when the ground stands; never in a scene without one.</summary>
         DMLevelFiller filler;
         DMDollSpawner dolls;
         bool started;
@@ -62,13 +62,15 @@ namespace DreamMovers
         readonly List<DMObjectiveProgress> measured = new List<DMObjectiveProgress>();
 
         public int MapValue => mapValue;
-        /// <summary>Generated maps: antiques that should be in the map, and how many spawn spots were already blocked.</summary>
+        /// <summary>Antiques that should be in the map, and how many spawn spots were already blocked.</summary>
         public int ExpectedAntiques => filler?.ExpectedAntiques ?? 0;
         public int BlockedAntiqueSpawns => filler?.BlockedAntiqueSpawns ?? 0;
         /// <summary>What one doll can lift.</summary>
         float LiftKg => dollPrefab.GetComponent<DMGrab>().MaxLiftKg;
         public int Wardrobes => filler?.Wardrobes ?? 0;
-        public PLGGenerator Generator => generator;
+        public DMDreamGround Ground => ground;
+        /// <summary>Null when the dream is not in a generated house.</summary>
+        public PLGGenerator Generator => ground is DMGroundFromGenerator house ? house.Generator : null;
         public DMDollSpawner Dolls => dolls;
         /// <summary>Tests: the solo doll may be caught on purpose without the round failing at once.</summary>
         public bool IgnoreAllDown { get; set; }
@@ -117,9 +119,9 @@ namespace DreamMovers
                 manager.OnClientConnectedCallback -= OnClientConnected;
                 manager.OnClientDisconnectCallback -= OnClientDisconnected;
             }
-            if (generator != null)
+            if (ground != null)
             {
-                generator.Generated -= OnGenerated;
+                ground.Built -= OnBuilt;
             }
             tasks?.Dispose();
             filler?.Dispose();
@@ -160,9 +162,9 @@ namespace DreamMovers
             }
             quest = DMWorkshop.Instance != null ? DMWorkshop.Instance.ActiveQuest : null;
 
-            if (generator == null)
+            if (ground == null)
             {
-                // A hand-built map is ready as it is.
+                // Everything there is lies in the scene already.
                 dolls.SpawnMissing();
                 mapValue = DMValuable.All.Sum(v => v.CurrentValue);
                 DrawTasks(0);
@@ -175,34 +177,27 @@ namespace DreamMovers
                 BeginRound();
                 yield break;
             }
-            generator.IsAuthority = true;
-            if (quest != null)
-            {
-                generator.FixSeed(DMWorkshop.Instance.ActiveSeed);
-            }
-            generator.Generated += OnGenerated;
-            // Start runs now: it picks the seed (or -plgseed) and builds; OnGenerated takes it from there.
-            generator.enabled = true;
+            ground.Built += OnBuilt;
+            ground.Build(quest != null ? DMWorkshop.Instance.ActiveSeed : (int?)null);
         }
 
-        void OnGenerated(PLGGenerator built, bool succeeded)
+        void OnBuilt(bool succeeded)
         {
             if (!DMRoomFlow.IsRoomOpen || !Net.IsServer)
             {
                 return;
             }
-            built.GetComponent<DMLevelSync>()?.MarkServerBuilt(succeeded);
-            State.Prepare(succeeded ? built.Seed : 0, quest != null ? DMWeather.Of(quest, DMWorkshop.Instance.ActiveSeed) : null);
+            State.Prepare(succeeded ? ground.Seed : 0, quest != null ? DMWeather.Of(quest, DMWorkshop.Instance.ActiveSeed) : null);
             DMFavors.Instance.Begin(quest != null ? DMFavors.Of(quest, DMWorkshop.Instance.ActiveSeed) : null);
             if (!succeeded)
             {
-                AbortRound($"level generation failed (seed {built.Seed})");
+                AbortRound($"level generation failed (seed {ground.Seed})");
                 return;
             }
             // Antiques settle and the target is known while the navmesh builds; the timer and the monsters wait for it.
-            DrawTasks(built.Seed);
+            DrawTasks(ground.Seed);
             filler?.Dispose();
-            filler = new DMLevelFiller(built, quest, tasks, new DMLevelFiller.Prefabs
+            filler = new DMLevelFiller(ground, quest, tasks, new DMLevelFiller.Prefabs
             {
                 Valuable = valuablePrefab, HidingSpot = hidingSpotPrefab, Butler = butlerPrefab, BellHorse = bellHorsePrefab,
                 StainField = stainFieldPrefab, LiftKg = LiftKg
@@ -240,12 +235,12 @@ namespace DreamMovers
             while (true)
             {
                 yield return new WaitForSeconds(0.25f);
-                if (generator == null)
+                if (ground == null)
                 {
-                    AbortRound("the level generator disappeared");
+                    AbortRound("the ground of the dream disappeared");
                     yield break;
                 }
-                readyPolls = generator.IsNavigationReady(out string why) ? readyPolls + 1 : 0;
+                readyPolls = ground.IsNavigationReady(out string why) ? readyPolls + 1 : 0;
                 float waited = Time.time - since;
                 if (readyPolls >= 2)
                 {
@@ -255,7 +250,7 @@ namespace DreamMovers
                     {
                         continue;
                     }
-                    Debug.Log($"[DreamMovers] generated level ready after {waited:0.00} s: starting the round");
+                    Debug.Log($"[DreamMovers] the dream is ready after {waited:0.00} s: starting the round");
                     filler.SpawnMonsters();
                     BeginRound();
                     yield break;
@@ -329,7 +324,7 @@ namespace DreamMovers
             {
                 return;
             }
-            if (generator == null || generator.IsGenerated)
+            if (ground == null || ground.IsStanding)
             {
                 dolls.SpawnAtStart(clientId, Net.ConnectedClientsIds.Count - 1);
             }

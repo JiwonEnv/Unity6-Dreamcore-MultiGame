@@ -1,12 +1,13 @@
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace DreamMovers.Editor
 {
     /// <summary>
     /// Takes the pictures of a <see cref="DMMapFromPicture"/>: every floor once from straight above, with whatever is over it
-    /// cut away. They are saved beside the scene and used from then on; press again after the place has changed.
+    /// cut away; walls that reach through the cut are painted in. They are saved beside the scene and used from then on; press again after the place has changed.
     /// </summary>
     [CustomEditor(typeof(DMMapFromPicture))]
     public class DMMapBaker : UnityEditor.Editor
@@ -17,6 +18,7 @@ namespace DreamMovers.Editor
         /// <summary>Out of doors, on the highest floor, nothing is cut: trees and roofs are what one knows a place by.</summary>
         const float Sky = 300f;
         const int Longest = 2048;
+        static readonly Color32 Wall = new Color32(74, 56, 84, 255);
 
         bool outdoors;
 
@@ -43,7 +45,7 @@ namespace DreamMovers.Editor
                 float height = map.HeightOf(i);
                 float top = outdoors && i == map.Floors - 1 ? height + Sky : height + CutAt;
                 string path = $"{folder}/{start}_Map{i}.png";
-                File.WriteAllBytes(path, Shoot(map.Area, height - Under, top));
+                File.WriteAllBytes(path, Shoot(map.Area, height - Under, top, top < height + Sky));
                 AssetDatabase.ImportAsset(path);
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 importer.wrapMode = TextureWrapMode.Clamp;
@@ -54,7 +56,7 @@ namespace DreamMovers.Editor
             EditorUtility.SetDirty(map);
         }
 
-        static byte[] Shoot(Rect area, float bottom, float top)
+        static byte[] Shoot(Rect area, float bottom, float top, bool cut)
         {
             float scale = Longest / Mathf.Max(area.width, area.height);
             int width = Mathf.Max(1, Mathf.RoundToInt(area.width * scale));
@@ -75,10 +77,16 @@ namespace DreamMovers.Editor
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(0.2f, 0.16f, 0.24f);
                 camera.targetTexture = target;
+                // Shadows of what is cut away would lie on the floor.
+                holder.AddComponent<UniversalAdditionalCameraData>().renderShadows = false;
                 camera.Render();
                 RenderTexture.active = target;
                 picture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
                 camera.targetTexture = null;
+                if (cut)
+                {
+                    PaintWalls(picture, area, top);
+                }
                 return picture.EncodeToPNG();
             }
             finally
@@ -88,6 +96,27 @@ namespace DreamMovers.Editor
                 DestroyImmediate(target);
                 DestroyImmediate(picture);
             }
+        }
+
+        /// <summary>The camera starts inside of whatever reaches through the cut and sees the floor under it instead.</summary>
+        static void PaintWalls(Texture2D picture, Rect area, float height)
+        {
+            Physics.SyncTransforms();
+            Color32[] pixels = picture.GetPixels32();
+            float step = area.width / picture.width;
+            for (int y = 0; y < picture.height; y++)
+            {
+                for (int x = 0; x < picture.width; x++)
+                {
+                    var at = new Vector3(area.xMin + (x + 0.5f) * step, height, area.yMin + (y + 0.5f) * step);
+                    if (Physics.CheckSphere(at, step * 0.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    {
+                        pixels[y * picture.width + x] = Wall;
+                    }
+                }
+            }
+            picture.SetPixels32(pixels);
+            picture.Apply();
         }
     }
 }

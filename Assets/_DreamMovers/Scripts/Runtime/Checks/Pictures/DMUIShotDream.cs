@@ -300,7 +300,7 @@ namespace DreamMovers
             // It forgets about it again, or its mark stays in every picture from here on.
             Vector3 stood = butler.transform.position;
             float faced = butler.transform.eulerAngles.y;
-            doll.OwnerTeleport(DMGameMode.Instance.Generator.transform.position + Vector3.up * 0.05f, 0f);
+            doll.OwnerTeleport(DMGameMode.Instance.Ground.transform.position + Vector3.up * 0.05f, 0f);
             butler.ThinkPaused = false;
             until = Time.realtimeSinceStartup + 40f;
             yield return new WaitUntil(() => (butler.State == DMMonsterState.Patrol && ((DMButler)butler).Suspicion <= 0f) || Time.realtimeSinceStartup > until);

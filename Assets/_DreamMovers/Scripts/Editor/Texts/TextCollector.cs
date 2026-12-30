@@ -52,7 +52,7 @@ namespace DreamMovers.Editor
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 AddTree(texts, AssetDatabase.LoadAssetAtPath<GameObject>(path), path);
             }
-            foreach (string path in SceneCheck.GameScenes.Where(File.Exists))
+            foreach (string path in GameScenes.All.Where(File.Exists))
             {
                 AddScene(texts, path);
             }

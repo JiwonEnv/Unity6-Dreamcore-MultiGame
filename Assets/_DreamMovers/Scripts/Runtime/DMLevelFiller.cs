@@ -6,8 +6,8 @@ using UnityEngine;
 namespace DreamMovers
 {
     /// <summary>
-    /// Fills a generated map (server): wardrobes, antiques, what the quest brings, and later the monsters. What goes where
-    /// comes from the map's spawn slots and its seed, so the same seed gives the same dream. This one only says what comes and in
+    /// Fills the ground of a dream (server): wardrobes, antiques, what the quest brings, and later the monsters. What goes where
+    /// comes from the spots of the ground and its seed, so the same seed gives the same dream. This one only says what comes and in
     /// which order; every kind of thing has a filler of its own.
     /// </summary>
     public sealed class DMLevelFiller : System.IDisposable
@@ -23,7 +23,7 @@ namespace DreamMovers
             public float LiftKg;
         }
 
-        readonly PLGGenerator generator;
+        readonly DMDreamGround ground;
         readonly Prefabs prefabs;
         readonly DMDreamTasks tasks;
         readonly DMPlacedThings placed = new DMPlacedThings();
@@ -33,15 +33,15 @@ namespace DreamMovers
         readonly DMMonsterFiller monsters;
 
         /// <param name="quest">Null when the dream was not picked on the quest board.</param>
-        public DMLevelFiller(PLGGenerator generator, DMQuestData quest, DMDreamTasks tasks, Prefabs prefabs)
+        public DMLevelFiller(DMDreamGround ground, DMQuestData quest, DMDreamTasks tasks, Prefabs prefabs)
         {
-            this.generator = generator;
+            this.ground = ground;
             this.tasks = tasks;
             this.prefabs = prefabs;
-            antiques = new DMAntiqueFiller(generator, tasks, prefabs.Valuable, prefabs.LiftKg, quest != null && quest.quirks, placed);
-            stains = new DMStainFiller(generator, prefabs.StainField);
-            tools = new DMToolFiller(generator, placed);
-            monsters = new DMMonsterFiller(generator, quest, prefabs.Butler, prefabs.BellHorse);
+            antiques = new DMAntiqueFiller(ground, tasks, prefabs.Valuable, prefabs.LiftKg, quest != null && quest.quirks, placed);
+            stains = new DMStainFiller(ground, prefabs.StainField);
+            tools = new DMToolFiller(ground, placed);
+            monsters = new DMMonsterFiller(ground, quest, prefabs.Butler, prefabs.BellHorse);
         }
 
         public void Dispose() => antiques.Dispose();
@@ -55,7 +55,7 @@ namespace DreamMovers
         public void PlaceThings(DMValuableSet set)
         {
             DMRoundSettings settings = DMGameState.Instance.Settings;
-            PLGRandomStream rng = generator.MakeContentStream();
+            PLGRandomStream rng = ground.ContentDice();
             PlaceWardrobes();
             antiques.Fill(set, rng);
             bool scared = antiques.Scared > 0;
@@ -88,14 +88,14 @@ namespace DreamMovers
         {
             // Narrow ones for one doll, wide ones for two. Size is (width, height, depth) in m.
             Wardrobes = 0;
-            (string Tag, Vector3 Size, int Capacity)[] kinds =
+            (DMSpotKind Kind, Vector3 Size, int Capacity)[] kinds =
             {
-                ("HideSmall", new Vector3(0.7f, 1.8f, 0.7f), 1),
-                ("HideLarge", new Vector3(1.3f, 2.0f, 0.7f), 2),
+                (DMSpotKind.HideSmall, new Vector3(0.7f, 1.8f, 0.7f), 1),
+                (DMSpotKind.HideLarge, new Vector3(1.3f, 2.0f, 0.7f), 2),
             };
-            foreach ((string tag, Vector3 size, int capacity) in kinds)
+            foreach ((DMSpotKind kind, Vector3 size, int capacity) in kinds)
             {
-                foreach (PLGSpawnSlot slot in generator.GetSpawnSlots(tag))
+                foreach (DMSpot slot in ground.SpotsFor(kind))
                 {
                     NetworkObject spot = Object.Instantiate(prefabs.HidingSpot, slot.Pose.position, slot.Pose.rotation);
                     spot.GetComponent<DMHidingSpot>().Configure(size, capacity);
@@ -106,7 +106,7 @@ namespace DreamMovers
             Physics.SyncTransforms();
         }
 
-        public void PlaceCosmetic(DMCosmeticPickup prefab, DMCosmetic cosmetic) => DMCosmeticFiller.Place(generator, antiques.ItemSlots, prefab, cosmetic);
+        public void PlaceCosmetic(DMCosmeticPickup prefab, DMCosmetic cosmetic) => DMCosmeticFiller.Place(ground, antiques.ItemSlots, prefab, cosmetic);
 
         /// <summary>Once the navmesh is ready.</summary>
         public void SpawnMonsters() => monsters.Spawn();

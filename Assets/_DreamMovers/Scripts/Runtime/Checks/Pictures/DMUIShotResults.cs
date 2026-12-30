@@ -83,7 +83,7 @@ namespace DreamMovers
             players.Add(new DMPlayerEntry { ClientId = Standing, Name = "이름이열두글자나되는친구" });
             players.Add(new DMPlayerEntry { ClientId = Standing + 1, Name = "이름이열두글자인둘째친구" });
             players.Add(new DMPlayerEntry { ClientId = Standing + 2, Name = "셋째" });
-            Transform hall = DMGameMode.Instance.Generator.transform;
+            Transform hall = DMGameMode.Instance.Ground.transform;
             var prefab = Unity.Netcode.NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.First(p => p.Prefab.GetComponent<DMDoll>() != null).Prefab;
             var friend = Object.Instantiate(prefab, hall.TransformPoint(new Vector3(0f, 0.05f, 0.5f)), hall.rotation).GetComponent<Unity.Netcode.NetworkObject>();
             friend.SpawnWithOwnership(Standing, true);

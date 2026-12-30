@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using ProcLevelGen;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -8,12 +7,12 @@ namespace DreamMovers
     /// <summary>Tools in the dream: beside the starts for what there is to do, and lying around in the rooms.</summary>
     public sealed class DMToolFiller
     {
-        readonly PLGGenerator generator;
+        readonly DMDreamGround ground;
         readonly DMPlacedThings placed;
 
-        public DMToolFiller(PLGGenerator generator, DMPlacedThings placed)
+        public DMToolFiller(DMDreamGround ground, DMPlacedThings placed)
         {
-            this.generator = generator;
+            this.ground = ground;
             this.placed = placed;
         }
 
@@ -29,8 +28,8 @@ namespace DreamMovers
                 {
                     continue;
                 }
-                Vector3 at = generator.transform.TransformPoint(needed.first + Vector3.forward * (i * needed.step));
-                NetworkObject tool = Object.Instantiate(prefab, at, generator.transform.rotation);
+                Vector3 at = ground.transform.TransformPoint(needed.first + Vector3.forward * (i * needed.step));
+                NetworkObject tool = Object.Instantiate(prefab, at, ground.transform.rotation);
                 tool.Spawn(true);
                 // A bucket is no thing to carry: it stays where it is.
                 if (tool.TryGetComponent(out DMValuable item))
@@ -41,7 +40,7 @@ namespace DreamMovers
         }
 
         /// <summary>Tools lying around in any room (every item spot is in one, none where the dolls start).</summary>
-        public void LyingAround(List<DMFoundTool> found, List<PLGSpawnSlot> itemSlots)
+        public void LyingAround(List<DMFoundTool> found, List<DMSpot> itemSlots)
         {
             foreach (DMFoundTool tool in found)
             {

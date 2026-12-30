@@ -22,7 +22,8 @@
 | `Weapons` | 손에 드는 무기와 숫자. 휘두르기(`DMMeleeWeapon`)는 날이 실제로 지나간 자리를, 쏘기(`DMRangedWeapon`)는 날아가는 단추(`DMWeaponShot`)를 본다 | `DMWeapon` |
 | `HandTools` | 손에 남는 도구. 집기, 들고 있기, 바닥에 놓이기는 `DMHandTool`이, 하는 일(휘두르기, 쏘기, 달래기)은 옆에 붙인 부품 `DMToolWork` 하나가 한다 | `DMHandTool`, `DMToolWork` |
 | `Purify` | 겁먹은 물건과 달래는 도구, 깨졌을 때 터지는 겁 | `DMFear` |
-| `Filling` | 생성된 맵을 채우기: 종류마다 놓는 부품 하나. 무엇을 어떤 순서로 놓는지는 `DMLevelFiller` | `DMAntiqueFiller` |
+| `Ground` | 꿈의 바닥: 생성기로 만든 집과 손으로 만든 곳. 놓을 자리, 집사의 길, 방을 알려 준다. 의뢰가 고르는 맵은 `DMDreamMap` | `DMDreamGround` |
+| `Filling` | 꿈의 바닥을 채우기: 종류마다 놓는 부품 하나. 무엇을 어떤 순서로 놓는지는 `DMLevelFiller` | `DMAntiqueFiller` |
 | `Tasks` | 꿈마다 뽑는 할 일: 나르기, 청소, 정화, 퇴치 | `DMObjectiveSet` |
 | `Cleaning` | 얼룩, 대걸레, 양동이 | `DMStainField` |
 | `Patchwork` | 공방 벽에 붙는 자수 조각 | `DMPatchworkWall` |

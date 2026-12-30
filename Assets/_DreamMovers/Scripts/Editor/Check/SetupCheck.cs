@@ -32,7 +32,7 @@ namespace DreamMovers.Editor
             {
                 report.Fail($"빌드 설정에 있는 씬 파일이 없어요: {path}");
             }
-            foreach (string path in SceneCheck.GameScenes.Where(path => !scenes.Contains(path)))
+            foreach (string path in GameScenes.All.Where(path => !scenes.Contains(path)))
             {
                 report.Fail($"게임에 필요한 씬이 빌드 설정에 없거나 꺼져 있어요: {path}");
             }

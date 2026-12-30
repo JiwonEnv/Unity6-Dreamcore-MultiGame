@@ -62,7 +62,7 @@ namespace DreamMovers
         protected IEnumerator TakeInHall(DMValuable item, float height, bool grab = true)
         {
             DMDoll doll = DMDoll.Local;
-            Transform start = DMGameMode.Instance.Generator.transform;
+            Transform start = DMGameMode.Instance.Ground.transform;
             // On the far side from the delivery spot: anything lying there is banked at once.
             doll.OwnerTeleport(start.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), start.eulerAngles.y);
             Vector3 place = start.TransformPoint(new Vector3(0f, Mathf.Max(item.Size.y * 0.5f + 0.02f, height), 2f));
@@ -73,6 +73,8 @@ namespace DreamMovers
             item.transform.SetPositionAndRotation(place, Quaternion.identity);
             Physics.SyncTransforms();
             yield return new WaitForSeconds(0.3f);
+            // Something flat is only hit when it is aimed at where it comes to lie.
+            yield return WaitFor(() => item.Body.linearVelocity.sqrMagnitude < 0.01f, 1f);
             Vector3 to = item.transform.position - doll.EyePosition;
             doll.OwnerSetPitch(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
             yield return null;

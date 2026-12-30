@@ -19,6 +19,7 @@ namespace DreamMovers.Editor
             ("프로젝트 설정", SetupCheck.Run),
             ("끊어진 연결", ReferenceCheck.Run),
             ("데이터 숫자", DataCheck.Run),
+            ("꿈의 맵", DreamMapCheck.Run),
             ("프리팹과 씬", SceneCheck.Run),
             ("화면 글자 크기", StyleCheck.Run),
             ("글과 언어", TextCheck.Run),

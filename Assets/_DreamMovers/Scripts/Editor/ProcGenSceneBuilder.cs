@@ -126,19 +126,13 @@ namespace DreamMovers.Editor
             GameplayPrefabBuilder.Build();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var sun = new GameObject("Sun", typeof(Light));
-            var light = sun.GetComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1.5f;
-            light.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-
+            DreamSceneKit.AddLight();
             var generatorObject = new GameObject("LevelGenerator");
             var generator = generatorObject.AddComponent<PLGGenerator>();
             // Off until the network role is known: the server's game mode turns it on, clients build the server's seed.
             generator.enabled = false;
             generatorObject.AddComponent<DMLevelSync>();
+            var ground = generatorObject.AddComponent<DMGroundFromGenerator>();
             var serialized = new SerializedObject(generator);
             SerializedProperty modules = serialized.FindProperty("modules");
             for (int i = 0; i < modules.arraySize; ++i)
@@ -175,78 +169,8 @@ namespace DreamMovers.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
             // No preview is built here: play builds its own layout. Use Preview New Seed on the generator to look at layouts.
 
-            // Inside the start module (plan X, Y in [-500, 500] cm); its only door is on plan +X (Unity +Z).
-            // Everyone looks at the door, wherever they stand.
-            Vector3 door = PLGSpace.ToUnity(new Vector3(500f, 0f, 5f));
-            var starts = new GameObject("PlayerStarts");
-            float[] ys = { -180f, -60f, 60f, 180f };
-            var startPoints = new Transform[ys.Length];
-            for (int i = 0; i < ys.Length; ++i)
-            {
-                var start = new GameObject($"PlayerStart_{i}");
-                start.transform.SetParent(starts.transform, false);
-                start.transform.position = PLGSpace.ToUnity(new Vector3(150f, ys[i], 5f));
-                start.transform.rotation = Quaternion.LookRotation(door - start.transform.position);
-                startPoints[i] = start.transform;
-            }
-
-            // The music box bed, behind the starts (UE map: -250, 0, 100 cm, a 3 x 3 x 2 m box).
-            var zone = new GameObject("ExtractionZone");
-            zone.transform.position = PLGSpace.ToUnity(new Vector3(-250f, 0f, 100f));
-            zone.AddComponent<DMExtractionZone>();
-
-            // The way out once the tasks are done: the same spot here, but its own object, so either can move or change.
-            var escape = new GameObject("EscapePoint");
-            escape.transform.position = zone.transform.position;
-            var escapeSettings = new SerializedObject(escape.AddComponent<DMEscapePoint>());
-            escapeSettings.FindProperty("settings").objectReferenceValue = GameDataBuilder.Escape();
-            escapeSettings.ApplyModifiedPropertiesWithoutUndo();
-
-            // The entrance hall is safe (GDD 6.2). Under the generator, whose navmesh only reads its own children.
-            var safe = new GameObject("SafeZone", typeof(NavMeshModifierVolume), typeof(DMSafeZone));
-            safe.transform.SetParent(generatorObject.transform, false);
-            var safeVolume = safe.GetComponent<NavMeshModifierVolume>();
-            safeVolume.center = new Vector3(0f, 1.5f, 0f);
-            safeVolume.size = new Vector3(10f, 4f, 10f);
-            safeVolume.area = NavMesh.GetAreaFromName(DMSafeZone.AreaName);
-
-            // Used only when this scene is played directly (editor, tests); a room coming from the waiting room keeps its own.
-            WaitingRoomSceneBuilder.AddNetwork();
-
-            var modeObject = new GameObject("GameMode");
-            var mode = modeObject.AddComponent<DMGameMode>();
-            var modeSettings = new SerializedObject(mode);
-            void Prefab(string field, string path) => modeSettings.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<NetworkObject>(path);
-            Prefab("gameStatePrefab", GameplayPrefabBuilder.GameStatePath);
-            Prefab("dollPrefab", GameplayPrefabBuilder.DollPath);
-            Prefab("valuablePrefab", GameplayPrefabBuilder.ValuablePath);
-            Prefab("cottonBallPrefab", GameplayPrefabBuilder.CottonBallPath);
-            Prefab("hidingSpotPrefab", GameplayPrefabBuilder.HidingSpotPath);
-            Prefab("butlerPrefab", GameplayPrefabBuilder.ButlerPath);
-            Prefab("bellHorsePrefab", GameplayPrefabBuilder.BellHorsePath);
-            Prefab("stainFieldPrefab", GameplayPrefabBuilder.StainFieldPath);
-            modeSettings.FindProperty("objectiveSet.clean.weight").intValue = 1;
-            modeSettings.FindProperty("generator").objectReferenceValue = generator;
-            modeSettings.FindProperty("settings").objectReferenceValue = GameDataBuilder.Round();
-            modeSettings.FindProperty("valuableSet").objectReferenceValue = GameDataBuilder.ChapterOne();
-            SerializedProperty startList = modeSettings.FindProperty("playerStarts");
-            startList.arraySize = startPoints.Length;
-            for (int i = 0; i < startPoints.Length; ++i)
-            {
-                startList.GetArrayElementAtIndex(i).objectReferenceValue = startPoints[i];
-            }
-            modeSettings.ApplyModifiedPropertiesWithoutUndo();
-
-            var ui = new GameObject("UI");
-            ui.AddComponent<DMHud>();
-            HudUIBuilder.AddTo();
-            // Pause menu, loading screen and pop-ups in play (and the menus when this scene is played directly).
-            OutGameUIBuilder.AddTo();
-
-            var cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
-            cameraObject.tag = "MainCamera";
-            cameraObject.transform.SetPositionAndRotation(PLGSpace.ToUnity(new Vector3(-350f, 0f, 170f)), Quaternion.identity);
-            cameraObject.AddComponent<DMViewCamera>();
+            // The start module lies around the generator; its only door is ahead (+Z), so the entrance is the same as anywhere.
+            DreamSceneKit.AddRest(ground);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             OutGameUIBuilder.OrderBuildScenes();

@@ -130,7 +130,8 @@ namespace DreamMovers
         /// <summary>Everyone walks, runs, jumps and turns for a while, with the monsters after them.</summary>
         public IEnumerator WalkAbout()
         {
-            Debug.Log($"[DMCrew] layout {Object.FindAnyObjectByType<PLGGenerator>().LayoutHash:x8}");
+            PLGGenerator house = Object.FindAnyObjectByType<PLGGenerator>();
+            Debug.Log($"[DMCrew] layout {(house != null ? house.LayoutHash.ToString("x8") : "by hand")}");
             Dictionary<ulong, Vector3> from = DMDoll.All.ToDictionary(d => d.OwnerClientId, d => d.transform.position);
             var farthest = new Dictionary<ulong, float>();
             var random = new System.Random((int)Net.LocalClientId * 7919 + 17);

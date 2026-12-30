@@ -19,7 +19,7 @@ namespace DreamMovers
             {
                 yield break;
             }
-            Transform hall = DMGameMode.Instance.Generator.transform;
+            Transform hall = DMGameMode.Instance.Ground.transform;
             var names = Object.FindAnyObjectByType<DMNameTags>();
             List<DMDoll> friends = DMDoll.All.Where(d => !d.IsOwner).ToList();
             DMDoll.Local.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 0f)), hall.eulerAngles.y);
@@ -65,7 +65,7 @@ namespace DreamMovers
         public IEnumerator HandOverByHand()
         {
             Transform box = DMExtractionZone.Instance.transform;
-            Transform hall = DMGameMode.Instance.Generator.transform;
+            Transform hall = DMGameMode.Instance.Ground.transform;
             DMDoll host = DMDoll.Local;
             Vector3 stand = box.position + box.forward * 3f;
             stand.y = hall.position.y + 0.05f;

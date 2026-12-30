@@ -89,7 +89,7 @@ namespace DreamMovers
             DMDoll doll = DMDoll.Local;
             Transform box = DMExtractionZone.Instance.transform;
             Vector3 stand = box.position + box.forward * 3f;
-            stand.y = DMGameMode.Instance.Generator.transform.position.y + 0.05f;
+            stand.y = DMGameMode.Instance.Ground.transform.position.y + 0.05f;
             doll.OwnerTeleport(stand, Quaternion.LookRotation(box.position - stand).eulerAngles.y);
             doll.OwnerSetPitch(18f);
             yield return new WaitForSecondsRealtime(0.5f);

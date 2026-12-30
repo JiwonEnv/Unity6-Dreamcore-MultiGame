@@ -16,7 +16,7 @@ namespace DreamMovers
         {
             DMDoll doll = DMDoll.Local;
             Check(State.TryGetObjective(DMObjectiveKind.Defeat, out DMObjectiveProgress line), "a_monster_to_drive_off");
-            Transform start = DMGameMode.Instance.Generator.transform;
+            Transform start = DMGameMode.Instance.Ground.transform;
             doll.OwnerTeleport(start.TransformPoint(new Vector3(-1.6f, 0.05f, -0.9f)), start.eulerAngles.y - 90f);
             doll.OwnerSetPitch(30f);
             yield return new WaitForSeconds(0.5f);

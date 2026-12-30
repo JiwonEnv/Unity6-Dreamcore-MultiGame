@@ -10,22 +10,24 @@ using Object = UnityEngine.Object;
 
 namespace DreamMovers.Editor
 {
-    /// <summary>The network prefabs and the game's four scenes: is everything there, and are the slots filled that may not be empty.</summary>
+    /// <summary>The network prefabs and the game's scenes: is everything there, and are the slots filled that may not be empty.</summary>
     static class SceneCheck
     {
-        /// <summary>What must be in each scene.</summary>
+        /// <summary>What must be in the scenes between the dreams.</summary>
         static readonly Dictionary<string, Type[]> Needed = new Dictionary<string, Type[]>
         {
             [MainMenuSceneBuilder.ScenePath] = new[] { typeof(DMOutGameUI) },
             [WaitingRoomSceneBuilder.ScenePath] = new[] { typeof(DMOutGameUI), typeof(DMNetworkBootstrap), typeof(NetworkManager), typeof(DMWaitingRoom), typeof(DMViewCamera), typeof(DMHud) },
             [WorkshopSceneBuilder.ScenePath] = new[] { typeof(DMOutGameUI), typeof(DMNetworkBootstrap), typeof(NetworkManager), typeof(DMWaitingRoom), typeof(DMViewCamera), typeof(DMHud), typeof(DMStationScreens) },
-            [ProcGenSceneBuilder.ScenePath] = new[] { typeof(DMOutGameUI), typeof(DMNetworkBootstrap), typeof(NetworkManager), typeof(DMGameMode), typeof(DMLevelSync), typeof(DMViewCamera), typeof(DMHud), typeof(DMEscapePoint) },
         };
+
+        /// <summary>What must be in the scene of a dream, whatever its ground is.</summary>
+        static readonly Type[] NeededInDreams = { typeof(DMOutGameUI), typeof(DMNetworkBootstrap), typeof(NetworkManager), typeof(DMGameMode), typeof(DMDreamGround), typeof(DMViewCamera), typeof(DMHud), typeof(DMEscapePoint), typeof(DMExtractionZone) };
 
         /// <summary>Slots that may not be empty. When one of these is renamed in the code, rename it here too (the check says so).</summary>
         static readonly Dictionary<Type, string[]> Filled = new Dictionary<Type, string[]>
         {
-            [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "generator", "playerStarts", "settings", "valuableSet", "stainFieldPrefab" },
+            [typeof(DMGameMode)] = new[] { "gameStatePrefab", "dollPrefab", "valuablePrefab", "cottonBallPrefab", "hidingSpotPrefab", "butlerPrefab", "bellHorsePrefab", "ground", "playerStarts", "settings", "valuableSet", "stainFieldPrefab" },
             [typeof(DMGameState)] = new[] { "settings" },
             [typeof(DMRoundEffects)] = new[] { "shardMaterial", "sparkMaterial", "moments" },
             [typeof(DMHudView)] = new[] { "priceTagLayout" },
@@ -53,17 +55,12 @@ namespace DreamMovers.Editor
             [typeof(DMConnectionWatch)] = new[] { "settings" },
         };
 
-        public static IEnumerable<string> GameScenes => Needed.Keys;
-
         public static void Run(ProjectCheckReport report)
         {
             Prefabs(report);
-            foreach (KeyValuePair<string, Type[]> scene in Needed)
+            foreach (string scene in GameScenes.All.Where(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null))
             {
-                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scene.Key) != null)
-                {
-                    CheckScene(report, scene.Key, scene.Value);
-                }
+                CheckScene(report, scene, Needed.TryGetValue(scene, out Type[] needed) ? needed : NeededInDreams);
             }
         }
 
@@ -136,6 +133,10 @@ namespace DreamMovers.Editor
                 {
                     ReferenceCheck.CheckTree(report, root, scene.name);
                     CheckFilled(report, root, scene.name, asset);
+                    foreach (DMGroundByHand ground in root.GetComponentsInChildren<DMGroundByHand>(true))
+                    {
+                        DreamMapCheck.CheckGround(report, ground, scene.name);
+                    }
                 }
             }
             finally

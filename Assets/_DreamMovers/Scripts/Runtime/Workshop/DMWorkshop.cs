@@ -466,7 +466,7 @@ namespace DreamMovers
             ActiveSeed = seed;
             goingTo.Value = new DMQuestOffer { Key = new FixedString64Bytes(quest.name), Seed = seed };
             lastRound.Value = default;
-            if (DMRoomFlow.StartDream())
+            if (DMRoomFlow.StartDream(quest.DreamScene))
             {
                 return true;
             }

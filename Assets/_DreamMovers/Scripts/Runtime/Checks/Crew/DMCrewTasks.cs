@@ -110,7 +110,7 @@ namespace DreamMovers
             yield return Expect(() => DMFear.Scared.Count == frightened, 15f, "it_is_back", () => $"{DMFear.Scared.Count} of {frightened}");
             DMDoll friend = DMDoll.All.First(d => !d.IsOwner);
             var dolls = new[] { friend, DMDoll.Local };
-            Transform hall = DMGameMode.Instance.Generator.transform;
+            Transform hall = DMGameMode.Instance.Ground.transform;
             for (int i = 0; i < 2; i++)
             {
                 dolls[i].ServerTeleport(hall.TransformPoint(new Vector3(-0.6f + i * 1.2f, 0.05f, 0.2f)), hall.eulerAngles.y + 25f - i * 50f);

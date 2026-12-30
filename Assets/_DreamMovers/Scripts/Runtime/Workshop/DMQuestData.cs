@@ -20,6 +20,8 @@ namespace DreamMovers
         public DMPatchMotif patch;
 
         [Header("꿈")]
+        [Tooltip("이 의뢰가 데려가는 곳. 비우면 맵 생성기로 만드는 저택.")]
+        public DMDreamMap map;
         [Tooltip("나올 수 있는 할 일과 비중. 게시판에 걸릴 때 뽑힌다.")]
         public DMObjectiveSet objectives = new DMObjectiveSet();
         [Tooltip("이 의뢰에서 나오는 골동품. 할 일의 물건도 여기서 뽑으니 비우지 않는다.")]
@@ -43,6 +45,9 @@ namespace DreamMovers
 
         [Header("조건 (모두 채워야 출발)")]
         public List<DMQuestCondition> conditions = new List<DMQuestCondition>();
+
+        /// <summary>The scene of its dream. Automatic play may ask for another one: -dmdream=SCENE.</summary>
+        public string DreamScene => DMArgs.TryGet("dmdream=", out string asked) ? asked : map != null ? map.scene : DMRoomFlow.UsualDreamScene;
 
         /// <summary>Its name with a star for every step of difficulty.</summary>
         public string Headline => $"{DMText.Of(displayName)}  {new string('★', difficulty)}";
