@@ -96,6 +96,9 @@
 .result-row--total { border-bottom-width: 0; min-height: 84px; }
 .result-name { flex-shrink: 1; white-space: normal; font-size: var(--dm-size-lead); color: var(--dm-text); }
 .result-value { font-size: var(--dm-size-title); color: var(--dm-text); margin-left: 24px; }
+/* 이름이 여럿인 줄: 길면 오른쪽에서 줄을 바꾼다. */
+.result-row--list > .result-name { flex-shrink: 0; }
+.result-row--list > .result-value { flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; font-size: var(--dm-size-lead); }
 .result-value--good { color: var(--dm-good); }
 .result-value--bad { color: var(--dm-warn); }
 .result-row--total > .result-value { font-size: var(--dm-size-heading); color: var(--dm-accent); }
@@ -136,6 +139,7 @@
 .dm-compact .result-row { min-height: 40px; }
 .dm-compact .result-name { font-size: var(--dm-size-small); }
 .dm-compact .result-value { font-size: var(--dm-size-body); }
+.dm-compact .result-row--list > .result-value { font-size: var(--dm-size-small); }
 .dm-compact .result-row--total > .result-value { font-size: var(--dm-size-title); }
 .dm-compact .result-names { margin-top: 10px; }
 .dm-compact .result-named { min-width: 0; margin: 0 5px; padding: 6px 12px; border-width: 2px; }

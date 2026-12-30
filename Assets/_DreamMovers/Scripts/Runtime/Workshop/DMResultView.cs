@@ -124,8 +124,8 @@ namespace DreamMovers
                     Row(DMText.Of("인형 수선비"), $"-{rules.Money(shown.RepairFee)}", Bad);
                 }
             }
-            ToolsRow(rules, shown.ToolsHome, DMText.Of("가져온 도구"), Good);
-            ToolsRow(rules, shown.ToolsLost, shown.Success ? DMText.Of("두고 온 도구") : DMText.Of("잃은 도구"), Bad);
+            ToolsRow(rules, shown.ToolsHome, DMText.Of("가져온 장비"), Good);
+            ToolsRow(rules, shown.ToolsLost, shown.Success ? DMText.Of("두고 온 장비") : DMText.Of("잃은 장비"), Bad);
             if (broken > 0)
             {
                 Row(DMText.Of("깨뜨린 금액"), $"{broken:N0}", Bad);
@@ -158,7 +158,7 @@ namespace DreamMovers
             }
             if (names.Count > 0)
             {
-                Row(what, string.Join(", ", names), mood);
+                Row(what, string.Join(", ", names), mood).AddToClassList("result-row--list");
             }
         }
 

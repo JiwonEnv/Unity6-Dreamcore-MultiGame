@@ -88,7 +88,7 @@ namespace DreamMovers
                 yield return Capture("stained_manor");
                 yield return gear.UseEquipment();
                 yield return round.LoseRound("result_failure");
-                Check(DMPlaythroughPart.Stock(DMPlaythroughPart.Gear<DMCartEffect>()) == 1 && DMPlaythroughPart.Stock(DMPlaythroughPart.Gear<DMLampEffect>()) == 1, "failure_leaves_the_equipment");
+                Check(DMPlaythroughPart.Stock(DMPlaythroughPart.Gear<DMCartEffect>()) == 0, "failure_costs_the_equipment");
                 yield return workshop.BackToWorkshop("after_failure");
             }
             if (failures == 0)

@@ -19,7 +19,7 @@ namespace DreamMovers
         }
 
         public string Title => DMText.Of("장비 선반");
-        public string Body => workshop.Status.Bill > 0 ? DMText.Of("먼저 장부의 돈을 내야 장비를 살 수 있다.") : DMText.Of("모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.");
+        public string Body => workshop.Status.Bill > 0 ? DMText.Of("먼저 장부의 돈을 내야 장비를 살 수 있다.") : DMText.Of("모두의 돈으로 산다. 챙긴 것은 나가는 자리로 가지고 나와야 돌아오고, 실패하면 잃는다.");
 
         static ulong Me => NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
@@ -46,10 +46,6 @@ namespace DreamMovers
                 if (free > 0)
                 {
                     notes.Add(DMText.With($"꿈 {free}번 더 공짜로 놓인다"));
-                }
-                if (item.afterUse == DMEquipmentUse.TakenHome)
-                {
-                    notes.Add(DMText.Of("들고 나와야 돌아온다. 실패하면 잃는다"));
                 }
                 foreach (DMQuestCondition condition in item.conditions)
                 {

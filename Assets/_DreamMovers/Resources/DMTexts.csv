@@ -190,9 +190,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 가진 것 {0}/{1},,DMEquipmentPage.cs
 꿈 {0}번 더 공짜로 놓인다,,DMEquipmentPage.cs
 내려놓기,,DMEquipmentPage.cs
-들고 나와야 돌아온다. 실패하면 잃는다,,DMEquipmentPage.cs
 먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
-모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
+"모두의 돈으로 산다. 챙긴 것은 나가는 자리로 가지고 나와야 돌아오고, 실패하면 잃는다.",,DMEquipmentPage.cs
 사기  {0},,DMEquipmentPage.cs
 장비 선반,,DMEquipmentPage.cs DMOldToolsGuide.cs Workshop.unity
 챙기기,,DMEquipmentPage.cs UI_StationCard.uxml
@@ -531,7 +530,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 나르는 중,,DMRescueMarks.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
-가져온 도구,,DMResultView.cs
+가져온 장비,,DMResultView.cs
 가져온 회수품 {0}개 · 새 기록!,,DMResultView.cs
 가진 돈,,DMResultView.cs
 골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다,,DMResultView.cs
@@ -542,13 +541,13 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 납품한 회수품,,DMResultView.cs
 놓침,,DMResultView.cs
-두고 온 도구,,DMResultView.cs
+두고 온 장비,,DMResultView.cs
 마친 할 일,,DMResultView.cs
 받지 못함,,DMResultView.cs
 수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 의뢰 보수,,DMResultView.cs
 인형 수선비,,DMResultView.cs
-잃은 도구,,DMResultView.cs
+잃은 장비,,DMResultView.cs
 잃은 회수품 {0}개,,DMResultView.cs
 평판,,DMResultView.cs
 다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs

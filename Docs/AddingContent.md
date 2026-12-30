@@ -81,13 +81,19 @@
 **있는 효과를 쓰는 장비 (코드 없음)**
 
 1. 효과 에셋을 골라요 (`DMEffect_…`). 숫자를 다르게 하려면 복제해요.
-2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지(`afterUse`)를 적어요. 꿈에서 진짜 물건으로 꺼내는 도구는 `TakenHome`이에요(아래 "가지고 돌아오는 도구"). 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
+2. Create → Dream Movers → Workshop → **Equipment (장비)**. 이름, 값, 효과, 쓴 뒤에 어떻게 되는지(`afterUse`)를 적어요. 몸에 지니는 것은 `Stays`, 쓰면 없어지는 것은 `UsedUp`, 꿈에 진짜 물건으로 꺼내 놓는 것은 `TakenHome`이에요(아래 "가지고 돌아오기"). 파일 이름은 저장 파일이 쓰니까 나중에 바꾸지 마세요.
 3. `DMEquipmentCatalog_Default`의 목록에 넣어요. 선반에 이 순서로 나와요. 팔지 않는 것(`forSale` 끔)은 가지고 있을 때만 맨 앞에 나와요.
 4. 처음 몇 번의 꿈에 공짜로 주고 싶으면 `DMWorkshopRules_Default`의 `startEquipment`에 개수와 함께 넣어요. 몇 번의 꿈까지인지는 `freeDreams`예요. 첫 꿈에 가기 전에 선반의 자리를 알려 주는 표시는 같은 에셋의 `pointsToOldTools`로 끄고, 하는 일은 `Workshop/DMOldToolsGuide` 하나예요.
 
-**가지고 돌아오는 도구 (코드 없음)**
+**가지고 돌아오기 (코드 없음)**
 
-꿈에서 나갈 때 나가는 자리에 있는 도구만 공방으로 와요. 도구 프리팹에 붙은 `DMTakeHome` 부품이 정해요. 빼면 그 도구는 꿈에 남아요.
+규칙은 하나예요. **성공했을 때 나가는 자리에 있는 것만 공방으로 와요.** 실패하거나 다른 곳에 두면 잃어요. 장비마다 예외는 없어요.
+
+- 꺼내지 않은 것과 몸에 지닌 것(양말, 손전등): 가진 사람이 나가는 자리에 서 있으면 돼요.
+- 꺼낸 것(도구, 손수레): 손이나 주머니, 그 자리 바닥에 있으면 돼요. 프리팹에 붙은 `DMTakeHome` 부품이 정해요. 빼면 꿈에 남아요.
+- 다른 물건에 묶는 것(담요 끈): 묶은 물건을 따라가요. 그 물건을 납품했거나 나가는 자리에 두면 돼요. 새 효과에서는 `DMTakeHome.Tie(물건, by.Using)` 한 줄이에요.
+
+꺼내는 새 도구를 만들 때:
 
 1. 도구 프리팹(`Gameplay` 폴더)에 `DMTakeHome`을 붙이고, 공방에서 무엇이 되는지(`item`) 장비 에셋을 넣어요.
 2. 그 장비 에셋의 `afterUse`를 `TakenHome`으로 하고 `DMEquipmentCatalog_Default`에 넣어요. 목록은 32가지까지예요.
@@ -97,10 +103,10 @@
 |---|---|
 | 처음 몇 번의 꿈까지 공짜인지 | `DMWorkshopRules_Default`의 `freeDreams` |
 | 무엇을 몇 개 공짜로 주는지 (팀 전체) | 같은 에셋의 `startEquipment` |
-| 실패하면 가져간 도구를 잃는지 | 같은 에셋의 `losesToolsOnFailure` |
+| 실패하면 가져간 것을 잃는지 | 같은 에셋의 `losesEquipmentOnFailure` |
 | 할 일마다 시작 지점 옆에 놓이는 도구와 자리 | `DMRoundSettings_Default`의 `taskTools` |
 | 꿈마다 아무 데나 놓이는 도구와 개수 | `DMRoundSettings_Default`의 `foundTools` |
-| 도구가 돌아오는 규칙 전체를 끄기 | GameState 프리팹에서 `DMToolsHome`을 빼요 |
+| 꺼낸 물건이 돌아오지 않게 하기 | GameState 프리팹에서 `DMToolsHome`을 빼요 |
 
 확인: `DMToolsHomeTests`, 프로젝트 점검.
 

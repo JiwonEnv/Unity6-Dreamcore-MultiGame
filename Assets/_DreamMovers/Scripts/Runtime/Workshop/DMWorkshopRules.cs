@@ -42,10 +42,8 @@ namespace DreamMovers
         [Min(0)] public int repairFee = 800;
         [Tooltip("켜면 실패해도 오르골에 이미 납품한 골동품은 공방에 남는다.")]
         public bool keepsDeliveredOnFailure;
-        [Tooltip("켜면 실패했을 때 챙겨 간 장비를 잃는다 (장비마다 '실패해도 잃지 않는다'가 켜진 것은 빼고).")]
+        [Tooltip("켜면 실패했을 때 꿈으로 가져간 것을 모두 잃는다. 끄면 꺼내지 않은 것과 몸에 지닌 것은 남는다.")]
         public bool losesEquipmentOnFailure = true;
-        [Tooltip("켜면 실패했을 때 꿈으로 가져간 도구(대걸레, 새총처럼 꺼내서 쓰는 것)를 잃는다. 장비의 '쓴 뒤에'가 TakenHome인 것.")]
-        public bool losesToolsOnFailure = true;
 
         [Header("출발")]
         [Tooltip("둘 이상일 때, 방장이 의뢰를 고르고 몇 초를 센 뒤 떠나는지. 모두의 화면에 보이고 방장이 취소할 수 있다. 0이면 바로 떠난다. 혼자면 늘 바로 떠난다.")]

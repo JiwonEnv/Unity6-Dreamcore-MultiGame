@@ -15,7 +15,7 @@ using static DreamMovers.Tests.DMTestKit;
 
 namespace DreamMovers.Tests
 {
-    /// <summary>Which tools come home from a dream: those at the way out when it went well, and no others. In the generated dream (UE5 test seed).</summary>
+    /// <summary>What comes home from a dream: what is at the way out when it went well, and nothing else. In the generated dream (UE5 test seed).</summary>
     public class DMToolsHomeTests
     {
         const int Seed = 535117761;
@@ -181,12 +181,71 @@ namespace DreamMovers.Tests
             Workshop.FinishRound(true);
             Assert.AreEqual(1, Count("OldMop"));
 
-            // Never taken out: still in the bag, so it comes back. After a failure everything that was taken along is lost, even
+            // Never taken out: in the bag of whoever stands there, or of one who does not. Worn or not, all the same.
+            Put(found.Tool, FarAway);
+            foreach (string key in new[] { "Slingshot", "Socks", "Flashlight", "Padding", "Strap" })
+            {
+                TakeAlong(key);
+                Stand(WayOut);
+                yield return new WaitForSeconds(0.2f);
+                Workshop.FinishRound(true);
+                Assert.IsTrue(Count(key) == 1 && CameHome(key) && !WasLost(key), key);
+                Stand(FarAway);
+                yield return new WaitForSeconds(0.2f);
+                Workshop.FinishRound(true);
+                Assert.IsTrue(Count(key) == 0 && !CameHome(key) && WasLost(key), key + " elsewhere");
+            }
+
+            // The cart, where it stands.
+            TakeAlong("Cart");
+            Stand(Hall.TransformPoint(new Vector3(0f, 0f, -1f)));
+            yield return new WaitForSeconds(0.3f);
+            Assert.IsTrue(Doll.Equipment.ServerUse(0), "room for the cart");
+            DMTakeHome cart = DMTakeHome.All.Single(t => t.Item == Item("Cart"));
+            Put(cart.Tool, WayOut);
+            Workshop.FinishRound(true);
+            Assert.AreEqual(1, Count("Cart"));
+            Put(cart.Tool, FarAway);
+            DMLoadouts.Instance.ServerMarkUsed(0, 0);
+            Workshop.FinishRound(true);
+            Assert.IsTrue(Count("Cart") == 0 && WasLost("Cart"));
+            yield return Clear(cart);
+
+            // The strap goes where the thing goes that it is tied to: left behind, or handed over.
+            foreach (bool delivered in new[] { false, true })
+            {
+                DMValuable heavy = DMValuable.All.First(v => v.CanExtract && !v.IsStrapped && v.PeopleNeeded(Doll.Grab.MaxLiftKg) == 2);
+                TakeAlong("Strap");
+                heavy.ServerStrap(1);
+                DMTakeHome.Tie(heavy, Item("Strap"));
+                DMLoadouts.Instance.ServerMarkUsed(0, 0);
+                if (delivered)
+                {
+                    heavy.Extract();
+                }
+                Workshop.FinishRound(true);
+                Assert.AreEqual(delivered ? 1 : 0, Count("Strap"), delivered ? "handed over" : "left behind");
+            }
+
+            // Whoever leaves in the middle of the dream is not at the way out either.
+            Stand(WayOut);
+            yield return new WaitForSeconds(0.2f);
+            const ulong Leaver = 77;
+            TakeAlong("Socks");
+            DMLoadouts.Instance.ServerToggle(0, IndexOf("Socks"));
+            NetworkList<DMPlayerEntry> players = DMGameState.Instance.Players;
+            players.Add(new DMPlayerEntry { ClientId = Leaver });
+            DMLoadouts.Instance.ServerToggle(Leaver, IndexOf("Socks"));
+            Assert.IsTrue(DMLoadouts.Instance.Carries(Leaver, IndexOf("Socks")));
+            players.RemoveAt(players.Count - 1);
+            Workshop.FinishRound(true);
+            Assert.AreEqual(0, Count("Socks"));
+
+            // After a failure everything that was taken along is lost, even
             // at the way out, and what stayed on the shelf is not.
             TakeAlong("Slingshot");
             Workshop.DebugBook.Give(Item("KnittingNeedle"));
             Workshop.DebugCommit();
-            Put(found.Tool, FarAway);
             Workshop.FinishRound(true);
             Assert.AreEqual(1, Count("Slingshot"));
             Put(found.Tool, WayOut);

@@ -7,9 +7,9 @@ namespace DreamMovers
 {
     /// <summary>
     /// Who takes which equipment along, on the room's state object beside <see cref="DMWorkshop"/>. Taken things still belong
-    /// to the workshop until the dream is settled: then what was used up or taken out is gone (a tool taken home is added again,
-    /// <see cref="DMToolsHome"/>). A failure costs what the rules say. Without this part the shelf
-    /// only sells.
+    /// to the workshop until the dream is settled. Then one rule holds for all of them: what is at the way out after a success
+    /// comes home (a thing still in the bag or on the body is where its player is), everything else is lost. Things taken out
+    /// are found by <see cref="DMToolsHome"/>. Without this part the shelf only sells.
     /// </summary>
     [RequireComponent(typeof(DMWorkshop), typeof(DMGameState))]
     public class DMLoadouts : NetworkBehaviour
@@ -17,9 +17,9 @@ namespace DreamMovers
         public static DMLoadouts Instance { get; private set; }
 
         NetworkList<DMLoadout> loadouts;
-        /// <summary>Server: used up in this dream. Kept apart from the slots, so leaving the room does not bring it back.</summary>
+        /// <summary>Server: used up or taken out in this dream. Kept apart from the slots, so leaving the room does not bring it back.</summary>
         readonly List<DMEquipmentData> spent = new List<DMEquipmentData>();
-        /// <summary>Server: what those who left in the middle of this dream had with them. Lost with the dream like everyone's.</summary>
+        /// <summary>Server: what those who left in the middle of this dream had with them. It is not at the way out, so it is lost.</summary>
         readonly List<DMEquipmentData> leftInDream = new List<DMEquipmentData>();
         DMWorkshop workshop;
         DMGameState state;
@@ -143,31 +143,32 @@ namespace DreamMovers
             DMLoadout loadout = Of(client);
             loadout.SetUsed(slot, true);
             Store(loadout);
-            if (item.afterUse != DMEquipmentUse.OncePerDream)
-            {
-                spent.Add(item);
-            }
+            spent.Add(item);
         }
 
         /// <summary>A dream is behind them (won, lost, or it never got going): settle what they took along.</summary>
         void OnSettling(DMDreamSettling dream)
         {
-            dream.Gone.AddRange(spent);
-            spent.Clear();
-            if (dream.Lost)
+            foreach (DMEquipmentData item in spent)
             {
-                dream.Gone.AddRange(leftInDream);
+                (item.afterUse == DMEquipmentUse.UsedUp ? dream.UsedUp : dream.Taken).Add(item);
+            }
+            spent.Clear();
+            if (dream.Finished)
+            {
+                leftInDream.ForEach(item => Settle(dream, item, false));
             }
             leftInDream.Clear();
             for (int i = 0; i < loadouts.Count; i++)
             {
                 DMLoadout loadout = loadouts[i];
+                bool there = DMToolsHome.IsAtTheWayOut(DMDoll.ForClient(loadout.Client));
                 for (int slot = 0; slot < DMLoadout.Slots; slot++)
                 {
                     DMEquipmentData item = ItemOf(loadout.Client, slot);
-                    if (dream.Lost && IsLostOnFailure(item, loadout.IsUsed(slot)))
+                    if (dream.Finished && item != null && !loadout.IsUsed(slot))
                     {
-                        dream.Gone.Add(item);
+                        Settle(dream, item, there);
                     }
                     loadout.SetUsed(slot, false);
                 }
@@ -178,21 +179,13 @@ namespace DreamMovers
             }
         }
 
-        /// <summary>What was used up or taken out is gone anyway (<see cref="spent"/>).</summary>
-        bool IsLostOnFailure(DMEquipmentData item, bool used)
+        /// <summary>Something never taken out: still in the bag, or on the body.</summary>
+        void Settle(DMDreamSettling dream, DMEquipmentData item, bool isThere)
         {
-            if (item == null)
+            dream.Taken.Add(item);
+            if (dream.Lost ? !workshop.Rules.losesEquipmentOnFailure : isThere)
             {
-                return false;
-            }
-            switch (item.afterUse)
-            {
-                case DMEquipmentUse.TakenHome:
-                    return !used && workshop.Rules.losesToolsOnFailure;
-                case DMEquipmentUse.UsedUp when used:
-                    return false;
-                default:
-                    return workshop.Rules.losesEquipmentOnFailure && !item.keptOnFailure;
+                dream.Home.Add(item);
             }
         }
 
@@ -228,7 +221,7 @@ namespace DreamMovers
                     for (int slot = 0; slot < DMLoadout.Slots; slot++)
                     {
                         DMEquipmentData item = ItemOf(loadouts[i].Client, slot);
-                        if (state.RoundState == DMRoundState.Playing && IsLostOnFailure(item, loadouts[i].IsUsed(slot)))
+                        if (state.RoundState == DMRoundState.Playing && item != null && !loadouts[i].IsUsed(slot))
                         {
                             leftInDream.Add(item);
                         }

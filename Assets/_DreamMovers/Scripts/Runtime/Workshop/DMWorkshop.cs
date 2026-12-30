@@ -245,7 +245,7 @@ namespace DreamMovers
             SettleEquipment(dream);
             DMRoundSettlement result = book.FinishRound(success, loot, ActiveQuest, DMWeather.Of(ActiveQuest, ActiveSeed), KeptFavor);
             result.ToolsHome = Kinds(dream.Home);
-            result.ToolsLost = Kinds(dream.LostTools);
+            result.ToolsLost = Kinds(dream.LeftBehind);
             loot.Clear();
             ActiveQuest = null;
             if (result.GameOver != DMGameOverReason.None)
@@ -280,7 +280,8 @@ namespace DreamMovers
         void SettleEquipment(DMDreamSettling dream)
         {
             Settling?.Invoke(dream);
-            dream.Gone.ForEach(book.Lose);
+            dream.UsedUp.ForEach(book.Lose);
+            dream.Taken.ForEach(book.Lose);
             dream.Home.ForEach(book.Give);
         }
 

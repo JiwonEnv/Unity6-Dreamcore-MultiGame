@@ -25,6 +25,7 @@ namespace DreamMovers
                 return DMText.Key("혼자서도 들 수 있는 물건이다");
             }
             item.ServerStrap(helpers);
+            DMTakeHome.Tie(item, by.Using);
             return null;
         }
     }
