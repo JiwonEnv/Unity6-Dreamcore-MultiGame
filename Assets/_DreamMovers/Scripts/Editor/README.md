@@ -12,6 +12,7 @@ Unity 메뉴 **Dream Movers** 아래에 있는 도구예요. 게임 빌드에는
 | **글 모으기** | 플레이어가 읽는 글을 모두 찾아 번역 표(`Resources/DMTexts.csv`)에 넣어요. 빌드할 때 저절로 돼요 | `Texts/TextTableBuilder`, `Texts/TextCollector` |
 | Update Glyph List | 게임에 나오는 글자 목록을 다시 써요. 빌드할 때 저절로 돼요 | `GlyphListBuilder` |
 | **공방 성장 속도 재기** | 지금 값으로 시설을 모두 갖추기까지 꿈을 몇 번 가야 하는지 재요 | `Growth` 폴더 |
+| **아틀라스 다시 굽기** | 작은 모델들의 텍스처를 묶음마다 한 장으로 굽고 프리팹에 끼워요. 설명서: `Docs/AtlasBake.md` | `AtlasBake` 폴더 |
 | Build Windows Player | `Builds/Windows/DreamMovers.exe`를 만들어요 | `PlayerBuilder` |
 | GameObject → Dream Movers → 선택한 오브젝트를 골동품으로 만들기 | 고른 모델에 골동품 부품을 붙여요 | `ValuableParts` |
 
