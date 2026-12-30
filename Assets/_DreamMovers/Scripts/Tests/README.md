@@ -13,6 +13,7 @@
 | 꿈의 바닥, 새 꿈 맵 | `DMHandMapTests`, `DMPlacesTests` |
 | 공방, 의뢰, 저장 | `DMWorkshopTests` |
 | 장비 / 골동품상 / 청소 / 소리 | `DMEquipmentTests` / `DMMerchantTests` / `DMCleaningTests` / `DMSoundTests` |
+| 장식 모델 굽기 (`DMDecorAtlas`) | **EditMode** 탭의 `DecorBakeTests` (Tests/Editor) |
 
 - 합치기 전에는 전부 돌려요 (5분쯤).
 - 두 사람이 있어야 보이는 것은 두 프로세스 점검(`-dmnettest`)으로 봐요. 실행 방법은 저장소 [README](../../../../README.md)에 있어요.
