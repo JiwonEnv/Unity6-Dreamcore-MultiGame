@@ -22,6 +22,7 @@ namespace DreamMovers
         readonly List<DMTaskRow> tasks = new List<DMTaskRow>();
         readonly List<DMPriceTagView> tags = new List<DMPriceTagView>();
         VisualElement root;
+        VisualElement round;
         VisualElement taskList;
         Label brokenText;
         VisualElement news;
@@ -50,6 +51,7 @@ namespace DreamMovers
             root.pickingMode = PickingMode.Ignore;
             // Never in the way of a menu's buttons.
             root.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
+            round = root.Q("round");
             taskList = root.Q("tasks");
             brokenText = root.Q<Label>("broken-text");
             weatherName = root.Q<Label>("weather");
@@ -95,6 +97,7 @@ namespace DreamMovers
             // What happened to a caught player is written over the ball: no names of things lying around it.
             Show(tagLayer, DMViewCamera.Instance == null || DMViewCamera.Instance.FollowedBall == null);
             Show(brokenText, state.BrokenValue > 0);
+            Show(round, !DMToolHud.FillsView);
             UpdateRound(state);
             UpdateEscape(state);
             UpdateTags();

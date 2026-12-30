@@ -64,6 +64,7 @@ namespace DreamMovers
             yield return Captions(doll);
             yield return Learned(doll);
             yield return new DMUIShotRooms(shots).Rooms(doll);
+            yield return Map(doll);
             DMPurifier box = DMHandTool.All<DMPurifier>().First();
             box.Tool.ServerPlace(doll.EyePosition + doll.ViewRotation * Vector3.forward * 0.7f, doll.ViewRotation);
             yield return Tap(new DMDollInput { Interact = true });
@@ -86,6 +87,30 @@ namespace DreamMovers
             yield return Capture("10j_hide_with_tool");
             doll.OwnerTeleport(before, facing);
             yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>The map machine down in the hand, held up, and with only the known rooms on it.</summary>
+        IEnumerator Map(DMDoll doll)
+        {
+            var prefab = Unity.Netcode.NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.First(p => p.Prefab.GetComponent<DMMapDevice>() != null).Prefab;
+            var tool = Object.Instantiate(prefab, doll.EyePosition, Quaternion.identity).GetComponent<DMHandTool>();
+            tool.NetworkObject.Spawn(true);
+            doll.Grab.ServerGrab(tool, tool.transform.position);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Capture("10z_map_in_hand");
+            doll.ScriptedInput = new DMDollInput { GrabPressed = true };
+            yield return null;
+            doll.ScriptedInput = new DMDollInput();
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Capture("10z_map_open");
+            DMMapSettings settings = DMGameState.Instance.Settings.map;
+            settings.reveal = ScriptableObject.CreateInstance<DMMapRevealVisited>();
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Capture("10z_map_visited");
+            settings.reveal = null;
+            doll.Grab.ServerDropHeld();
+            yield return new WaitForSecondsRealtime(0.2f);
+            tool.NetworkObject.Despawn(true);
         }
 
         /// <summary>The same place in every weather there is.</summary>

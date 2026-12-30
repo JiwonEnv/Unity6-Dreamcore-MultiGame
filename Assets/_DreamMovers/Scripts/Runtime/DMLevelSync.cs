@@ -61,6 +61,7 @@ namespace DreamMovers
                 DMDarkRoom.PutIn(generator, round.darkRoom);
                 DMClockRoom.PutIn(generator, round.clockRoom);
                 DMWallWords.PutIn(generator, round.wallWords);
+                DMMapFromLayout.PutIn(generator, round.map);
             }
         }
 

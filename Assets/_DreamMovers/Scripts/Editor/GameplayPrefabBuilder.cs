@@ -38,6 +38,7 @@ namespace DreamMovers.Editor
         public const string KnittingNeedlePath = Folder + "/KnittingNeedle.prefab";
         public const string SlingshotPath = Folder + "/Slingshot.prefab";
         public const string LullabyBoxPath = Folder + "/LullabyBox.prefab";
+        public const string MapDevicePath = Folder + "/MapDevice.prefab";
         public const string CosmeticPickupPath = Folder + "/CosmeticPickup.prefab";
         public const string BellHorsePath = Folder + "/BellHorse.prefab";
 
@@ -55,6 +56,7 @@ namespace DreamMovers.Editor
             GameObject needle = GetOrMake(KnittingNeedlePath, () => MakeTool<DMMeleeWeapon>("KnittingNeedle", GameDataBuilder.KnittingNeedle()));
             GameObject slingshot = GetOrMake(SlingshotPath, () => MakeTool<DMRangedWeapon>("Slingshot", GameDataBuilder.Slingshot()));
             GameObject lullaby = GetOrMake(LullabyBoxPath, () => MakeTool<DMPurifier>("LullabyBox", GameDataBuilder.LullabyBox()));
+            GameObject mapDevice = GetOrMake(MapDevicePath, () => MakeTool<DMMapDevice>("MapDevice", GameDataBuilder.MapDevice()));
             GameObject cosmetic = GetOrMake(CosmeticPickupPath, MakeCosmeticPickup);
             WithPart<DMToolGrip>(AssetDatabase.LoadAssetAtPath<GameObject>(MopPath), g => Reference(g, "settings", GameDataBuilder.MopGrip()));
             WithPart<DMSoils>(AssetDatabase.LoadAssetAtPath<GameObject>(MopPath), soils => Reference(soils, "settings", GameDataBuilder.MopSoil()));
@@ -68,6 +70,7 @@ namespace DreamMovers.Editor
             TakesHome(KnittingNeedlePath, "KnittingNeedle");
             TakesHome(SlingshotPath, "Slingshot");
             TakesHome(LullabyBoxPath, "LullabyBox");
+            TakesHome(MapDevicePath, "MapDevice");
             var prefabs = new List<GameObject>
             {
                 WithPart<DMTossBoard>(WithPart<DMLearning>(WithNotes(WithPart<DMDeparture>(WithPart<DMQuestChoice>(WithPart<DMQuestWishes>(WithPart<DMFavors>(WithPart<DMWeatherSky>(WithPart<DMRoundSounds>(WithCollection(WithPart<DMToolsHome>(WithWorkshop(WithFriends(WithRoundNumbers(GetOrMake(GameStatePath, MakeGameState))))), cosmetic)))))))), l => Reference(l, "settings", GameDataBuilder.Learning()))),
@@ -90,6 +93,7 @@ namespace DreamMovers.Editor
                 needle,
                 slingshot,
                 lullaby,
+                mapDevice,
                 cosmetic,
             };
 

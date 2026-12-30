@@ -43,6 +43,8 @@ namespace DreamMovers
         public DMClockRoomSettings clockRoom;
         [Tooltip("벽에 남은 짧은 낙서. 비우면 없다.")]
         public DMWallWordsSettings wallWords;
+        [Tooltip("지도 기계에 보이는 지도의 모양과 규칙. 비우면 지도가 없다.")]
+        public DMMapSettings map;
         [Tooltip("집사가 순찰하다 다락 침실에도 들른다. 끄면 다락은 쫓길 때 말고는 집사가 오지 않는 곳이다.")]
         public bool butlerVisitsAttic = true;
         [Tooltip("골동품이 어울리는 방(골동품 에셋의 Home Room)에 놓일 확률. 0이면 어디에나 고르게 놓인다. 그 방에 자리가 없으면 다른 방에 놓인다.")]

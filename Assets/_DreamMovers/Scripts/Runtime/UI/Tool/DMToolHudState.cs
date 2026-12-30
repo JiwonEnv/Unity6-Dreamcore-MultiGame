@@ -14,5 +14,7 @@ namespace DreamMovers
         public float RefusedAt;
         /// <summary>Why it cannot be used right now, or null.</summary>
         public string Blocked;
+        /// <summary>It is held right before the eyes to be read: whatever else is on the screen makes room for it.</summary>
+        public bool FillsView;
     }
 }

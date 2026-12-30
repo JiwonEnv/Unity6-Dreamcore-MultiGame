@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8574dd1fa9204c198596292844ef28cb, type: 3}
+  m_Name: DMMapDevice_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMapDeviceData
+  displayName: "\uC9C0\uB3C4 \uAE30\uACC4"
+  useLabel: "\uB204\uB974\uACE0 \uC788\uB294 \uB3D9\uC548 \uC9C0\uB3C4 \uBCF4\uAE30"
+  hud: {fileID: 11400000, guid: 5b9f851fc3fa731488271cb9b723c982, type: 2}
+  look:
+  - name: Board
+    shape: 0
+    position: {x: 0, y: 0, z: 0}
+    size: {x: 0.45, y: 0.45, z: 0.02}
+    euler: {x: 0, y: 0, z: 0}
+    color: {r: 0.42, g: 0.27, b: 0.2, a: 1}
+  - name: Roller
+    shape: 1
+    position: {x: 0, y: -0.235, z: 0}
+    size: {x: 0.045, y: 0.47, z: 0.045}
+    euler: {x: 0, y: 0, z: 90}
+    color: {r: 0.42, g: 0.27, b: 0.2, a: 1}
+  - name: KnobLeft
+    shape: 2
+    position: {x: -0.25, y: -0.235, z: 0}
+    size: {x: 0.05, y: 0.05, z: 0.05}
+    euler: {x: 0, y: 0, z: 0}
+    color: {r: 0.86, g: 0.68, b: 0.32, a: 1}
+  - name: KnobRight
+    shape: 2
+    position: {x: 0.25, y: -0.235, z: 0}
+    size: {x: 0.05, y: 0.05, z: 0.05}
+    euler: {x: 0, y: 0, z: 0}
+    color: {r: 0.86, g: 0.68, b: 0.32, a: 1}
+  - name: Roller
+    shape: 1
+    position: {x: 0, y: 0.235, z: 0}
+    size: {x: 0.045, y: 0.47, z: 0.045}
+    euler: {x: 0, y: 0, z: 90}
+    color: {r: 0.42, g: 0.27, b: 0.2, a: 1}
+  - name: KnobLeft
+    shape: 2
+    position: {x: -0.25, y: 0.235, z: 0}
+    size: {x: 0.05, y: 0.05, z: 0.05}
+    euler: {x: 0, y: 0, z: 0}
+    color: {r: 0.86, g: 0.68, b: 0.32, a: 1}
+  - name: KnobRight
+    shape: 2
+    position: {x: 0.25, y: 0.235, z: 0}
+    size: {x: 0.05, y: 0.05, z: 0.05}
+    euler: {x: 0, y: 0, z: 0}
+    color: {r: 0.86, g: 0.68, b: 0.32, a: 1}
+  holdPosition: {x: 0.34, y: -0.42, z: 0.7}
+  holdEuler: {x: 55, y: -15, z: 0}
+  size: {x: 0.5, y: 0.5, z: 0.06}
+  center: {x: 0, y: 0, z: 0}
+  isRound: 0
+  massKg: 1.2
+  dropSpeed: 1.2
+  rollDamping: 1.5
+  screenSize: 0.4
+  screenPosition: {x: 0, y: 0, z: -0.016}
+  openPosition: {x: 0, y: 0, z: 0.5}
+  openEuler: {x: 0, y: 0, z: 0}
+  openSeconds: 0.2
+  openSound: 0

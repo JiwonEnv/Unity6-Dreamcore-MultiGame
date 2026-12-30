@@ -41,15 +41,21 @@ namespace DreamMovers
         static string RoomAt(Vector3 point)
         {
             PLGGenerator map = DMLevelSync.Map;
-            for (int i = 0; map != null && i < map.Layout.Modules.Count; i++)
+            return map != null ? KeyOf(map, IndexAt(map, point)) : null;
+        }
+
+        /// <summary>The number in the layout of the room at this point, or -1 outside.</summary>
+        public static int IndexAt(PLGGenerator map, Vector3 point)
+        {
+            for (int i = 0; i < map.Layout.Modules.Count; i++)
             {
                 PLGPlacedModule placed = map.Layout.Modules[i];
                 if (!placed.Removed && IsIn(map.GetModulePose(i), Size(map.Modules[placed.Def].Size), point))
                 {
-                    return KeyOf(map, placed);
+                    return i;
                 }
             }
-            return null;
+            return -1;
         }
 
         /// <summary>What the generator calls this room (its number in the layout).</summary>

@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d204056427e4978a97d38a2ecc8f021, type: 3}
+  m_Name: DMMap_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMMapSettings
+  turnsWithMe: 0
+  viewMeters: 0
+  refreshesPerSecond: 10
+  reveal: {fileID: 0}
+  me:
+    shown: 1
+    points: 3
+    waist: 0.5
+    size: 0.055
+    stretch: 1.35
+    color: {r: 1, g: 0.45, b: 0.4, a: 1}
+  friend:
+    shown: 1
+    points: 3
+    waist: 0.5
+    size: 0.05
+    stretch: 1.35
+    color: {r: 0.45, g: 0.85, b: 0.55, a: 1}
+  caught:
+    shown: 1
+    points: 12
+    waist: 1
+    size: 0.04
+    stretch: 1
+    color: {r: 0.95, g: 0.95, b: 0.95, a: 1}
+  wayOut:
+    shown: 1
+    points: 4
+    waist: 0.72
+    size: 0.06
+    stretch: 1
+    color: {r: 0.8, g: 0.6, b: 1, a: 1}
+  pointed:
+    shown: 1
+    points: 8
+    waist: 0.4
+    size: 0.05
+    stretch: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+  monster:
+    shown: 0
+    points: 5
+    waist: 0.6
+    size: 0.05
+    stretch: 1
+    color: {r: 0.8, g: 0.1, b: 0.15, a: 1}
+  items:
+  - shown: 1
+    points: 10
+    waist: 1
+    size: 0.022
+    stretch: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - shown: 1
+    points: 4
+    waist: 0.71
+    size: 0.034
+    stretch: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - shown: 1
+    points: 5
+    waist: 0.5
+    size: 0.05
+    stretch: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+  wantedEdge: {r: 1, g: 0.35, b: 0.3, a: 1}
+  edge: {r: 0.12, g: 0.09, b: 0.14, a: 1}
+  pixelsPerMeter: 12
+  paper: {r: 0.2, g: 0.16, b: 0.24, a: 1}
+  room: {r: 0.86, g: 0.78, b: 0.66, a: 1}
+  corridor: {r: 0.68, g: 0.61, b: 0.55, a: 1}
+  roomTint: 0.35
+  furniture: {r: 0.56, g: 0.47, b: 0.42, a: 1}
+  wall: {r: 0.27, g: 0.2, b: 0.26, a: 1}
+  showsNames: 1
+  nameSize: 0.026
+  nameColor: {r: 0.2, g: 0.14, b: 0.2, a: 1}
+  font: {fileID: 12800000, guid: 6468601786e9567a95f712d13bd0dae2, type: 3}
+  nameMaterial: {fileID: 2100000, guid: 835cce6dc74a77144aaca091b93c7160, type: 2}
+  material: {fileID: 2100000, guid: d91cce56ce9808c4da4f15588bbc2ac5, type: 2}
