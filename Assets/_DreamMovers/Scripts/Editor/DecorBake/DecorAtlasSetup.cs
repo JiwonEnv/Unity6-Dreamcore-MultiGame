@@ -17,12 +17,16 @@ namespace DreamMovers.Editor
         const string CharmFolder = CharacterTestBuilder.Folder + "/Charms";
         const string AtlasFolder = CharacterTestBuilder.Folder + "/DecorAtlas";
 
-        /// <summary>Which atlas a decor goes in, by the start of its name, and that atlas's first budget.</summary>
+        /// <summary>
+        /// Which atlas a decor goes in, by the start of its name, and that atlas's first budget. The triangle budgets fit
+        /// the Tripo models as they are (12/30: front up to 5,029, back 5,203, parts 2,098), since on PC the texture
+        /// memory was what mattered; lower them in the atlas asset once models are reduced.
+        /// </summary>
         static readonly (string prefix, string asset, string label, int tile, int triangles, bool normals, bool metalMap)[] Groups =
         {
-            ("Back", "DMDecorAtlas_Back", "등 장식", 512, 3000, true, false),
-            ("Part", "DMDecorAtlas_Parts", "다는 부품", 256, 1000, false, true),
-            ("", "DMDecorAtlas_Front", "앞 장식", 512, 2000, false, false),
+            ("Back", "DMDecorAtlas_Back", "등 장식", 512, 5500, true, false),
+            ("Part", "DMDecorAtlas_Parts", "다는 부품", 256, 2200, false, true),
+            ("", "DMDecorAtlas_Front", "앞 장식", 512, 5500, false, false),
         };
 
         [MenuItem("Dream Movers/Sandbox/장식 묶음 채우기 (캐릭터 테스트)")]
