@@ -14,13 +14,13 @@ namespace DreamMovers.Editor
             int used = atlas.entries.Count(e => e != null && !e.IsEmpty);
             int capacity = DecorLayout.IsPowerOfTwo(atlas.tileSize) && atlas.tileSize <= atlas.largestAtlas
                 ? DecorLayout.Capacity(atlas.tileSize, atlas.largestAtlas) : 0;
-            int side = capacity > 0 ? DecorLayout.AtlasSide(atlas.entries.Count, atlas.tileSize, atlas.largestAtlas) : 0;
-            float megabytes = side > 0
+            Vector2Int side = capacity > 0 ? DecorLayout.AtlasSize(atlas.entries.Count, atlas.tileSize, atlas.largestAtlas) : Vector2Int.zero;
+            float megabytes = side.x > 0
                 ? DecorLayout.Megabytes(side, atlas.metalMap)
                   + (atlas.normals ? DecorLayout.Megabytes(side, false) : 0f)
                   + (atlas.metalMap ? DecorLayout.Megabytes(side, false) : 0f)
                 : 0f;
-            string size = side > 0 ? $"{side}×{side}" : "칸이 모자라요";
+            string size = side.x > 0 ? $"{side.x}×{side.y}" : "칸이 모자라요";
             EditorGUILayout.HelpBox(
                 $"장식 {used}개 · 칸 {atlas.entries.Count}/{capacity} · 아틀라스 {size}\n" +
                 $"그래픽 메모리 약 {megabytes:0.#}MB (압축·밉맵 포함 어림값)", MessageType.Info);

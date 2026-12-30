@@ -18,6 +18,16 @@ namespace DreamMovers.Editor.Tests
         }
 
         [Test]
+        public void AHalfFullAtlasIsHalfAsHigh()
+        {
+            Assert.AreEqual(new Vector2Int(4096, 2048), DecorLayout.AtlasSize(30, 512, 4096), "30 tiles fit in 8 × 4");
+            Assert.AreEqual(new Vector2Int(4096, 4096), DecorLayout.AtlasSize(33, 512, 4096));
+            Assert.AreEqual(new Vector2Int(512, 512), DecorLayout.AtlasSize(1, 512, 4096), "one tile stays square");
+            Assert.AreEqual(new Vector2Int(1024, 512), DecorLayout.AtlasSize(2, 512, 4096));
+            Assert.AreEqual(Vector2Int.zero, DecorLayout.AtlasSize(65, 512, 4096));
+        }
+
+        [Test]
         public void TilesFillRowsFromTheBottomLeft()
         {
             Assert.AreEqual(new RectInt(0, 0, 512, 512), DecorLayout.Tile(0, 512, 2048));
@@ -28,12 +38,18 @@ namespace DreamMovers.Editor.Tests
         [Test]
         public void UVsLandInsideTheirTileAndClearOfTheGutter()
         {
-            Rect inner = DecorLayout.InnerUV(5, 256, 1024, 8);
+            Rect inner = DecorLayout.InnerUV(5, 256, new Vector2Int(1024, 1024), 8);
             // tile 5 of a 4 × 4 grid: second row, second column
             Assert.AreEqual((256 + 8) / 1024f, DecorLayout.MapUV(Vector2.zero, inner).x, 1e-6f);
             Assert.AreEqual((256 + 8) / 1024f, DecorLayout.MapUV(Vector2.zero, inner).y, 1e-6f);
             Assert.AreEqual((512 - 8) / 1024f, DecorLayout.MapUV(Vector2.one, inner).x, 1e-6f);
             Assert.AreEqual((512 - 8) / 1024f, DecorLayout.MapUV(Vector2.one, inner).y, 1e-6f);
+
+            // in a 1024 × 512 atlas the same tile is twice as tall in UV as in a square one
+            Rect wide = DecorLayout.InnerUV(1, 256, new Vector2Int(1024, 512), 8);
+            Assert.AreEqual((256 + 8) / 1024f, DecorLayout.MapUV(Vector2.zero, wide).x, 1e-6f);
+            Assert.AreEqual(8 / 512f, DecorLayout.MapUV(Vector2.zero, wide).y, 1e-6f);
+            Assert.AreEqual((256 - 8) / 512f, DecorLayout.MapUV(Vector2.one, wide).y, 1e-6f);
         }
 
         [Test]

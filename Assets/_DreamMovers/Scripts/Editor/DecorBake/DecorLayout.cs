@@ -26,10 +26,26 @@ namespace DreamMovers.Editor
             return side <= largest ? side : 0;
         }
 
-        /// <summary>The tile's pixels, gutter included.</summary>
-        public static RectInt Tile(int index, int tile, int side)
+        /// <summary>
+        /// The atlas's width and height: the square side above, or half as high when the decor fill no more than its
+        /// lower half (a 4096 × 2048 holds 32 tiles of 512 in half the memory). Zero when even the largest is too small.
+        /// </summary>
+        public static Vector2Int AtlasSize(int count, int tile, int largest)
         {
-            int columns = side / tile;
+            int side = AtlasSide(count, tile, largest);
+            if (side == 0)
+            {
+                return Vector2Int.zero;
+            }
+            int half = side / 2;
+            bool halfDoes = half >= tile && (side / tile) * (half / tile) >= count;
+            return new Vector2Int(side, halfDoes ? half : side);
+        }
+
+        /// <summary>The tile's pixels, gutter included. width: the atlas's.</summary>
+        public static RectInt Tile(int index, int tile, int width)
+        {
+            int columns = width / tile;
             return new RectInt(index % columns * tile, index / columns * tile, tile, tile);
         }
 
@@ -37,11 +53,11 @@ namespace DreamMovers.Editor
         public static int Inner(int tile, int gutter) => tile - 2 * gutter;
 
         /// <summary>The picture's part of the tile, in atlas UV.</summary>
-        public static Rect InnerUV(int index, int tile, int side, int gutter)
+        public static Rect InnerUV(int index, int tile, Vector2Int atlas, int gutter)
         {
-            RectInt cell = Tile(index, tile, side);
-            float size = Inner(tile, gutter) / (float)side;
-            return new Rect((cell.x + gutter) / (float)side, (cell.y + gutter) / (float)side, size, size);
+            RectInt cell = Tile(index, tile, atlas.x);
+            int inner = Inner(tile, gutter);
+            return new Rect((cell.x + gutter) / (float)atlas.x, (cell.y + gutter) / (float)atlas.y, inner / (float)atlas.x, inner / (float)atlas.y);
         }
 
         /// <summary>A UV of the original texture (0~1) moved into its tile.</summary>
@@ -54,6 +70,6 @@ namespace DreamMovers.Editor
         /// About how much GPU memory one atlas texture takes, with mipmaps: compressed formats keep 1 byte a pixel
         /// (BC7, BC5), or half that when there is no alpha (BC1). A rough figure for the inspector, not a measurement.
         /// </summary>
-        public static float Megabytes(int side, bool halfByte) => side * (float)side * (halfByte ? 0.5f : 1f) * 4f / 3f / (1024f * 1024f);
+        public static float Megabytes(Vector2Int atlas, bool halfByte) => atlas.x * (float)atlas.y * (halfByte ? 0.5f : 1f) * 4f / 3f / (1024f * 1024f);
     }
 }

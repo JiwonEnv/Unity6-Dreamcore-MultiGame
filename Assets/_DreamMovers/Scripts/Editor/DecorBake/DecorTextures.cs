@@ -71,7 +71,7 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>
-        /// Writes a picture of side inner into its tile, leaving gutter pixels on every edge, and fills the gutter with the
+        /// Writes a picture of side inner into its tile of an atlas side pixels wide, leaving gutter pixels on every edge, and fills the gutter with the
         /// nearest edge pixel so smaller mipmaps blend into the decor's own colour, not the neighbour's.
         /// </summary>
         public static void Place(Color32[] atlas, int side, RectInt tile, int gutter, Color32[] picture, int inner)
@@ -121,9 +121,9 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>Saves the atlas as a PNG and sets how Unity imports it.</summary>
-        public static Texture2D Save(string path, Color32[] pixels, int side, Kind kind)
+        public static Texture2D Save(string path, Color32[] pixels, Vector2Int size, Kind kind)
         {
-            var texture = new Texture2D(side, side, TextureFormat.RGBA32, false, true);
+            var texture = new Texture2D(size.x, size.y, TextureFormat.RGBA32, false, true);
             texture.SetPixels32(pixels);
             File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
@@ -132,12 +132,14 @@ namespace DreamMovers.Editor
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = kind == Kind.Normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             importer.sRGBTexture = kind == Kind.Color || kind == Kind.ColorNoAlpha;
-            // With no alpha in use the colour compresses to half the size (BC1 instead of BC7).
-            importer.alphaSource = kind == Kind.ColorNoAlpha ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
+            // With no alpha in use the colour can take BC1, half the size of BC7. "Compressed HQ" would still pick BC7
+            // for it, so that one gets plain "Compressed".
+            bool noAlpha = kind == Kind.ColorNoAlpha;
+            importer.alphaSource = noAlpha ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
             importer.alphaIsTransparency = false;
             importer.mipmapEnabled = true;
-            importer.maxTextureSize = Mathf.Max(32, side);
-            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.maxTextureSize = Mathf.Max(32, Mathf.Max(size.x, size.y));
+            importer.textureCompression = noAlpha ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }

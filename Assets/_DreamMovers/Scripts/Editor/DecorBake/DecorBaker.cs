@@ -75,7 +75,7 @@ namespace DreamMovers.Editor
             }
 
             List<(int tile, DMDecorEntry entry)> used = atlas.entries.Select((entry, tile) => (tile, entry)).Where(t => !t.entry.IsEmpty).ToList();
-            int side = DecorLayout.AtlasSide(atlas.entries.Count, atlas.tileSize, atlas.largestAtlas);
+            Vector2Int size = DecorLayout.AtlasSize(atlas.entries.Count, atlas.tileSize, atlas.largestAtlas);
             string folder = OutputFolder(atlas);
             try
             {
@@ -86,8 +86,8 @@ namespace DreamMovers.Editor
                     Folder(folder + "/Icons");
                 }
                 // No StartAssetEditing here: each atlas texture is loaded right after it is imported.
-                Textures(atlas, used, side, folder, out Texture2D color, out Texture2D normal, out Texture2D metalSmooth);
-                Meshes(atlas, used, side, folder);
+                Textures(atlas, used, size, folder, out Texture2D color, out Texture2D normal, out Texture2D metalSmooth);
+                Meshes(atlas, used, size, folder);
                 atlas.material = MakeMaterial(atlas, folder, color, normal, metalSmooth);
             }
             finally
@@ -102,7 +102,7 @@ namespace DreamMovers.Editor
             EditorUtility.SetDirty(atlas);
             AssetDatabase.SaveAssets();
             baked = true;
-            return $"장식 {used.Count}개, 아틀라스 {side}×{side}, 프리팹 {prefabs}개를 바꿨어요";
+            return $"장식 {used.Count}개, 아틀라스 {size.x}×{size.y}, 프리팹 {prefabs}개를 바꿨어요";
         }
 
         public static string OutputFolder(DMDecorAtlas atlas)
@@ -115,19 +115,21 @@ namespace DreamMovers.Editor
             return Path.GetDirectoryName(path).Replace('\\', '/') + "/" + atlas.name;
         }
 
-        static void Textures(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, int side, string folder,
+        static void Textures(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, Vector2Int size, string folder,
             out Texture2D color, out Texture2D normal, out Texture2D metalSmooth)
         {
             int inner = DecorLayout.Inner(atlas.tileSize, atlas.gutter);
-            Color32[] colors = DecorTextures.Filled(side * side, NoColor);
-            Color32[] normals = atlas.normals ? DecorTextures.Filled(side * side, FlatNormal) : null;
-            Color32[] metal = atlas.metalMap ? DecorTextures.Filled(side * side, NoMetalSmooth) : null;
+            int width = size.x;
+            int pixels = size.x * size.y;
+            Color32[] colors = DecorTextures.Filled(pixels, NoColor);
+            Color32[] normals = atlas.normals ? DecorTextures.Filled(pixels, FlatNormal) : null;
+            Color32[] metal = atlas.metalMap ? DecorTextures.Filled(pixels, NoMetalSmooth) : null;
 
             for (int i = 0; i < used.Count; i++)
             {
                 (int tile, DMDecorEntry entry) = used[i];
                 EditorUtility.DisplayProgressBar("장식 굽기", $"{atlas.displayName}: {entry.name}", (float)i / used.Count);
-                RectInt cell = DecorLayout.Tile(tile, atlas.tileSize, side);
+                RectInt cell = DecorLayout.Tile(tile, atlas.tileSize, width);
 
                 Color32[] picture = DecorTextures.Picture(entry.color, inner, NoColor);
                 Color32[] smooth = entry.metalSmooth != null ? DecorTextures.Picture(entry.metalSmooth, inner, NoMetalSmooth) : null;
@@ -135,30 +137,30 @@ namespace DreamMovers.Editor
                 {
                     DecorTextures.SmoothnessIntoAlpha(picture, smooth);
                 }
-                DecorTextures.Place(colors, side, cell, atlas.gutter, picture, inner);
+                DecorTextures.Place(colors, width, cell, atlas.gutter, picture, inner);
                 if (metal != null)
                 {
-                    DecorTextures.Place(metal, side, cell, atlas.gutter, smooth ?? DecorTextures.Filled(inner * inner, NoMetalSmooth), inner);
+                    DecorTextures.Place(metal, width, cell, atlas.gutter, smooth ?? DecorTextures.Filled(inner * inner, NoMetalSmooth), inner);
                 }
                 if (normals != null)
                 {
-                    DecorTextures.Place(normals, side, cell, atlas.gutter, DecorTextures.Picture(entry.normal, inner, FlatNormal), inner);
+                    DecorTextures.Place(normals, width, cell, atlas.gutter, DecorTextures.Picture(entry.normal, inner, FlatNormal), inner);
                 }
             }
 
             string name = "T_" + atlas.name;
-            color = DecorTextures.Save($"{folder}/{name}_BC.png", colors, side,
+            color = DecorTextures.Save($"{folder}/{name}_BC.png", colors, size,
                 atlas.metalMap ? DecorTextures.Kind.ColorNoAlpha : DecorTextures.Kind.Color);
-            normal = normals != null ? DecorTextures.Save($"{folder}/{name}_N.png", normals, side, DecorTextures.Kind.Normal) : null;
-            metalSmooth = metal != null ? DecorTextures.Save($"{folder}/{name}_MS.png", metal, side, DecorTextures.Kind.MetalSmooth) : null;
+            normal = normals != null ? DecorTextures.Save($"{folder}/{name}_N.png", normals, size, DecorTextures.Kind.Normal) : null;
+            metalSmooth = metal != null ? DecorTextures.Save($"{folder}/{name}_MS.png", metal, size, DecorTextures.Kind.MetalSmooth) : null;
         }
 
-        static void Meshes(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, int side, string folder)
+        static void Meshes(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, Vector2Int size, string folder)
         {
             atlas.baked.Clear();
             foreach ((int tile, DMDecorEntry entry) in used)
             {
-                Rect inner = DecorLayout.InnerUV(tile, atlas.tileSize, side, atlas.gutter);
+                Rect inner = DecorLayout.InnerUV(tile, atlas.tileSize, size, atlas.gutter);
                 foreach (Mesh source in SourceMeshes(entry.model))
                 {
                     Mesh copy = Object.Instantiate(source);
