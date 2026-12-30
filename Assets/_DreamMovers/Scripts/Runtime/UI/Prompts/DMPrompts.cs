@@ -111,7 +111,7 @@ namespace DreamMovers
             bool inHand = visible && !DMOutGameUI.BlocksGameInput;
             // The wheel of emotes stands in the middle, too, and from behind the own doll does.
             bool ownEyes = DMViewCamera.Instance == null ? DMDoll.Local != null : DMViewCamera.Instance.InOwnEyes;
-            crosshair.style.display = inHand && ownEyes && !DMWheel.IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            crosshair.style.display = inHand && ownEyes && !DMWheel.IsOpen && !DMToolHud.FillsView ? DisplayStyle.Flex : DisplayStyle.None;
             notice.style.display = crosshair.style.display;
             marks.style.display = inHand ? DisplayStyle.Flex : DisplayStyle.None;
             if (visible)

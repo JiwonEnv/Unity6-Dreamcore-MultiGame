@@ -96,7 +96,7 @@ namespace DreamMovers
         {
             DMDoll doll = DMDoll.Local;
             bool menu = DMOutGameUI.Instance != null && DMOutGameUI.Instance.Current != DMOutGameScreen.None;
-            bool visible = doll != null && !menu && !DMOutGameUI.CoversScreen && !DMStationScreens.IsAnyOpen;
+            bool visible = doll != null && !menu && !DMOutGameUI.CoversScreen && !DMStationScreens.IsAnyOpen && !DMToolHud.FillsView;
             bool dreaming = visible && doll.Pocket != null && DMGameState.Instance != null && DMGameState.Instance.RoundState == DMRoundState.Playing;
             DMLoadout loadout = visible && doll.Equipment != null && DMLoadouts.Instance != null ? DMLoadouts.Instance.Of(doll.OwnerClientId) : default;
             Show(root, dreaming || !loadout.IsEmpty);

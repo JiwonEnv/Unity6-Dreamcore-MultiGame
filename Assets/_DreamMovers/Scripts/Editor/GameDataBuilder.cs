@@ -103,6 +103,11 @@ namespace DreamMovers.Editor
                 round.wallWords = WallWords();
                 EditorUtility.SetDirty(round);
             }
+            if (AssetDatabase.LoadAssetAtPath<DMMapSettings>(MapPath) == null)
+            {
+                round.map = Map();
+                EditorUtility.SetDirty(round);
+            }
             if (AssetDatabase.LoadAssetAtPath<DMRescueSettings>(RescuePath) == null)
             {
                 round.rescue = Get<DMRescueSettings>(RescuePath);
@@ -110,6 +115,42 @@ namespace DreamMovers.Editor
             }
             return round;
         }
+
+        /// <summary>The map every map machine shows.</summary>
+        static DMMapSettings Map() => Get<DMMapSettings>(MapPath, map =>
+        {
+            map.font = DMFontSet.Current.title;
+            map.material = new Material(Shader.Find("Sprites/Default"));
+            AssetDatabase.CreateAsset(map.material, Folder + "/Map/M_Map.mat");
+            map.nameMaterial = new Material(Shader.Find("DreamMovers/Wall Ink")) { mainTexture = map.font.material.mainTexture };
+            AssetDatabase.CreateAsset(map.nameMaterial, Folder + "/Map/M_MapNames.mat");
+        });
+
+        public static DMMapDeviceData MapDevice() => Get<DMMapDeviceData>(Folder + "/Map/DMMapDevice_Default.asset", d =>
+        {
+            var wood = new Color(0.42f, 0.27f, 0.2f);
+            var brass = new Color(0.86f, 0.68f, 0.32f);
+            d.displayName = "지도 기계";
+            d.useLabel = "누르고 있는 동안 지도 보기";
+            d.hud = Get<DMToolHudData>(ToolHuds + "/DMToolHud_MapDevice.asset", h =>
+            {
+                h.icon = ToolIcon("Icon_Map");
+                h.showCharge = false;
+                h.showCooldown = false;
+            });
+            d.look.Add(Piece("Board", DMShape.Cube, Vector3.zero, new Vector3(0.45f, 0.45f, 0.02f), wood));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                d.look.Add(Piece("Roller", DMShape.Cylinder, new Vector3(0f, side * 0.235f, 0f), new Vector3(0.045f, 0.47f, 0.045f), wood, new Vector3(0f, 0f, 90f)));
+                d.look.Add(Piece("KnobLeft", DMShape.Sphere, new Vector3(-0.25f, side * 0.235f, 0f), Vector3.one * 0.05f, brass));
+                d.look.Add(Piece("KnobRight", DMShape.Sphere, new Vector3(0.25f, side * 0.235f, 0f), Vector3.one * 0.05f, brass));
+            }
+            d.size = new Vector3(0.5f, 0.5f, 0.06f);
+            d.center = Vector3.zero;
+            d.massKg = 1.2f;
+            d.holdPosition = new Vector3(0.34f, -0.42f, 0.7f);
+            d.holdEuler = new Vector3(55f, -15f, 0f);
+        });
 
         static DMWallWordsSettings WallWords() => Get<DMWallWordsSettings>(WallWordsPath, w =>
         {
@@ -121,6 +162,7 @@ namespace DreamMovers.Editor
         });
 
         const string WallWordsPath = Folder + "/Rooms/DMWallWords_Default.asset";
+        const string MapPath = Folder + "/Map/DMMap_Default.asset";
         const string RescuePath = Rules + "/DMRescue_Default.asset";
         const string CarouselPath = Folder + "/Rooms/DMCarousel_Default.asset";
         const string DarkRoomPath = Folder + "/Rooms/DMDarkRoom_Default.asset";
@@ -886,6 +928,7 @@ namespace DreamMovers.Editor
                 DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
             WeaponItem("KnittingNeedle", "큰 뜨개바늘", "꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.", 400, GameplayPrefabBuilder.KnittingNeedlePath);
             WeaponItem("LullabyBox", "자장가 태엽통", "꺼내 들고 겁먹은 물건을 달랜다.", 0, GameplayPrefabBuilder.LullabyBoxPath);
+            WeaponItem("MapDevice", "지도 기계", "누르고 있는 동안 집의 지도를 펼친다. 물건과 친구가 어디 있는지 보인다. 별 모양일수록 귀한 물건이다.", 500, GameplayPrefabBuilder.MapDevicePath);
             MopItem();
             WeaponItem("Slingshot", "단추 새총", "꺼내 들고 쏜다. 멀리서 맞히지만, 단추는 꿈마다 정해진 개수를 모두 함께 쓴다.", 700, GameplayPrefabBuilder.SlingshotPath);
         }

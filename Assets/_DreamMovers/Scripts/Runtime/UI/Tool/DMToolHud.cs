@@ -41,6 +41,16 @@ namespace DreamMovers
             root.style.display = DisplayStyle.None;
         }
 
+        /// <summary>This player is reading what they hold: the bar, the crosshair and the tasks would only lie over it.</summary>
+        public static bool FillsView
+        {
+            get
+            {
+                IDMToolHudSource source = InHand();
+                return source != null && source.HudState.FillsView;
+            }
+        }
+
         /// <summary>What this player holds that has something to show.</summary>
         static IDMToolHudSource InHand()
         {

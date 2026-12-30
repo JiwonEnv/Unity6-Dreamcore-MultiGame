@@ -206,6 +206,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 큰 뜨개바늘,,DMEquipment_KnittingNeedle.asset DMWeapon_KnittingNeedle.asset
 꺼내 들고 겁먹은 물건을 달랜다.,,DMEquipment_LullabyBox.asset
 자장가 태엽통,,DMEquipment_LullabyBox.asset DMPurifier_LullabyBox.asset
+누르고 있는 동안 집의 지도를 펼친다. 물건과 친구가 어디 있는지 보인다. 별 모양일수록 귀한 물건이다.,,DMEquipment_MapDevice.asset
+지도 기계,,DMEquipment_MapDevice.asset DMMapDevice_Default.asset
 "꿈에서 내 앞에 세워 놓고, 잡아서 얼룩을 닦는다.",,DMEquipment_Mop.asset DMEquipment_OldMop.asset
 대걸레,,DMEquipment_Mop.asset Mop.prefab
 가까운 솜뭉치를 그 자리에서 살린다. 한 번 쓰면 없어진다.,,DMEquipment_Needle.asset
@@ -383,6 +385,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 친구들이 꿈에서 돌아오기를 기다리는 중…,,DMLoadingView.cs
 친구의 방을 찾는 중…,,DMLoadingView.cs
 판이 끝나고 모두 돌아오면 자동으로 들어갑니다,,DMLoadingView.cs
+여기는 지도에 없는 곳이다,,DMMapDevice.cs
+누르고 있는 동안 지도 보기,,DMMapDevice_Default.asset
 {0}개 고름,,DMMerchantView.cs
 금 −{0:N0},,DMMerchantView.cs
 모두 고르기,,DMMerchantView.cs UI_Merchant.uxml

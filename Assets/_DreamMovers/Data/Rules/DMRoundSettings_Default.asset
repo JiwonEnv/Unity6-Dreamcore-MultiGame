@@ -48,6 +48,7 @@ MonoBehaviour:
   darkRoom: {fileID: 11400000, guid: 1f7667c4f5624d8a9b8d76545745fac5, type: 2}
   clockRoom: {fileID: 11400000, guid: d4edcba1d12c463f8ff605927d531386, type: 2}
   wallWords: {fileID: 11400000, guid: 6c27041d2e917e34c86e8e0ec38f6685, type: 2}
+  map: {fileID: 11400000, guid: 3266cea0f1f743d45957b6eb7152a8bb, type: 2}
   butlerVisitsAttic: 1
   homeRoomChance: 0.6
   runLog:

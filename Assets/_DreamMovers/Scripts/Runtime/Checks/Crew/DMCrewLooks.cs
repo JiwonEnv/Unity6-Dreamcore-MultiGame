@@ -42,12 +42,13 @@ namespace DreamMovers
             yield return new WaitForSeconds(1f);
         }
 
-        /// <summary>An antique behind a friend keeps its price to itself until the friend steps aside. Needs a window.</summary>
+        /// <summary>An antique behind a friend keeps its name to itself until the friend steps aside. Needs a window.</summary>
         IEnumerator LookAtTagBehind(DMDoll friend, Transform hall)
         {
             var hud = Object.FindAnyObjectByType<DMHudView>();
-            // The smallest: a tall one stands under the crosshair, and what is aimed at has the card instead of a tag.
-            DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.NumHolders == 0).OrderBy(v => v.Size.y).First();
+            // One the dream asks for: the others have no tag (their worth is not told). The smallest: a tall one stands under the
+            // crosshair, and what is aimed at has the card instead.
+            DMValuable item = DMValuable.All.Where(v => State.Wants(v) && v.CanExtract && v.NumHolders == 0).OrderBy(v => v.Size.y).First();
             item.Body.position = hall.TransformPoint(new Vector3(0f, item.Size.y * 0.5f + 0.02f, 2.6f));
             item.Body.linearVelocity = Vector3.zero;
             friend.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 1.6f)), hall.eulerAngles.y + 180f);
