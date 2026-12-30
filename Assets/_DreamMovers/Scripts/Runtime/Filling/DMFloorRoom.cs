@@ -1,11 +1,10 @@
 using System.Collections.Generic;
-using ProcLevelGen;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>Where there is still room on the floor of a generated map.</summary>
+    /// <summary>Where there is still room on the floor of a dream.</summary>
     public static class DMFloorRoom
     {
         /// <summary>Bare floor a step away from here, with nothing in between.</summary>
@@ -28,11 +27,11 @@ namespace DreamMovers
         }
 
         /// <summary>Somewhere on the floor, lying on its side, clear of everything.</summary>
-        public static bool TryFindRoomFor(List<PLGSpawnSlot> itemSlots, Bounds body, out Vector3 at, out Quaternion lying)
+        public static bool TryFindRoomFor(List<DMSpot> itemSlots, Bounds body, out Vector3 at, out Quaternion lying)
         {
             const int turns = 8;
             Vector3 half = body.extents + Vector3.one * 0.03f;
-            foreach (PLGSpawnSlot slot in Mixed(itemSlots))
+            foreach (DMSpot slot in Mixed(itemSlots))
             {
                 Vector3 floor = slot.Pose.position;
                 for (int beside = 0; beside < 2; beside++)
@@ -73,9 +72,9 @@ namespace DreamMovers
             return bounds;
         }
 
-        static List<PLGSpawnSlot> Mixed(List<PLGSpawnSlot> slots)
+        static List<DMSpot> Mixed(List<DMSpot> slots)
         {
-            var mixed = new List<PLGSpawnSlot>(slots);
+            var mixed = new List<DMSpot>(slots);
             for (int i = mixed.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);

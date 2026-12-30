@@ -110,7 +110,7 @@ namespace DreamMovers.Tests
 
             TheWallsSaySomething(map);
             yield return TheClocksCoverNoise(map);
-            AntiquesGoHome(map);
+            AntiquesGoHome();
             TheAtticHasAStair(map);
 
             yield return TheCarouselTurnsAndShoves(map);
@@ -184,9 +184,9 @@ namespace DreamMovers.Tests
         }
 
         /// <summary>Always, by chance or never: the same spots, only in another order.</summary>
-        static void AntiquesGoHome(PLGGenerator map)
+        static void AntiquesGoHome()
         {
-            List<PLGSpawnSlot> spots = map.GetSpawnSlots("Item");
+            List<DMSpot> spots = DMDreamGround.Current.SpotsFor(DMSpotKind.Item);
             var watch = ScriptableObject.CreateInstance<DMValuableData>();
             watch.homeRoom = "ClockStudy";
             var antiques = new List<DMValuableData>();
@@ -194,17 +194,17 @@ namespace DreamMovers.Tests
             {
                 antiques.Add(watch);
             }
-            int room = spots.FindAll(spot => DMPlaces.KeyOf(map, spot.Module) == watch.homeRoom).Count;
+            int room = spots.FindAll(spot => spot.Room == watch.homeRoom).Count;
             Assert.Greater(room, 0);
-            var sorted = new List<PLGSpawnSlot>(spots);
-            DMHomeRooms.Sort(sorted, antiques, map, 1f, new System.Random(1));
+            var sorted = new List<DMSpot>(spots);
+            DMHomeRooms.Sort(sorted, antiques, 1f, new System.Random(1));
             CollectionAssert.AreEquivalent(spots, sorted);
             for (int i = 0; i < room; i++)
             {
-                Assert.AreEqual(watch.homeRoom, DMPlaces.KeyOf(map, sorted[i].Module));
+                Assert.AreEqual(watch.homeRoom, sorted[i].Room);
             }
-            var left = new List<PLGSpawnSlot>(spots);
-            DMHomeRooms.Sort(left, antiques, map, 0f, new System.Random(1));
+            var left = new List<DMSpot>(spots);
+            DMHomeRooms.Sort(left, antiques, 0f, new System.Random(1));
             CollectionAssert.AreEqual(spots, left);
             Object.Destroy(watch);
         }

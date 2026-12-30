@@ -41,7 +41,7 @@ namespace DreamMovers
             DMSession.MenuScene => DMSoundCue.MusicMenu,
             DMRoomFlow.WaitingRoomScene => DMSoundCue.MusicWaitingRoom,
             DMRoomFlow.WorkshopScene => DMSoundCue.MusicWorkshop,
-            DMRoomFlow.DreamScene => DMSoundCue.MusicDream,
+            _ when DMGameMode.Instance != null => DMSoundCue.MusicDream,
             _ => DMSoundCue.None
         };
 

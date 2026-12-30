@@ -83,8 +83,7 @@ namespace DreamMovers.Editor
         [MenuItem("Dream Movers/Refresh Out-Game Layouts In Scenes")]
         public static void RefreshSceneLayouts()
         {
-            string[] scenes = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, WorkshopSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
-            foreach (string path in scenes)
+            foreach (string path in GameScenes.All)
             {
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
                 {
@@ -105,12 +104,12 @@ namespace DreamMovers.Editor
             }
         }
 
-        /// <summary>Menu scene first (the game starts there), then the waiting room, the workshop and the dream, then anything else listed.</summary>
+        /// <summary>Menu scene first (the game starts there), then the waiting room, the workshop and the dreams, then anything else listed.</summary>
         public static void OrderBuildScenes()
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            string[] order = { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, WorkshopSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath };
-            for (int i = order.Length - 1; i >= 0; --i)
+            List<string> order = GameScenes.All;
+            for (int i = order.Count - 1; i >= 0; --i)
             {
                 string path = order[i];
                 scenes.RemoveAll(s => s.path == path);

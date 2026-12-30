@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace DreamMovers
 {
-    /// <summary>Which room of the dream a point is in. Every machine knows by itself: it built the same map.</summary>
+    /// <summary>Which room of the dream a point is in. Every machine knows by itself: it has the same ground.</summary>
     public static class DMPlaces
     {
         static DMRoomNames Names => DMGameState.Instance != null ? DMGameState.Instance.Settings.roomNames : null;
 
-        /// <summary>The room's name in this player's language; null in a corridor, outside, or without a generated map.</summary>
+        /// <summary>The room's name in this player's language; null in a corridor, outside, or where nothing says so.</summary>
         public static string NameAt(Vector3 point) => Names != null ? Names.Of(RoomAt(point)) : null;
 
         /// <summary>What is special about that room, or null.</summary>
@@ -37,12 +37,8 @@ namespace DreamMovers
             return false;
         }
 
-        /// <summary>What the generator calls the room at this point, or null outside.</summary>
-        static string RoomAt(Vector3 point)
-        {
-            PLGGenerator map = DMLevelSync.Map;
-            return map != null ? KeyOf(map, IndexAt(map, point)) : null;
-        }
+        /// <summary>The key of the room at this point, or null outside.</summary>
+        static string RoomAt(Vector3 point) => DMDreamGround.Current != null ? DMDreamGround.Current.RoomAt(point) : null;
 
         /// <summary>The number in the layout of the room at this point, or -1 outside.</summary>
         public static int IndexAt(PLGGenerator map, Vector3 point)

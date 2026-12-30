@@ -9,6 +9,7 @@
 | `Monsters` | 몬스터의 속도, 눈, 귀, 기억, 수색, 인형이 들키기 쉬운 정도. `DMHealth_…`: 체력, 비틀거림, 다시 나오는지 |
 | `MonsterBook` | 몬스터 수첩의 글(`DMMonsterPage_…`: 어떻게 알아채는지, 무엇을 하는지, 어떻게 하면 되는지). 순서는 `Resources/DMMonsterPages` |
 | `Titles` | 결과 화면에서 사람마다 받는 이름(`DMTitle_…`: 말, 무엇을 가장 많이 했을 때, 적어도 얼마나). 나누는 순서는 `DMTitleSet_Default` |
+| `Maps` | 의뢰가 데려가는 곳(`DMDreamMap_…`: 어느 씬인지). 의뢰의 `map`에 넣어요 |
 | `Purify` | 겁먹은 물건이 되돌아가는 빠르기와 깨졌을 때 생기는 일, 달래는 도구의 시간 · 닿는 거리 · 소리 거리 · 모양 |
 | `Weapons` | 무기의 세기, 밀어내는 힘, 휘두르는 시간과 닿는 거리, 당기는 시간과 단추의 속도·무게·튕김, 소리 거리, 모양 |
 | `Quirks` | 골동품의 버릇 하나하나(`DMQuirk_…`)와 붙을 확률(`DMQuirkSet_Default`) |

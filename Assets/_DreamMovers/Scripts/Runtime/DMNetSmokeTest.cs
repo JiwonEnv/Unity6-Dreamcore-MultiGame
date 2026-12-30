@@ -281,7 +281,7 @@ namespace DreamMovers
 
             // The heaviest one-piece job: needs two holders (more than 20 kg).
             heavy = DMValuable.All.Where(v => !(v is DMCottonBall) && v.CanExtract && v.MassKg > 20f).OrderBy(v => v.MassKg).First();
-            Transform origin = DMGameMode.Instance.Generator.transform;
+            Transform origin = DMGameMode.Instance.Ground.transform;
             Vector3 itemAt = origin.TransformPoint(new Vector3(0f, heavy.Size.y * 0.5f + 0.02f, 2f));
             heavy.Body.linearVelocity = Vector3.zero;
             heavy.Body.angularVelocity = Vector3.zero;

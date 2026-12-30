@@ -10,6 +10,7 @@
 | 방, 메뉴, 설정 | `DMOutGameTests`, `DMFriendsTests` |
 | 결과 화면의 이름, 몬스터 수첩 | `DMDreamNotesTests` |
 | 글, 언어, 번역 표 | `DMTextTests` |
+| 꿈의 바닥, 새 꿈 맵 | `DMHandMapTests`, `DMPlacesTests` |
 | 공방, 의뢰, 저장 | `DMWorkshopTests` |
 | 장비 / 골동품상 / 청소 / 소리 | `DMEquipmentTests` / `DMMerchantTests` / `DMCleaningTests` / `DMSoundTests` |
 

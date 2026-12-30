@@ -14,7 +14,7 @@ namespace DreamMovers
 
         public IEnumerator SendAwayHolding(ulong leaver, int targetBefore)
         {
-            Transform hall = DMGameMode.Instance.Generator.transform;
+            Transform hall = DMGameMode.Instance.Ground.transform;
             DMDoll doll = DMDoll.ForClient(leaver);
             doll.ServerTeleport(hall.TransformPoint(new Vector3(0f, 0.05f, 0.2f)), hall.eulerAngles.y);
             DMValuable item = DMValuable.All.Where(v => v.CanExtract && !(v is DMCottonBall) && v.MassKg <= 5f).OrderBy(v => v.CurrentValue).First();

@@ -165,11 +165,11 @@ namespace DreamMovers
         void CheckPlaces(int seed)
         {
             const float below = 5f;
-            float floor = DMGameMode.Instance.Generator.transform.position.y;
+            float floor = DMGameMode.Instance.Ground.transform.position.y;
             if (Doll != null && !(Doll.transform.position.y > floor - below))
             {
                 Fail($"seed {seed}: the doll fell out of the world, last stood at {lastStood}");
-                Doll.OwnerTeleport(DMGameMode.Instance.Generator.transform.position + Vector3.up * 0.1f, 0f);
+                Doll.OwnerTeleport(DMGameMode.Instance.Ground.transform.position + Vector3.up * 0.1f, 0f);
             }
             foreach (DMMonster monster in DMMonster.All)
             {
@@ -241,7 +241,7 @@ namespace DreamMovers
                 DMGameMode.Instance.IgnoreAllDown = false;
                 yield break;
             }
-            Transform exit = DMGameMode.Instance.Generator.transform;
+            Transform exit = DMGameMode.Instance.Ground.transform;
             Doll.OwnerTeleport(exit.TransformPoint(new Vector3(0f, 0.05f, -2f)), exit.eulerAngles.y);
         }
     }

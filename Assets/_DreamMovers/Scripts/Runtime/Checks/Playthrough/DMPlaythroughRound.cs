@@ -64,7 +64,7 @@ namespace DreamMovers
             for (int i = 0; i < 4 && fragile != null && fragile.IsSpawned; i++)
             {
                 Vector3 up = fragile.Body.position;
-                fragile.Body.position = new Vector3(up.x, DMGameMode.Instance.Generator.transform.position.y + 1.2f, up.z);
+                fragile.Body.position = new Vector3(up.x, DMGameMode.Instance.Ground.transform.position.y + 1.2f, up.z);
                 fragile.Body.linearVelocity = Vector3.down * 9f;
                 yield return new WaitForSeconds(0.5f);
             }
@@ -80,7 +80,7 @@ namespace DreamMovers
             yield return fight.DriveOff();
             yield return fight.Purify();
             // Deliver until the list is done; one antique at least, for the store.
-            Transform start = DMGameMode.Instance.Generator.transform;
+            Transform start = DMGameMode.Instance.Ground.transform;
             for (int i = 0; i < 12 && (!State.EscapeOpen || State.CollectedValue == 0); i++)
             {
                 DMValuable item = DMValuable.All.FirstOrDefault(v => State.Wants(v) && v.CanExtract && !v.IsExtracted && !v.IsPocketed);

@@ -34,8 +34,8 @@ namespace DreamMovers
             }
         }
 
-        static Vector3 Plan(float x, float y) => DMGameMode.Instance.Generator.transform.TransformPoint(PLGSpace.ToUnity(new Vector3(x, y, 0f)));
-        static float Yaw(float degrees) => DMGameMode.Instance.Generator.transform.eulerAngles.y + degrees;
+        static Vector3 Plan(float x, float y) => DMGameMode.Instance.Ground.transform.TransformPoint(PLGSpace.ToUnity(new Vector3(x, y, 0f)));
+        static float Yaw(float degrees) => DMGameMode.Instance.Ground.transform.eulerAngles.y + degrees;
         static void Stand(float x, float y, float yaw) => DMDoll.Local.OwnerTeleport(Plan(x, y) + Vector3.up * 0.05f, Yaw(yaw));
 
         IEnumerator Start()

@@ -24,7 +24,7 @@ namespace DreamMovers.Editor
             GlyphListBuilder.Build();
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { MainMenuSceneBuilder.ScenePath, WaitingRoomSceneBuilder.ScenePath, WorkshopSceneBuilder.ScenePath, ProcGenSceneBuilder.ScenePath },
+                scenes = GameScenes.All.ToArray(),
                 locationPathName = output,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development

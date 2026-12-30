@@ -82,7 +82,7 @@ namespace DreamMovers
         /// <summary>Everyone out of the way out, into the hall.</summary>
         protected static void StepAway()
         {
-            Transform hall = DMGameMode.Instance.Generator.transform;
+            Transform hall = DMGameMode.Instance.Ground.transform;
             int spot = 0;
             foreach (DMDoll doll in DMDoll.All.ToList())
             {
