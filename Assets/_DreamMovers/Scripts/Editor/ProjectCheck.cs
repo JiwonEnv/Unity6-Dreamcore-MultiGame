@@ -23,6 +23,7 @@ namespace DreamMovers.Editor
             ("프리팹과 씬", SceneCheck.Run),
             ("화면 글자 크기", StyleCheck.Run),
             ("글과 언어", TextCheck.Run),
+            ("장식 묶음", DecorCheck.Run),
         };
 
         [MenuItem("Dream Movers/프로젝트 점검", priority = 0)]

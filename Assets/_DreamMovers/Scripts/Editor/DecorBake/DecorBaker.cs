@@ -1,0 +1,273 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace DreamMovers.Editor
+{
+    /// <summary>
+    /// Bakes a decor atlas: the textures of every entry into one atlas each (colour, and normal or metal-smooth when the
+    /// atlas asks), a copy of every mesh with its UVs moved into its tile, one material, an icon for the screens, and
+    /// then the prefabs in the atlas's folders. The originals are only read. Baked files keep their paths and GUIDs, so
+    /// prefabs and scenes that use them update by themselves on the next bake.
+    /// Menu: Dream Movers/장식 다시 굽기 (every atlas), or the buttons on an atlas asset.
+    /// Batch: -executeMethod DreamMovers.Editor.DecorBaker.BakeAllBatch (exit code 1 when an atlas could not be baked).
+    /// </summary>
+    public static class DecorBaker
+    {
+        static readonly Color32 NoColor = new Color32(128, 128, 128, 255);
+        static readonly Color32 FlatNormal = new Color32(128, 128, 255, 255);
+        static readonly Color32 NoMetalSmooth = new Color32(0, 0, 0, 255);
+
+        public static IEnumerable<DMDecorAtlas> AllAtlases() =>
+            AssetDatabase.FindAssets("t:" + nameof(DMDecorAtlas)).Select(AssetDatabase.GUIDToAssetPath).Distinct()
+                .Select(AssetDatabase.LoadAssetAtPath<DMDecorAtlas>).Where(atlas => atlas != null);
+
+        [MenuItem("Dream Movers/장식 다시 굽기")]
+        public static void BakeAllFromMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("장식 굽기", "플레이를 멈춘 뒤에 구워 주세요.", "확인");
+                return;
+            }
+            EditorUtility.DisplayDialog("장식 굽기", BakeAll(out _), "확인");
+        }
+
+        public static void BakeAllBatch()
+        {
+            string summary = BakeAll(out bool allBaked);
+            Debug.Log("[DecorBake] " + summary.Replace("\n", " / "));
+            EditorApplication.Exit(allBaked ? 0 : 1);
+        }
+
+        /// <summary>One line per atlas, for the dialog.</summary>
+        public static string BakeAll(out bool allBaked)
+        {
+            var lines = new List<string>();
+            allBaked = true;
+            DMDecorAtlas[] atlases = AllAtlases().ToArray();
+            if (atlases.Length == 0)
+            {
+                return "장식 묶음(DMDecorAtlas)이 없어요.";
+            }
+            foreach (DMDecorAtlas atlas in atlases)
+            {
+                string line = Bake(atlas, out bool baked);
+                allBaked &= baked;
+                lines.Add($"{atlas.displayName}: {line}");
+            }
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>Checks the atlas first and bakes only when nothing is wrong. Returns what happened, in a line.</summary>
+        public static string Bake(DMDecorAtlas atlas, out bool baked)
+        {
+            baked = false;
+            var report = new ProjectCheckReport();
+            report.Begin(atlas.displayName);
+            DecorCheck.Atlas(report, atlas, false);
+            report.Finish();
+            if (report.Problems > 0)
+            {
+                return $"굽지 않았어요. 문제 {report.Problems}개 (Console 창)";
+            }
+
+            List<(int tile, DMDecorEntry entry)> used = atlas.entries.Select((entry, tile) => (tile, entry)).Where(t => !t.entry.IsEmpty).ToList();
+            int side = DecorLayout.AtlasSide(atlas.entries.Count, atlas.tileSize, atlas.largestAtlas);
+            string folder = OutputFolder(atlas);
+            try
+            {
+                Folder(folder);
+                Folder(folder + "/Meshes");
+                if (atlas.iconPixels > 0)
+                {
+                    Folder(folder + "/Icons");
+                }
+                // No StartAssetEditing here: each atlas texture is loaded right after it is imported.
+                Textures(atlas, used, side, folder, out Texture2D color, out Texture2D normal, out Texture2D metalSmooth);
+                Meshes(atlas, used, side, folder);
+                atlas.material = MakeMaterial(atlas, folder, color, normal, metalSmooth);
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+            EditorUtility.SetDirty(atlas);
+            AssetDatabase.SaveAssets();
+
+            Icons(atlas, used, folder);
+            int prefabs = DecorPrefabs.Apply(atlas);
+            EditorUtility.SetDirty(atlas);
+            AssetDatabase.SaveAssets();
+            baked = true;
+            return $"장식 {used.Count}개, 아틀라스 {side}×{side}, 프리팹 {prefabs}개를 바꿨어요";
+        }
+
+        public static string OutputFolder(DMDecorAtlas atlas)
+        {
+            if (!string.IsNullOrWhiteSpace(atlas.outputFolder))
+            {
+                return atlas.outputFolder.TrimEnd('/');
+            }
+            string path = AssetDatabase.GetAssetPath(atlas);
+            return Path.GetDirectoryName(path).Replace('\\', '/') + "/" + atlas.name;
+        }
+
+        static void Textures(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, int side, string folder,
+            out Texture2D color, out Texture2D normal, out Texture2D metalSmooth)
+        {
+            int inner = DecorLayout.Inner(atlas.tileSize, atlas.gutter);
+            Color32[] colors = DecorTextures.Filled(side * side, NoColor);
+            Color32[] normals = atlas.normals ? DecorTextures.Filled(side * side, FlatNormal) : null;
+            Color32[] metal = atlas.metalMap ? DecorTextures.Filled(side * side, NoMetalSmooth) : null;
+
+            for (int i = 0; i < used.Count; i++)
+            {
+                (int tile, DMDecorEntry entry) = used[i];
+                EditorUtility.DisplayProgressBar("장식 굽기", $"{atlas.displayName}: {entry.name}", (float)i / used.Count);
+                RectInt cell = DecorLayout.Tile(tile, atlas.tileSize, side);
+
+                Color32[] picture = DecorTextures.Picture(entry.color, inner, NoColor);
+                Color32[] smooth = entry.metalSmooth != null ? DecorTextures.Picture(entry.metalSmooth, inner, NoMetalSmooth) : null;
+                if (!atlas.metalMap)
+                {
+                    DecorTextures.SmoothnessIntoAlpha(picture, smooth);
+                }
+                DecorTextures.Place(colors, side, cell, atlas.gutter, picture, inner);
+                if (metal != null)
+                {
+                    DecorTextures.Place(metal, side, cell, atlas.gutter, smooth ?? DecorTextures.Filled(inner * inner, NoMetalSmooth), inner);
+                }
+                if (normals != null)
+                {
+                    DecorTextures.Place(normals, side, cell, atlas.gutter, DecorTextures.Picture(entry.normal, inner, FlatNormal), inner);
+                }
+            }
+
+            string name = "T_" + atlas.name;
+            color = DecorTextures.Save($"{folder}/{name}_BC.png", colors, side,
+                atlas.metalMap ? DecorTextures.Kind.ColorNoAlpha : DecorTextures.Kind.Color);
+            normal = normals != null ? DecorTextures.Save($"{folder}/{name}_N.png", normals, side, DecorTextures.Kind.Normal) : null;
+            metalSmooth = metal != null ? DecorTextures.Save($"{folder}/{name}_MS.png", metal, side, DecorTextures.Kind.MetalSmooth) : null;
+        }
+
+        static void Meshes(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, int side, string folder)
+        {
+            atlas.baked.Clear();
+            foreach ((int tile, DMDecorEntry entry) in used)
+            {
+                Rect inner = DecorLayout.InnerUV(tile, atlas.tileSize, side, atlas.gutter);
+                foreach (Mesh source in SourceMeshes(entry.model))
+                {
+                    Mesh copy = Object.Instantiate(source);
+                    copy.name = $"SM_{entry.name}_{source.name}";
+                    var uvs = new List<Vector2>();
+                    source.GetUVs(0, uvs);
+                    for (int i = 0; i < uvs.Count; i++)
+                    {
+                        uvs[i] = DecorLayout.MapUV(uvs[i], inner);
+                    }
+                    copy.SetUVs(0, uvs);
+
+                    // Overwritten in place, so what already uses the baked mesh keeps it.
+                    string path = $"{folder}/Meshes/{copy.name}.asset";
+                    var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                    if (existing == null)
+                    {
+                        AssetDatabase.CreateAsset(copy, path);
+                        existing = copy;
+                    }
+                    else
+                    {
+                        EditorUtility.CopySerialized(copy, existing);
+                        Object.DestroyImmediate(copy);
+                    }
+                    atlas.baked.Add(new DMDecorBakedMesh { source = source, baked = existing });
+                }
+            }
+        }
+
+        /// <summary>Every mesh drawn by the model, once each.</summary>
+        public static IEnumerable<Mesh> SourceMeshes(GameObject model) =>
+            model.GetComponentsInChildren<MeshFilter>(true).Select(filter => filter.sharedMesh)
+                .Concat(model.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(skin => skin.sharedMesh))
+                .Where(mesh => mesh != null).Distinct();
+
+        static Material MakeMaterial(DMDecorAtlas atlas, string folder, Texture2D color, Texture2D normal, Texture2D metalSmooth)
+        {
+            string path = $"{folder}/M_{atlas.name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetTexture("_BaseMap", color);
+            material.SetColor("_BaseColor", Color.white);
+
+            material.SetTexture("_BumpMap", normal);
+            SetKeyword(material, "_NORMALMAP", normal != null);
+
+            // Smoothness from the metal-smooth atlas's alpha, or from the colour's alpha (URP Lit: Smoothness Source).
+            material.SetTexture("_MetallicGlossMap", metalSmooth);
+            SetKeyword(material, "_METALLICSPECGLOSSMAP", metalSmooth != null);
+            material.SetFloat("_SmoothnessTextureChannel", metalSmooth != null ? 0f : 1f);
+            SetKeyword(material, "_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A", metalSmooth == null);
+            material.SetFloat("_Metallic", metalSmooth != null ? 1f : atlas.metallic);
+            material.SetFloat("_Smoothness", atlas.smoothness);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static void SetKeyword(Material material, string keyword, bool on)
+        {
+            if (on)
+            {
+                material.EnableKeyword(keyword);
+            }
+            else
+            {
+                material.DisableKeyword(keyword);
+            }
+        }
+
+        static void Icons(DMDecorAtlas atlas, List<(int tile, DMDecorEntry entry)> used, string folder)
+        {
+            atlas.icons.Clear();
+            if (atlas.iconPixels <= 0 || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                return;
+            }
+            try
+            {
+                for (int i = 0; i < used.Count; i++)
+                {
+                    DMDecorEntry entry = used[i].entry;
+                    EditorUtility.DisplayProgressBar("장식 아이콘", $"{atlas.displayName}: {entry.name}", (float)i / used.Count);
+                    Texture2D picture = DecorIcons.Take(atlas, entry, $"{folder}/Icons/Icon_{entry.name}.png", atlas.iconPixels);
+                    if (picture != null)
+                    {
+                        atlas.icons.Add(new DMDecorIcon { name = entry.name, picture = picture });
+                    }
+                }
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+        }
+
+        static void Folder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+            string parent = Path.GetDirectoryName(path).Replace('\\', '/');
+            Folder(parent);
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+    }
+}

@@ -344,6 +344,8 @@ namespace DreamMovers.Editor
             part.name = name;
             Material material = CharmMaterial(asset);
             foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = material;
+            // Once the decor is baked into an atlas (Dream Movers/장식 다시 굽기), the prefab takes the baked mesh and material.
+            DecorPrefabs.Swap(part);
             part.transform.SetParent(parent, false);
             part.transform.localPosition = position;
             return part.GetComponentInChildren<MeshFilter>().sharedMesh.bounds;
