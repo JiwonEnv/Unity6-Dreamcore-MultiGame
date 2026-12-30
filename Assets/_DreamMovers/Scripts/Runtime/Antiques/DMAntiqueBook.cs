@@ -39,9 +39,30 @@ namespace DreamMovers
                     DMCollection.Save.antiques.Add(record);
                 }
                 record.brought++;
-                record.best = System.Math.Max(record.best, item.RemainingValue);
             }
             DMCollection.Keep();
+        }
+
+        /// <summary>The merchant told their prices. The best one of each kind is kept.</summary>
+        public static void Appraised(DMWorkshopRules rules, IEnumerable<DMMerchantItem> items)
+        {
+            List<DMValuableData> all = All(rules);
+            bool better = false;
+            foreach (DMMerchantItem item in items)
+            {
+                DMValuableData antique = all.Find(a => a.displayName == item.Name);
+                DMAntiqueRecord record = antique != null ? Of(antique) : null;
+                int price = rules.PriceOf(item);
+                if (record != null && price > record.best)
+                {
+                    record.best = price;
+                    better = true;
+                }
+            }
+            if (better)
+            {
+                DMCollection.Keep();
+            }
         }
 
         public static void MarkSeen()

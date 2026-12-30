@@ -148,21 +148,24 @@ namespace DreamMovers.Tests
         public void RecordsKeepTheBest()
         {
             DMCollectionSave save = DMCollection.Save;
-            DMCollection.Tally(new[] { DMTally.DreamsWon, DMTally.FavorsKept }, 900);
-            DMCollection.Tally(new[] { DMTally.DreamsWon }, 400);
+            DMCollection.Tally(new[] { DMTally.DreamsWon, DMTally.FavorsKept });
+            DMCollection.KeepMost(9);
+            DMCollection.Tally(new[] { DMTally.DreamsWon });
+            DMCollection.KeepMost(4);
             DMCollection.EndStreak();
-            DMCollection.Tally(new[] { DMTally.DreamsWon }, 700);
-            Assert.AreEqual(900, save.mostBrought);
-            Assert.IsTrue(DMCollection.IsRecord(900));
-            Assert.IsFalse(DMCollection.IsRecord(899));
+            DMCollection.Tally(new[] { DMTally.DreamsWon });
+            DMCollection.KeepMost(7);
+            Assert.AreEqual(9, save.mostAntiques);
+            Assert.IsTrue(DMCollection.IsRecord(9));
+            Assert.IsFalse(DMCollection.IsRecord(8));
             Assert.AreEqual(1, save.streak);
             Assert.AreEqual(2, save.longestStreak);
             Assert.AreEqual(1, save.CountOf(DMTally.FavorsKept));
             string all = string.Join("\n", DMRecordsCard.Make().Lines.Select(line => $"{line.Text}: {line.Value}"));
             StringAssert.Contains("성공한 꿈: 3", all);
-            StringAssert.Contains("900", all);
+            StringAssert.Contains("한 꿈에 가장 많이: 9개", all);
             DMSettings.Reload();
-            Assert.AreEqual(900, DMCollection.Save.mostBrought);
+            Assert.AreEqual(9, DMCollection.Save.mostAntiques);
         }
 
         [Test]
@@ -178,7 +181,10 @@ namespace DreamMovers.Tests
             Assert.AreEqual(1, DMAntiqueBook.CountKnown(all));
             Assert.AreEqual(1, DMAntiqueBook.FreshCount);
             Assert.AreEqual(2, DMAntiqueBook.Of(first).brought);
-            Assert.AreEqual(120, DMAntiqueBook.Of(first).best);
+            Assert.AreEqual(0, DMAntiqueBook.Of(first).best, "nobody has told its price yet");
+            var here = new[] { Item(first.displayName, 90), Item(first.displayName, 120), Item(all[1].displayName, 70) };
+            DMAntiqueBook.Appraised(rules, here);
+            Assert.AreEqual(120, DMAntiqueBook.Of(first).best, "the merchant has seen them");
             Assert.IsNull(DMAntiqueBook.Of(all[1]));
             DMAntiqueBook.MarkSeen();
             DMSettings.Reload();

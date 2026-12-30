@@ -13,7 +13,7 @@ namespace DreamMovers
             {
                 Line(DMText.Of("성공한 꿈"), save.CountOf(DMTally.DreamsWon).ToString("N0")),
                 Line(DMText.Of("이어서 성공"), save.longestStreak.ToString("N0")),
-                Line(DMText.Of("한 꿈에 가장 많이"), save.mostBrought.ToString("N0")),
+                Line(DMText.Of("한 꿈에 가장 많이"), DMText.With($"{save.mostAntiques}개")),
                 Line(DMText.Of("안 깨뜨린 꿈"), save.CountOf(DMTally.DreamsUnbroken).ToString("N0")),
                 Line(DMText.Of("안 잡힌 꿈"), save.CountOf(DMTally.DreamsUncaught).ToString("N0")),
                 Line(DMText.Of("지킨 부탁"), save.CountOf(DMTally.FavorsKept).ToString("N0")),

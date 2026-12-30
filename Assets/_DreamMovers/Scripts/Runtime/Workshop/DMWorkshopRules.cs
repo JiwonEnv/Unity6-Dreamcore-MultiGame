@@ -57,6 +57,10 @@ namespace DreamMovers
         [Tooltip("성공한 꿈마다 작은 자수 조각이 하나씩 벽에 붙는다. 끄는 것은 이 에셋의 on이다.")]
         public DMPatchworkSettings patchwork;
 
+        [Header("골동품의 값")]
+        [Tooltip("골동품의 값을 꿈에서 보일지, 등급을 어디서 나누는지. 비우면 숨긴다.")]
+        public DMWorthSettings worth;
+
         [Header("시설, 의뢰, 장비")]
         [Tooltip("시설을 돈 대신 창고의 골동품으로 갖출 때, 골동품이 온전할 때 값의 얼마로 치는지. 금이 가도 똑같이 친다. 0이면 골동품으로 갖출 수 없다.")]
         [Range(0f, 1f)] public float goodsWorth = 0.8f;

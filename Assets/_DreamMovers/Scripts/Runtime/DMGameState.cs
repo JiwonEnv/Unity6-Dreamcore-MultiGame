@@ -21,6 +21,7 @@ namespace DreamMovers
         readonly NetworkVariable<int> collectedValue = new NetworkVariable<int>();
         /// <summary>Base value of everything that shattered, shown in the round summary.</summary>
         readonly NetworkVariable<int> brokenValue = new NetworkVariable<int>();
+        readonly NetworkVariable<int> brokenCount = new NetworkVariable<int>();
         /// <summary>This dream's tasks and how far along each is (measured by <see cref="DMGameMode"/>).</summary>
         NetworkList<DMObjectiveProgress> objectives;
         readonly NetworkVariable<DMRoundState> roundState = new NetworkVariable<DMRoundState>(DMRoundState.Preparing);
@@ -48,6 +49,8 @@ namespace DreamMovers
         /// <summary>How many people fit in this room (chosen when it was made).</summary>
         public int RoomSize => roomSize.Value;
         public int BrokenValue => brokenValue.Value;
+        /// <summary>How many antiques broke for good in this dream.</summary>
+        public int BrokenCount => brokenCount.Value;
         public DMRoundState RoundState => roundState.Value;
         public NetworkList<DMObjectiveProgress> Objectives => objectives;
 
@@ -274,6 +277,7 @@ namespace DreamMovers
             SetWeather(dreamWeather);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
+            brokenCount.Value = 0;
             objectives.Clear();
             CloseEscape();
             abortReason.Value = default;
@@ -291,6 +295,7 @@ namespace DreamMovers
             SetWeather(null);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
+            brokenCount.Value = 0;
             objectives.Clear();
             CloseEscape();
             abortReason.Value = default;
@@ -309,6 +314,7 @@ namespace DreamMovers
             shotsLeft.Value = shotsTotal.Value = (byte)Mathf.Clamp(shots, 0, byte.MaxValue);
             collectedValue.Value = 0;
             brokenValue.Value = 0;
+            brokenCount.Value = 0;
             CloseEscape();
             roundState.Value = DMRoundState.Playing;
             Started?.Invoke();
@@ -379,6 +385,7 @@ namespace DreamMovers
         {
             if (roundState.Value == DMRoundState.Playing)
             {
+                brokenCount.Value++;
                 brokenValue.Value += value;
             }
         }

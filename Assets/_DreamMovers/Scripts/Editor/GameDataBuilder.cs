@@ -774,6 +774,11 @@ namespace DreamMovers.Editor
                 rules.equipment = Equipment();
                 EditorUtility.SetDirty(rules);
             }
+            if (rules.worth == null)
+            {
+                rules.worth = Worth();
+                EditorUtility.SetDirty(rules);
+            }
             if (rules.strengths == null)
             {
                 rules.strengths = Strengths();
@@ -831,6 +836,14 @@ namespace DreamMovers.Editor
                 strength.notice = notice;
                 strength.learns = learns;
             });
+
+        /// <summary>Whether an antique's worth is told in a dream, and its grades.</summary>
+        static DMWorthSettings Worth() => Get<DMWorthSettings>("Assets/_DreamMovers/Data/Worth/DMWorth_Default.asset", worth =>
+        {
+            worth.grades.Add(new DMWorthGrade { name = "흔함", looks = "평범해 보인다", from = 0, color = new Color(0.85f, 0.8f, 0.72f) });
+            worth.grades.Add(new DMWorthGrade { name = "귀함", looks = "귀해 보인다", from = 1200, color = new Color(0.45f, 0.75f, 0.95f) });
+            worth.grades.Add(new DMWorthGrade { name = "아주 귀함", looks = "아주 귀해 보인다", from = 2500, color = new Color(1f, 0.76f, 0.25f) });
+        });
 
         static DMWorkshopRules NewWorkshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>
         {

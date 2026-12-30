@@ -19,6 +19,9 @@ namespace DreamMovers
         /// <summary>What it hangs over now; null while hidden.</summary>
         public DMValuable Item => item;
 
+        /// <summary>Nothing to read on it: an antique whose worth is not told, and nobody asked for.</summary>
+        public static bool IsBlank(DMValuable item, bool wanted) => !wanted && item.ShowsPrice && DMWorth.InDream == DMWorthShown.Hidden;
+
         public DMPriceTagView(VisualTreeAsset layout, VisualElement layer)
         {
             tag = DMScreenTexts.Make(layout);
@@ -51,7 +54,7 @@ namespace DreamMovers
             crackCount = newItem.Cracks;
             wanted = newWanted;
             bool priced = newItem.ShowsPrice;
-            text.text = wanted ? $"★ {newItem.Title}  {value:N0}" : priced ? value.ToString("N0") : DMText.Of(newItem.DisplayName);
+            text.text = wanted ? $"★ {newItem.Title}  {DMWorth.Of(newItem)}".TrimEnd() : priced ? DMWorth.Of(newItem) : DMText.Of(newItem.DisplayName);
             // One stitch per crack.
             cracks.text = new string('×', Mathf.Min(crackCount, 9));
             cracks.style.display = crackCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;

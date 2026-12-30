@@ -135,7 +135,7 @@ namespace DreamMovers
             if (state.BrokenValue != shownBroken)
             {
                 shownBroken = state.BrokenValue;
-                brokenText.text = DMText.With($"깨뜨린 금액 {shownBroken:N0}");
+                brokenText.text = DMText.With($"깨뜨린 골동품 {DMWorth.Of(state.BrokenCount, shownBroken)}");
             }
         }
 
@@ -173,6 +173,11 @@ namespace DreamMovers
                 for (int i = 0; i < DMValuable.All.Count; i++)
                 {
                     DMValuable item = DMValuable.All[i];
+                    bool wanted = DMGameState.Instance.Wants(item);
+                    if (DMPriceTagView.IsBlank(item, wanted))
+                    {
+                        continue;
+                    }
                     Vector3 at = item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.2f);
                     Vector3 to = at - eye;
                     // A weapon in a friend's hand needs no name either.
@@ -193,7 +198,7 @@ namespace DreamMovers
                         tags.Add(new DMPriceTagView(priceTagLayout, tagLayer));
                     }
                     DMPriceTagView tag = tags[used++];
-                    tag.Set(item, DMGameState.Instance.Wants(item));
+                    tag.Set(item, wanted);
                     tag.MoveTo(onPanel, tasksPanel);
                 }
             }

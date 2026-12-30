@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cb42e7ca31a4c04825c67dd07faca8c, type: 3}
+  m_Name: DMWorth_Default
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMWorthSettings
+  inDream: 0
+  grades:
+  - name: "\uD754\uD568"
+    looks: "\uD3C9\uBC94\uD574 \uBCF4\uC778\uB2E4"
+    from: 0
+    color: {r: 0.85, g: 0.8, b: 0.72, a: 1}
+  - name: "\uADC0\uD568"
+    looks: "\uADC0\uD574 \uBCF4\uC778\uB2E4"
+    from: 1200
+    color: {r: 0.45, g: 0.75, b: 0.95, a: 1}
+  - name: "\uC544\uC8FC \uADC0\uD568"
+    looks: "\uC544\uC8FC \uADC0\uD574 \uBCF4\uC778\uB2E4"
+    from: 2500
+    color: {r: 1, g: 0.76, b: 0.25, a: 1}

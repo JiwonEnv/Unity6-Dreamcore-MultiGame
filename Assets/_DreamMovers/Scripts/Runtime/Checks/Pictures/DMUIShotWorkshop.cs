@@ -115,7 +115,7 @@ namespace DreamMovers
             {
                 DMCollection.Save.Count(tally, 128);
             }
-            DMCollection.Save.mostBrought = 12400;
+            DMCollection.Save.mostAntiques = 14;
             DMCollection.Save.longestStreak = 12;
             DMCollection.Save.furthestToss = 7.4f;
             yield return Page(new DMLedgerPage(workshop, () => { }, () => { }), "10d_ledger");

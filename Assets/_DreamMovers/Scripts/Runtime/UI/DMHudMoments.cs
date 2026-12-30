@@ -105,12 +105,12 @@ namespace DreamMovers
             if (state.CollectedValue > collected)
             {
                 SawDelivery = true;
-                news.Add(DMText.With($"납품 +{state.CollectedValue - collected:N0}"), false);
+                news.Add(DMWorth.ShowsNumbers ? DMText.With($"납품 +{state.CollectedValue - collected:N0}") : DMText.Of("골동품을 납품했다"), false);
             }
             collected = state.CollectedValue;
             if (state.BrokenValue > broken)
             {
-                news.Add(DMText.With($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}"), true);
+                news.Add(DMWorth.ShowsNumbers ? DMText.With($"골동품이 깨졌다  −{state.BrokenValue - broken:N0}") : DMText.Of("골동품이 깨졌다"), true);
             }
             broken = state.BrokenValue;
         }
@@ -152,7 +152,7 @@ namespace DreamMovers
                 int now = item.CurrentValue;
                 if (values.TryGetValue(item, out int before) && now < before && now > 0)
                 {
-                    notes.Add(DMText.With($"금이 갔다  −{before - now:N0}"), item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.35f));
+                    notes.Add(DMWorth.ShowsNumbers ? DMText.With($"금이 갔다  −{before - now:N0}") : DMText.Of("금이 갔다"), item.transform.position + Vector3.up * (item.Size.magnitude * 0.5f + 0.35f));
                 }
                 values[item] = now;
             }

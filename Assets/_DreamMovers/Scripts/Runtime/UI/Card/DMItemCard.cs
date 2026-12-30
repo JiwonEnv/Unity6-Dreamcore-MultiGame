@@ -157,7 +157,7 @@ namespace DreamMovers
             {
                 return;
             }
-            value.text = item.CurrentValue.ToString("N0");
+            Say(value, DMWorth.Of(item));
             bool breaks = item.MaxCracks > 0 && !item.IsSturdy;
             Show(cracks, breaks);
             cracks.Set(item.Cracks, item.MaxCracks);
