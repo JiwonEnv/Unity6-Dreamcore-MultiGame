@@ -8,13 +8,13 @@ namespace DreamMovers.Editor
     /// <summary>
     /// Puts the baked meshes and the atlas material where the originals were. Matching goes by the mesh asset itself,
     /// never by names. A mesh that is already baked matches too, so running this again only refreshes the material.
-    /// Builders that make decor prefabs call <see cref="Swap(GameObject)"/> on what they build, so a rebuild keeps the
+    /// Builders that make prefabs from these models call <see cref="Swap(GameObject)"/> on what they build, so a rebuild keeps the
     /// baked look; prefabs made by hand are done from the atlas's prefab folders.
     /// </summary>
-    public static class DecorPrefabs
+    public static class AtlasPrefabs
     {
         /// <summary>Original or baked mesh → the baked mesh and the material of its atlas.</summary>
-        public static Dictionary<Mesh, (Mesh baked, Material material)> MapOf(DMDecorAtlas atlas)
+        public static Dictionary<Mesh, (Mesh baked, Material material)> MapOf(DMAtlasGroup atlas)
         {
             var map = new Dictionary<Mesh, (Mesh, Material)>();
             Add(map, atlas);
@@ -25,20 +25,20 @@ namespace DreamMovers.Editor
         public static Dictionary<Mesh, (Mesh baked, Material material)> MapOfAll()
         {
             var map = new Dictionary<Mesh, (Mesh, Material)>();
-            foreach (DMDecorAtlas atlas in DecorBaker.AllAtlases())
+            foreach (DMAtlasGroup atlas in AtlasBaker.AllAtlases())
             {
                 Add(map, atlas);
             }
             return map;
         }
 
-        static void Add(Dictionary<Mesh, (Mesh, Material)> map, DMDecorAtlas atlas)
+        static void Add(Dictionary<Mesh, (Mesh, Material)> map, DMAtlasGroup atlas)
         {
             if (atlas.material == null)
             {
                 return;
             }
-            foreach (DMDecorBakedMesh pair in atlas.baked)
+            foreach (DMAtlasBakedMesh pair in atlas.baked)
             {
                 if (pair.source != null && pair.baked != null)
                 {
@@ -92,7 +92,7 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>Every prefab in the atlas's prefab folders. Returns how many changed.</summary>
-        public static int Apply(DMDecorAtlas atlas)
+        public static int Apply(DMAtlasGroup atlas)
         {
             string[] folders = atlas.prefabFolders.Where(AssetDatabase.IsValidFolder).ToArray();
             if (folders.Length == 0)

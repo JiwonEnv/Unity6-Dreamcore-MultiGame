@@ -5,11 +5,11 @@ using UnityEngine;
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// The pixel work of decor baking, done on the CPU so it needs no graphics device and gives the same bytes every time.
+    /// The pixel work of atlas baking, done on the CPU so it needs no graphics device and gives the same bytes every time.
     /// Sources are read from their files, not from the imported textures, so import settings and compression never touch
     /// the result.
     /// </summary>
-    public static class DecorTextures
+    public static class AtlasTextures
     {
         /// <summary>The texture's file as it is on disk (PNG or JPG), unconverted. Null when it cannot be read that way.</summary>
         public static Texture2D ReadFile(Texture2D asset)
@@ -72,7 +72,7 @@ namespace DreamMovers.Editor
 
         /// <summary>
         /// Writes a picture of side inner into its tile of an atlas side pixels wide, leaving gutter pixels on every edge, and fills the gutter with the
-        /// nearest edge pixel so smaller mipmaps blend into the decor's own colour, not the neighbour's.
+        /// nearest edge pixel so smaller mipmaps blend into the model's own colour, not the neighbour's.
         /// </summary>
         public static void Place(Color32[] atlas, int side, RectInt tile, int gutter, Color32[] picture, int inner)
         {

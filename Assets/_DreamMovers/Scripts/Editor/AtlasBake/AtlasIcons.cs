@@ -6,16 +6,16 @@ using UnityEngine.SceneManagement;
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// A small picture of each baked decor for the shop and dressing screens, saved as a file at bake time, so those
-    /// screens can list hundreds of decor without loading their models or atlases. Taken in a preview scene of its own,
+    /// A small picture of each baked model for the shop and dressing screens, saved as a file at bake time, so those
+    /// screens can list hundreds of items without loading their models or atlases. Taken in a preview scene of its own,
     /// so the open scene is not touched. Needs a graphics device (not -nographics).
     /// </summary>
-    public static class DecorIcons
+    public static class AtlasIcons
     {
         const float FieldOfView = 20f;
 
-        /// <summary>Saves the picture of one decor, as it looks with the baked meshes and the atlas material.</summary>
-        public static Texture2D Take(DMDecorAtlas atlas, DMDecorEntry entry, string path, int pixels)
+        /// <summary>Saves the picture of one model, as it looks with the baked meshes and the atlas material.</summary>
+        public static Texture2D Take(DMAtlasGroup atlas, DMAtlasEntry entry, string path, int pixels)
         {
             Scene studio = EditorSceneManager.NewPreviewScene();
             RenderTexture target = null;
@@ -23,7 +23,7 @@ namespace DreamMovers.Editor
             {
                 var decor = (GameObject)Object.Instantiate(entry.model);
                 SceneManager.MoveGameObjectToScene(decor, studio);
-                DecorPrefabs.Swap(decor, DecorPrefabs.MapOf(atlas));
+                AtlasPrefabs.Swap(decor, AtlasPrefabs.MapOf(atlas));
                 Bounds bounds = Measure(decor);
                 if (bounds.size == Vector3.zero)
                 {

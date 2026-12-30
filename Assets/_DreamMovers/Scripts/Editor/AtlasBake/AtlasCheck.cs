@@ -6,28 +6,28 @@ using UnityEngine;
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// What would make a decor atlas bake wrong or go over its budget. Part of the project check, and run before every
+    /// What would make an atlas group bake wrong or go over its budget. Part of the project check, and run before every
     /// bake (where only what breaks the bake stops it; being over the triangle budget is only reported by the check).
     /// </summary>
-    public static class DecorCheck
+    public static class AtlasCheck
     {
         /// <summary>A little room for UVs that sit on the edge of the texture.</summary>
         const float UVSlack = 0.001f;
 
         public static void Run(ProjectCheckReport report)
         {
-            DMDecorAtlas[] atlases = DecorBaker.AllAtlases().ToArray();
-            foreach (DMDecorAtlas atlas in atlases)
+            DMAtlasGroup[] atlases = AtlasBaker.AllAtlases().ToArray();
+            foreach (DMAtlasGroup atlas in atlases)
             {
                 Atlas(report, atlas, true);
             }
             // A model in two atlases would get two baked copies, and only one of them could be used.
-            var owners = new Dictionary<GameObject, DMDecorAtlas>();
-            foreach (DMDecorAtlas atlas in atlases)
+            var owners = new Dictionary<GameObject, DMAtlasGroup>();
+            foreach (DMAtlasGroup atlas in atlases)
             {
-                foreach (DMDecorEntry entry in atlas.entries.Where(e => !e.IsEmpty))
+                foreach (DMAtlasEntry entry in atlas.entries.Where(e => !e.IsEmpty))
                 {
-                    if (owners.TryGetValue(entry.model, out DMDecorAtlas other) && other != atlas)
+                    if (owners.TryGetValue(entry.model, out DMAtlasGroup other) && other != atlas)
                     {
                         report.Fail($"{atlas.name}: {entry.name}의 모델이 {other.name}에도 있어요. 한 묶음에만 넣어 주세요", atlas);
                     }
@@ -37,10 +37,10 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>wholeCheck: also what does not stop a bake (budget, not baked yet).</summary>
-        public static void Atlas(ProjectCheckReport report, DMDecorAtlas atlas, bool wholeCheck)
+        public static void Atlas(ProjectCheckReport report, DMAtlasGroup atlas, bool wholeCheck)
         {
             string name = atlas.name;
-            if (!DecorLayout.IsPowerOfTwo(atlas.tileSize) || !DecorLayout.IsPowerOfTwo(atlas.largestAtlas) || atlas.tileSize > atlas.largestAtlas)
+            if (!AtlasLayout.IsPowerOfTwo(atlas.tileSize) || !AtlasLayout.IsPowerOfTwo(atlas.largestAtlas) || atlas.tileSize > atlas.largestAtlas)
             {
                 report.Fail($"{name}: 칸 크기({atlas.tileSize})와 최대 크기({atlas.largestAtlas})는 2의 거듭제곱이고, 칸이 더 작아야 해요", atlas);
                 return;
@@ -49,10 +49,10 @@ namespace DreamMovers.Editor
             {
                 report.Fail($"{name}: 여백({atlas.gutter})이 칸({atlas.tileSize})에 비해 너무 커요. 칸의 1/4보다 작게", atlas);
             }
-            int capacity = DecorLayout.Capacity(atlas.tileSize, atlas.largestAtlas);
+            int capacity = AtlasLayout.Capacity(atlas.tileSize, atlas.largestAtlas);
             if (atlas.entries.Count > capacity)
             {
-                report.Fail($"{name}: 칸이 모자라요. 장식 {atlas.entries.Count}개, 최대 {capacity}개. 묶음을 하나 더 만들거나 칸을 줄여 주세요", atlas);
+                report.Fail($"{name}: 칸이 모자라요. 모델 {atlas.entries.Count}개, 최대 {capacity}개. 묶음을 하나 더 만들거나 칸을 줄여 주세요", atlas);
             }
             if (!string.IsNullOrWhiteSpace(atlas.outputFolder) && !atlas.outputFolder.StartsWith("Assets/"))
             {
@@ -66,7 +66,7 @@ namespace DreamMovers.Editor
             var names = new HashSet<string>();
             for (int tile = 0; tile < atlas.entries.Count; tile++)
             {
-                DMDecorEntry entry = atlas.entries[tile];
+                DMAtlasEntry entry = atlas.entries[tile];
                 if (entry == null || entry.IsEmpty)
                 {
                     continue;
@@ -86,13 +86,13 @@ namespace DreamMovers.Editor
                 }
                 foreach (Texture2D texture in new[] { entry.color, entry.metalSmooth, entry.normal }.Where(t => t != null))
                 {
-                    if (!DecorTextures.CanRead(AssetDatabase.GetAssetPath(texture)))
+                    if (!AtlasTextures.CanRead(AssetDatabase.GetAssetPath(texture)))
                     {
                         report.Fail($"{at}: {texture.name}은 PNG나 JPG가 아니라서 읽을 수 없어요", texture);
                     }
                 }
 
-                Mesh[] meshes = DecorBaker.SourceMeshes(entry.model).ToArray();
+                Mesh[] meshes = AtlasBaker.SourceMeshes(entry.model).ToArray();
                 if (meshes.Length == 0)
                 {
                     report.Fail($"{at}: 모델에 메시가 없어요", entry.model);
@@ -124,10 +124,10 @@ namespace DreamMovers.Editor
             if (wholeCheck && atlas.entries.Any(e => e != null && !e.IsEmpty))
             {
                 int bakedEntries = atlas.baked.Count(pair => pair.source != null && pair.baked != null);
-                int sourceMeshes = atlas.entries.Where(e => e != null && !e.IsEmpty).Sum(e => DecorBaker.SourceMeshes(e.model).Count());
+                int sourceMeshes = atlas.entries.Where(e => e != null && !e.IsEmpty).Sum(e => AtlasBaker.SourceMeshes(e.model).Count());
                 if (atlas.material == null || bakedEntries != sourceMeshes)
                 {
-                    report.Fail($"{name}: 장식이 바뀌었는데 아직 굽지 않았어요 (Dream Movers/장식 다시 굽기)", atlas);
+                    report.Fail($"{name}: 모델이 바뀌었는데 아직 굽지 않았어요 (Dream Movers/아틀라스 다시 굽기)", atlas);
                 }
             }
         }

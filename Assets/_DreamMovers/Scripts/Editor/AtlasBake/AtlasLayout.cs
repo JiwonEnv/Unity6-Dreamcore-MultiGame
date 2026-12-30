@@ -3,10 +3,10 @@ using UnityEngine;
 namespace DreamMovers.Editor
 {
     /// <summary>
-    /// Where each tile sits in a decor atlas. Tiles fill a square grid row by row from the bottom left, which is where
+    /// Where each tile sits in an atlas group. Tiles fill a square grid row by row from the bottom left, which is where
     /// both pixel (0, 0) and UV (0, 0) are. Only arithmetic, so it is tested on its own.
     /// </summary>
-    public static class DecorLayout
+    public static class AtlasLayout
     {
         /// <summary>How many tiles the largest atlas holds.</summary>
         public static int Capacity(int tile, int largest)
@@ -27,7 +27,7 @@ namespace DreamMovers.Editor
         }
 
         /// <summary>
-        /// The atlas's width and height: the square side above, or half as high when the decor fill no more than its
+        /// The atlas's width and height: the square side above, or half as high when the models fill no more than its
         /// lower half (a 4096 × 2048 holds 32 tiles of 512 in half the memory). Zero when even the largest is too small.
         /// </summary>
         public static Vector2Int AtlasSize(int count, int tile, int largest)
