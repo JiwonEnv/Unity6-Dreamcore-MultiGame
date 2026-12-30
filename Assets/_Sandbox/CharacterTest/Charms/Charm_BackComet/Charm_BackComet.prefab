@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: da7e87a5c6e96b34596896ebeb64f695, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: dd2369cd8ad278c4a83945827b8b091a, type: 2}
+      objectReference: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
+    - target: {fileID: -5754084199372789682, guid: da7e87a5c6e96b34596896ebeb64f695, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 8fae7263e9a89a9488ece2eb436d807d, type: 2}
     - target: {fileID: 919132149155446097, guid: da7e87a5c6e96b34596896ebeb64f695, type: 3}
       propertyPath: m_Name
       value: BackComet

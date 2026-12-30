@@ -98,10 +98,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7543515968812955498, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: de8ab37d49a271e4eb7d2b9e40e4dcc7, type: 2}
     - target: {fileID: -3398629587325234931, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 6aac1a00b03bfe04b9e565507e58c820, type: 2}
+      objectReference: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
     - target: {fileID: 919132149155446097, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
       propertyPath: m_Name
       value: BackAngel
@@ -121,7 +125,7 @@ PrefabInstance:
     - target: {fileID: 1560238568120827516, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 6aac1a00b03bfe04b9e565507e58c820, type: 2}
+      objectReference: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
     - target: {fileID: 3796134177140653463, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.9816272
@@ -134,6 +138,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8463250295732588306, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: be6657bbcb959414a8f29361bacadaa7, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

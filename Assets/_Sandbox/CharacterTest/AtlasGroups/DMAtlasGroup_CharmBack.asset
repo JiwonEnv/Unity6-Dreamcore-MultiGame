@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c57eb79b1dc547b8bfdb5aa0684a89a7, type: 3}
+  m_Name: DMAtlasGroup_CharmBack
+  m_EditorClassIdentifier: DreamMovers.Editor::DreamMovers.Editor.DMAtlasGroup
+  displayName: "\uB4F1 \uC7A5\uC2DD"
+  tileSize: 512
+  largestAtlas: 4096
+  mostTriangles: 5500
+  gutter: 8
+  normals: 1
+  metalMap: 0
+  metallic: 0
+  smoothness: 1
+  outputFolder: 
+  prefabFolders:
+  - Assets/_Sandbox/CharacterTest/Charms
+  iconPixels: 256
+  entries:
+  - name: BackAngel
+    model: {fileID: 919132149155446097, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
+    color: {fileID: 2800000, guid: c18c84fcf45c4c14cbba860ac8f3eb21, type: 3}
+    metalSmooth: {fileID: 2800000, guid: efe481d111645a14fb007bc4fbe834ed, type: 3}
+    normal: {fileID: 2800000, guid: 9c6994a2630e2a34ab31c746a90268df, type: 3}
+  - name: BackBasket
+    model: {fileID: 919132149155446097, guid: d2766cb3e0bbf284fa36f475562ff148, type: 3}
+    color: {fileID: 2800000, guid: 9cc93489530ef5146aa20b366aa85480, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 333e1687003ad5043bc2969920848fdd, type: 3}
+    normal: {fileID: 2800000, guid: 76be3a2d381f30b4382fc1a296da1723, type: 3}
+  - name: BackBatwing
+    model: {fileID: 919132149155446097, guid: ac3a48c7083cfcf4aa18ca42f27f67d9, type: 3}
+    color: {fileID: 2800000, guid: a3f44d06f55770b4198ed557bc065bf6, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 7a930818a29c3874f82636dab1103f26, type: 3}
+    normal: {fileID: 2800000, guid: 73acde053b01c484fa8f59e9e5f88bff, type: 3}
+  - name: BackBedroll
+    model: {fileID: 919132149155446097, guid: c1b3262d062ceae428cf9b2e3259bb7d, type: 3}
+    color: {fileID: 2800000, guid: 6b035ab1390ad3b4fa5b4d180e968f41, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 9d421212320d37b4692271adcb16a739, type: 3}
+    normal: {fileID: 2800000, guid: 18f34593c028d7d40b8bb36dbed55eff, type: 3}
+  - name: BackBigbutton
+    model: {fileID: 919132149155446097, guid: 61d9eadeaef501b49851f41c791297cd, type: 3}
+    color: {fileID: 2800000, guid: 2c01f8cceac9a4a40a9ce94b66fa3c69, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 9d4d75b6f79b4b24b93a10f2e0746fa4, type: 3}
+    normal: {fileID: 2800000, guid: 37a679dbfa319d64eb2ae442b5425b49, type: 3}
+  - name: BackCape
+    model: {fileID: 919132149155446097, guid: 023f5e9191a3e7242906b5c7a44b80a2, type: 3}
+    color: {fileID: 2800000, guid: 41007edd17a61474cbcb4259b23a8bcc, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 9de7fe19c090ede4a9203f2099a8b369, type: 3}
+    normal: {fileID: 2800000, guid: 74fe2604843c85f4b9cd5c9bea65b5bd, type: 3}
+  - name: BackCatcher
+    model: {fileID: 919132149155446097, guid: ba925908a7e68164dbd020790046b4d2, type: 3}
+    color: {fileID: 2800000, guid: b6e5fe3d27bf8384d9898b78579e38a8, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 2b8beb7f146cc4c458aef2520d069f4e, type: 3}
+    normal: {fileID: 2800000, guid: 34b35068dd321e041b4f69ce110ee5ca, type: 3}
+  - name: BackComet
+    model: {fileID: 919132149155446097, guid: da7e87a5c6e96b34596896ebeb64f695, type: 3}
+    color: {fileID: 2800000, guid: beca8fd6deb66e34db76b33affe9a49c, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 9ab1403fc82d5c54695ccfcdc25a9043, type: 3}
+    normal: {fileID: 2800000, guid: 8491506de1fc1e9429bd15213a93b082, type: 3}
+  - name: BackHouse
+    model: {fileID: 919132149155446097, guid: 4d77cd3ff8a048147aaa1f52ea6bb476, type: 3}
+    color: {fileID: 2800000, guid: a6597c02073694746901e311c2f81769, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 54513abe78153f549a85ce5431eecfe0, type: 3}
+    normal: {fileID: 2800000, guid: f600b5a20d760c84fac95414df82c2b6, type: 3}
+  - name: BackLantern
+    model: {fileID: 919132149155446097, guid: b015e44b68236154a9963b17efc647bb, type: 3}
+    color: {fileID: 2800000, guid: f74dfc7858dad5849b046be7bede9a06, type: 3}
+    metalSmooth: {fileID: 2800000, guid: b4b4357a6fc3f24439f57bbe1b081476, type: 3}
+    normal: {fileID: 2800000, guid: 54b590fc5fc32544f9a473a8cca7f887, type: 3}
+  - name: BackMoonbag
+    model: {fileID: 919132149155446097, guid: f6d1d89f2eb21db4aa63a2958a7da263, type: 3}
+    color: {fileID: 2800000, guid: 0fe18b35c0ba8d246812a534517ba21c, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 61499d11da7a8a94eba1b49fd5c8c198, type: 3}
+    normal: {fileID: 2800000, guid: 7600503df36994e458cabbb340fa0eac, type: 3}
+  - name: BackNeedles
+    model: {fileID: 919132149155446097, guid: c60044af1a7b4094fbb9769065cc003c, type: 3}
+    color: {fileID: 2800000, guid: d5e944fe2dace9a4d865e4142dad3771, type: 3}
+    metalSmooth: {fileID: 2800000, guid: a1d79e413b10a2b49b346902747733c4, type: 3}
+    normal: {fileID: 2800000, guid: b0df1d34a01f8b44883ec43f1e00b11b, type: 3}
+  - name: BackPatchwing
+    model: {fileID: 919132149155446097, guid: 10e0502c037ea9f4c89d9ac331015ee6, type: 3}
+    color: {fileID: 2800000, guid: 12746651df1098a4494fbfc8b2b3f776, type: 3}
+    metalSmooth: {fileID: 2800000, guid: c17dae3908b43b04fa540e0205034d91, type: 3}
+    normal: {fileID: 2800000, guid: 79878e7f7c19fd74cb87dff2482ba596, type: 3}
+  - name: BackPlanet
+    model: {fileID: 919132149155446097, guid: 25521c887f007454cae6eda550bc418a, type: 3}
+    color: {fileID: 2800000, guid: b947c220b220bcf4cb296ce1b6c5e20c, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 127c8075f73c04b49a4ae91764d347ef, type: 3}
+    normal: {fileID: 2800000, guid: f5e749cfaf0a33846b6e527a51f080c6, type: 3}
+  - name: BackPresent
+    model: {fileID: 919132149155446097, guid: a4f7bac8902a59b458fde422371302ed, type: 3}
+    color: {fileID: 2800000, guid: 9990ca84c9e267942a955939c382e093, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 22a760b5559383e4ebf3658d66cc8824, type: 3}
+    normal: {fileID: 2800000, guid: f2c269958292ae14e8992974b8d970e7, type: 3}
+  - name: BackRibbon
+    model: {fileID: 919132149155446097, guid: 7d904cb71211e5d498d61a9c105c539c, type: 3}
+    color: {fileID: 2800000, guid: aebdcc12ff1b0424b9b30bd7cd608c8d, type: 3}
+    metalSmooth: {fileID: 2800000, guid: a953659bc85a29c4ab7c087a5f77cf73, type: 3}
+    normal: {fileID: 2800000, guid: 5e750fa04988cf043be42109b4cab178, type: 3}
+  - name: BackRocket
+    model: {fileID: 919132149155446097, guid: 4250dd3e48dbc9549862f91128d5eefe, type: 3}
+    color: {fileID: 2800000, guid: 786c7d2881afd0542a5130bb4834c9fa, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 076c9059b0767314c9cc4a58ccf7f655, type: 3}
+    normal: {fileID: 2800000, guid: 7fc03116ead57c040a28cc43e85cbb19, type: 3}
+  - name: BackSack
+    model: {fileID: 919132149155446097, guid: b4424f9cd970280409a06adf0e1db241, type: 3}
+    color: {fileID: 2800000, guid: f775b5690f52afe4292b8efa66eafe45, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 8314883b94f475546aec49fac2484b2e, type: 3}
+    normal: {fileID: 2800000, guid: b65050a1f173e7c4eb0e2cfc2a31a8fa, type: 3}
+  - name: BackShield
+    model: {fileID: 919132149155446097, guid: 6d47933b25294ff49a6bfb319ec0e9fc, type: 3}
+    color: {fileID: 2800000, guid: 462ca6ce6c273614a8e54b755113cbb9, type: 3}
+    metalSmooth: {fileID: 2800000, guid: d6eba43683bfc0e4183ef4aabe61814d, type: 3}
+    normal: {fileID: 2800000, guid: e9fe3e6e0f00e984fb485d1c6aed0c3d, type: 3}
+  - name: BackSled
+    model: {fileID: 919132149155446097, guid: 3d7a685f85bc3224e8c986811987b915, type: 3}
+    color: {fileID: 2800000, guid: 5c11493cca699e9429241099154302ce, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 9fab26e435827ec4983c5d8b17ed8237, type: 3}
+    normal: {fileID: 2800000, guid: 385a0431fa7c54b4280da817e020963f, type: 3}
+  - name: BackSpools
+    model: {fileID: 919132149155446097, guid: c9acfcbc6105c814a8810e2a33821032, type: 3}
+    color: {fileID: 2800000, guid: f758812e7720cc146984ca5d8cb98e3f, type: 3}
+    metalSmooth: {fileID: 2800000, guid: a3587ef301f099e4aa56d035af29ebcf, type: 3}
+    normal: {fileID: 2800000, guid: 2e4cf008d0f0f5643a8d3f61ca056d6d, type: 3}
+  - name: BackStarwing
+    model: {fileID: 919132149155446097, guid: 59cda4bc8c7b5ef449c774855d40e69e, type: 3}
+    color: {fileID: 2800000, guid: 9d8c76562845ab34aa5ef1f1aa96fe2f, type: 3}
+    metalSmooth: {fileID: 2800000, guid: ed795cc3d19a67c46b5b0fefe5017bc3, type: 3}
+    normal: {fileID: 2800000, guid: 331f369f9d81caa4c95267368f045fe3, type: 3}
+  - name: BackVacuum
+    model: {fileID: 919132149155446097, guid: cc69ea2316e45a14d940c55c300f9dd9, type: 3}
+    color: {fileID: 2800000, guid: 23af0dfcb5f9cb744a1f3d34402f08d7, type: 3}
+    metalSmooth: {fileID: 2800000, guid: 0505403cf1f910147886634c5c0c0578, type: 3}
+    normal: {fileID: 2800000, guid: c1517dea15acb4b40a1bcbb272a6565b, type: 3}
+  - name: BackWindkey
+    model: {fileID: 919132149155446097, guid: 32b693988e1d20e4cb347bea808a8ca9, type: 3}
+    color: {fileID: 2800000, guid: bcca82005b637324a9defa3db6090c6a, type: 3}
+    metalSmooth: {fileID: 2800000, guid: a9151a2643c2a094e83d800cb279d47e, type: 3}
+    normal: {fileID: 2800000, guid: 6a5d06911080f10408267f1b21bef021, type: 3}
+  material: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
+  baked:
+  - source: {fileID: -4984930789343356279, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
+    baked: {fileID: 4300000, guid: de8ab37d49a271e4eb7d2b9e40e4dcc7, type: 2}
+  - source: {fileID: 2047440389988156658, guid: 8e413989af8f28946a8cb70ff3421f57, type: 3}
+    baked: {fileID: 4300000, guid: be6657bbcb959414a8f29361bacadaa7, type: 2}
+  - source: {fileID: -2222951161502091187, guid: d2766cb3e0bbf284fa36f475562ff148, type: 3}
+    baked: {fileID: 4300000, guid: bfdaea1f432f5884f923fa6e12501f60, type: 2}
+  - source: {fileID: -5633603526649138279, guid: ac3a48c7083cfcf4aa18ca42f27f67d9, type: 3}
+    baked: {fileID: 4300000, guid: 398832b08821d9741ad0c71e9839ccd0, type: 2}
+  - source: {fileID: -5146423152538829576, guid: ac3a48c7083cfcf4aa18ca42f27f67d9, type: 3}
+    baked: {fileID: 4300000, guid: 3e27cb3b9b43d744ebfcd26d692fe94a, type: 2}
+  - source: {fileID: -594538133144573091, guid: c1b3262d062ceae428cf9b2e3259bb7d, type: 3}
+    baked: {fileID: 4300000, guid: 1ded8ca42746ce94f96cc0e701c2e29c, type: 2}
+  - source: {fileID: -7974582363398566109, guid: 61d9eadeaef501b49851f41c791297cd, type: 3}
+    baked: {fileID: 4300000, guid: 5efb93d27090de3418a6eb5c94d9ba67, type: 2}
+  - source: {fileID: -2202573257703327150, guid: 023f5e9191a3e7242906b5c7a44b80a2, type: 3}
+    baked: {fileID: 4300000, guid: 88c65e467b89307429e74726451892ca, type: 2}
+  - source: {fileID: -8919608838748074803, guid: ba925908a7e68164dbd020790046b4d2, type: 3}
+    baked: {fileID: 4300000, guid: be68b59695783254d9ea90cebd5159e4, type: 2}
+  - source: {fileID: -2635137429752752052, guid: da7e87a5c6e96b34596896ebeb64f695, type: 3}
+    baked: {fileID: 4300000, guid: 8fae7263e9a89a9488ece2eb436d807d, type: 2}
+  - source: {fileID: -1748952094889986219, guid: 4d77cd3ff8a048147aaa1f52ea6bb476, type: 3}
+    baked: {fileID: 4300000, guid: f9342cc8fba9e584e894867ceaaa3da3, type: 2}
+  - source: {fileID: 676683146682896401, guid: b015e44b68236154a9963b17efc647bb, type: 3}
+    baked: {fileID: 4300000, guid: 5b05143fc9f654947a0002b2b22e331f, type: 2}
+  - source: {fileID: -9026442162606230984, guid: f6d1d89f2eb21db4aa63a2958a7da263, type: 3}
+    baked: {fileID: 4300000, guid: c06065fab1be8584386cde60982f406e, type: 2}
+  - source: {fileID: -6806969281538940332, guid: c60044af1a7b4094fbb9769065cc003c, type: 3}
+    baked: {fileID: 4300000, guid: 2fc2a910b915b684fb52bf360cad854a, type: 2}
+  - source: {fileID: -3621340005004413198, guid: 10e0502c037ea9f4c89d9ac331015ee6, type: 3}
+    baked: {fileID: 4300000, guid: 2205851704c1e9b4f91dc23388e84382, type: 2}
+  - source: {fileID: 4058375431514045512, guid: 10e0502c037ea9f4c89d9ac331015ee6, type: 3}
+    baked: {fileID: 4300000, guid: 76245d72618288443a09f099132f2b4a, type: 2}
+  - source: {fileID: -595329831081161732, guid: 25521c887f007454cae6eda550bc418a, type: 3}
+    baked: {fileID: 4300000, guid: 2bb34e615c8b0284881fbb1e356e9aaa, type: 2}
+  - source: {fileID: 8680014371149392820, guid: a4f7bac8902a59b458fde422371302ed, type: 3}
+    baked: {fileID: 4300000, guid: 4f423910e088e214bac8dd76727d5648, type: 2}
+  - source: {fileID: 5819723141365283651, guid: 7d904cb71211e5d498d61a9c105c539c, type: 3}
+    baked: {fileID: 4300000, guid: 0d3ebf1659861dc4d85a531377b1a033, type: 2}
+  - source: {fileID: -1316375405559745973, guid: 4250dd3e48dbc9549862f91128d5eefe, type: 3}
+    baked: {fileID: 4300000, guid: 766a2d7fd0fc56e4f9a76513adb2b87d, type: 2}
+  - source: {fileID: 5064268312456975197, guid: b4424f9cd970280409a06adf0e1db241, type: 3}
+    baked: {fileID: 4300000, guid: b699ad8c3db789b4db2d2ad3b61ac145, type: 2}
+  - source: {fileID: -5436406883425213908, guid: 6d47933b25294ff49a6bfb319ec0e9fc, type: 3}
+    baked: {fileID: 4300000, guid: 10fae494df7e9b14e8dee0b845451149, type: 2}
+  - source: {fileID: 7148762013238731009, guid: 3d7a685f85bc3224e8c986811987b915, type: 3}
+    baked: {fileID: 4300000, guid: ee33c42d14018d2449fc8c7256d5bd82, type: 2}
+  - source: {fileID: -2626635723855350097, guid: c9acfcbc6105c814a8810e2a33821032, type: 3}
+    baked: {fileID: 4300000, guid: e139a6e8f1c7afd458b4525991131ff4, type: 2}
+  - source: {fileID: -1015253828837477928, guid: 59cda4bc8c7b5ef449c774855d40e69e, type: 3}
+    baked: {fileID: 4300000, guid: 8a551c4d437fcc64e980a381acf6a9b8, type: 2}
+  - source: {fileID: -103048666483609732, guid: 59cda4bc8c7b5ef449c774855d40e69e, type: 3}
+    baked: {fileID: 4300000, guid: 4bfef556a4d50ba459bf5e433a8e243e, type: 2}
+  - source: {fileID: 8977638209432714411, guid: cc69ea2316e45a14d940c55c300f9dd9, type: 3}
+    baked: {fileID: 4300000, guid: 04209560df28e934281ae95c3fd22f12, type: 2}
+  - source: {fileID: -661175647491352532, guid: 32b693988e1d20e4cb347bea808a8ca9, type: 3}
+    baked: {fileID: 4300000, guid: 33d537511043f6046850c37bc9ac4596, type: 2}
+  icons:
+  - name: BackAngel
+    picture: {fileID: 2800000, guid: 205bbad1500468c4eb7a3b9ad5c193d7, type: 3}
+  - name: BackBasket
+    picture: {fileID: 2800000, guid: 7be9ec9e0e25a9b40906bcaaccc1b70b, type: 3}
+  - name: BackBatwing
+    picture: {fileID: 2800000, guid: 4787f1f90b8c8354284278a9d3a99c52, type: 3}
+  - name: BackBedroll
+    picture: {fileID: 2800000, guid: 900636182ca66844eb155cdd88c3bf7f, type: 3}
+  - name: BackBigbutton
+    picture: {fileID: 2800000, guid: 2ac26826f4396624dac8438b879242d1, type: 3}
+  - name: BackCape
+    picture: {fileID: 2800000, guid: 0365c80b702dc8b43b7e7f7b0cf77e7a, type: 3}
+  - name: BackCatcher
+    picture: {fileID: 2800000, guid: 5c6dd8fd721aac644894471f6811ce14, type: 3}
+  - name: BackComet
+    picture: {fileID: 2800000, guid: d5435e688bd75c34099c65c153d0d332, type: 3}
+  - name: BackHouse
+    picture: {fileID: 2800000, guid: 784b95d18f512b949ad276b22ccf7b9a, type: 3}
+  - name: BackLantern
+    picture: {fileID: 2800000, guid: 5087b68f4238e8f41bf294c581cce580, type: 3}
+  - name: BackMoonbag
+    picture: {fileID: 2800000, guid: 1978e33ff66dfb74b9da9cb642f26a99, type: 3}
+  - name: BackNeedles
+    picture: {fileID: 2800000, guid: 73996d0b31f3b4b439a7c332408809f6, type: 3}
+  - name: BackPatchwing
+    picture: {fileID: 2800000, guid: 064cc940f56c47e43bb02ab54dd61b23, type: 3}
+  - name: BackPlanet
+    picture: {fileID: 2800000, guid: 86b225e9baaf24b4f9347b5f85a602e6, type: 3}
+  - name: BackPresent
+    picture: {fileID: 2800000, guid: 99c233334f850624c9769a117960ff30, type: 3}
+  - name: BackRibbon
+    picture: {fileID: 2800000, guid: fdc97df51d3b53a46955bc9c71e02fb1, type: 3}
+  - name: BackRocket
+    picture: {fileID: 2800000, guid: 1b8861536e391054694319490b71889e, type: 3}
+  - name: BackSack
+    picture: {fileID: 2800000, guid: 3de6dfbb86adf8941aff3210d2e2944c, type: 3}
+  - name: BackShield
+    picture: {fileID: 2800000, guid: 85d8c6ca6c0e9794e8b0b42a04c90576, type: 3}
+  - name: BackSled
+    picture: {fileID: 2800000, guid: 8f87e59213090264d9a8d062fc4cc7e7, type: 3}
+  - name: BackSpools
+    picture: {fileID: 2800000, guid: 82664a35d245e194f86c8f8fa4d53898, type: 3}
+  - name: BackStarwing
+    picture: {fileID: 2800000, guid: f49f643ad953b034e8217461e27b6463, type: 3}
+  - name: BackVacuum
+    picture: {fileID: 2800000, guid: f5e2a81dd0d038e44bb89bd5a2fb4ff3, type: 3}
+  - name: BackWindkey
+    picture: {fileID: 2800000, guid: 81137b020a6b5834cb96ac7b973ffabe, type: 3}

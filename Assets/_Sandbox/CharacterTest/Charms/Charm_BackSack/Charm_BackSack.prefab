@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: b4424f9cd970280409a06adf0e1db241, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 54fbf71d615d6a0438f57a882b8dd92f, type: 2}
+      objectReference: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
+    - target: {fileID: -5754084199372789682, guid: b4424f9cd970280409a06adf0e1db241, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: b699ad8c3db789b4db2d2ad3b61ac145, type: 2}
     - target: {fileID: 919132149155446097, guid: b4424f9cd970280409a06adf0e1db241, type: 3}
       propertyPath: m_Name
       value: BackSack
