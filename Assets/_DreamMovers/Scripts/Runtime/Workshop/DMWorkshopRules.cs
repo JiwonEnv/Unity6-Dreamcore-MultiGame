@@ -42,10 +42,8 @@ namespace DreamMovers
         [Min(0)] public int repairFee = 800;
         [Tooltip("켜면 실패해도 오르골에 이미 납품한 골동품은 공방에 남는다.")]
         public bool keepsDeliveredOnFailure;
-        [Tooltip("켜면 실패했을 때 챙겨 간 장비를 잃는다 (장비마다 '실패해도 잃지 않는다'가 켜진 것은 빼고).")]
+        [Tooltip("켜면 실패했을 때 꿈으로 가져간 것을 모두 잃는다. 끄면 꺼내지 않은 것과 몸에 지닌 것은 남는다.")]
         public bool losesEquipmentOnFailure = true;
-        [Tooltip("켜면 실패했을 때 꿈으로 가져간 도구(대걸레, 새총처럼 꺼내서 쓰는 것)를 잃는다. 장비의 '쓴 뒤에'가 TakenHome인 것.")]
-        public bool losesToolsOnFailure = true;
 
         [Header("출발")]
         [Tooltip("둘 이상일 때, 방장이 의뢰를 고르고 몇 초를 센 뒤 떠나는지. 모두의 화면에 보이고 방장이 취소할 수 있다. 0이면 바로 떠난다. 혼자면 늘 바로 떠난다.")]
@@ -58,6 +56,10 @@ namespace DreamMovers
         [Header("자수 벽")]
         [Tooltip("성공한 꿈마다 작은 자수 조각이 하나씩 벽에 붙는다. 끄는 것은 이 에셋의 on이다.")]
         public DMPatchworkSettings patchwork;
+
+        [Header("골동품의 값")]
+        [Tooltip("골동품의 값을 꿈에서 보일지, 등급을 어디서 나누는지. 비우면 숨긴다.")]
+        public DMWorthSettings worth;
 
         [Header("시설, 의뢰, 장비")]
         [Tooltip("시설을 돈 대신 창고의 골동품으로 갖출 때, 골동품이 온전할 때 값의 얼마로 치는지. 금이 가도 똑같이 친다. 0이면 골동품으로 갖출 수 없다.")]

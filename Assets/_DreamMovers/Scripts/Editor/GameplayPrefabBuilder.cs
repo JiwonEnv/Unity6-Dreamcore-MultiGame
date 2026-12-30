@@ -62,6 +62,7 @@ namespace DreamMovers.Editor
             FillEmpty(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath).GetComponent<DMCleanStation>(), "gives", GameDataBuilder.Water());
             PrefabUtility.SavePrefabAsset(AssetDatabase.LoadAssetAtPath<GameObject>(BucketPath));
             GameDataBuilder.Build();
+            TakesHome(CartPath, "Cart");
             TakesHome(MopPath, "Mop");
             TakesHome(OldMopPath, "OldMop");
             TakesHome(KnittingNeedlePath, "KnittingNeedle");

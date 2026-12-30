@@ -22,5 +22,4 @@ MonoBehaviour:
   conditions: []
   effect: {fileID: 11400000, guid: ee73357e54876fe4ea3c6f3abe20b7f7, type: 2}
   afterUse: 3
-  keptOnFailure: 0
   useSound: 26

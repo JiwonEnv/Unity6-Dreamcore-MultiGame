@@ -82,13 +82,12 @@ namespace DreamMovers
         }
 
         /// <summary>A won dream: counts toward the challenges and records, and hands out what the challenges give.</summary>
-        public static void Tally(IEnumerable<DMTally> done, int brought = 0)
+        public static void Tally(IEnumerable<DMTally> done)
         {
             foreach (DMTally tally in done)
             {
                 Save.Count(tally, 1);
             }
-            Save.mostBrought = Mathf.Max(Save.mostBrought, brought);
             Save.streak++;
             Save.longestStreak = Mathf.Max(Save.longestStreak, Save.streak);
             Write();
@@ -97,7 +96,17 @@ namespace DreamMovers
         }
 
         /// <summary>As much as never before, whether this dream is counted already or not. The very first is no record.</summary>
-        public static bool IsRecord(int brought) => brought > 0 && brought >= Save.mostBrought && Save.CountOf(DMTally.DreamsWon) > 1;
+        public static bool IsRecord(int antiques) => antiques > 0 && antiques >= Save.mostAntiques && Save.CountOf(DMTally.DreamsWon) > 1;
+
+        /// <summary>So many antiques came home from one dream.</summary>
+        public static void KeepMost(int antiques)
+        {
+            if (antiques > Save.mostAntiques)
+            {
+                Save.mostAntiques = antiques;
+                Keep();
+            }
+        }
 
         /// <summary>A toy went into the workshop's basket from this far (m).</summary>
         public static void KeepToss(float meters)

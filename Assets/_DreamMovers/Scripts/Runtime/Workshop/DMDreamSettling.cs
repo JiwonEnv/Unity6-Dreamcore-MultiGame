@@ -9,17 +9,19 @@ namespace DreamMovers
         public bool Finished;
         /// <summary>It ended badly.</summary>
         public bool Lost;
-        /// <summary>Used up or lost.</summary>
-        public readonly List<DMEquipmentData> Gone = new List<DMEquipmentData>();
-        /// <summary>Taken home: back on the shelf, or new there.</summary>
+        /// <summary>Used up: gone, and nobody misses it.</summary>
+        public readonly List<DMEquipmentData> UsedUp = new List<DMEquipmentData>();
+        /// <summary>Left the shelf with the dolls. What is not in <see cref="Home"/> as well is lost.</summary>
+        public readonly List<DMEquipmentData> Taken = new List<DMEquipmentData>();
+        /// <summary>Was at the way out: back on the shelf, or new there.</summary>
         public readonly List<DMEquipmentData> Home = new List<DMEquipmentData>();
 
-        /// <summary>The tools that were taken along and did not come home, one entry for each.</summary>
-        public List<DMEquipmentData> LostTools
+        /// <summary>What was taken along and did not come home, one entry for each.</summary>
+        public List<DMEquipmentData> LeftBehind
         {
             get
             {
-                List<DMEquipmentData> lost = Gone.FindAll(item => item.afterUse == DMEquipmentUse.TakenHome);
+                var lost = new List<DMEquipmentData>(Taken);
                 Home.ForEach(item => lost.Remove(item));
                 return lost;
             }

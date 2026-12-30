@@ -631,9 +631,9 @@ namespace DreamMovers.Tests
             Assert.IsFalse(workshop.LastRound.Success);
             Assert.AreEqual(1, workshop.LastRound.LootCount);
             Assert.AreEqual(2, workshop.Items.Count, "what was delivered is in the store");
-            Assert.AreEqual(1, workshop.CountOf(goods[0]), "what they took comes back");
-            Assert.AreEqual(0, workshop.CountOf(goods[oldNeedle]), "a failure costs the tools");
-            Assert.AreEqual(1u << oldNeedle, workshop.LastRound.ToolsLost);
+            Assert.AreEqual(0, workshop.CountOf(goods[0]), "a failure costs what they took");
+            Assert.AreEqual(0, workshop.CountOf(goods[oldNeedle]), "used or not");
+            Assert.AreEqual(1u << oldNeedle | 1u, workshop.LastRound.ToolsLost);
             yield return null;
             yield return null;
             Assert.IsTrue(DMResultView.IsShowing);

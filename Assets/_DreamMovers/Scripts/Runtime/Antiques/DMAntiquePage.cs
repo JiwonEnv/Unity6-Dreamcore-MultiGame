@@ -46,7 +46,7 @@ namespace DreamMovers
             }
             card.Title = DMText.Of(antique.displayName);
             card.Detail = fresh.Contains(antique) ? DMText.Of("처음 가져왔다!") : DMText.With($"{record.brought}개 가져왔다");
-            card.Notes = new[] { DMText.With($"가장 비쌌을 때 {workshop.Rules.Money(record.best)}"), DMText.With($"무게 {antique.massKg:0.#}kg") };
+            card.Notes = new[] { record.best > 0 ? DMText.With($"가장 비쌌을 때 {workshop.Rules.Money(record.best)}") : DMText.Of("값은 골동품상이 알려 준다"), DMText.With($"무게 {antique.massKg:0.#}kg") };
             return card;
         }
 

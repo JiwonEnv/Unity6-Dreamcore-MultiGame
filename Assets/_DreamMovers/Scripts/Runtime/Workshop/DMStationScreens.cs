@@ -68,6 +68,7 @@ namespace DreamMovers
                     if (current.Status.MerchantHere)
                     {
                         merchant.Open(current, current);
+                        DMAntiqueBook.Appraised(current.Rules, current.Items);
                     }
                     else
                     {

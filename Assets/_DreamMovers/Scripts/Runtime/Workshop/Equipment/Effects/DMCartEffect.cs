@@ -30,6 +30,7 @@ namespace DreamMovers
             }
             NetworkObject cart = Instantiate(cartPrefab, floor.point + Vector3.up * (DMCart.TrayHeight + 0.02f), facing);
             cart.GetComponent<DMCart>().Configure(this);
+            DMTakeHome.Mark(cart, by.Using);
             cart.Spawn(true);
             return null;
         }

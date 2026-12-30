@@ -19,6 +19,13 @@ namespace DreamMovers
         [SerializeField] string thanks = "좋은 물건이야. 또 보자고.";
         [SerializeField] string nothingLeft = "팔 물건이 없군. 다음에 다시 오지.";
 
+        [Tooltip("창문을 열면 물건을 하나씩 보고 값을 매긴다. 다음 물건으로 넘어가는 시간(초). 0이면 바로 모두 보인다.")]
+        [SerializeField, Range(0f, 1f)] float appraiseEvery = 0.22f;
+        [Tooltip("물건이 많아도 이 시간(초) 안에 모두 매긴다.")]
+        [SerializeField, Range(0f, 10f)] float appraiseAtMost = 2.5f;
+
+        /// <summary>He has looked at these: their price is told at once.</summary>
+        readonly HashSet<int> appraised = new HashSet<int>();
         readonly HashSet<int> selected = new HashSet<int>();
         readonly List<int> order = new List<int>();
         IDMMerchantStock stock;
@@ -152,10 +159,23 @@ namespace DreamMovers
             list.Clear();
             // Whatever was sold is no longer selected.
             var here = new HashSet<int>();
+            int unseen = 0;
+            foreach (DMMerchantItem item in stock.Items)
+            {
+                unseen += appraised.Contains(item.Id) ? 0 : 1;
+            }
+            float every = Mathf.Min(appraiseEvery, appraiseAtMost / Mathf.Max(1, unseen));
+            float at = 0f;
             foreach (DMMerchantItem item in stock.Items)
             {
                 here.Add(item.Id);
-                list.Add(MakeRow(item));
+                VisualElement row = MakeRow(item);
+                list.Add(row);
+                if (appraised.Add(item.Id) && every > 0f)
+                {
+                    at += every;
+                    Appraise(row, at);
+                }
             }
             selected.IntersectWith(here);
             bool empty = here.Count == 0;
@@ -172,11 +192,23 @@ namespace DreamMovers
             row.Q<DMPips>("item-cracks").Set(item.Cracks, item.MaxCracks);
             var full = row.Q<Label>("item-full");
             int price = till.PriceOf(item);
-            full.text = price < item.FullValue ? $"<s>{item.FullValue:N0}</s>" : string.Empty;
+            // What its cracks cost it.
+            full.text = price < item.FullValue ? DMText.With($"금 −{item.FullValue - price:N0}") : string.Empty;
             row.Q<Label>("item-price").text = price.ToString("N0");
             int id = item.Id;
             row.Q<Button>("item").clicked += () => SetSelected(id, !selected.Contains(id));
             return row;
+        }
+
+        /// <summary>The price stays covered until he has looked at it.</summary>
+        static void Appraise(VisualElement row, float after)
+        {
+            row.AddToClassList("item--unseen");
+            row.schedule.Execute(() =>
+            {
+                row.RemoveFromClassList("item--unseen");
+                DMMotion.Pop(row.Q("item-price"));
+            }).StartingIn((long)(after * 1000f));
         }
 
         void Refresh()

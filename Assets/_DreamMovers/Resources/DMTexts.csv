@@ -2,6 +2,7 @@
 골동품,,Cart.prefab CosmeticPickup.prefab CottonBall.prefab …
 {0}개 가져왔다,,DMAntiquePage.cs
 가장 비쌌을 때 {0},,DMAntiquePage.cs
+값은 골동품상이 알려 준다,,DMAntiquePage.cs
 골동품 도감,,DMAntiquePage.cs
 꿈에서 가져온 골동품 {0} / {1},,DMAntiquePage.cs
 무게 {0:0.#}kg,,DMAntiquePage.cs
@@ -11,7 +12,7 @@
 종 달린 말,,DMBellHorse.cs DMLearning_Default.asset
 촛대 집사,,DMButler.cs
 집사가 서랍장 문을 열었다!,,DMButlerWardrobe.cs
-{0}개,,DMCarryObjective.cs DMPurifyObjective.cs
+{0}개,,DMCarryObjective.cs DMPurifyObjective.cs DMRecordsCard.cs …
 손수레,,DMCart.cs DMEquipment_Cart.asset
 손수레를 놓을 자리가 없다,,DMCartEffect.cs
 깨지는 소리는 크게 들린다. 깨졌으면 바로 떠나자,,DMCaughtWords.cs
@@ -190,9 +191,8 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 가진 것 {0}/{1},,DMEquipmentPage.cs
 꿈 {0}번 더 공짜로 놓인다,,DMEquipmentPage.cs
 내려놓기,,DMEquipmentPage.cs
-들고 나와야 돌아온다. 실패하면 잃는다,,DMEquipmentPage.cs
 먼저 장부의 돈을 내야 장비를 살 수 있다.,,DMEquipmentPage.cs
-모두의 돈으로 사서 함께 쓴다. 챙긴 것만 꿈에 가져간다.,,DMEquipmentPage.cs
+"모두의 돈으로 산다. 챙긴 것은 나가는 자리로 가지고 나와야 돌아오고, 실패하면 잃는다.",,DMEquipmentPage.cs
 사기  {0},,DMEquipmentPage.cs
 장비 선반,,DMEquipmentPage.cs DMOldToolsGuide.cs Workshop.unity
 챙기기,,DMEquipmentPage.cs UI_StationCard.uxml
@@ -274,7 +274,10 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 {0} 님이 다시 일어났다,,DMHudMoments.cs
 {0}의 솜이 터졌다!  {1},,DMHudMoments.cs
 {0}의 솜이 터졌다!  솜뭉치를 오르골에 놓으면 다시 일어난다,,DMHudMoments.cs
+골동품을 납품했다,,DMHudMoments.cs
+골동품이 깨졌다,,DMHudMoments.cs
 골동품이 깨졌다  −{0:N0},,DMHudMoments.cs
+금이 갔다,,DMHudMoments.cs
 금이 갔다  −{0:N0},,DMHudMoments.cs
 납품 +{0:N0},,DMHudMoments.cs
 다시 일어났다!,,DMHudMoments.cs
@@ -282,7 +285,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 특별 부탁을 놓쳤다  ·  {0},,DMHudMoments.cs
 특별 부탁을 지켰다  ·  {0},,DMHudMoments.cs
 할 일을 마쳤다  ·  {0},,DMHudMoments.cs
-깨뜨린 금액 {0:N0},,DMHudView.cs
+깨뜨린 골동품 {0},,DMHudView.cs
 {0} 납품된다,,DMItemCard.cs
 {0} 다시 일어난다,,DMItemCard.cs
 {0}명이 함께 들기,,DMItemCard.cs
@@ -381,6 +384,7 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 친구의 방을 찾는 중…,,DMLoadingView.cs
 판이 끝나고 모두 돌아오면 자동으로 들어갑니다,,DMLoadingView.cs
 {0}개 고름,,DMMerchantView.cs
+금 −{0:N0},,DMMerchantView.cs
 모두 고르기,,DMMerchantView.cs UI_Merchant.uxml
 모두 빼기,,DMMerchantView.cs
 {0} (빠져 있음),,DMMicRow.cs
@@ -531,25 +535,25 @@ Steam으로 접속을 시작하지 못했습니다,,DMConnectionMessages.cs
 나르는 중,,DMRescueMarks.cs
 "{0}번째 꿈, 다 같이 찰칵",,DMResultView.cs
 "{0}번째 꿈, 다음엔 꼭",,DMResultView.cs
-가져온 도구,,DMResultView.cs
-가져온 회수품 {0}개 · 새 기록!,,DMResultView.cs
+가져온 장비,,DMResultView.cs
+가져온 회수품,,DMResultView.cs
+가져온 회수품 · 새 기록!,,DMResultView.cs
 가진 돈,,DMResultView.cs
 골동품상이 오는 날이다. 잠시 후 공방으로 돌아갑니다,,DMResultView.cs
-공방에 남은 회수품 {0}개,,DMResultView.cs
-공방으로 가져온 회수품 {0}개,,DMResultView.cs
+공방에 남은 회수품,,DMResultView.cs
 공방이 문을 닫았다,,DMResultView.cs
-깨뜨린 금액,,DMResultView.cs
+깨뜨린 골동품,,DMResultView.cs
 납부일에 낼 돈이 없었다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 납품한 회수품,,DMResultView.cs
 놓침,,DMResultView.cs
-두고 온 도구,,DMResultView.cs
+두고 온 장비,,DMResultView.cs
 마친 할 일,,DMResultView.cs
 받지 못함,,DMResultView.cs
 수선비를 낼 돈이 없어 인형들이 다시 잠든다. 잠시 후 대기실로 돌아갑니다,,DMResultView.cs
 의뢰 보수,,DMResultView.cs
 인형 수선비,,DMResultView.cs
-잃은 도구,,DMResultView.cs
-잃은 회수품 {0}개,,DMResultView.cs
+잃은 장비,,DMResultView.cs
+잃은 회수품,,DMResultView.cs
 평판,,DMResultView.cs
 다음 장소를 불러오지 못해 방에서 나왔습니다,,DMRoomFlow.cs
 {0}명,,DMRoomForms.cs
@@ -825,6 +829,12 @@ Steam이 실행 중이 아니거나 로그인되어 있지 않습니다,,DMSteam
 장비 챙기기 · 사기,,DMWorkshopStation.cs
 창문 보기 (골동품상 도착까지 {0}),,DMWorkshopStation.cs
 창문 보기 (골동품상은 {0}판 뒤에 온다),,DMWorkshopStation.cs
+귀함,,DMWorth_Default.asset
+귀해 보인다,,DMWorth_Default.asset
+아주 귀함,,DMWorth_Default.asset
+아주 귀해 보인다,,DMWorth_Default.asset
+평범해 보인다,,DMWorth_Default.asset
+흔함,,DMWorth_Default.asset
 닫기 ({back}),,UI_Collection.uxml UI_MonsterBook.uxml UI_People.uxml …
 모두 벗기,,UI_Collection.uxml
 꿈 3번 성공하기,,UI_CollectionChallenge.uxml

@@ -96,6 +96,9 @@
 .result-row--total { border-bottom-width: 0; min-height: 84px; }
 .result-name { flex-shrink: 1; white-space: normal; font-size: var(--dm-size-lead); color: var(--dm-text); }
 .result-value { font-size: var(--dm-size-title); color: var(--dm-text); margin-left: 24px; }
+/* 이름이 여럿인 줄: 길면 오른쪽에서 줄을 바꾼다. */
+.result-row--list > .result-name { flex-shrink: 0; }
+.result-row--list > .result-value { flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; font-size: var(--dm-size-lead); }
 .result-value--good { color: var(--dm-good); }
 .result-value--bad { color: var(--dm-warn); }
 .result-row--total > .result-value { font-size: var(--dm-size-heading); color: var(--dm-accent); }
@@ -130,12 +133,17 @@
 .dm-compact .result-photo { width: 330px; padding: 10px 10px 6px 10px; margin-left: 28px; }
 .dm-compact .result-picture { height: 240px; }
 .dm-compact .result-caption { font-size: var(--dm-size-small); margin-top: 6px; }
-.dm-compact .result-inner { padding: 8px 20px; }
+/* 글자가 크면 짧은 줄은 두 줄씩 나란히: 장비가 많아도 한 화면에 들어온다 */
+.dm-compact .result-inner { padding: 8px 20px; flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.dm-compact .result-row { width: 48%; }
+.dm-compact .result-row--list, .dm-compact .result-row--total { width: 100%; }
+.dm-compact .result-name, .dm-compact .result-value { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
 .dm-compact .result-title { font-size: var(--dm-size-huge); margin-bottom: 8px; }
 .dm-compact .result-why { font-size: var(--dm-size-small); margin: -4px 0 8px 0; }
 .dm-compact .result-row { min-height: 40px; }
 .dm-compact .result-name { font-size: var(--dm-size-small); }
 .dm-compact .result-value { font-size: var(--dm-size-body); }
+.dm-compact .result-row--list > .result-value { font-size: var(--dm-size-small); }
 .dm-compact .result-row--total > .result-value { font-size: var(--dm-size-title); }
 .dm-compact .result-names { margin-top: 10px; }
 .dm-compact .result-named { min-width: 0; margin: 0 5px; padding: 6px 12px; border-width: 2px; }

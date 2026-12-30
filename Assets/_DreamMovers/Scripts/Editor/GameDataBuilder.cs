@@ -774,6 +774,11 @@ namespace DreamMovers.Editor
                 rules.equipment = Equipment();
                 EditorUtility.SetDirty(rules);
             }
+            if (rules.worth == null)
+            {
+                rules.worth = Worth();
+                EditorUtility.SetDirty(rules);
+            }
             if (rules.strengths == null)
             {
                 rules.strengths = Strengths();
@@ -832,6 +837,14 @@ namespace DreamMovers.Editor
                 strength.learns = learns;
             });
 
+        /// <summary>Whether an antique's worth is told in a dream, and its grades.</summary>
+        static DMWorthSettings Worth() => Get<DMWorthSettings>("Assets/_DreamMovers/Data/Worth/DMWorth_Default.asset", worth =>
+        {
+            worth.grades.Add(new DMWorthGrade { name = "흔함", looks = "평범해 보인다", from = 0, color = new Color(0.85f, 0.8f, 0.72f) });
+            worth.grades.Add(new DMWorthGrade { name = "귀함", looks = "귀해 보인다", from = 1200, color = new Color(0.45f, 0.75f, 0.95f) });
+            worth.grades.Add(new DMWorthGrade { name = "아주 귀함", looks = "아주 귀해 보인다", from = 2500, color = new Color(1f, 0.76f, 0.25f) });
+        });
+
         static DMWorkshopRules NewWorkshop() => Get<DMWorkshopRules>(WorkshopData + "/DMWorkshopRules_Default.asset", rules =>
         {
             rules.appraisal = Appraisal();
@@ -863,12 +876,12 @@ namespace DreamMovers.Editor
                 return;
             }
             Effect("Padding", Get<DMPaddingEffect>(WorkshopData + "/DMEffect_Padding.asset"), DMEquipmentUse.UsedUp, "물건 하나를 감싼다. 금이 갈 충격을 세 번 막는다.");
-            Effect("Socks", Get<DMSocksEffect>(WorkshopData + "/DMEffect_Socks.asset"), DMEquipmentUse.Stays, "발소리가 절반 거리까지만 들린다.", true);
-            Effect("Flashlight", Get<DMLampEffect>(WorkshopData + "/DMEffect_Lamp.asset"), DMEquipmentUse.Stays, "어두운 방을 비춘다. 켜면 집사 눈에 더 잘 띈다.", true);
+            Effect("Socks", Get<DMSocksEffect>(WorkshopData + "/DMEffect_Socks.asset"), DMEquipmentUse.Stays, "발소리가 절반 거리까지만 들린다.");
+            Effect("Flashlight", Get<DMLampEffect>(WorkshopData + "/DMEffect_Lamp.asset"), DMEquipmentUse.Stays, "어두운 방을 비춘다. 켜면 집사 눈에 더 잘 띈다.");
             Effect("Cart", Get<DMCartEffect>(WorkshopData + "/DMEffect_Cart.asset", c => Set(c, ("cartPrefab", Prefab(GameplayPrefabBuilder.CartPath)))),
-                DMEquipmentUse.OncePerDream, "여러 개를 싣고 민다. 덜 깨지지만 구르는 소리가 난다.");
+                DMEquipmentUse.TakenHome, "여러 개를 싣고 민다. 덜 깨지지만 구르는 소리가 난다.");
             Effect("Needle", Get<DMNeedleEffect>(WorkshopData + "/DMEffect_Needle.asset"), DMEquipmentUse.UsedUp, "가까운 솜뭉치를 그 자리에서 살린다. 한 번 쓰면 없어진다.");
-            Effect("Strap", Get<DMStrapEffect>(WorkshopData + "/DMEffect_Strap.asset"), DMEquipmentUse.OncePerDream, "무거운 물건에 묶으면 필요한 사람이 한 명 줄어든다.");
+            Effect("Strap", Get<DMStrapEffect>(WorkshopData + "/DMEffect_Strap.asset"), DMEquipmentUse.TakenHome, "무거운 물건에 묶으면 필요한 사람이 한 명 줄어든다.");
             Effect("Decoy", Get<DMDecoyEffect>(WorkshopData + "/DMEffect_Decoy.asset", d => Set(d, ("decoyPrefab", Prefab(GameplayPrefabBuilder.DecoyPath)))),
                 DMEquipmentUse.UsedUp, "던지면 10초 동안 소리를 내서 몬스터를 부른다.");
             WeaponItem("KnittingNeedle", "큰 뜨개바늘", "꺼내 들고 휘두른다. 가까이 가야 하지만 닳지 않는다.", 400, GameplayPrefabBuilder.KnittingNeedlePath);
@@ -939,7 +952,7 @@ namespace DreamMovers.Editor
 
         static NetworkObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<NetworkObject>();
 
-        static void Effect(string file, DMEquipmentEffect effect, DMEquipmentUse afterUse, string description, bool keptOnFailure = false)
+        static void Effect(string file, DMEquipmentEffect effect, DMEquipmentUse afterUse, string description)
         {
             var item = AssetDatabase.LoadAssetAtPath<DMEquipmentData>($"{WorkshopData}/DMEquipment_{file}.asset");
             if (item == null || item.effect != null)
@@ -949,7 +962,6 @@ namespace DreamMovers.Editor
             item.effect = effect;
             item.afterUse = afterUse;
             item.description = description;
-            item.keptOnFailure = keptOnFailure;
             EditorUtility.SetDirty(item);
         }
 

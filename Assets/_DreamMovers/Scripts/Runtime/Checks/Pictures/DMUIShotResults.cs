@@ -66,7 +66,7 @@ namespace DreamMovers
             yield return Capture("12_result");
             // A win with every line there can be.
             DMFavors.Instance.Begin(LongestFavor);
-            DMWorkshop.Instance.DebugShow(new DMRoundSettlement { Round = 12, Success = true, LootCount = 14, LootValue = 12400, Reward = 4400, FavorReward = 1200, ReputationChange = 30, Money = 23450 });
+            DMWorkshop.Instance.DebugShow(new DMRoundSettlement { Round = 12, Success = true, LootCount = 14, LootValue = 12400, Reward = 4400, FavorReward = 1200, ReputationChange = 30, Money = 23450, ToolsHome = 0x3F, ToolsLost = 0xC0 });
             yield return new WaitForSecondsRealtime(3f);
             yield return Capture("12b_result_won");
             while (DMGameState.Instance != null && DMGameState.Instance.Players.Count > 1)

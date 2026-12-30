@@ -312,7 +312,7 @@ namespace DreamMovers.Tests
             int value = item.CurrentValue;
             Doll.Grab.ServerDropHeld();
             yield return Until(() => State.CollectedValue == value, 5f, "delivered");
-            yield return Until(() => News(hud).Contains($"납품 +{value:N0}"), 1f, "the delivery is told");
+            yield return Until(() => News(hud).Contains("골동품을 납품했다"), 1f, "the delivery is told");
 
             DMValuable fragile = Antique(v => v.MassKg < 1f && !v.IsExtracted && !v.IsSturdy);
             Place(fragile, stand + Vector3.up * 0.5f - to.normalized);
@@ -323,14 +323,14 @@ namespace DreamMovers.Tests
             breakable.ServerCrack(breakable.CrackSpeed);
             yield return null;
             yield return null;
-            Assert.AreEqual($"금이 갔다  −{whole - fragile.CurrentValue:N0}", hud.Q("notes").Q<Label>(className: "note").text);
+            Assert.AreEqual("금이 갔다", hud.Q("notes").Q<Label>(className: "note").text);
             while (fragile != null && fragile.IsSpawned)
             {
                 breakable.ServerCrack(breakable.CrackSpeed);
             }
             yield return null;
             yield return null;
-            Assert.AreEqual($"골동품이 깨졌다  −{whole:N0}", News(hud).Last());
+            Assert.AreEqual("골동품이 깨졌다", News(hud).Last());
             Assert.LessOrEqual(News(hud).Count, 3);
             yield return new WaitForSeconds(5.2f);
             Assert.AreEqual(0, News(hud).Count, "old news goes away");

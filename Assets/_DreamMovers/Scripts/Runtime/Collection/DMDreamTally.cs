@@ -46,6 +46,7 @@ namespace DreamMovers
             if (awaitsLoot && DMWorkshop.Instance != null && DMWorkshop.Instance.LastRound is { Success: true } round)
             {
                 awaitsLoot = false;
+                DMCollection.KeepMost(round.LootCount);
                 IReadOnlyList<DMMerchantItem> items = DMWorkshop.Instance.Items;
                 // The new ones are at the end.
                 DMAntiqueBook.Brought(DMWorkshop.Instance.Rules, items.Skip(items.Count - round.LootCount));
@@ -77,7 +78,7 @@ namespace DreamMovers
             {
                 done.Add(DMTally.FavorsKept);
             }
-            DMCollection.Tally(done, state.CollectedValue);
+            DMCollection.Tally(done);
         }
 
         static DMTally Of(DMObjectiveKind kind) => kind switch

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5528644831139043629}
   - component: {fileID: 5663122845530564654}
   - component: {fileID: 3931184144158893611}
+  - component: {fileID: 4410031122907750004}
   m_Layer: 0
   m_Name: Cart
   m_TagString: Untagged
@@ -173,3 +174,16 @@ MonoBehaviour:
   tint: {r: 0.9, g: 0.75, b: 0.45, a: 1}
   roughness: 0.6
   metallic: 0
+--- !u!114 &4410031122907750004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 574189584069948786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a9e23297d0bb37458a307ffe741a0e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DreamMovers.Runtime::DreamMovers.DMTakeHome
+  item: {fileID: 11400000, guid: 4d15932fa642bc94cae328f05e87e3ce, type: 2}

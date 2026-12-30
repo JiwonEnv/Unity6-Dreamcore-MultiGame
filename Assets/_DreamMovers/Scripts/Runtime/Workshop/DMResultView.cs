@@ -90,10 +90,10 @@ namespace DreamMovers
             why.text = tell ? $"{DMCaughtWords.Line(ownBall.Cause)}\n{DMCaughtWords.Tip(ownBall.Cause.Why)}" : string.Empty;
             rows.Clear();
             TasksRow(state);
+            string loot = DMWorth.Of(shown.LootCount, shown.LootValue);
             if (shown.Success)
             {
-                Row(DMCollection.IsRecord(shown.LootValue) ? DMText.With($"가져온 회수품 {shown.LootCount}개 · 새 기록!") : DMText.With($"공방으로 가져온 회수품 {shown.LootCount}개"),
-                    $"{shown.LootValue:N0}", Good);
+                Row(DMCollection.IsRecord(shown.LootCount) ? DMText.Of("가져온 회수품 · 새 기록!") : DMText.Of("가져온 회수품"), loot, Good);
                 if (shown.Reward > 0)
                 {
                     Row(DMText.Of("의뢰 보수"), $"+{rules.Money(shown.Reward)}", Good);
@@ -112,11 +112,11 @@ namespace DreamMovers
                 }
                 else if (rules.keepsDeliveredOnFailure)
                 {
-                    Row(DMText.With($"공방에 남은 회수품 {shown.LootCount}개"), $"{shown.LootValue:N0}", Good);
+                    Row(DMText.Of("공방에 남은 회수품"), loot, Good);
                 }
                 else
                 {
-                    Row(DMText.With($"잃은 회수품 {shown.LootCount}개"), $"-{shown.LootValue:N0}", Bad);
+                    Row(DMText.Of("잃은 회수품"), loot, Bad);
                 }
                 Row(DMText.Of("의뢰 보수"), DMText.Of("받지 못함"), Bad);
                 if (shown.RepairFee > 0)
@@ -124,11 +124,11 @@ namespace DreamMovers
                     Row(DMText.Of("인형 수선비"), $"-{rules.Money(shown.RepairFee)}", Bad);
                 }
             }
-            ToolsRow(rules, shown.ToolsHome, DMText.Of("가져온 도구"), Good);
-            ToolsRow(rules, shown.ToolsLost, shown.Success ? DMText.Of("두고 온 도구") : DMText.Of("잃은 도구"), Bad);
+            ToolsRow(rules, shown.ToolsHome, DMText.Of("가져온 장비"), Good);
+            ToolsRow(rules, shown.ToolsLost, shown.Success ? DMText.Of("두고 온 장비") : DMText.Of("잃은 장비"), Bad);
             if (broken > 0)
             {
-                Row(DMText.Of("깨뜨린 금액"), $"{broken:N0}", Bad);
+                Row(DMText.Of("깨뜨린 골동품"), DMWorth.Of(state.BrokenCount, broken), Bad);
             }
             if (shown.ReputationChange != 0)
             {
@@ -158,7 +158,7 @@ namespace DreamMovers
             }
             if (names.Count > 0)
             {
-                Row(what, string.Join(", ", names), mood);
+                Row(what, string.Join(", ", names), mood).AddToClassList("result-row--list");
             }
         }
 

@@ -23,9 +23,6 @@ namespace DreamMovers.Tests
         float heardRadius;
         GameObject heardSource;
 
-        /// <summary>The game's own rules, while a test has changed them.</summary>
-        DMWorkshopRules costly;
-
         static NetworkManager Net => NetworkManager.Singleton;
         static DMDoll Doll => DMDoll.Local;
         static Transform Hall => DMGameMode.Instance.Generator.transform;
@@ -53,11 +50,6 @@ namespace DreamMovers.Tests
         public IEnumerator TearDown()
         {
             DMNoise.Heard -= OnNoise;
-            if (costly != null)
-            {
-                costly.losesEquipmentOnFailure = false;
-                costly = null;
-            }
             if (Net != null)
             {
                 Net.Shutdown();
@@ -295,31 +287,15 @@ namespace DreamMovers.Tests
             yield return Until(() => Doll != null && DMCottonBall.Balls.Count == 0, 3f, "up again");
             Assert.Less(Vector3.Distance(Doll.transform.position, at), 0.5f, "right there");
 
-            // Settling after a success: the wrapping and the decoy are gone, the cart is back and fresh.
+            // Settling after a success: the wrapping and the decoy are gone, the cart in the bag is back.
             Give("Cart");
-            DMLoadouts.Instance.ServerMarkUsed(0, 0);
+            Doll.OwnerTeleport(DMEscapePoint.Instance.transform.position + Vector3.down * 0.9f, Hall.eulerAngles.y);
+            yield return new WaitForSeconds(0.3f);
             Workshop.FinishRound(true);
             Assert.AreEqual(0, Workshop.CountOf(Workshop.Rules.equipment.items.Single(i => i.name == "DMEquipment_Decoy")));
             Assert.AreEqual(0, Workshop.CountOf(Workshop.Rules.equipment.items.Single(i => i.name == "DMEquipment_Padding")));
             Assert.AreEqual(1, Workshop.CountOf(Workshop.Rules.equipment.items.Single(i => i.name == "DMEquipment_Cart")));
             Assert.IsFalse(DMLoadouts.Instance.Of(0).AnyUsed);
-
-            // With the rule that a failure costs the equipment: someone leaves in the middle of the dream with the cart, then
-            // it fails, and it is lost with them. What is marked to be kept is not.
-            costly = Workshop.Rules;
-            costly.losesEquipmentOnFailure = true;
-            DMEquipmentData socks = Give("Socks");
-            const ulong Leaver = 77;
-            int cartIndex = Workshop.Rules.equipment.items.FindIndex(i => i.name == "DMEquipment_Cart");
-            NetworkList<DMPlayerEntry> players = DMGameState.Instance.Players;
-            players.Add(new DMPlayerEntry { ClientId = Leaver });
-            DMLoadouts.Instance.ServerToggle(Leaver, cartIndex);
-            Assert.IsTrue(DMLoadouts.Instance.Carries(Leaver, cartIndex));
-            players.RemoveAt(players.Count - 1);
-            Assert.AreEqual(0, DMLoadouts.Instance.TakenOf(cartIndex));
-            Workshop.FinishRound(false);
-            Assert.AreEqual(1, Workshop.CountOf(socks));
-            Assert.AreEqual(0, Workshop.CountOf(Workshop.Rules.equipment.items[cartIndex]));
         }
 
         [Test]
