@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: b015e44b68236154a9963b17efc647bb, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: c7e69e62aca4a0c468884858ee4cb7e7, type: 2}
+      objectReference: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
+    - target: {fileID: -5754084199372789682, guid: b015e44b68236154a9963b17efc647bb, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 5b05143fc9f654947a0002b2b22e331f, type: 2}
     - target: {fileID: 919132149155446097, guid: b015e44b68236154a9963b17efc647bb, type: 3}
       propertyPath: m_Name
       value: BackLantern

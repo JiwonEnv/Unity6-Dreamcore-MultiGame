@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 0f9e92c048846f74da80051877e2fd38, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: cdac88af9c35ee9419300abd617135ac, type: 2}
+      objectReference: {fileID: 2100000, guid: 4ac2698c8d8ef0a4d967ebbb8071d73b, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 0f9e92c048846f74da80051877e2fd38, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 0c1fdba197633f84fa91ea2d0496635c, type: 2}
     - target: {fileID: 919132149155446097, guid: 0f9e92c048846f74da80051877e2fd38, type: 3}
       propertyPath: m_Name
       value: CharmButton

@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 5552b2645c98d7b4dbf76e7f5ce421fe, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 310fe335c5e8fbe49b536d15e44009d0, type: 2}
+      objectReference: {fileID: 2100000, guid: 4ac2698c8d8ef0a4d967ebbb8071d73b, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 5552b2645c98d7b4dbf76e7f5ce421fe, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: c29e0eeac543bff49a02b9cd1a73b16c, type: 2}
     - target: {fileID: 919132149155446097, guid: 5552b2645c98d7b4dbf76e7f5ce421fe, type: 3}
       propertyPath: m_Name
       value: CharmCloud

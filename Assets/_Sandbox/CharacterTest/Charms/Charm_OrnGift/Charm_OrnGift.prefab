@@ -133,7 +133,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 690568386761f9a4781644f94a876b07, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: d0bf1f333cd7b4f4fa8d7c6ddf35e1d3, type: 2}
+      objectReference: {fileID: 2100000, guid: 7434a787598a01e42aa4e79ff8bdc3c3, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 690568386761f9a4781644f94a876b07, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: cb1d4b0e4beb3ed4fa36974d699e97fa, type: 2}
     - target: {fileID: 919132149155446097, guid: 690568386761f9a4781644f94a876b07, type: 3}
       propertyPath: m_Name
       value: PartPin
@@ -199,7 +203,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 0a9e4a8ce22d953409399fe6e0f67ad9, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 218b2471fe303af4292ac2b6bc56a28f, type: 2}
+      objectReference: {fileID: 2100000, guid: 7434a787598a01e42aa4e79ff8bdc3c3, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 0a9e4a8ce22d953409399fe6e0f67ad9, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 7772586a87192c74c948e2c883b37f88, type: 2}
     - target: {fileID: 919132149155446097, guid: 0a9e4a8ce22d953409399fe6e0f67ad9, type: 3}
       propertyPath: m_Name
       value: PartLoop
@@ -265,7 +273,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 9b71fef4e97e57648bcd21339da246ae, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 0a913385b87bd73489fac99a722b78ac, type: 2}
+      objectReference: {fileID: 2100000, guid: 4ac2698c8d8ef0a4d967ebbb8071d73b, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 9b71fef4e97e57648bcd21339da246ae, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 8518266bc4f6d664e894811472ba418e, type: 2}
     - target: {fileID: 919132149155446097, guid: 9b71fef4e97e57648bcd21339da246ae, type: 3}
       propertyPath: m_Name
       value: OrnGift

@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: ba925908a7e68164dbd020790046b4d2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 99223fe633d85644d9f48c4933b4abd2, type: 2}
+      objectReference: {fileID: 2100000, guid: 955aa74ec31c9cb4a8a7f0b9b09cdceb, type: 2}
+    - target: {fileID: -5754084199372789682, guid: ba925908a7e68164dbd020790046b4d2, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: be68b59695783254d9ea90cebd5159e4, type: 2}
     - target: {fileID: 919132149155446097, guid: ba925908a7e68164dbd020790046b4d2, type: 3}
       propertyPath: m_Name
       value: BackCatcher

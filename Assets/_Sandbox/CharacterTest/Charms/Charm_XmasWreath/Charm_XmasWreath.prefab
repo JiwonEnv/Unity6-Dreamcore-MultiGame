@@ -83,7 +83,11 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 24b66777ef733e1498c0c38ae4c6c77b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: b70ffc492cce93241833c859504a6780, type: 2}
+      objectReference: {fileID: 2100000, guid: 4ac2698c8d8ef0a4d967ebbb8071d73b, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 24b66777ef733e1498c0c38ae4c6c77b, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: e94b8dd84507c2e488626eada6fa67fb, type: 2}
     - target: {fileID: 919132149155446097, guid: 24b66777ef733e1498c0c38ae4c6c77b, type: 3}
       propertyPath: m_Name
       value: XmasWreath
